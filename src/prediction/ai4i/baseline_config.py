@@ -80,7 +80,7 @@ def canonical_baseline_config_sha256(path: Path) -> str:
     other content changes. File bytes on disk remain unchanged.
     """
     data = Path(path).read_bytes()
-    return hashlib.sha256(data.replace(b"\\r\\n", b"\\n")).hexdigest()
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
 
 
 MODEL_ORDER = (
