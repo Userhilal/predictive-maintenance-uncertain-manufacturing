@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from src.prediction.ai4i.baseline_config import (
-    load_baseline_config, baseline_configuration_summary,
+    load_baseline_config,
 )
 from src.prediction.ai4i.evaluation_protocol import evaluation_protocol_summary
 from src.prediction.ai4i.feature_contract import (
@@ -27,7 +27,7 @@ from src.prediction.ai4i.access_policy import load_access_policy
 from src.prediction.ai4i.validation import validate_all_ai4i_data
 
 EXPECTED_REPORT_STATUSES = {
-    "model_input_validation.json": "AI4I_MODEL_INPUT_TECHNICALLY_VALIDATED",
+    "model_input_validation.json": "AI4I_MODEL_INPUT_PIPELINE_TECHNICALLY_VALIDATED",
     "imbalance_strategy_report.json": "AI4I_IMBALANCE_STRATEGY_TECHNICALLY_VALIDATED",
     "baseline_configuration_report.json": "AI4I_BASELINE_CONFIGURATION_TECHNICALLY_VALIDATED",
 }
