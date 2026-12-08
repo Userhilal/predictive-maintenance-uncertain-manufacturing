@@ -12,7 +12,7 @@ def test_default_preflight_never_reads_local_data():
 
 def test_required_contract_and_report_evidence():
     result = preflight(full_audit=False)
-    assert result["status"] == "PASS_WITH_LOCAL_DATA_PENDING"
+    assert result["status"] == "PASS_WITH_LOCAL_DATA_PENDING", result["failed_checks"]
     assert len(result["feature_names"]) == 8
     for name in ("model_input_validation.json", "imbalance_strategy_report.json", "baseline_configuration_report.json"):
         assert result["checks"][f"historical_{name}"]["status"] == "PASS"
