@@ -1,0 +1,41 @@
+name: AI4I Step 5.1.1 — Protocol Smoke Checks
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/ai4i-step511-protocol.yml"
+      - "configs/ai4i_*.json"
+      - "src/prediction/ai4i/**"
+      - "scripts/check_ai4i_step511_readiness.py"
+      - "tests/prediction/test_ai4i_evaluation_protocol.py"
+      - "tests/prediction/test_ai4i_step511_readiness.py"
+      - "pyproject.toml"
+      - "uv.lock"
+  push:
+    branches:
+      - feat/ai4i-evaluation-reproducibility-protocol
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  protocol-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+          enable-cache: true
+      - name: Install locked Python and dependencies
+        run: uv sync --locked --python 3.11.9
+      - name: Run data-independent Task E/F protocol tests
+        run: uv run --locked python -m pytest tests/prediction/test_ai4i_evaluation_protocol.py tests/prediction/test_ai4i_step511_readiness.py -q
+      - name: Read-only configuration and historical-evidence preflight
+        run: uv run --locked python scripts/check_ai4i_step511_readiness.py
+      - name: Clarify evidence boundary
+        run: |
+          echo "CI runs protocol-only tests; it does NOT run the owner-local full data suite."
+          echo "No model fitting, prediction, or protected-Test data access occurs here."
