@@ -46,7 +46,7 @@ def models():
 
 def test_configuration_fingerprint():
 
-    assert sha256_file(bc.BASELINE_CONFIG_PATH) == (
+    assert bc.canonical_baseline_config_sha256(bc.BASELINE_CONFIG_PATH) == (
         bc.EXPECTED_BASELINE_CONFIG_SHA256
     )
 
