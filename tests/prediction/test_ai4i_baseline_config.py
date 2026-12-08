@@ -51,6 +51,27 @@ def test_configuration_fingerprint():
     )
 
 
+
+def test_canonical_sha_identical_for_lf_and_crlf(tmp_path):
+    raw = bc.BASELINE_CONFIG_PATH.read_bytes().replace(b"\\r\\n", b"\\n")
+    lf = tmp_path / "lf.json"
+    crlf = tmp_path / "crlf.json"
+    lf.write_bytes(raw)
+    crlf.write_bytes(raw.replace(b"\\n", b"\\r\\n"))
+    assert bc.canonical_baseline_config_sha256(lf) == bc.EXPECTED_BASELINE_CONFIG_SHA256
+    assert bc.canonical_baseline_config_sha256(crlf) == bc.EXPECTED_BASELINE_CONFIG_SHA256
+    assert bc.load_baseline_config(lf) == bc.load_baseline_config(crlf)
+
+
+def test_canonical_sha_rejects_real_content_change(tmp_path):
+    content = bc.BASELINE_CONFIG_PATH.read_bytes().replace(b"\\r\\n", b"\\n")
+    tampered = tmp_path / "tampered.json"
+    tampered.write_bytes(content.replace(b'"n_estimators": 200', b'"n_estimators": 500'))
+    assert bc.canonical_baseline_config_sha256(tampered) != bc.EXPECTED_BASELINE_CONFIG_SHA256
+    with pytest.raises(bc.BaselineConfigurationError, match="SHA-256 mismatch"):
+        bc.load_baseline_config(tampered)
+
+
 def test_configuration_is_valid(valid_config):
 
     bc.validate_baseline_configuration(valid_config)
