@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from src.prediction.ai4i.baseline_config import (
-    load_baseline_config, validate_baseline_configuration, BASELINE_CONFIG_PATH, EXPECTED_BASELINE_CONFIG_SHA256,
+    load_baseline_config, validate_baseline_configuration, BASELINE_CONFIG_PATH, EXPECTED_BASELINE_CONFIG_SHA256, canonical_baseline_config_sha256,
 )
 from src.prediction.ai4i.evaluation_protocol import evaluation_protocol_summary
 from src.prediction.ai4i.feature_contract import (
@@ -37,7 +37,7 @@ def preflight(full_audit: bool = False) -> dict:
     """Produce an actual read-only summary with explicit pending local checks."""
     checks: dict[str, object] = {}
     errors: list[str] = []
-    status = "PASS_PROTOCOL_ONLY_LOCAL_AUDIT_AND_FINGERPRINT_PENDING"
+    status = "PASS_PROTOCOL_ONLY_LOCAL_DATA_PENDING"
     report_paths = PROJECT_ROOT / "reports" / "ai4i"
 
     def check(name: str, action) -> None:
@@ -57,13 +57,21 @@ def preflight(full_audit: bool = False) -> dict:
             "committed_file_sha256": sha256_file(BASELINE_CONFIG_PATH),
         }
     check("baseline_configuration", validate_committed_baseline_metadata)
-    checks["strict_baseline_fingerprint"] = {
-        "status": "PENDING_RECONCILIATION",
-        "committed_file_sha256": sha256_file(BASELINE_CONFIG_PATH),
-        "expected_local_sha256": EXPECTED_BASELINE_CONFIG_SHA256,
-        "matches_expected": sha256_file(BASELINE_CONFIG_PATH) == EXPECTED_BASELINE_CONFIG_SHA256,
-        "note": "Do not disable historical SHA guard. Reconcile CRLF/LF between owner local files and Git before final acceptance.",
-    }
+    def verify_strict_fingerprint():
+        canonical = canonical_baseline_config_sha256(BASELINE_CONFIG_PATH)
+        if canonical != EXPECTED_BASELINE_CONFIG_SHA256:
+            raise ValueError("Canonical SHA-256 differs from approved baseline config")
+        load_baseline_config()
+        return {
+            "status": "PASS",
+            "raw_file_sha256": sha256_file(BASELINE_CONFIG_PATH),
+            "canonical_lf_sha256": canonical,
+            "expected_canonical_sha256": EXPECTED_BASELINE_CONFIG_SHA256,
+            "matches_expected": True,
+            "line_ending_policy": "CRLF normalized to LF for fingerprint only",
+            "source_modified": False,
+        }
+    check("strict_baseline_fingerprint", verify_strict_fingerprint)
     check("imbalance_configuration", load_imbalance_config)
     check("test_access_policy", load_access_policy)
 
@@ -87,7 +95,7 @@ def preflight(full_audit: bool = False) -> dict:
     })
     if full_audit:
         check("original_local_data_read_only_audit", validate_all_ai4i_data)
-        status = "PASS_LOCAL_AUDIT_FINGERPRINT_REVIEW_PENDING" if not errors else "FAIL"
+        status = "PASS_LOCAL_AUDIT_NO_FORMAL_SIGNOFF" if not errors else "FAIL"
     else:
         checks["original_local_data_read_only_audit"] = {
             "status": "PENDING_NOT_EXECUTED",
