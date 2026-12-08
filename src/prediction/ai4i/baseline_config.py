@@ -674,6 +674,10 @@ def build_baseline_estimators() -> dict[str, BaseEstimator]:
 
     config = load_baseline_config()
 
+    # Preserve exact source bytes while building estimators, and independently
+    # verify the approved canonical LF fingerprint on every operating system.
+    config_raw_sha256_before = sha256_file(BASELINE_CONFIG_PATH)
+
     validate_runtime_environment()
 
     load_access_policy()
@@ -733,11 +737,16 @@ def build_baseline_estimators() -> dict[str, BaseEstimator]:
             "Unexpected baseline estimator order."
         )
 
-    if sha256_file(BASELINE_CONFIG_PATH) != (
+    if sha256_file(BASELINE_CONFIG_PATH) != config_raw_sha256_before:
+        raise BaselineConfigurationError(
+            "Configuration changed during construction."
+        )
+
+    if canonical_baseline_config_sha256(BASELINE_CONFIG_PATH) != (
         EXPECTED_BASELINE_CONFIG_SHA256
     ):
         raise BaselineConfigurationError(
-            "Configuration changed during construction."
+            "Approved baseline fingerprint changed during construction."
         )
 
     return estimators
