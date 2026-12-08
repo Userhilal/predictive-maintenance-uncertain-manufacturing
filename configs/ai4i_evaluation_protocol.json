@@ -1,0 +1,101 @@
+{
+  "protocol_version": "1.0.0",
+  "project_step": "5.1.1",
+  "task": "E - Baseline Evaluation Protocol",
+  "dataset": "AI4I 2020",
+  "prediction_task": "binary_classification",
+  "positive_label": 1,
+  "negative_label": 0,
+  "random_seed": 42,
+  "model_candidates": [
+    "dummy_classifier",
+    "logistic_regression",
+    "random_forest"
+  ],
+  "primary_metric": "average_precision",
+  "secondary_metrics": [
+    "precision",
+    "recall",
+    "f1",
+    "f2",
+    "roc_auc",
+    "balanced_accuracy",
+    "mcc",
+    "confusion_matrix",
+    "brier_score",
+    "calibration_curve"
+  ],
+  "metric_definitions": {
+    "average_precision": "scikit-learn average_precision_score; non-interpolated weighted increase in recall; not trapezoidal PR-AUC",
+    "trapezoidal_pr_auc": "Optional descriptive metric only, separately named; not interchangeable with average precision",
+    "f2": "beta=2, emphasize recall; secondary only",
+    "roc_auc": "Secondary ranking metric when both labels occur",
+    "brier_score": "Mean squared error of probability for positive class; lower is better",
+    "calibration_curve": "Reliability plot; report binning, counts and instability with few positive cases"
+  },
+  "data_access": {
+    "training_partition": "train",
+    "validation_partition": "validation",
+    "protected_partition": "test",
+    "fit_on": [
+      "train"
+    ],
+    "model_selection_on": [
+      "validation"
+    ],
+    "threshold_selection_on": [
+      "validation"
+    ],
+    "calibration_fit_on": [
+      "train",
+      "validation"
+    ],
+    "protected_test_used_during_development": false,
+    "final_test_access_requires_formal_release": true,
+    "stage_5_1_1_allows_model_training": false,
+    "stage_5_1_1_allows_prediction": false,
+    "stage_5_1_1_allows_evaluation": false
+  },
+  "threshold_policy": {
+    "status": "SPECIFIED_NOT_EXECUTED",
+    "selection_partition": "validation",
+    "reference_threshold": 0.5,
+    "threshold_locked": false,
+    "selection_method": "Predeclare candidate thresholds, choose using validation precision-recall trade-off and documented operational preference, freeze before single protected-Test assessment",
+    "business_costs_observed": false,
+    "threshold_selection_permitted_during_step_5_1_1": false
+  },
+  "validation_policy": {
+    "primary_decision": "maximize validation average precision over fixed candidate baselines after training is authorized",
+    "threshold_free_metrics_used_for_model_selection": true,
+    "threshold_metrics_for_diagnostics": [
+      "precision",
+      "recall",
+      "f1",
+      "f2",
+      "balanced_accuracy",
+      "mcc",
+      "confusion_matrix"
+    ],
+    "confidence_qualification": "Only 50 failures in Validation; report support, uncertainty and sensitivity; do not claim reliable calibration from sparse positives",
+    "stratified_cv": "Optional within original Train only; no naive CV over already train-wide-standardized rows; requires fold-safe preprocessing and separate approval without modifying existing artifacts",
+    "test_usage": "one final protected holdout evaluation only after all choices locked and formal release"
+  },
+  "calibration_policy": {
+    "status": "PLANNED_NOT_EXECUTED",
+    "fit_requires_disjoint_or_oof_predictions": true,
+    "never_fit_to_test": true,
+    "weighted_probabilities_not_assumed_calibrated": true,
+    "calibration_method": "To be chosen only after validation diagnostics and sample-size review"
+  },
+  "integrity_policy": {
+    "preserve_partitions": true,
+    "preserve_original_artifacts": true,
+    "preserve_feature_contract": true,
+    "no_resampling": true,
+    "no_additional_datasets": true,
+    "no_xgboost": true,
+    "no_training_until_authorized": true
+  },
+  "current_status": "PROTOCOL_DEFINED_ONLY_NO_TRAINING_NO_EVALUATION"
+}
