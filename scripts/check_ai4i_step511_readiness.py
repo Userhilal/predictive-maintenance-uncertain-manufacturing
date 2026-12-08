@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from src.prediction.ai4i.baseline_config import (
-    load_baseline_config,
+    load_baseline_config, validate_baseline_configuration, BASELINE_CONFIG_PATH, EXPECTED_BASELINE_CONFIG_SHA256,
 )
 from src.prediction.ai4i.evaluation_protocol import evaluation_protocol_summary
 from src.prediction.ai4i.feature_contract import (
@@ -37,7 +37,7 @@ def preflight(full_audit: bool = False) -> dict:
     """Produce an actual read-only summary with explicit pending local checks."""
     checks: dict[str, object] = {}
     errors: list[str] = []
-    status = "PASS_WITH_LOCAL_DATA_PENDING"
+    status = "PASS_PROTOCOL_ONLY_LOCAL_AUDIT_AND_FINGERPRINT_PENDING"
     report_paths = PROJECT_ROOT / "reports" / "ai4i"
 
     def check(name: str, action) -> None:
@@ -48,7 +48,22 @@ def preflight(full_audit: bool = False) -> dict:
             errors.append(name)
 
     check("evaluation_protocol", evaluation_protocol_summary)
-    check("baseline_configuration", load_baseline_config)
+    def validate_committed_baseline_metadata():
+        data = json.loads(BASELINE_CONFIG_PATH.read_text(encoding="utf-8"))
+        validate_baseline_configuration(data)
+        return {
+            "status": "PASS_METADATA_ONLY",
+            "model_order": data["model_order"],
+            "committed_file_sha256": sha256_file(BASELINE_CONFIG_PATH),
+        }
+    check("baseline_configuration", validate_committed_baseline_metadata)
+    checks["strict_baseline_fingerprint"] = {
+        "status": "PENDING_RECONCILIATION",
+        "committed_file_sha256": sha256_file(BASELINE_CONFIG_PATH),
+        "expected_local_sha256": EXPECTED_BASELINE_CONFIG_SHA256,
+        "matches_expected": sha256_file(BASELINE_CONFIG_PATH) == EXPECTED_BASELINE_CONFIG_SHA256,
+        "note": "Do not disable historical SHA guard. Reconcile CRLF/LF between owner local files and Git before final acceptance.",
+    }
     check("imbalance_configuration", load_imbalance_config)
     check("test_access_policy", load_access_policy)
 
@@ -66,13 +81,13 @@ def preflight(full_audit: bool = False) -> dict:
         check(f"historical_{filename}", read_report)
 
     check("model_config_only", lambda: {
-        "status": "PASS",
-        "candidate_names": list(load_baseline_config()["model_order"]),
+        "status": "PASS_METADATA_ONLY",
+        "candidate_names": list(json.loads(BASELINE_CONFIG_PATH.read_text(encoding="utf-8"))["model_order"]),
         "model_training_performed_by_preflight": False,
     })
     if full_audit:
         check("original_local_data_read_only_audit", validate_all_ai4i_data)
-        status = "PASS_LOCAL_READ_ONLY_AUDIT" if not errors else "FAIL"
+        status = "PASS_LOCAL_AUDIT_FINGERPRINT_REVIEW_PENDING" if not errors else "FAIL"
     else:
         checks["original_local_data_read_only_audit"] = {
             "status": "PENDING_NOT_EXECUTED",
