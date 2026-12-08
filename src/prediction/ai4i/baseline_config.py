@@ -7,6 +7,7 @@ Only configuration validation and unfitted estimator construction
 are authorized. No training, prediction or evaluation is performed.
 """
 
+import hashlib
 import inspect
 import json
 import platform
@@ -67,9 +68,20 @@ BASELINE_CONFIG_PATH = (
 )
 
 EXPECTED_BASELINE_CONFIG_SHA256 = (
-    "e974bb972168347a436b8b9f1ff6f61735"
-    "a650e753d04e9452a3679732a4786e"
+    "ca56ba2e72e40e90e17e9510f15a568"
+    "004e44312f8006847e60ef755f3d7a274"
 )
+
+def canonical_baseline_config_sha256(path: Path) -> str:
+    """Strict canonical SHA-256, portable between CRLF and LF checkouts.
+
+    This function normalizes *only* Windows CRLF newlines to LF.
+    It does not parse or rewrite the JSON, ignore whitespace, or permit
+    other content changes. File bytes on disk remain unchanged.
+    """
+    data = Path(path).read_bytes()
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
 
 MODEL_ORDER = (
     "dummy_classifier",
@@ -600,8 +612,9 @@ def load_baseline_config(
     try:
 
         original_sha256 = sha256_file(path)
+        canonical_sha256 = canonical_baseline_config_sha256(path)
 
-        if original_sha256 != EXPECTED_BASELINE_CONFIG_SHA256:
+        if canonical_sha256 != EXPECTED_BASELINE_CONFIG_SHA256:
             raise BaselineConfigurationError(
                 "Baseline configuration SHA-256 mismatch."
             )
