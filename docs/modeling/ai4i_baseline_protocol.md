@@ -39,8 +39,8 @@ Run **on the owner Windows PowerShell computer** from the repository root:
 git status --short
 uv sync --locked
 uv run --locked python -m pytest tests/prediction/ -q
-uv run --locked python scripts/check_ai4i_step511_readiness.py
-uv run --locked python scripts/check_ai4i_step511_readiness.py --full-audit
+uv run --locked python -m scripts.check_ai4i_step511_readiness
+uv run --locked python -m scripts.check_ai4i_step511_readiness --full-audit
 ```
 
 The default preflight checks committed configurations and historical report statuses **without loading the owner-local data**; it prints machine-readable JSON and explicitly marks the local source audit as pending. The `--full-audit` variant executes the existing **read-only** verified Stage 5/6 data audit, including Test **integrity** only. No source file is written; the script does not fit, predict, score, create synthetic data, or change partitions.
@@ -57,7 +57,7 @@ GitHub Actions is configured only for the new **data-independent protocol and re
 | E protocol defined, protected Test policy | `configs/ai4i_evaluation_protocol.json` + `evaluation_protocol.py` + protocol contract tests | Added; new tests require execution |
 | F environment/reproducibility | `uv.lock`, fixed seed, contract and fingerprints, read-only preflight, CI smoke checks | Added; local rerun pending |
 | G final integrity/regression suite | `uv run --locked python -m pytest tests/prediction/ -q` | **Pending new local execution** |
-| G full original data audit | `uv run --locked python scripts/check_ai4i_step511_readiness.py --full-audit` | **Pending new local execution** |
+| G full original data audit | `uv run --locked python -m scripts.check_ai4i_step511_readiness --full-audit` | **Pending new local execution** |
 | Formal Stage 5/6 signoff | Supervisor decision | **Not granted** |
 | Step 5.1.2 training authorization | Explicit supervisor authorization | **Not granted** |
 
