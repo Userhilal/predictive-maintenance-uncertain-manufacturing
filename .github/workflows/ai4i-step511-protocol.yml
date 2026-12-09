@@ -11,6 +11,7 @@ on:
       - "tests/prediction/test_ai4i_step511_readiness.py"
       - "tests/prediction/test_ai4i_baseline_construction_portability.py"
       - "tests/prediction/test_ai4i_step512_guard.py"
+      - "tests/prediction/test_ai4i_step513_calibration.py"
       - "pyproject.toml"
       - "uv.lock"
   push:
@@ -41,6 +42,8 @@ jobs:
         run: uv run --locked python -m pytest tests/prediction/test_ai4i_baseline_construction_portability.py -q
       - name: Step 5.1.2 no-fit authorization smoke checks
         run: uv run --locked python -m pytest tests/prediction/test_ai4i_step512_guard.py -q
+      - name: Step 5.1.3 calibration isolation checks (no training)
+        run: uv run --locked python -m pytest tests/prediction/test_ai4i_step513_calibration.py -q
       - name: Read-only configuration and historical-evidence preflight
         run: uv run --locked python -m scripts.check_ai4i_step511_readiness
       - name: Clarify evidence boundary
