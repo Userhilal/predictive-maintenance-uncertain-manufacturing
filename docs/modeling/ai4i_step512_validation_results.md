@@ -9,12 +9,12 @@ Status: **Train/Validation baseline experiment completed; final Test release NOT
 This report transcribes actual owner-provided Windows CMD outputs, not an independent execution by the report author. The supervisor's instruction to advance was reported by the owner; it is not a formal final Test release or retrospective signoff of all preceding stages.
 
 - Implementation: [PR #69](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/69), merged into main at `4316f1fddce8a9e1bcb48ccab5d1be1e0add8447`.
-- Owner checked out PR head `dfb97264339d6757d410972fc7ef7753dfc5b4c0` on local branch `verify-step512` using FETCH_HEAD. The exact local HEAD was not independently printed.
+- Owner checked out PR head `dfb97264339d6757d410972fc7ef7753dfc5b4c0` on local branch `verify-step512` using FETCH_HEAD. The owner subsequently confirmed the local HEAD in Section 9.
 - [Linux CI run 48203708772](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/48203708772): success, data-independent checks only.
 - Owner-local `uv sync --locked`: successful; `uv run --locked python -m pytest tests/prediction/ -q`: **198 passed in 20.75s**.
 - Owner-local authorized run: `uv run --locked python -m src.prediction.ai4i.train_validate_baselines --authorize-step512`; reported status `STEP512_LOCAL_TRAIN_VALIDATION_RESULTS`, train_rows 6981, validation_rows 1497, test_partition_loaded false.
 - Git status was subsequently clean. Raw source files and per-row predictions remain local.
-- Original local evidence: `reports/ai4i/step512_local/validation_report.json` and `validation_predictions.csv`. Retain these files and full CMD outputs; Report-file hashes are recorded in Section 8; exact runtime commit remains to be supplied. The execution runner records source fingerprints and baseline configuration hash in the JSON. No trained model persisted.
+- Original local evidence: `reports/ai4i/step512_local/validation_report.json` and `validation_predictions.csv`. Retain these files and full CMD outputs; Report-file hashes are recorded in Section 8; the local commit is confirmed in Section 9. The execution runner records source fingerprints and baseline configuration hash in the JSON. No trained model persisted.
 
 ## 2. Experimental scope and data contract
 
@@ -154,6 +154,17 @@ The owner supplied the following actual Windows CertUtil SHA-256 outputs after t
 | `reports/ai4i/step512_local/validation_predictions.csv` | `89e1889eb890e0a49febba88354048c1ff573a28c1aab210b54d49e28ecec3a2` |
 | `data/processed/stage4_label_verification/ai4i_original_10000_label_lineage.csv` | `4721e0286937c30c50bad2a7dd79acfa4ae5410796bf955f48a890fc319459b6` |
 
-Runtime confirmed by owner with uv run --locked: Python 3.11.9 (MSC v.1938, AMD64, 64-bit), NumPy 2.4.6, pandas 3.1.1, scikit-learn 1.9.1. Git status --short was empty. The exact local branch/HEAD output was not supplied in this latest evidence; do not infer a separately confirmed runtime commit. Archive baseline results before any new run. No Test evaluation release granted.
+Runtime confirmed by owner with uv run --locked: Python 3.11.9 (MSC v.1938, AMD64, 64-bit), NumPy 2.4.6, pandas 3.1.1, scikit-learn 1.9.1. Git status --short was empty. The owner supplied the local branch/HEAD in the subsequent evidence recorded in Section 9. Archive baseline results before any new run. No Test evaluation release granted.
 
 PR #70 containing the initial report was merged into main at `61e566061ded007cf57e76a19d5980126c350363`.
+
+## 9. Final owner-local provenance and archive
+
+The owner subsequently supplied the actual Windows CMD outputs:
+
+- `git branch --show-current`: `verify-step512`.
+- `git rev-parse HEAD`: `dfb97264339d6757d410972fc7ef7753dfc5b4c0` (matches PR #69 head).
+- `mkdir reports\\ai4i\\step512_local\\archive_baseline`: completed without reported error.
+- Both copy commands for `validation_report.json` and `validation_predictions.csv` into that archive returned one file copied. Archive byte hashes have not yet been independently checked; compare them against Section 8 before future experiments. The archived files remain local and ignored by Git. Do not overwrite them.
+
+PR #71 merged at `1ad23ba96387f82fa4a96200d5925ed2e14fb2f8`. The baseline comparison and its documented technical provenance are now complete at the evidence level reported by the owner. Formal academic acceptance and protected Test release are not inferred. Future calibration/uncertainty/explainability work requires a separate protocol, with the original baseline preserved and Test excluded.
