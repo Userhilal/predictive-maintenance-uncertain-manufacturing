@@ -14,7 +14,7 @@ This report transcribes actual owner-provided Windows CMD outputs, not an indepe
 - Owner-local `uv sync --locked`: successful; `uv run --locked python -m pytest tests/prediction/ -q`: **198 passed in 20.75s**.
 - Owner-local authorized run: `uv run --locked python -m src.prediction.ai4i.train_validate_baselines --authorize-step512`; reported status `STEP512_LOCAL_TRAIN_VALIDATION_RESULTS`, train_rows 6981, validation_rows 1497, test_partition_loaded false.
 - Git status was subsequently clean. Raw source files and per-row predictions remain local.
-- Original local evidence: `reports/ai4i/step512_local/validation_report.json` and `validation_predictions.csv`. Retain these files and full CMD outputs; report-file hashes and exact runtime commit have not yet been supplied. The execution runner records source fingerprints and baseline configuration hash in the JSON. No trained model persisted.
+- Original local evidence: `reports/ai4i/step512_local/validation_report.json` and `validation_predictions.csv`. Retain these files and full CMD outputs; Report-file hashes are recorded in Section 8; exact runtime commit remains to be supplied. The execution runner records source fingerprints and baseline configuration hash in the JSON. No trained model persisted.
 
 ## 2. Experimental scope and data contract
 
@@ -122,7 +122,7 @@ All nine FN have positive standardized tool wear; seven exceed 1.5. Nine of ten 
 
 ### Mechanism-conditioned binary detection
 
-Owner's post-hoc join matched verified Validation UDI sets, original binary labels and Stage 4 lineage, reporting VALIDATION LABEL CONSISTENCY: PASS. The global Stage 4 CSV was streamed through a UDI filter; only Validation records were retained for analysis, but the physical global file includes other partitions and was traversed. No Test partition CSV was loaded or scored; this is application-level protection, not physical isolation. Mechanism labels were not model inputs. The lineage file's exact hash was not reported in this experiment.
+Owner's post-hoc join matched verified Validation UDI sets, original binary labels and Stage 4 lineage, reporting VALIDATION LABEL CONSISTENCY: PASS. The global Stage 4 CSV was streamed through a UDI filter; only Validation records were retained for analysis, but the physical global file includes other partitions and was traversed. No Test partition CSV was loaded or scored; this is application-level protection, not physical isolation. Mechanism labels were not model inputs. The lineage file's later owner-local SHA-256 is recorded in Section 8.
 
 | Mechanism | Positive support | Detected | Missed | Binary recall |
 |---|---:|---:|---:|---:|
@@ -138,8 +138,22 @@ Owner's post-hoc join matched verified Validation UDI sets, original binary labe
 
 **Completed:** implementation merged, local fixed baseline training and Validation scoring, 198 local tests, aggregate comparison, threshold sensitivity, descriptive calibration, individual error investigation, and mechanism-conditioned binary recall.
 
-**Limitations and outstanding evidence:** preserve owner-local output files and hashes; no independent remote reproduction of the original data-dependent run; historical loader summary contains its own training/evaluation=false flags describing loading only, not the outer training run. Output files can be overwritten by a rerun: archive before further experiments. Model weights were not serialized. No final Test evaluation, trained production model, calibration model, uncertainty quantification or feature attribution has been validated.
+**Limitations and outstanding evidence:** preserve and archive owner-local output files against the fingerprints in Section 8; no independent remote reproduction of the original data-dependent run; historical loader summary contains its own training/evaluation=false flags describing loading only, not the outer training run. Output files can be overwritten by a rerun: archive before further experiments. Model weights were not serialized. No final Test evaluation, trained production model, calibration model, uncertainty quantification or feature attribution has been validated.
 
 **Provisional choice:** Random Forest, raw-score threshold 0.50 for the original baseline comparison only. Preserve this reference experiment. Subsequent uncertainty/explainability work must predefine its protocol, avoid treating previously used Validation as independent, and use disjoint calibration or fold-safe Train-only out-of-fold predictions if feasible; never use protected Test for development. Do not introduce new preprocessing or split changes without separate authorization. Any calibration or threshold change requires documenting the new operating point. Freeze estimator, feature contract, calibration (if selected), threshold, evaluation protocol and fingerprints before explicit final Test release. Test remains closed.
 
 Technical completion of the baseline comparison does not imply formal academic signoff or permission to open Test.
+
+## 8. Owner-local evidence fingerprints (2026-12-09)
+
+The owner supplied the following actual Windows CertUtil SHA-256 outputs after the experiment, each with successful exit reported. These are byte-level fingerprints of the local files at the time of hashing, not independently verified remote contents or proof of their state at training time.
+
+| Local path | SHA-256 |
+|---|---|
+| `reports/ai4i/step512_local/validation_report.json` | `4d3123c7efc1adc86d45e301834602a16daa767494cc2589bdcc00e39f4dd5cc` |
+| `reports/ai4i/step512_local/validation_predictions.csv` | `89e1889eb890e0a49febba88354048c1ff573a28c1aab210b54d49e28ecec3a2` |
+| `data/processed/stage4_label_verification/ai4i_original_10000_label_lineage.csv` | `4721e0286937c30c50bad2a7dd79acfa4ae5410796bf955f48a890fc319459b6` |
+
+Runtime confirmed by owner with uv run --locked: Python 3.11.9 (MSC v.1938, AMD64, 64-bit), NumPy 2.4.6, pandas 3.1.1, scikit-learn 1.9.1. Git status --short was empty. The exact local branch/HEAD output was not supplied in this latest evidence; do not infer a separately confirmed runtime commit. Archive baseline results before any new run. No Test evaluation release granted.
+
+PR #70 containing the initial report was merged into main at `61e566061ded007cf57e76a19d5980126c350363`.
