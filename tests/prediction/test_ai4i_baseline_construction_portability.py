@@ -39,7 +39,7 @@ def test_raw_file_change_during_construction_is_rejected(monkeypatch, tmp_path):
 
     # Use an isolated genuine copy; changing LF <-> CRLF keeps the canonical
     # fingerprint identical but MUST still fail the mid-build raw-byte guard.
-    source = bc.BASELINE_CONFIG_PATH.read_bytes().replace(b"\\r\\n", b"\\n")
+    source = bc.BASELINE_CONFIG_PATH.read_bytes().replace(b"\r\n", b"\n")
     copy_path = tmp_path / "baseline.json"
     copy_path.write_bytes(source)
     monkeypatch.setattr(bc, "BASELINE_CONFIG_PATH", copy_path)
@@ -49,7 +49,7 @@ def test_raw_file_change_during_construction_is_rejected(monkeypatch, tmp_path):
     original_weights = bc.compute_training_class_weights
 
     def mutate_copy_during_build():
-        copy_path.write_bytes(source.replace(b"\\n", b"\\r\\n"))
+        copy_path.write_bytes(source.replace(b"\n", b"\r\n"))
         return original_weights()
 
     monkeypatch.setattr(bc, "compute_training_class_weights", mutate_copy_during_build)
@@ -58,7 +58,7 @@ def test_raw_file_change_during_construction_is_rejected(monkeypatch, tmp_path):
 
 
 def test_changed_hyperparameters_still_rejected(tmp_path):
-    content = bc.BASELINE_CONFIG_PATH.read_bytes().replace(b"\\r\\n", b"\\n")
+    content = bc.BASELINE_CONFIG_PATH.read_bytes().replace(b"\r\n", b"\n")
     assert b'"n_estimators": 200' in content
     path = tmp_path / "changed.json"
     path.write_bytes(content.replace(b'"n_estimators": 200', b'"n_estimators": 500'))
