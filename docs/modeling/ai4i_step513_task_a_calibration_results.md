@@ -47,6 +47,19 @@ The owner supplied fold metadata confirming held counts 1397,1396,1396,1396,1396
 Owner-reported SHA-256 fingerprints:
 - validation_calibration_scores.csv: `82a74132766cf2570ee724806106c382a08a2950c3decaad479c752f9ee050ed`
 - train_oof_scores.csv: `26e09d3577d641057fc3cdfed12c7b576e44335fe9d6dd1385d1ac896819268a`
-- calibration_report.json: not yet supplied.
+- calibration_report.json: `cba1e909a10dfad0e481e31cada3a93574bdbd2b7b1ef6c2d122ee2f3961b5ad`
 
-Fold metadata and fingerprints are transcribed local evidence, not independent verification. Paired comparison remains pending.
+Fold metadata and fingerprints are transcribed local evidence, not independent verification. Paired comparison completed; see below.
+
+## Final Task A comparative checks and recommended candidate
+
+Owner-local read-only analysis of the saved Validation scores, 2026-12-09:
+
+- At respective exploratory thresholds raw 0.51, sigmoid 0.16 and isotonic 0.22, all pairwise disagreement counts are zero. All 1497 row decisions agree.
+- Isotonic exact zero: 771 rows, all observed normal; exact one: 2 rows, both observed failure. These observed outcomes do not establish impossibility or certainty for new data.
+- Sigmoid score range: [0.0025624227360307498, 0.917463925119246].
+- Paired stratified percentile bootstrap, 10,000 replicates, NumPy default_rng seed 42, separate resampling with replacement of 1447 negative and 50 positive indices, same indices for both mappings. Per-row difference = squared error sigmoid minus squared error isotonic. Observed mean 0.0006056227820811617; 95% percentile interval [-0.0002236, 0.00145788] (terminal precision); fraction positive 0.9239. Interval contains zero. This is conditional on fixed fitted mappings and fixed class counts, assumes exchangeability within class, ignores fitting and selection uncertainty, and is not a probability of superiority or an independent test. No equivalence claim.
+
+The predeclared Brier/log-loss ranking remains isotonic > sigmoid > raw (best to worst). Do not rewrite that ranking. Recommend sigmoid as the provisional operational candidate for subsequent Task B–E development: smooth monotone mapping, preserved AP/ROC-AUC, identical validation decisions at corresponding exploratory thresholds, substantial improvement over raw, no exact zero/one on observed validation, and insufficient evidence of isotonic Brier superiority at the nominal 95% interval. This is a documented post-comparison multi-criterion recommendation, not a new predeclared statistical winner or frozen model. Sigmoid C=100, slope 8.502521599874305, intercept -5.964236375404795; exploratory threshold 0.16 remains subject to later decision and freeze. Isotonic remains a recorded comparator. No calibration method guarantees safe industrial probabilities.
+
+Task A experimental and owner-local provenance evidence is complete at the reported level. All three output hashes recorded. No retraining in these post-hoc analyses; no Test access. Independent reproduction, final model freezing, uncertainty estimation, explainability, robustness, formal Test release and final assessment remain outstanding. No model serialized. Preserve run directory unchanged.
