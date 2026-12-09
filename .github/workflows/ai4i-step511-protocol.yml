@@ -9,6 +9,7 @@ on:
       - "scripts/check_ai4i_step511_readiness.py"
       - "tests/prediction/test_ai4i_evaluation_protocol.py"
       - "tests/prediction/test_ai4i_step511_readiness.py"
+      - "tests/prediction/test_ai4i_baseline_construction_portability.py"
       - "pyproject.toml"
       - "uv.lock"
   push:
@@ -35,6 +36,8 @@ jobs:
         run: uv run --locked python -m pytest tests/prediction/test_ai4i_evaluation_protocol.py tests/prediction/test_ai4i_step511_readiness.py -q
       - name: Verify canonical baseline fingerprint and line-ending portability
         run: uv run --locked python -m pytest tests/prediction/test_ai4i_baseline_config.py -q -k "configuration_fingerprint or canonical_sha_identical_for_lf_and_crlf or canonical_sha_rejects_real_content_change"
+      - name: Test unfitted baseline construction SHA guard without data
+        run: uv run --locked python -m pytest tests/prediction/test_ai4i_baseline_construction_portability.py -q
       - name: Read-only configuration and historical-evidence preflight
         run: uv run --locked python -m scripts.check_ai4i_step511_readiness
       - name: Clarify evidence boundary
