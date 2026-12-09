@@ -255,3 +255,6 @@ data/external/
 /ai4i_kaggle_mapping_v3/
 /five_mode_hybrid/
 /five_mode_integration/
+
+# Owner-local AI4I Step 5.1.2 derived scoring reports (never commit)
+/reports/ai4i/step512_local/
