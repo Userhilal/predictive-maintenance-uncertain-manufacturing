@@ -39,3 +39,14 @@ Predeclared ranking by Brier then log loss is isotonic, sigmoid, raw. Isotonic i
 ## Provenance pending
 
 Local output directory reports/ai4i/step513_local/20261209T020820416532Z. Preserve calibration_report.json, validation_calibration_scores.csv, train_oof_scores.csv locally and obtain SHA-256 fingerprints. Full JSON fold metadata and calibrator parameters were not included in terminal excerpt; verify before acceptance. No row-level data committed. Task B uncertainty work is separate from this comparison.
+
+## Owner-reported OOF provenance
+
+The owner supplied fold metadata confirming held counts 1397,1396,1396,1396,1396 and held positives 47,46,46,46,46; fitting counts 5584,5585,5585,5585,5585 and fitting positives 184,185,185,185,185. Totals: 6981 OOF rows and 231 positives; coverage reported exactly_once. Class weights for fold 1: 0.5170370370370371 and 15.173913043478262; for folds 2–5: 0.5171296296296296 and 15.094594594594595, consistent with fold-local balanced weighting. Five separate normalization parameter sets reported. Sigmoid C=100, slope 8.502521599874305, intercept -5.964236375404795. Isotonic knot count 52. Test loaded false.
+
+Owner-reported SHA-256 fingerprints:
+- validation_calibration_scores.csv: `82a74132766cf2570ee724806106c382a08a2950c3decaad479c752f9ee050ed`
+- train_oof_scores.csv: `26e09d3577d641057fc3cdfed12c7b576e44335fe9d6dd1385d1ac896819268a`
+- calibration_report.json: not yet supplied.
+
+Fold metadata and fingerprints are transcribed local evidence, not independent verification. Paired comparison remains pending.
