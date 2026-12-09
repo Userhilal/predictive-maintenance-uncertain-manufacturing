@@ -258,3 +258,6 @@ data/external/
 
 # Owner-local AI4I Step 5.1.2 derived scoring reports (never commit)
 /reports/ai4i/step512_local/
+
+# Owner-local calibration reports and OOF scores
+/reports/ai4i/step513_local/
