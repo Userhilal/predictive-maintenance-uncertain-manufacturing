@@ -18,7 +18,7 @@ from sklearn.utils.class_weight import compute_class_weight
 from .baseline_config import build_baseline_estimators
 from .data_loader import load_development_data, verify_development_sources
 from .feature_contract import (
-    FEATURE_COLUMNS, NUMERIC_FEATURES, PROJECT_ROOT, load_source_contract, sha256_file,
+    FEATURE_COLUMNS, NUMERIC_FEATURES, PROJECT_ROOT, STAGE6_DIR, load_source_contract, sha256_file,
 )
 from .train_validate_baselines import _binary_metrics, validate_preconditions
 
@@ -170,6 +170,11 @@ def run(authorized=False):
     validate_preconditions()
     sources = verify_development_sources()
     data = load_development_data()
+    feature_hashes = {
+        p.source_file: p.source_sha256 for p in (data.train, data.validation)
+    }
+    if any(sha256_file(STAGE6_DIR / name) != digest for name, digest in feature_hashes.items()):
+        raise CalibrationError("Development feature fingerprint mismatch.")
     contract = load_source_contract()
     physical, audit = reconstruct_train(data.train.X, contract)
     y = data.train.y.to_numpy(dtype=int)
@@ -180,6 +185,8 @@ def run(authorized=False):
     # Platt target smoothing. Isotonic is monotone with clipped extrapolation.
     sigmoid = LogisticRegression(C=100.0, solver="lbfgs", max_iter=1000, random_state=SEED)
     sigmoid.fit(oof.reshape(-1, 1), y)
+    if np.max(sigmoid.n_iter_) >= sigmoid.max_iter:
+        raise CalibrationError("Sigmoid optimization did not converge.")
     if sigmoid.coef_[0, 0] <= 0:
         raise CalibrationError("Sigmoid is not increasing.")
     isotonic = IsotonicRegression(increasing=True, out_of_bounds="clip")
@@ -203,6 +210,8 @@ def run(authorized=False):
     ranked = sorted(METHODS, key=lambda n: (metrics[n]["brier_score"], metrics[n]["log_loss"], METHODS.index(n)))
     if verify_archive() != before or verify_development_sources() != sources:
         raise CalibrationError("Source/archive fingerprint changed.")
+    if any(sha256_file(STAGE6_DIR / name) != digest for name, digest in feature_hashes.items()):
+        raise CalibrationError("Development feature files changed.")
     report = {
         "status": "STEP513_TASK_A_VALIDATION_COMPARISON",
         "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -215,6 +224,10 @@ def run(authorized=False):
         "calibrator_fit_partition": "train_oof_only",
         "sigmoid_parameters": {"C": 100.0, "coef": float(sigmoid.coef_[0, 0]), "intercept": float(sigmoid.intercept_[0])},
         "isotonic_knot_count": len(isotonic.X_thresholds_),
+        "isotonic_knots": {"x": isotonic.X_thresholds_.tolist(), "y": isotonic.y_thresholds_.tolist()},
+        "threshold_grid": list(THRESHOLDS),
+        "seed": SEED,
+        "development_feature_sha256": feature_hashes,
         "metrics": metrics, "ranked_by_brier_then_log_loss": ranked,
         "selection_status": "exploratory_not_frozen",
         "test_loaded": False, "test_release_authorized": False,
