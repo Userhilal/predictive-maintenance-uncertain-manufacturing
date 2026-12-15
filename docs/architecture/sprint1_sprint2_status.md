@@ -10,8 +10,8 @@ The two supervisor-approved diagrams remain the governing architecture. This doc
 | 2. Planning | Sprint boundaries, target semantics, corpus gates and acceptance criteria documented. | PARTIAL |
 | 3. Data Collection | Existing SCANIA source audits reused. No new technical/company corpus supplied yet. | PARTIAL / CORPUS BLOCKED |
 | 4. Requirements & Architecture | Existing approved diagrams preserved. Source-specific and evidence contracts documented. | PARTIAL |
-| 5. AI Development | SCANIA terminal-landmark survival code and owner-local training are implemented in PR #78; calibration and independent validation remain pending. | PARTIAL |
-| 6. Multimodal RAG | Rights-gated PDF/image OCR, lexical retrieval and local LLM pipeline added in this branch; real corpus and visual embeddings remain blocked. | PARTIAL |
+| 5. AI Development | SCANIA terminal-landmark survival code and owner-local training were merged in PR #78; calibration and independent validation remain pending. | PARTIAL |
+| 6. Multimodal RAG | Rights-gated PDF/image OCR, lexical retrieval and local LLM adapter were merged in PR #79; the real corpus and visual embeddings remain blocked. | PARTIAL |
 | 7. Decision Support | Not part of these two sprints. | NOT_STARTED |
 | 8. Integration & Testing | Public unit tests and CI workflows added; full end-to-end integration awaits real local data and approved documents. | PARTIAL |
 
@@ -21,8 +21,8 @@ The two supervisor-approved diagrams remain the governing architecture. This doc
 |---|---|
 | A. Machine Operational Data | Original SCANIA time-series and TTE source remain separate and authenticated; one retrospective landmark per vehicle is used for the new TTE experiment. |
 | B. Technical & Company Documents | Source manifest and local ingestion gate exist. No authentic approved corpus is currently indexed. |
-| C. Predictive AI | Kaplan–Meier, Cox PH and Weibull AFT implementation is in Draft PR #78. It estimates time to recorded repair/censoring, not validated physical RUL. Calibration remains pending. |
-| D. Multimodal RAG | OCR and evidence-grounded text retrieval code added. Dense semantic and CLIP visual retrieval remain disabled pending model/corpus rights approval. |
+| C. Predictive AI | Kaplan–Meier, Cox PH and Weibull AFT implementation was merged in PR #78. It estimates time to recorded repair/censoring, not validated physical RUL. Calibration remains pending. |
+| D. Multimodal RAG | OCR and evidence-grounded text retrieval code were merged in PR #79. Dense semantic and CLIP visual retrieval remain disabled pending model/corpus rights approval. |
 | E–I. Impact, routing, decision support, repair/purchase and dashboard | Not implemented in these two sprints; remain in the approved downstream architecture. |
 
 ## Evidence and limitations
