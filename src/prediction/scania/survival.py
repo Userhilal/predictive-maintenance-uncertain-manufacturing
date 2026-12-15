@@ -315,7 +315,9 @@ class WeibullAFTModel:
         if horizons.ndim != 1 or not np.isfinite(horizons).all() or np.any(horizons <= 0):
             raise ValueError("Invalid horizons")
         scale = self.scale(x)
-        return np.exp(-np.power(horizons[None, :] / scale[:, None], self.shape))
+        log_ratio = np.log(horizons[None, :]) - np.log(scale[:, None])
+        cumulative_hazard = np.exp(np.clip(self.shape * log_ratio, -50.0, 50.0))
+        return np.exp(-cumulative_hazard)
 
     def predict_quantile(self, x, q: float):
         if not 0 < q < 1:
