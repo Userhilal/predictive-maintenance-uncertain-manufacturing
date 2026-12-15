@@ -92,7 +92,7 @@ py -3.11 -m src.prediction.scania.train_survival
 
 Defaults:
 
-- Original data: `%USERPROFILE%\Documents\\2024-34-2\\data`
+- Original data: `%USERPROFILE%\Documents\2024-34-2\data`
 - Owner source audit: `data/processed/scania_audit.json`
 - Existing grouped manifest: `data/processed/scania_training_manifest/train_original_observation_manifest.csv`
 - Local output: `data/processed/scania_rul_v1/<UTC-run-id>/`
