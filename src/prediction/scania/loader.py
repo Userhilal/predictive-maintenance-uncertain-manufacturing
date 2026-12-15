@@ -162,7 +162,8 @@ def load():
                 int(a.y.sum()) == pos and unknown[g] == unknown_n, "Count drift")
         a.w, error = weights(a.ids)
         eligible = len(set(a.ids))
-        require(eligible == (18868 if g == FIT else 4681), "S2 supervised vehicles")
+        # One holdout vehicle has only 14 short-censored rows.
+        require(eligible == (18869 if g == FIT else 4680), "S3 supervised vehicles")
         blanks = sum(int(np.isnan(a.X[i:i+8192]).sum()) for i in range(0, len(a.ids), 8192))
         if g == FIT:
             require(blanks == 226017, "Train-fit missing cells")

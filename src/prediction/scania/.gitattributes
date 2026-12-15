@@ -1,0 +1,4 @@
+loader.py text eol=lf
+metrics.py text eol=lf
+run.py text eol=lf
+report.py text eol=lf
