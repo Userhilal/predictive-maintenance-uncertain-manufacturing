@@ -1,0 +1,4 @@
+# Optional isolated OCR dependencies; install only in rag_env/.venv
+PyMuPDF>=1.26,<2
+Pillow>=12.2,<14
+pytesseract>=0.3.13,<0.4
