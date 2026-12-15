@@ -1,0 +1,19 @@
+[project]
+name = "pfa-vision-runtime"
+version = "0.1.0"
+requires-python = "==3.11.9"
+dependencies = ["numpy==2.2.6", "pillow>=12.2,<13", "pytest>=9,<10", "scipy==1.15.3", "psutil>=7,<8"]
+
+[dependency-groups]
+clip = ["torch==2.10.0+cpu", "transformers==4.57.6", "safetensors>=0.6", "matplotlib>=3.10,<3.12"]
+
+[tool.uv]
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'", "sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
