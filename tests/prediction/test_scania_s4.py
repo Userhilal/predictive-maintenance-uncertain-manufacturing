@@ -120,3 +120,33 @@ def test_authenticated_handle(tmp_path, monkeypatch):
         assert l.checked(stack, p, hashlib.sha256(b"{}").hexdigest()).read() == b"{}"
         with pytest.raises(ValueError):
             l.checked(stack, p, "0" * 64)
+
+
+def test_prediction_artifacts_closed(tmp_path, monkeypatch):
+    from src.prediction.scania import report
+    monkeypatch.setattr(l.s3, "ROOT", tmp_path)
+    path = tmp_path / "training_manifest.json"
+    path.write_bytes(b"{}")
+    with pytest.raises(ValueError, match="Training manifest"):
+        report.authenticate(tmp_path, "0" * 64)
+    path.write_text('{"utc":"' + tmp_path.name + '","outputs":{"../test.csv":"x"}}')
+    with pytest.raises(ValueError, match="Run scope"):
+        report.authenticate(tmp_path, report.HASH(path))
+
+
+def test_report_refuses_invalid_predictions():
+    y = np.array([0, 1])
+    for p in [np.array([0., np.nan]), np.array([-.1, .3]), np.array([.1])]:
+        with pytest.raises(ValueError):
+            metrics(y, p)
+    with pytest.raises(ValueError):
+        metrics(y, np.array([0., .5]), np.array([1., 0.]))
+
+
+def test_valid_known_row_and_schema_order():
+    data = fixture()
+    data[2][1][-2:] = [l.s3.manifest.STATUSES[0], "1"]
+    assert align(data)[0][2] == "1"
+    data[0][0][2:] = reversed(SCHEMA)
+    with pytest.raises(ValueError, match="allowlist"):
+        align(data)
