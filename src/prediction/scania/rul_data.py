@@ -20,6 +20,7 @@ EXPECTED_VEHICLES = 23_550
 EXPECTED_READOUTS = 1_122_452
 EXPECTED_EVENTS = 2_272
 EXPECTED_PARTITIONS = {"train_fit": 18_869, "internal_holdout": 4_681}
+SPLIT_SALT = "scania-v2-vehicle-internal-split-v1"
 MANIFEST_FIELDS = [
     "vehicle_id",
     "time_step",
@@ -59,6 +60,30 @@ def _expected_source_hash(audit: dict, filename: str) -> str:
     if not isinstance(value, str) or len(value) != 64:
         raise ValueError(f"Invalid owner-audit SHA-256 for {filename}")
     return value.lower()
+
+
+def _expected_vehicle_partition(vehicle_id: str) -> str:
+    raw = hashlib.sha256((SPLIT_SALT + "|" + vehicle_id).encode("utf-8")).digest()
+    return "internal_holdout" if int.from_bytes(raw[:8], "big") % 5 == 0 else "train_fit"
+
+
+def _validate_manifest_report(path: Path, *, vehicles: int, readouts: int,
+                              partition_counts: dict[str, int]) -> str:
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing existing manifest report: {path}")
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        report.get("status") != "ORIGINAL_SCANIA_V2_TRAINING_MANIFEST_CREATED"
+        or report.get("original_training_vehicles") != vehicles
+        or report.get("original_training_readouts_referenced") != readouts
+        or report.get("unique_source_vehicle_counts_by_partition") != partition_counts
+        or report.get("original_csv_sha256_matches_owner_audit") is not True
+        or report.get("original_horizon_audit_counts_match") is not True
+        or report.get("model_trained") is not False
+        or report.get("not_a_feature_matrix") is not True
+    ):
+        raise ValueError("Existing owner manifest report provenance/count checks failed")
+    return sha256_file(path)
 
 
 def _load_tte(path: Path) -> dict[str, tuple[float, int]]:
@@ -107,9 +132,16 @@ def load_landmark_cohort(
             raise FileNotFoundError(path)
 
     owner_audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    manifest_report_hash = _validate_manifest_report(
+        manifest_path.parent / "manifest_report.json",
+        vehicles=expected_vehicles or 23_550,
+        readouts=expected_readouts or 1_122_452,
+        partition_counts=expected_partitions or EXPECTED_PARTITIONS,
+    )
     actual_hashes = {
         "scania_audit.json": sha256_file(audit_path),
         "train_original_observation_manifest.csv": sha256_file(manifest_path),
+        "manifest_report.json": manifest_report_hash,
     }
     for path in (readouts_path, tte_path):
         expected_hash = _expected_source_hash(owner_audit, path.name)
@@ -161,6 +193,8 @@ def load_landmark_cohort(
             partition = reference["internal_vehicle_partition"]
             if partition not in ("train_fit", "internal_holdout"):
                 raise ValueError(f"Unexpected vehicle partition: {partition}")
+            if partition != _expected_vehicle_partition(vehicle):
+                raise ValueError(f"Vehicle partition disagrees with the original SHA256 split rule: {vehicle}")
             if vehicle in partitions and partitions[vehicle] != partition:
                 raise ValueError(f"Vehicle crosses internal partitions: {vehicle}")
 
