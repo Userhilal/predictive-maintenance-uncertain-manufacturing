@@ -6,11 +6,11 @@ The two supervisor-approved diagrams remain the governing architecture. This doc
 
 | Official stage | Sprint 1–2 contribution | Status |
 |---|---|---|
-| 1. Benchmarking | Existing AI4I, SCANIA and Vision work retained. New SCANIA time-to-recorded-repair baselines are being prepared. | PARTIAL |
+| 1. Benchmarking | Existing AI4I, SCANIA and Vision work retained. SCANIA time-to-recorded-repair baselines have now been trained and evaluated on the internal vehicle holdout; calibration and independent validation remain pending. | PARTIAL |
 | 2. Planning | Sprint boundaries, target semantics, corpus gates and acceptance criteria documented. | PARTIAL |
 | 3. Data Collection | Existing SCANIA source audits reused. No new technical/company corpus supplied yet. | PARTIAL / CORPUS BLOCKED |
 | 4. Requirements & Architecture | Existing approved diagrams preserved. Source-specific and evidence contracts documented. | PARTIAL |
-| 5. AI Development | SCANIA terminal-landmark survival code is in Draft PR #78; owner-local training remains pending. | PARTIAL |
+| 5. AI Development | SCANIA terminal-landmark survival code and owner-local training are implemented in PR #78; calibration and independent validation remain pending. | PARTIAL |
 | 6. Multimodal RAG | Rights-gated PDF/image OCR, lexical retrieval and local LLM pipeline added in this branch; real corpus and visual embeddings remain blocked. | PARTIAL |
 | 7. Decision Support | Not part of these two sprints. | NOT_STARTED |
 | 8. Integration & Testing | Public unit tests and CI workflows added; full end-to-end integration awaits real local data and approved documents. | PARTIAL |
@@ -29,6 +29,7 @@ The two supervisor-approved diagrams remain the governing architecture. This doc
 
 - The owner's local read-only TTE/readout audits reported 23,550 matched vehicles, 1,122,452 sensor readouts, 105 sensor features, 2,272 recorded repairs and 21,278 right-censored vehicles.
 - Software tests use small in-memory fixtures only; these are not source data, training data, model-performance evidence or a RAG corpus.
-- No owner-local RUL model run, real OCR run, local LLM run, RAG relevance benchmark or industrial validation is claimed.
+- Owner-local SCANIA time-to-recorded-repair training completed on 2026-12-15. Internal-holdout metrics are recorded in `docs/modeling/scania_rul_tte_protocol.md`; they do not validate physical RUL.
+- No real OCR run, local LLM run, RAG relevance benchmark or industrial validation is claimed.
 - Official validation/test partitions remain unopened.
 - AI4I G2, SCANIA Test and Vision rights/indexing restrictions remain unchanged.
