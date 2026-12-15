@@ -1,6 +1,6 @@
 # SCANIA — RUL / Time-to-Recorded-Repair protocol
 
-**Status:** `PARTIAL — CODE AND SOFTWARE TESTS ADDED; OWNER-LOCAL TRAINING NOT YET EXECUTED`
+**Status:** `PARTIAL — OWNER-LOCAL TRAINING EXECUTED; CALIBRATION AND INDEPENDENT VALIDATION PENDING`
 
 ## 1. Target semantics
 
@@ -100,12 +100,30 @@ Defaults:
 
 The output path is Git-ignored. The script refuses to proceed if source hashes, schemas, row alignment, vehicle groups, source counts, or endpoint gaps do not match the established evidence. It writes model parameters and a JSON report locally; it never copies raw source CSVs. SciPy is available through the existing locked scikit-learn dependency; the frozen root `pyproject.toml` and `uv.lock` are intentionally left unchanged to preserve the authenticated AI4I package fingerprint.
 
-## 6. Acceptance status and limitations
+## 6. Owner-local training result — 2026-12-15
+
+The owner executed the training runner against the authenticated original SCANIA files with Python 3.11.9. The run completed with status `LOCAL_TRAINING_COMPLETED_PENDING_REVIEW`.
+
+- Report: `data/processed/scania_rul_v1/20261215T234934677787Z/survival_report.json` (local, Git-ignored).
+- Runtime reported by the runner: 72.629 seconds.
+- Model input: 211 columns — 105 original sensor values, 105 missingness indicators and current age in source time-step units.
+- Fit cohort: 18,869 vehicles. Internal holdout: 4,681 vehicles (441 recorded-repair events and 4,240 right-censored vehicles).
+- Official validation and test partitions were not opened.
+
+| Model | Harrell C-index | Integrated Brier score |
+|---|---:|---:|
+| Kaplan–Meier baseline | 0.500000 | 0.076291 |
+| Cox PH | 0.693110 | 0.072513 |
+| Weibull AFT | 0.697142 | 0.073017 |
+
+The Weibull model's median holdout summaries for its model-implied q10/q50/q90 outputs were 5.515, 88.926 and 523.030 source time-step units, respectively. These are **not calibrated prediction intervals**. The C-index and Brier results are internal-holdout estimates only; the small C-index difference between Cox and Weibull does not establish a universal winner.
+
+## 7. Acceptance status and limitations
 
 - `COMPLETED_VERIFIED`: read-only TTE/readout alignment and temporal quality audits reported by the owner.
-- `COMPLETED_VERIFIED`: unit tests for Kaplan–Meier, Cox, Weibull AFT, C-index, IPCW Brier and source-manifest alignment.
-- `PARTIAL`: reproducible training/evaluation code exists.
-- `NOT_STARTED`: owner-local training run, actual model metrics, calibration analysis, bootstrap uncertainty and independent external validation.
+- `COMPLETED_VERIFIED`: public software tests for the survival estimators, metrics and source-manifest alignment.
+- `COMPLETED_OWNER_LOCAL`: training and internal-holdout evaluation executed on the owner's authenticated local SCANIA data.
+- `PENDING`: model calibration, bootstrap uncertainty analysis, review of the model report and independent external validation.
 - `BLOCKED`: claim of physical remaining useful life. The available endpoint is a recorded repair/censoring endpoint, not a verified physical failure time.
 
-No model result is claimed in this document. The local `survival_report.json` produced by a real owner-side execution is the evidence required before model performance can be discussed.
+The experiment uses one retrospective terminal landmark per vehicle, not a validated arbitrary-time online prediction protocol. Observation/follow-up processes may be informative; internal holdout is not independent external validation; anonymized time steps are not converted to hours or days. No calibrated individual interval, physical RUL claim, official test result or industrial deployment claim is made. Raw files, local reports and fitted model binaries remain outside Git.
