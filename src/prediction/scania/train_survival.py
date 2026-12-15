@@ -121,6 +121,11 @@ def run(args):
     )
     t_train, e_train = cohort.durations[train_mask], cohort.events[train_mask]
     t_hold, e_hold = cohort.durations[hold_mask], cohort.events[hold_mask]
+    model_feature_names = (
+        [f"sensor::{name}" for name in cohort.feature_names]
+        + ["current_age_time_step"]
+        + [f"missing::{name}" for name in cohort.feature_names]
+    )
     if not e_train.any() or not e_hold.any():
         raise ValueError("Both partitions need recorded repair events for evaluation")
 
@@ -189,6 +194,7 @@ def run(args):
     np.savez(
         model_path,
         sensor_medians=preprocessing["sensor_medians"],
+        model_feature_names=np.asarray(model_feature_names, dtype="U96"),
         means=preprocessing["means"],
         scales=preprocessing["scales"],
         cox_coefficients=cox.coefficients,
@@ -225,6 +231,7 @@ def run(args):
             key: value for key, value in preprocessing.items()
             if not isinstance(value, np.ndarray)
         },
+        "model_feature_names": model_feature_names,
         "models": {
             "kaplan_meier": {"status": "FITTED"},
             "cox_ph": {
