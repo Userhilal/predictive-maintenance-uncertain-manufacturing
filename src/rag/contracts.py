@@ -19,7 +19,7 @@ class EvidenceChunk:
     remote_processing_allowed: bool
     content_sha256: str
     page: int | None
-    region: dict[str, int] | None
+    region: dict[str, Any] | None
     extraction_method: str
     ocr_confidence: float | None
     start_char: int
