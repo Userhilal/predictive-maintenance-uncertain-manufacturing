@@ -30,7 +30,7 @@ def test_landmark_loader_joins_original_rows_and_keeps_censoring(tmp_path):
     with raw_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["vehicle_id", "time_step", *sensors])
-        for vehicle, times in [("A", ["0.0", "1.0"]), ("B", ["0.0", "2.0"])]:
+        for vehicle, times in [("A", ["0.0", "1.0"]), ("C", ["0.0", "2.0"])]:
             for t in times:
                 writer.writerow([vehicle, t, *([""] + [str(i) for i in range(1, 105)])])
 
@@ -38,7 +38,7 @@ def test_landmark_loader_joins_original_rows_and_keeps_censoring(tmp_path):
         writer = csv.writer(f)
         writer.writerow(["vehicle_id", "length_of_study_time_step", "in_study_repair"])
         writer.writerow(["A", "3.0", "1"])
-        writer.writerow(["B", "4.0", "0"])
+        writer.writerow(["C", "4.0", "0"])
 
     with manifest_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -49,8 +49,8 @@ def test_landmark_loader_joins_original_rows_and_keeps_censoring(tmp_path):
         ])
         writer.writerow(["A", "0.0", "2", "1", "train_fit", "unknown", ""])
         writer.writerow(["A", "1.0", "3", "2", "train_fit", "unknown", ""])
-        writer.writerow(["B", "0.0", "4", "1", "internal_holdout", "unknown", ""])
-        writer.writerow(["B", "2.0", "5", "2", "internal_holdout", "unknown", ""])
+        writer.writerow(["C", "0.0", "4", "1", "internal_holdout", "unknown", ""])
+        writer.writerow(["C", "2.0", "5", "2", "internal_holdout", "unknown", ""])
 
     audit_path.write_text(json.dumps({
         "checksums": {
@@ -58,13 +58,25 @@ def test_landmark_loader_joins_original_rows_and_keeps_censoring(tmp_path):
             tte_path.name: {"sha256": _sha(tte_path)},
         }
     }), encoding="utf-8")
+    (manifest_dir / "manifest_report.json").write_text(json.dumps({
+        "status": "ORIGINAL_SCANIA_V2_TRAINING_MANIFEST_CREATED",
+        "original_training_vehicles": 2,
+        "original_training_readouts_referenced": 4,
+        "unique_source_vehicle_counts_by_partition": {
+            "train_fit": 1, "internal_holdout": 1
+        },
+        "original_csv_sha256_matches_owner_audit": True,
+        "original_horizon_audit_counts_match": True,
+        "model_trained": False,
+        "not_a_feature_matrix": True,
+    }), encoding="utf-8")
 
     cohort = load_landmark_cohort(
         data, audit_path, manifest_path,
         expected_vehicles=2, expected_readouts=4, expected_events=1,
         expected_partitions={"train_fit": 1, "internal_holdout": 1},
     )
-    assert cohort.vehicle_ids == ("A", "B")
+    assert cohort.vehicle_ids == ("A", "C")
     assert cohort.events.tolist() == [1, 0]
     assert cohort.durations.tolist() == [2.0, 2.0]
     assert cohort.landmark_times.tolist() == [1.0, 2.0]
