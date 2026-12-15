@@ -1,0 +1,47 @@
+name: Local multimodal RAG public tests
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/rag-public.yml"
+      - "src/rag/**"
+      - "tests/rag/**"
+      - "docs/rag/**"
+      - "docs/architecture/sprint1_sprint2_status.md"
+      - "rag_env/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-rag-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: \${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - name: Compile RAG modules
+        run: >
+          uv run --locked --python 3.11.9 --group dev
+          python -m py_compile
+          src/rag/contracts.py
+          src/rag/chunking.py
+          src/rag/index.py
+          src/rag/ingest.py
+          src/rag/llm.py
+          src/rag/pipeline.py
+          src/rag/visual_gate.py
+          src/rag/cli.py
+      - name: Run software-only tests (no corpus, OCR engine, LLM or network)
+        run: >
+          uv run --locked --python 3.11.9 --group dev
+          python -m pytest -q tests/rag/test_rag_core.py
