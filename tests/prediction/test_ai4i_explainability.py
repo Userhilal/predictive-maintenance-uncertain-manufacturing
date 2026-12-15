@@ -99,3 +99,33 @@ def test_actual_shap(validation):
     bundle, X, c, _ = validation
     phi, _, err = x.tree_shap(bundle["model"], X.iloc[:3], c.iloc[:3])
     assert phi.shape == (3, 8) and err <= x.TOL
+
+
+def test_saved_evidence_when_available():
+    """Post-run integration check, without refitting or repeating explanations."""
+    from src.prediction.ai4i.evaluate_explanations import verify
+    import json
+    import subprocess
+    out = x.cm.OUTPUT_ROOT / "task_cd_20261215T032822751186Z"
+    if not out.exists():
+        pytest.skip("Owner-local C/D run unavailable")
+    assert x.sha256_file(out / "provenance.json") == (
+        "d82940eba031da2b92512cd941249a52cedbdf386c06bea2d2318cc1fea9373e")
+    meta = json.loads((out / "provenance.json").read_bytes())
+    assert meta["candidate"] == x.MODEL and meta["task_b_manifest"] == x.MANIFEST
+    for name, digest in meta["output_sha256"].items():
+        assert x.sha256_file(out / name) == digest
+    assert len(meta["output_sha256"]) == 42
+    verify(out)
+    cards = (out / "cases.md").read_text(encoding="utf8")
+    local = pd.read_csv(out / "selected.csv")
+    for uid in local.source_udi:
+        assert f"case_{uid}.png" in cards and (out / "figures" / f"case_{uid}.png").is_file()
+    assert not subprocess.check_output(["git", "ls-files", str(out)], cwd=x.PROJECT_ROOT)
+    repeats = pd.read_csv(out / "permutations.csv")
+    result = pd.read_csv(out / "groups.csv", index_col="group")
+    for col in ("ap_drop", "brier_rise"):
+        by_group = repeats.groupby("group")[col]
+        assert by_group.size().eq(30).all()
+        np.testing.assert_allclose(by_group.mean(), result.sort_index()[col], atol=1e-12, rtol=0)
+        np.testing.assert_allclose(by_group.std(), result.sort_index()[col+"_sd"], atol=1e-12, rtol=0)
