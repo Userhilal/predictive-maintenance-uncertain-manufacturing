@@ -46,7 +46,12 @@ def test_bad_digest_before_load(file, monkeypatch):
         g.preflight()
 
 
-def test_scoring_contract():
+def test_scoring_contract(monkeypatch):
+    # Test the scoring interface without the owner's private Stage 6 JSON.
+    from scripts.check_ai4i_v1_checkout import authenticated
+    spec = json.loads(authenticated(g.f.OFFICIAL, g.FREEZE))
+    contract = {"numeric_fitted_original_train_only": spec["inputs"]["numeric"]}
+    monkeypatch.setattr(g.f, "load_source_contract", lambda: contract)
     X = pd.DataFrame([[1, 0, 0]+[0.]*5]*2, columns=g.f.x.FEATURE_COLUMNS, index=[10, 20])
     y = pd.Series([0, 1], index=X.index)
     model = Mock(spec=["classes_", "predict_proba"], classes_=[0, 1])

@@ -1,0 +1,41 @@
+name: AI4I v1 public verification
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/ai4i-v1-public.yml"
+      - "**/.gitattributes"
+      - ".gitattributes"
+      - ".python-version"
+      - "configs/ai4i_*.json"
+      - "docs/modeling/**"
+      - "freezes/ai4i/**"
+      - "scripts/check_ai4i_v1_checkout.py"
+      - "scripts/run_ai4i_profiles.py"
+      - "src/prediction/ai4i/**"
+      - "tests/prediction/**"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - name: Check exact bytes and attributes on this runner
+        run: uv run --locked --python 3.11.9 --group plots python scripts/check_ai4i_v1_checkout.py
+      - name: Run public software controls without owner data
+        run: uv run --locked --python 3.11.9 --group plots python -m scripts.run_ai4i_profiles public
