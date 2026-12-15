@@ -60,6 +60,8 @@ def test_landmark_loader_joins_original_rows_and_keeps_censoring(tmp_path):
     }), encoding="utf-8")
     (manifest_dir / "manifest_report.json").write_text(json.dumps({
         "status": "ORIGINAL_SCANIA_V2_TRAINING_MANIFEST_CREATED",
+        "source": "https://researchdata.se/en/catalogue/dataset/2024-34/2",
+        "partition_salt": "scania-v2-vehicle-internal-split-v1",
         "original_training_vehicles": 2,
         "original_training_readouts_referenced": 4,
         "unique_source_vehicle_counts_by_partition": {
@@ -69,6 +71,12 @@ def test_landmark_loader_joins_original_rows_and_keeps_censoring(tmp_path):
         "original_horizon_audit_counts_match": True,
         "model_trained": False,
         "not_a_feature_matrix": True,
+        "source_csvs_modified": False,
+        "new_sensor_observations_generated": False,
+        "new_source_repair_events_generated": False,
+        "source_sensor_values_not_copied": True,
+        "binary_target_only_derived_from_original_followup": True,
+        "unknown_short_censored_has_blank_binary_target": True,
     }), encoding="utf-8")
 
     cohort = load_landmark_cohort(
