@@ -1,0 +1,37 @@
+name: SCANIA public verification
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/scania-public.yml"
+      - "scripts/run_scania_public.py"
+      - "**/.gitattributes"
+      - ".gitattributes"
+      - "src/preprocessing/*scania*.py"
+      - "src/prediction/scania/**"
+      - "tests/preprocessing/test_scania*.py"
+      - "tests/prediction/test_scania*.py"
+      - "docs/modeling/scania_s4_protocol.md"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - name: Check LF/CRLF and run mandatory public S3-S11 tests
+        run: uv run --locked --python 3.11.9 --group dev --group plots python -B -m scripts.run_scania_public
