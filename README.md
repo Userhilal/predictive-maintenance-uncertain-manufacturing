@@ -2,7 +2,7 @@
 
 An academic project exploring **failure prediction, time-to-event estimation, uncertainty-aware maintenance planning, multimodal retrieval, and decision support** in industrial settings.
 
-> **Project status (2026-11-25):** AI4I–Kaggle exploratory integration passed full owner-local technical validation. SCANIA now contributes native time-series histories to an independent-evidence catalog, not paired events. Repository-wide Stage 7 and AI4I–Kaggle verification passed locally; the three-source catalog built and passed final owner-local verification (15 files and report, six actual histories / 405 readouts). See [three-source integration](docs/datasets/three-source-integration.md). [Final qualified data-stage acceptance](docs/datasets/final-qualified-acceptance-2026-11-25.md). No confirmed photo failure labels, paired physical events, or supervised multimodal readiness. No models, RAG or decision engine implemented.
+> **Project status (2026-12-15):** The qualified AI4I–Kaggle exploratory work, SCANIA source audits and Vision technical demo are retained with their original evidence boundaries. A SCANIA time-to-recorded-repair survival baseline (Kaplan–Meier, Cox PH and Weibull AFT) has now been trained and evaluated on the existing internal vehicle holdout; it is **not validated physical RUL**, and calibration / independent validation remain pending. A rights-gated PDF/image OCR and local lexical RAG software baseline is implemented, but **no authentic approved technical/company corpus has been supplied or indexed**, so no real RAG answer or relevance score is claimed. Dense semantic and CLIP visual retrieval remain disabled. Decision-support and dashboard capabilities are not yet implemented.
 
 ## Objectives
 
@@ -44,8 +44,8 @@ notebooks/             # Exploratory work once the data phase is approved
 AI4I_Kaggle_corrected/  # Authoritative AI4I–Kaggle exploratory view
 Three_Source_Integration/ # Independent-evidence catalog and verification
 src/preprocessing/      # Original-source preparation and historical utilities
-src/prediction/         # Planned failure and time-to-event models
-src/rag/                # Planned evidence retrieval
+src/prediction/         # Failure and time-to-recorded-repair modeling baselines
+src/rag/                # Rights-gated OCR, lexical retrieval and answer contracts
 src/decision_support/   # Planned impact and maintenance decisions
 dashboard/              # Planned UI
 tests/                  # Test documentation
@@ -55,9 +55,11 @@ tests/                  # Test documentation
 
 Work on short-lived task branches, open pull requests into `main`, and request review from a teammate. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Data-source restriction
+## Data-source and evidence restrictions
 
-Only the three user-provided dataset sources (Kaggle industrial machinery fault images, SCANIA Component X Researchdata version 2, and Mendeley AI4I 2020) are permitted as data inputs. Do not create artificial training records, fabricated faults, sensor measurements, simulated maintenance histories, fake documents, or synthetic image examples. AI4I itself is already synthetic **in the original Mendeley publication**; that is source data, not material we generate. The project must state this distinction. Never replace missing SCANIA source files with mock observations or test fixtures. If original files are not available, leave validation pending.
+For ML training and evaluation, only the three user-provided dataset sources are permitted: Kaggle industrial machinery fault images, SCANIA Component X Researchdata version 2, and Mendeley AI4I 2020. Keep these datasets independent; do not fabricate cross-dataset machine links or paired events.
+
+The technical/company documents shown in the approved System Functional Workflow belong to a **separate RAG evidence corpus**, not to the ML datasets. They may be indexed only after the owner supplies authentic documents and records their actual source, owner, version, license, rights evidence and confidentiality in the local manifest. No such approved corpus has yet been supplied or indexed. Do not invent manuals, company policies, prices, suppliers, contracts, maintenance histories, sensor readings, faults or image examples. Temporary strings used inside isolated software unit tests are test fixtures only; they are never project corpus, training data or evidence. AI4I itself is synthetic **in the original Mendeley publication**; that is source data, not material we generate. Never replace missing SCANIA source files with mock observations or test fixtures. If original files are unavailable, leave validation pending.
 
 ## Data and reproducibility policy
 
@@ -65,10 +67,12 @@ Do **not** commit large raw CSVs, ZIPs, image collections, private documents, AP
 
 ## Current priorities
 
-- Preserve the verified three-source catalog and source reports. Finalize the requirements and architecture before model implementation.
-- Finalize requirements and architecture against the qualified source-specific acceptance; no unsupported same-machine fusion or model implementation yet.
+- Review the owner-local SCANIA survival report; perform calibration and bootstrap uncertainty analysis, then seek independent validation before making any physical-RUL or deployment claim.
+- Obtain authentic, rights-cleared technical/company documents; install and verify OCR dependencies, select a local LLM, and conduct human-reviewed retrieval evaluation before claiming RAG functionality on real evidence.
+- Preserve the verified three-source catalog, source reports and independent-dataset boundary. Do not infer same-machine links across AI4I, SCANIA and Kaggle images.
+- Continue requirements and architecture work for production impact, decision routing, repair-versus-purchase support and dashboard; use real evidence or explicitly stated assumptions only.
 - Keep the obsolete Phase 2 10,000-row splits and folder-name proxies historical; use `corrected_review_v1` for the qualified exploratory view.
-- Retain image label/rights and SCANIA target-semantics blockers. RNF cannot be evaluated on held-out AI4I splits.
+- Retain image label/rights and SCANIA target-semantics blockers. RNF cannot be evaluated on held-out AI4I splits. Protected validation/test partitions remain governed by their existing access rules.
 - See [current integration instructions](AI4I_Kaggle_corrected/README.md) before using any generated data.
 
 ## License
