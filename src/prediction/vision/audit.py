@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 from scipy.fft import dctn
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 ARCHIVE = ROOT / "data/raw/industrial_fault_images.zip"
 INV = ROOT / "data/external/S1_2_20261215T134330439041Z/inventory.json"
 BLOCK = "BLOCKED_LABEL_TRUTH_AND_REUSE_RIGHTS"
