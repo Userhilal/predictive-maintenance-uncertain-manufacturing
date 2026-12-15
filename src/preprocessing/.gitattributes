@@ -1,0 +1,9 @@
+# Preserve SHA-256 of the eight source files recorded in SCANIA S3 v1.
+prepare_scania.py text eol=crlf
+audit_scania_cutoffs.py text eol=crlf
+audit_scania_horizon48.py text eol=crlf
+build_scania_training_manifest.py text eol=crlf
+profile_scania_trainfit_sensors.py text eol=crlf
+review_scania_sensor_profile.py text eol=crlf
+create_scania_model_input_contract.py text eol=crlf
+scania_s3.py text eol=lf

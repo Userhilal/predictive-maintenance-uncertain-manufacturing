@@ -1,0 +1,15 @@
+loader.py text eol=lf
+metrics.py text eol=lf
+run.py text eol=lf
+report.py text eol=lf
+bundle.py text eol=lf
+checkpoint.py text eol=lf
+diagnostics.py text eol=lf
+figures.py text eol=lf
+inference.py text eol=lf
+recurrent.py text eol=lf
+sprint.py text eol=lf
+temporal.py text eol=lf
+train_temporal.py text eol=lf
+uncertainty.py text eol=lf
+verify_sprint.py text eol=lf
