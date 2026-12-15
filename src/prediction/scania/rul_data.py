@@ -74,6 +74,8 @@ def _validate_manifest_report(path: Path, *, vehicles: int, readouts: int,
     report = json.loads(path.read_text(encoding="utf-8"))
     if (
         report.get("status") != "ORIGINAL_SCANIA_V2_TRAINING_MANIFEST_CREATED"
+        or report.get("source") != "https://researchdata.se/en/catalogue/dataset/2024-34/2"
+        or report.get("partition_salt") != SPLIT_SALT
         or report.get("original_training_vehicles") != vehicles
         or report.get("original_training_readouts_referenced") != readouts
         or report.get("unique_source_vehicle_counts_by_partition") != partition_counts
@@ -81,6 +83,12 @@ def _validate_manifest_report(path: Path, *, vehicles: int, readouts: int,
         or report.get("original_horizon_audit_counts_match") is not True
         or report.get("model_trained") is not False
         or report.get("not_a_feature_matrix") is not True
+        or report.get("source_csvs_modified") is not False
+        or report.get("new_sensor_observations_generated") is not False
+        or report.get("new_source_repair_events_generated") is not False
+        or report.get("source_sensor_values_not_copied") is not True
+        or report.get("binary_target_only_derived_from_original_followup") is not True
+        or report.get("unknown_short_censored_has_blank_binary_target") is not True
     ):
         raise ValueError("Existing owner manifest report provenance/count checks failed")
     return sha256_file(path)
