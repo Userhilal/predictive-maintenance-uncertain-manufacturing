@@ -98,7 +98,7 @@ Defaults:
 - Existing grouped manifest: `data/processed/scania_training_manifest/train_original_observation_manifest.csv`
 - Local output: `data/processed/scania_rul_v1/<UTC-run-id>/`
 
-The output path is Git-ignored. The script refuses to proceed if source hashes, schemas, row alignment, vehicle groups, source counts, or endpoint gaps do not match the established evidence. It writes model parameters and a JSON report locally; it never copies raw source CSVs.
+The output path is Git-ignored. The script refuses to proceed if source hashes, schemas, row alignment, vehicle groups, source counts, or endpoint gaps do not match the established evidence. It writes model parameters and a JSON report locally; it never copies raw source CSVs. SciPy is available through the existing locked scikit-learn dependency; the frozen root `pyproject.toml` and `uv.lock` are intentionally left unchanged to preserve the authenticated AI4I package fingerprint.
 
 ## 6. Acceptance status and limitations
 
