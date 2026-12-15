@@ -1,0 +1,452 @@
+{
+  "candidate_id": "ai4i-rf-sigmoid-v1.0.0",
+  "complementary": {
+    "batch_quota": false,
+    "distance_max": 0.15076093003084715,
+    "dtype": "float64",
+    "future_confirmation": "Separate technical check before costly action, unevaluated",
+    "high_alert_suppression": false,
+    "order": [
+      "abs(p - 0.16) <= distance_max => REVIEW",
+      "p >= 0.16 => ALERT",
+      "else NORMAL"
+    ],
+    "pending_unresolved": true
+  },
+  "date": "2026-12-15",
+  "environment": {
+    "groups": [
+      "dev",
+      "plots",
+      "explain"
+    ],
+    "installed": {
+      "cloudpickle": "3.1.3",
+      "colorama": "0.4.6",
+      "contourpy": "1.3.3",
+      "cycler": "0.12.1",
+      "fonttools": "4.69.1",
+      "iniconfig": "2.3.1",
+      "joblib": "1.6.0",
+      "kiwisolver": "1.5.1",
+      "llvmlite": "0.50.0",
+      "matplotlib": "3.11.2",
+      "narwhals": "2.29.0",
+      "numba": "0.68.1",
+      "numpy": "2.4.6",
+      "packaging": "26.4",
+      "pandas": "3.1.1",
+      "pillow": "13.0.0",
+      "pluggy": "1.7.0",
+      "pygments": "2.21.0",
+      "pyparsing": "3.3.3",
+      "pytest": "9.2.0",
+      "python-dateutil": "4.0.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1",
+      "shap": "0.51.0",
+      "slicer": "0.0.8",
+      "threadpoolctl": "3.8.0",
+      "tqdm": "4.70.1",
+      "typing-extensions": "4.16.0",
+      "tzdata": "2026.6"
+    },
+    "lock_sha256": "3978311d31146595fadc1e9d448c44a531a3e272bd01784c39c6ff520503c57f",
+    "locked_all_platforms": {
+      "cloudpickle": [
+        "3.1.3"
+      ],
+      "colorama": [
+        "0.4.6"
+      ],
+      "contourpy": [
+        "1.3.3"
+      ],
+      "cycler": [
+        "0.12.1"
+      ],
+      "fonttools": [
+        "4.69.1"
+      ],
+      "iniconfig": [
+        "2.3.1"
+      ],
+      "joblib": [
+        "1.6.0"
+      ],
+      "kiwisolver": [
+        "1.5.1"
+      ],
+      "llvmlite": [
+        "0.36.0",
+        "0.50.0"
+      ],
+      "matplotlib": [
+        "3.11.2"
+      ],
+      "narwhals": [
+        "2.29.0"
+      ],
+      "numba": [
+        "0.53.1",
+        "0.68.1"
+      ],
+      "numpy": [
+        "2.4.6"
+      ],
+      "packaging": [
+        "26.4"
+      ],
+      "pandas": [
+        "3.1.1"
+      ],
+      "pillow": [
+        "13.0.0"
+      ],
+      "pluggy": [
+        "1.7.0"
+      ],
+      "predictive-maintenance-uncertain-manufacturing": [
+        "0.1.0"
+      ],
+      "pygments": [
+        "2.21.0"
+      ],
+      "pyparsing": [
+        "3.3.3"
+      ],
+      "pytest": [
+        "9.2.0"
+      ],
+      "python-dateutil": [
+        "4.0.0"
+      ],
+      "scikit-learn": [
+        "1.9.1"
+      ],
+      "scipy": [
+        "1.17.1"
+      ],
+      "setuptools": [
+        "84.2.1"
+      ],
+      "shap": [
+        "0.51.0"
+      ],
+      "slicer": [
+        "0.0.8"
+      ],
+      "threadpoolctl": [
+        "3.8.0"
+      ],
+      "tqdm": [
+        "4.70.1"
+      ],
+      "typing-extensions": [
+        "4.16.0"
+      ],
+      "tzdata": [
+        "2026.6"
+      ]
+    },
+    "python": "3.11.9"
+  },
+  "file_sha256": {
+    ".python-version": "29fad08ad2ba6888b3a3467315b6a5c671ed6f5787427a83fdc316115ee42503",
+    "docs/modeling/ai4i_step511_interim_acceptance.md": "f6dd19adda8840adb5d208e89214b40cbda85369e7d69ed1be358a49a7a3c34f",
+    "docs/modeling/ai4i_step511_technical_acceptance_evidence.md": "ce6116a5d507fa0955b90207e49541bc60e7939702ab8daac68e4a171a582658",
+    "docs/modeling/ai4i_step512_execution_protocol.md": "991d8fe156133990a0deea3eb84458e64fea1ad6b790872a57e6174a30f2cdac",
+    "docs/modeling/ai4i_step512_validation_results.md": "5fcf92745d798f296e7b24b69377402aeb19f18bb139aaa5dd4d747f7f3231e5",
+    "docs/modeling/ai4i_step513_cd_protocol.md": "8216c080298332c7c8512dd59e54fb101644a8364c3701034a48cda7141767d3",
+    "docs/modeling/ai4i_step513_cd_results.md": "b44abc6e6c7714614925259ec6c18c3b790953a3ca53d0682c6983337452e118",
+    "docs/modeling/ai4i_step513_task_a_calibration_protocol.md": "bba4429b3510042ef0c4bf045398d95f818012a443d3722e1ba2d16361ea5461",
+    "docs/modeling/ai4i_step513_task_a_calibration_results.md": "dc2690924f4b95691f194e1c9d2c6409cc6b8d2fe6cfdf08f3aeae196fd62cf8",
+    "docs/modeling/ai4i_step513_task_b_protocol.md": "3309b21cd49cb496b69a634afd48d2400a20236c2392003e07dddb4fcb0ffc89",
+    "docs/modeling/ai4i_step513_task_b_results.md": "e19dad454ae6ca562445b050387ea3eee1cea3094818754d34579f65391d9e76",
+    "docs/modeling/ai4i_step513_task_e_protocol.md": "eebf447ad36db870fe5e5a2bde6ddc5fe0d1af63402887fe1c810bb9efcf93ce",
+    "docs/modeling/ai4i_step513_task_e_results.md": "af15f6611b526edc514cf313a5ae73d12f54e1520b693550539c6f201910dfc2",
+    "docs/modeling/ai4i_step513_task_f_protocol.md": "0ec91179fa2b5a09eb01d5d297b896ba7a12c2475b17761fd1bdee464367dc12",
+    "docs/modeling/ai4i_step513_task_g_protocol.md": "03402a94708fa4919476d0697ceb76ca32525dede2d9267d6bf1c496c21fc6ac",
+    "pyproject.toml": "dbc3a7bca423eef62f1d4d2738be161484e3d126d7a4cf21bed0228ecc1342ce",
+    "src/prediction/ai4i/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/prediction/ai4i/academic_freeze.py": "6756ee8abbdc3b7372a8500ad44621208dc798755f7d2c7183cc2462575d61c9",
+    "src/prediction/ai4i/access_policy.py": "87ed68f22b9e259eb24d4c86a69bac44ac1eaa40827af9a413e3de30e8b6df3b",
+    "src/prediction/ai4i/baseline_config.py": "ebb1de6eaa41e6a6745b67b19f7aa08be2630c897bd5640229e37a073998b3dc",
+    "src/prediction/ai4i/calibrate_random_forest.py": "665fbd3a7935a3b166762d5ffa0fdd4626cad6bb4c06009583949ec5cf3b8a67",
+    "src/prediction/ai4i/candidate_model.py": "6bad0a2b6719eb9cf04ecc4e48daada697dd75f54ffac42e3b352c3ce763243f",
+    "src/prediction/ai4i/data_loader.py": "e3f82c5ad8993a59bf8e842238897c724abc4ffc57baa6dad49655eb78c688dc",
+    "src/prediction/ai4i/evaluate_explanations.py": "217eeddea4faff75d2eb4891a0412b421f70a3cc87e1cc4f00378ea96eda3a7d",
+    "src/prediction/ai4i/evaluate_robustness.py": "de243751a2b5f17378e201e9b3c262b28512e295a8c0ca7e788935f2ad18d62e",
+    "src/prediction/ai4i/evaluate_uncertainty.py": "896240a43d3bba32e1ff7676bf61de9ba534f4b7c2d048616c2b6145864400c5",
+    "src/prediction/ai4i/evaluation_protocol.py": "581679098607ae5f25a58e41d6d31218ee72fb229c927fec6a15737e0ff8d514",
+    "src/prediction/ai4i/explainability.py": "2640cf2840e12e656af2e04e74101137dc5dc97fce2e92f2e0cd39f8f4fc76bb",
+    "src/prediction/ai4i/explanation_plots.py": "ba86118b812622ab054b808a071eea0e9e60fc7c4ba76c22abe6b876d224761a",
+    "src/prediction/ai4i/feature_contract.py": "2cd5db85b51c630412cc394029139dc2bf5cfb4733a19b04bdd52dc064cf4bdd",
+    "src/prediction/ai4i/imbalance_strategy.py": "284945bb68753c236a645afa5caaf29e59279c1af5acc1943d482d4200867842",
+    "src/prediction/ai4i/robustness.py": "31887e22c1698edaf7de6b4996ecd7890559f90c27e731a307c1aff45fc8f12f",
+    "src/prediction/ai4i/robustness_plots.py": "c55997f8d9ba81e91e81900ef7065690627d43bced27e260c0f80422a59e1024",
+    "src/prediction/ai4i/train_validate_baselines.py": "340b5f8d6cb82a03babc2ba067dc1ed084c0b7e5d56116cb9099d388bb401d7b",
+    "src/prediction/ai4i/uncertainty.py": "c2230c30be9ea3ef0d05e9cbe1d5c240153e12558c2062d1242b007a0af60b79",
+    "src/prediction/ai4i/uncertainty_plots.py": "bf164ec82408c6fa0edea37df6eddee1f36b31f5755ee8a1e691efbe1bd9380a",
+    "src/prediction/ai4i/validation.py": "e876513c38f129a5fbabb5294310e4474320ee727d21df2efe9116ac2b5120c6"
+  },
+  "final_protocol": {
+    "path": "docs/modeling/ai4i_step513_task_g_protocol.md",
+    "sha256": "03402a94708fa4919476d0697ceb76ca32525dede2d9267d6bf1c496c21fc6ac",
+    "version": "1.0.0"
+  },
+  "history": {
+    "A": "20261209T020820416532Z",
+    "B": [
+      "task_b_20261215T031028510736Z",
+      "46dd06c28f4ea3c59c4d5ea74c7ae25ae97811ccc0592c43e066b5885c14eb02"
+    ],
+    "CD": [
+      "task_cd_20261215T032822751186Z",
+      "d82940eba031da2b92512cd941249a52cedbdf386c06bea2d2318cc1fea9373e"
+    ],
+    "E": [
+      "task_e_20261215T034359901551Z",
+      "1962cd28da226caff5054baea6ed224a173ae043a6d881a05dd9b4b3665aa9de"
+    ],
+    "baseline": "archive_baseline"
+  },
+  "inputs": {
+    "constraints": "Exactly one active 0/1 indicator. Reject missing, invalid or nonfinite inputs.",
+    "domain": "Kelvin, rpm and Nm positive in this regime. Wear >= 0. No imputation or clipping.",
+    "dtypes": [
+      "int64",
+      "int64",
+      "int64",
+      "float64",
+      "float64",
+      "float64",
+      "float64",
+      "float64"
+    ],
+    "excluded": [
+      "Product ID",
+      "Machine failure",
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "numeric": {
+      "Air temperature [K]": {
+        "derived_feature_name": "air_temperature_K_train_z",
+        "missing_original_train_values": 0,
+        "train_fit_rows": 6981,
+        "train_only_max_observed": 304.5,
+        "train_only_mean": 300.0054576708208,
+        "train_only_min_observed": 295.3,
+        "train_only_population_std": 1.9970728494508436
+      },
+      "Process temperature [K]": {
+        "derived_feature_name": "process_temperature_K_train_z",
+        "missing_original_train_values": 0,
+        "train_fit_rows": 6981,
+        "train_only_max_observed": 313.8,
+        "train_only_mean": 310.0047844148403,
+        "train_only_min_observed": 305.7,
+        "train_only_population_std": 1.4907430641571071
+      },
+      "Rotational speed [rpm]": {
+        "derived_feature_name": "rotational_speed_rpm_train_z",
+        "missing_original_train_values": 0,
+        "train_fit_rows": 6981,
+        "train_only_max_observed": 2886.0,
+        "train_only_mean": 1539.7804039535883,
+        "train_only_min_observed": 1181.0,
+        "train_only_population_std": 182.57404474966535
+      },
+      "Tool wear [min]": {
+        "derived_feature_name": "tool_wear_min_train_z",
+        "missing_original_train_values": 0,
+        "train_fit_rows": 6981,
+        "train_only_max_observed": 253.0,
+        "train_only_mean": 107.6778398510242,
+        "train_only_min_observed": 0.0,
+        "train_only_population_std": 63.74076884253804
+      },
+      "Torque [Nm]": {
+        "derived_feature_name": "torque_Nm_train_z",
+        "missing_original_train_values": 0,
+        "train_fit_rows": 6981,
+        "train_only_max_observed": 76.6,
+        "train_only_mean": 39.98440051568543,
+        "train_only_min_observed": 3.8,
+        "train_only_population_std": 10.03438816689854
+      }
+    },
+    "one_hot": [
+      "H",
+      "L",
+      "M"
+    ],
+    "order": [
+      "type_H",
+      "type_L",
+      "type_M",
+      "air_temperature_K_train_z",
+      "process_temperature_K_train_z",
+      "rotational_speed_rpm_train_z",
+      "torque_Nm_train_z",
+      "tool_wear_min_train_z"
+    ],
+    "physical_order": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "resolution": [
+      0.1,
+      0.1,
+      1,
+      0.1,
+      1
+    ],
+    "standardization": "(measurement - train_only_mean) / train_only_population_std",
+    "support": "Flag Train marginal departures and process-air outside [7.6,12.1] K.",
+    "trace_only": "UDI"
+  },
+  "limitations": [
+    "Reused Validation, 50 failures",
+    "No exact epistemic/aleatoric decomposition",
+    "SHAP is associative",
+    "Measurement sensitivity including 15 automatic misses",
+    "Fixed review load 105 to 218 in E",
+    "High false alerts can escape review"
+  ],
+  "model": {
+    "classes": [
+      0,
+      1
+    ],
+    "estimator": "sklearn.ensemble.RandomForestClassifier",
+    "failures": 231,
+    "historical_status": "DEVELOPMENT_CANDIDATE_NOT_FROZEN",
+    "params": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": {
+        "0": 0.5171111111111111,
+        "1": 15.11038961038961
+      },
+      "criterion": "gini",
+      "max_depth": 10,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 2,
+      "min_samples_split": 5,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 200,
+      "n_jobs": 1,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "path": "reports/ai4i/step513_local/task_b_20261215T031028510736Z/candidate.joblib",
+    "rows": 6981,
+    "sha256": "d7e372f2855d79fafb069697aad9ec31ea4ae12ff8c0d29c6cb0e9f0810f0a0a",
+    "training_partition": "train",
+    "weight_formula": "n_train / (2 * class_count)"
+  },
+  "primary": {
+    "operator": ">=",
+    "output": "binary",
+    "selection": "Validation F2",
+    "threshold": 0.16
+  },
+  "protection": {
+    "deployment_approved": false,
+    "final_evaluation_performed": false,
+    "policy": "configs/ai4i_test_access_policy.json",
+    "supervisor_signoff": false,
+    "test_locked": true,
+    "test_release_authorized": false
+  },
+  "schema_version": 1,
+  "scope": "Internal academic evaluation of the publisher-synthetic AI4I benchmark",
+  "score_tolerance": {
+    "atol": 1e-12,
+    "rtol": 0
+  },
+  "shap": {
+    "additive_scale": "RF probability only",
+    "atol": 1e-08,
+    "class_index": 1,
+    "explainer": "TreeExplainer",
+    "feature_perturbation": "tree_path_dependent",
+    "model_output": "raw",
+    "reference": 0.500459819510099,
+    "reference_source": "Train node weights",
+    "rtol": 0,
+    "version": "0.51.0"
+  },
+  "sigmoid": {
+    "C": 100.0,
+    "coef": 8.502521599874305,
+    "fitted_on": "train_oof_only",
+    "formula": "expit(coef * mean_tree_p1 + intercept)",
+    "intercept": -5.964236375404795,
+    "positive_label": 1,
+    "target": "Machine failure"
+  },
+  "sources": {
+    "baseline": {
+      "validation_predictions.csv": "89e1889eb890e0a49febba88354048c1ff573a28c1aab210b54d49e28ecec3a2",
+      "validation_report.json": "4d3123c7efc1adc86d45e301834602a16daa767494cc2589bdcc00e39f4dd5cc"
+    },
+    "configs": {
+      "ai4i_baseline_models.json": "e974bb972168347a436b8b9f1ff6f61735a650e753d04e9452a3679732a4786e",
+      "ai4i_evaluation_protocol.json": "b10118949fbe95d80ea01c3b475108c4397485cdebce6c48c554e87c4ec3175e",
+      "ai4i_imbalance_strategy.json": "0f53ace02430fb1d411f0bb435093c890af25434f244ca9f646146e3f553d38f",
+      "ai4i_test_access_policy.json": "9b4b30dd40abf084bd7ded167e4284a9c24f8f779c32066e3293b201b09836ab"
+    },
+    "development": {
+      "assignment_sha256": {
+        "train": "60edbf92db41e72350e32556f6f9aa12abb938042a33f73e637241eccc78c0ae",
+        "validation": "2bdc69873d9f81e9cc88ccaf737204fae16a8c277c09c52eb3bda80fc06149b8"
+      },
+      "feature_contract_sha256": "679b2922a5ac9fcc0c55d263201cfb7755c9bca83b5aaa78d89d8a2a3bf0bbba",
+      "original_contract_status": "STAGE6_AI4I_TRAIN_ONLY_FEATURE_CONTRACT_PRELIMINARY",
+      "quarantine_sha256": "8128ef3e2997493b3ccd27a649c4724a5dffa0a7eb2188bdf0805742df263eb8",
+      "stage5_report_sha256": "9bb0db903ee0490cd543ea592ef4773819af58ad57016e6dea3ca7cc86894cda",
+      "status": "AI4I_DEVELOPMENT_SOURCES_VERIFIED",
+      "test_partition_files_read": false,
+      "verified_development_partitions": [
+        "train",
+        "validation"
+      ]
+    },
+    "features": {
+      "ai4i_train_features.csv": "6955ff605cf3e0261319db65fb9cd0a9e17c4c80969a9739e06374cfcb0457ec",
+      "ai4i_validation_features.csv": "5eaadfa151d30f7322c6ddfb75a6eb59b080704a352977bca5fbfb1669ecb50e"
+    },
+    "sigmoid": {
+      "C": 100.0,
+      "coef": 8.502521599874305,
+      "intercept": -5.964236375404795
+    },
+    "task_a": {
+      "calibration_report.json": "cba1e909a10dfad0e481e31cada3a93574bdbd2b7b1ef6c2d122ee2f3961b5ad",
+      "train_oof_scores.csv": "26e09d3577d641057fc3cdfed12c7b576e44335fe9d6dd1385d1ac896819268a",
+      "validation_calibration_scores.csv": "82a74132766cf2570ee724806106c382a08a2950c3decaad479c752f9ee050ed"
+    }
+  },
+  "status": "FROZEN_ACADEMIC_CANDIDATE_TEST_LOCKED",
+  "uncertainty": {
+    "dispersion": "std(tree_p1, ddof=0) over 200 raw trees",
+    "distance": "abs(p - 0.16)",
+    "entropy": "-p log2(p) - (1-p) log2(1-p), 0 log 0 = 0",
+    "implementation": "uncertainty.diagnostics"
+  }
+}

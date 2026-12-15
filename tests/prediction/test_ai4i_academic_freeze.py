@@ -9,6 +9,34 @@ from sklearn.ensemble import RandomForestClassifier
 
 from src.prediction.ai4i import academic_freeze as f
 
+TRUSTED = "8bc4976f4a7daf32de30c560304e3d79571dd2982dc04d2de2ae831026b3dd46"
+
+
+def test_official_integrity_and_exclusive_creation():
+    assert f.sha256_file(f.OFFICIAL) == TRUSTED
+    with pytest.raises(FileExistsError):
+        f.run(create=True)
+    payload = f.OFFICIAL.read_bytes()
+    import json
+    obj = json.loads(payload)
+    assert obj["candidate_id"] == f.VERSION
+    assert obj["status"] == "FROZEN_ACADEMIC_CANDIDATE_TEST_LOCKED"
+    assert obj["protection"]["test_locked"] and not obj["protection"]["test_release_authorized"]
+    assert obj["final_protocol"]["sha256"] == f.sha256_file(f.G)
+    assert obj["model"]["sha256"] == f.x.MODEL
+    assert obj["model"]["params"]["n_estimators"] == 200
+
+
+def test_local_attestation():
+    import json
+    report = f.ROOT / "reports/ai4i/step513_local/task_f_20261215T040334798915Z/verification.json"
+    if not report.exists():
+        pytest.skip("Owner-local attestation unavailable")
+    assert f.sha256_file(report) == "64cd5715548b806f6fe0db5c867ca177a30abc839683102ade92fab6f74c72c8"
+    result = json.loads(report.read_bytes())
+    assert result["manifest_sha256"] == TRUSTED
+    assert not (result["test_loaded"] or result["test_scored"] or result["fits"])
+
 
 def test_manifest_rejects_tampering():
     data = {"status": f.STATUS}
@@ -111,6 +139,7 @@ def test_frozen_behavior_no_training(monkeypatch):
         monkeypatch.setattr(RandomForestClassifier, "fit", lambda *a, **k: pytest.fail("RF fit"))
         monkeypatch.setattr(f.x.cm, "build_baseline_estimators", lambda: pytest.fail("new model"))
         spec = f.manifest(*f.evidence())
+        f.verify_bytes(f.OFFICIAL.read_bytes(), TRUSTED, spec)
         result = f.validate_validation(spec)
         assert max(result["max_errors"].values()) <= 1e-12
         assert result["contributions"] == 1497*8
