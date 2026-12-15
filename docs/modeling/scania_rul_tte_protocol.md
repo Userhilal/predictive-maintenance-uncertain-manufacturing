@@ -55,6 +55,7 @@ The local audit found small overall missingness fractions, but missingness must 
 - Read only `train_operational_readouts.csv`, `train_tte.csv`, the existing owner audit and the existing `train_original_observation_manifest.csv`.
 - Authenticate the two original CSVs against the SHA-256 values in `data/processed/scania_audit.json`.
 - Reconcile the raw operational CSV and existing observation manifest row-for-row, including vehicle ID, time step, original CSV row and observation ordinal.
+- Verify the existing `manifest_report.json` provenance/counts and independently recompute each vehicle's existing SHA-256 split assignment using `scania-v2-vehicle-internal-split-v1`.
 - Reuse the existing vehicle split: `train_fit` (18,869 vehicles) and `internal_holdout` (4,681 vehicles).
 - Use exactly one last-observed-readout landmark per vehicle. This avoids treating repeated readouts as independent vehicles.
 - Fit median imputation and standardization on `train_fit` only. Add native missingness indicators. Include current `time_step` as the component's observed age at the landmark.
