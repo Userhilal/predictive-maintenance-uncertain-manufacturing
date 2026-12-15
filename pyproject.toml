@@ -12,6 +12,9 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
 ]
+explain = [
+    "shap>=0.51.0",
+]
 plots = [
     "matplotlib>=3.11.2",
 ]
