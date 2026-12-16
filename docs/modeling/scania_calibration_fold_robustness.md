@@ -1,6 +1,6 @@
 # SCANIA — Repeated cross-fit calibration robustness
 
-**Status:** IMPLEMENTED; PUBLIC CI PASSED ON UBUNTU AND WINDOWS; OWNER-LOCAL RUN PENDING
+**Status:** OWNER-LOCAL 5×5 AUDIT COMPLETED; SCIENTIFIC REVIEW PENDING; OFFICIAL TEST UNOPENED
 
 ## 1. Purpose
 
@@ -62,3 +62,78 @@ Share only the aggregate JSON report for review; do not share raw rows or vehicl
 6. Check whether the Cox-versus-Weibull comparison remains consistent across repeats; do not declare a winner from sign counts alone.
 7. Keep the official test partition unopened until the calibration procedure is frozen and collaborator review is complete.
 8. Make no physical RUL, exact failure-time, arbitrary-horizon, or industrial-readiness claim without corresponding evidence.
+
+
+## 6. Owner-local repeated cross-fit evidence — 2026-12-16
+
+The owner executed the complete real-data 5-repeat × 5-fold audit on branch `feat/scania-calibration-fold-robustness`.
+The original local JSON remains under the Git-ignored path
+`data/processed/scania_calibration_fold_robustness_v1/20261216T104146346739Z/calibration_fold_robustness_report.json`.
+
+- Targeted Python tests: **6 passed**; Python compilation passed.
+- Report status: `REPEATED_CROSSFIT_ROBUSTNESS_COMPLETED_PENDING_REVIEW`.
+- 5,046 validation vehicles, with class counts 4,910 / 16 / 14 / 30 / 76.
+- Seeds 20261216–20261220, each producing a 5-fold, stratified vehicle-level OOF audit.
+- **Cox PH and Weibull AFT each completed 25/25 power-calibration folds**, with zero optimizer failures and zero boundary hits.
+- Source and model hashes were verified; train-fit preprocessing was reused without validation refitting.
+- Neither the frozen base models nor original source data were changed; no synthetic observations were generated and the official test remained unopened.
+- Reported runtime: 108.123 seconds.
+
+### Cross-fitted mean losses over the five fold assignments
+
+All metrics are losses (lower is better).
+
+| Candidate | Mean interval NLL | Mean multiclass Brier |
+|---|---:|---:|
+| Cox PH — intercept-only | 0.262546 | 0.055634 |
+| Cox PH — power | **0.156562** | **0.053484** |
+| Weibull AFT — intercept-only | 0.349295 | 0.056056 |
+| Weibull AFT — power | **0.153351** | **0.052952** |
+
+The power-minus-intercept deltas were negative in all five repeats for both
+models:
+
+| Model | Mean delta NLL (range across repeats) | Mean delta Brier (range across repeats) |
+|---|---|---|
+| Cox PH | -0.105984 (-0.109120 to -0.104395) | -0.002151 (-0.002600 to -0.001946) |
+| Weibull AFT | -0.195944 (-0.203155 to -0.190579) | -0.003104 (-0.003575 to -0.002796) |
+
+### Between-model comparison after power calibration
+
+Positive deltas below mean higher Cox PH loss (thus lower Weibull AFT loss):
+
+| Metric | Cox-minus-Weibull mean delta | Observed range | Direction in repeats |
+|---|---:|---:|---|
+| Interval NLL | +0.003211 | +0.003157 to +0.003313 | 5/5 favour Weibull |
+| Multiclass Brier | +0.000532 | +0.000499 to +0.000555 | 5/5 favour Weibull |
+
+At the boundary level, binary Brier and binary log-loss point estimates favoured
+Weibull AFT in all five repeated assignments at 6, 12, 24 and 48 anonymized
+time-step units. The absolute event-rate-gap point estimates instead favoured
+Cox PH at horizon 24 and Weibull AFT at 6, 12 and 48. These repeated-seed
+ranges are **not confidence intervals or significance tests**.
+
+### Fold parameter stability
+
+| Model | Alpha range (median) | Beta range (median) | Successful power fits |
+|---|---|---|---:|
+| Cox PH | -3.770763 to -3.737159 (-3.760089) | 0.429617 to 0.487619 (0.441972) | 25/25 |
+| Weibull AFT | -3.846064 to -3.818272 (-3.838300) | 0.338899 to 0.382082 (0.351990) | 25/25 |
+
+### Scientific interpretation and remaining gate
+
+The repeated-fold evidence supports **better internal validation performance
+of power calibration than intercept-only** for both frozen models. Weibull AFT
+has slightly lower aggregate losses across all five fold assignments, but this
+does not by itself establish a universally superior model or deployment readiness.
+
+The 5 repeats reuse the same validation cohort and the same class prevalence:
+they measure fold-assignment sensitivity, **not independent validation samples**.
+The cohort is highly imbalanced, and the random validation-landmark sampling
+differs from the model's terminal training landmarks.
+
+**Decision:** keep model/calibrator selection pending collaborator scientific
+review, explicit acceptance criteria, and an assessment of the landmark
+sampling shift and rare-class prevalence sensitivity. Freeze the selected
+calibration only after those steps. **Do not open the official test partition
+or merge the stacked PRs as a consequence of this audit alone.**
