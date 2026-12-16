@@ -1,4 +1,5 @@
 # AI4I v1 only. Keep LF blobs and reproduce pinned working-tree bytes.
+# Existing file attributes are preserved; new SCANIA robustness sources use LF.
 /.python-version text eol=crlf
 /configs/ai4i_baseline_models.json text eol=crlf
 /configs/ai4i_evaluation_protocol.json text eol=crlf
@@ -49,4 +50,6 @@
 /src/prediction/scania/validation_schema_audit.py text eol=lf
 /src/prediction/scania/interval_calibration.py text eol=lf
 /src/prediction/scania/power_calibration_validation.py text eol=lf
+/src/prediction/scania/calibration_fold_robustness.py text eol=lf
 /tests/prediction/test_scania_power_calibration_validation.py text eol=lf
+/tests/prediction/test_scania_calibration_fold_robustness.py text eol=lf
