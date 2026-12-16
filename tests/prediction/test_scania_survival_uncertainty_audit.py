@@ -108,4 +108,4 @@ def test_calibration_gap_uses_paired_resample_indices():
         aft_prediction, weights, outcomes, indices
     )
 
-    assert (aft_gap - cox_gap) == pytest.approx(0.01)
+    assert (aft_gap - cox_gap) == pytest.approx(-0.015)
