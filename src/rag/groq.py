@@ -31,7 +31,7 @@ class GroqClient:
     def request(self, path, payload=None):
         body = json.dumps(payload, allow_nan=False).encode() if payload is not None else None
         request = Request(BASE_URL + path, data=body, headers={
-            "Authorization": "Bearer " + self._key, "Content-Type": "application/json",
+            "Authorization": "Bearer " + self._key, "Content-Type": "application/json", "User-Agent": "MaintenanceLab/1.0",
         })
         for attempt in range(3):
             try:
