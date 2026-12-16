@@ -17,7 +17,10 @@ def test_prevalence_reference_uses_only_each_fold_training_labels():
     splitter = StratifiedKFold(n_splits=5, shuffle=True, random_state=13)
     for training_rows, held_out in splitter.split(np.zeros(len(labels)), labels):
         expected = np.bincount(labels[training_rows], minlength=5) / len(training_rows)
-        np.testing.assert_allclose(probabilities[held_out], expected[None, :])
+        np.testing.assert_allclose(
+            probabilities[held_out],
+            np.tile(expected, (len(held_out), 1)),
+        )
     assert np.all(probabilities > 0)
     np.testing.assert_allclose(probabilities.sum(axis=1), 1.0)
 
