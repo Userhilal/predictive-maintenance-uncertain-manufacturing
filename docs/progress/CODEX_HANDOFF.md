@@ -109,3 +109,22 @@ uv run --locked python -m scripts.evaluate_scania_rag
 - Real retrieval passed 7/7 (five rank-one document/page hits and two unsupported refusals). The reviewed challenge answers cited pages 2 and 3. Local qwen2.5:3b spot checks cited manuscript page 6 for landmark selection and challenge page 3 for label windows after the citation/context refinements. Earlier generation attempts fell back safely; broad answer quality remains unverified.
 - 41 targeted Windows tests passed. Edge verified all pages, real Vision search, a reviewed document answer and linked passage, unsupported refusal, and responsive overflow at desktop, tablet and mobile widths.
 - Next: finish the scientific proposal, demo and matrix updates, publish the final checkpoint and verify the latest PR checks.
+
+## Follow-up | Academic demonstration delivery
+
+- Branch `codex/scania-document-workspace`, code commit `cb88cae`, draft [#96](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/96) stacked on #94. Run `git log -1 --oneline` for the delivery checkpoint.
+- Updated the project README, architecture, [Windows demo and API guide](../../dashboard/README.md), both RAG guides, [sprint matrix](SPRINT_COMPLETION_MATRIX.md), and [SCANIA comparison proposal](../modeling/scania_train_only_comparison_proposal.md).
+- At the code checkpoint, both [integration CI](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/49803491628) and [RAG CI](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/49803491934) passed. The final locked Windows selection passed 41. Authentic retrieval passed seven checks, and two local-model spot answers cited verified pages. Browser smoke passed on desktop, tablet and mobile.
+- Next authorized owner-local action: provide the verified AI4I H1 runtime if available and exercise a genuine benchmark row. A reviewer must approve the proposed SCANIA censoring design before fitting. Image rights, industrial action policy, independent model approval and protected test remain separate gates.
+
+```powershell
+git switch codex/scania-document-workspace
+git pull --ff-only
+git log -1 --oneline
+uv venv --python 3.11.9 rag_env/.venv
+uv pip install --python rag_env/.venv/Scripts/python.exe -r rag_env/requirements.txt
+.\rag_env\.venv\Scripts\python.exe -m scripts.build_scania_rag
+uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_survival.py tests/prediction/test_scania_rul_data.py
+uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag
+uv run --locked --python 3.11.9 python -m dashboard.server
+```

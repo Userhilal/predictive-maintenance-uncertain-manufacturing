@@ -8,10 +8,10 @@ The owner has accepted [three-source independent-evidence integration](../datase
 | Temporal analysis | Original SCANIA histories and native repair/censor outcomes | Separate source/entity and task, preserve as-of cutoff; do not infer five AI4I mechanisms |
 | Visual references | Original Kaggle strict photo view | Exploratory associations; no confirmed AI4I visual labels, no permission-dependent use without verified rights |
 | Evidence integration | Source-specific outputs | Each output includes source, entity/context ID, task, target semantics, provenance, uncertainty and eligibility; display independently, no combined diagnosis/probability of unrelated entities |
-| Document retrieval | Rights-gated local OCR and lexical baseline | Dashboard shows corpus unavailable pending authentic approved technical documents |
+| Document retrieval | Two hash-pinned official SCANIA v2 PDFs, BM25 and sparse TF-IDF, optional loopback LLM | Page-level academic evidence; private, dense semantic and visual corpora remain outside the verified scope |
 | Impact and decisions | Human-review routing for AI4I benchmark outputs | Impact and repair/purchase require real costs and approved operating policy |
 | Interface | Loopback dashboard for independent source views | Show uncertainty, provenance, limitations and blocked functions |
 
-The three-source catalog provides independent references. The history loader supports complete observed-history inspection. Modeling uses as-of cutoffs and vehicle-grouped partitions. The academic dashboard serves independent source contracts through a loopback HTTP API. Only the owner-configured, hash-verified AI4I H1 package supplies live predictions. Vision lookup exposes published catalog metadata, SCANIA is limited to aggregate release evidence, and RAG remains corpus-gated.
+The three-source catalog provides independent references. Modeling uses as-of cutoffs and vehicle-grouped partitions. The dashboard's loopback HTTP API serves separate context IDs, aggregate SCANIA evidence and metadata-only Vision search. An authenticated H1 package provides optional binary AI4I probabilities. The document service verifies the approved corpus and index, retrieves page-preserving evidence, and optionally requests a cited answer from a configured loopback model. The frontend exposes each stage's availability and review status.
 
 See the [dashboard guide](../../dashboard/README.md) and [readiness matrix](../progress/SPRINT_COMPLETION_MATRIX.md).

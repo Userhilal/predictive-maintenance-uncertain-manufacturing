@@ -36,12 +36,22 @@ OCR of an approved local image is supported. This does not mean that the existin
 - [x] Local-only LLM adapter by default.
 - [x] Citation validation and insufficient-evidence abstention.
 - [x] Software tests using temporary text fixtures only.
-- [ ] Real approved technical/company documents supplied.
+- [x] Official SCANIA Version 2 academic source corpus verified and indexed.
 - [ ] Tesseract and language packs installed and version recorded on the owner machine.
 - [ ] Actual OCR quality reviewed against source pages.
-- [ ] Local LLM selected, installed and tested.
-- [ ] Retrieval relevance evaluated by a human-reviewed query set.
+- [x] Local Ollama answer path exercised with a verified citation and fallback.
+- [x] Small source-backed page retrieval and unsupported-question check.
 - [ ] Dense text and visual embeddings approved and integrated.
-- [ ] End-to-end RAG acceptance on real approved corpus.
+- [x] Academic retrieval and page-citation workflow exercised in Edge on real approved PDFs.
 
-**Sprint status:** `PARTIAL`. The software baseline is testable, but corpus collection, OCR quality review, LLM execution and multimodal semantic retrieval remain pending. No real RAG answer or accuracy metric is claimed.
+## Verified SCANIA Version 2 corpus
+
+The [official catalogue](https://researchdata.se/en/catalogue/dataset/2024-34/2) publishes both documents under the Version 2 record, dated 2024-07-03, DOI [10.5878/jvb5-d390](https://doi.org/10.5878/jvb5-d390). The [approved source manifest](../../configs/scania_rag_sources.json) records the original authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) attribution, the provider's direct PDF links and exact SHA-256 fingerprints. The challenge document also declares its own licence on page 3. Version 3 replaces the manuscript. This workflow pins Version 2.
+
+The official downloads and existing owner-local copies matched byte-for-byte. Native text extraction returned 43 chunks across 13 pages. Extraction normalized Unicode text and removed discretionary hyphens, while chunking preserved physical page numbers and retained source attribution. OCR was unnecessary. The index stores a hash of its approval manifest and checks its chunk bytes, original document IDs, page coverage and citation metadata before enabling the dashboard. Citation links use the immutable Version 2 file and its physical page number.
+
+The dashboard answers two reviewed methodology questions when their exact support is retrieved and presents other queries as cited model output or matching passages. The model sees only retrieved evidence through an explicitly selected loopback client. Model-facing short identifiers resolve to authenticated retrieved chunks and their original pages. A failed or unverifiable response falls back to passages. Citation verification establishes source identity. The reader still checks whether the passage supports the claim.
+
+The [evaluation script](../../scripts/evaluate_scania_rag.py) passed all five expected document/page checks at rank 1 and refused two unsupported questions. The two reviewed answers returned challenge pages 2 and 3, respectively. The installed local `qwen2.5:3b` produced supported answers in two spot checks: landmark selection cited manuscript page 6, and class windows cited challenge page 3. Earlier attempts fell back to passages. This small query set measures behavior in this corpus only. Open-ended answer quality and additional company, visual and OCR corpora remain outside the verified scope.
+
+**Sprint status:** `COMPLETED` for academic SCANIA PDF retrieval, reviewed citations and refusal. Optional open-ended generation remains exploratory.
