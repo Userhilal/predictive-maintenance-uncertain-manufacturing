@@ -1,0 +1,37 @@
+{
+  "schema": "rag-source-manifest-v1",
+  "catalogue": "https://researchdata.se/en/catalogue/dataset/2024-34/2",
+  "dataset_doi": "10.5878/jvb5-d390",
+  "documents": [
+    {
+      "path": "2024_IDA_challenge_v2.pdf",
+      "title": "IDA 2024 Industrial Challenge — Developing an Effective Predictive Model for Imminent Component X Failures",
+      "source_reference": "https://scania.open.care.snd.se/downloads/public/2024-34/2/documentation/2024_IDA_challenge_v2.pdf",
+      "source_owner": "Tony Lindgren, 2024 IDA Industrial Challenge Chair",
+      "document_version": "Version 2 catalogue copy, 2024-07-03",
+      "license": "CC BY 4.0",
+      "rights_evidence": "CC BY 4.0 notice on PDF page 3 and in the Researchdata.se Version 2 catalogue",
+      "rights_status": "APPROVED",
+      "confidentiality": "PUBLIC",
+      "remote_processing_allowed": false,
+      "content_sha256": "b4261fe713811c9f3c02fe95d01b56f756c181ebec7b1277df36f7fdaeffb87f",
+      "bytes": 231630,
+      "pages": 3
+    },
+    {
+      "path": "Scania_component_X_PdM.pdf",
+      "title": "SCANIA Component X Dataset — A Real-World Multivariate Time Series Dataset for Predictive Maintenance",
+      "source_reference": "https://scania.open.care.snd.se/downloads/public/2024-34/2/documentation/Scania_component_X_PdM.pdf",
+      "source_owner": "Zahra Kharazian, Tony Lindgren, Sindri Magnússon, Olof Steinert and Oskar Andersson Reyna",
+      "document_version": "Version 2 catalogue manuscript, 2024-07-03",
+      "license": "CC BY 4.0",
+      "rights_evidence": "CC BY 4.0 licence on the Researchdata.se Version 2 catalogue for its openly accessible files, including this manuscript",
+      "rights_status": "APPROVED",
+      "confidentiality": "PUBLIC",
+      "remote_processing_allowed": false,
+      "content_sha256": "fbaba5d37111336f1f1a1a41843f31830b42e3d7795fb4415f280266fe90c87c",
+      "bytes": 991767,
+      "pages": 10
+    }
+  ]
+}

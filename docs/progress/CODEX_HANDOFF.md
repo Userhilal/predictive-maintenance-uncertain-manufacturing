@@ -69,3 +69,16 @@ git log -1 --oneline
 uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag/test_rag_core.py tests/prediction/test_scania_survival.py tests/prediction/test_scania_rul_data.py
 uv run --locked --python 3.11.9 python -m dashboard.server
 ```
+
+## Follow-up | Official SCANIA documentation
+
+- Branch `codex/scania-document-workspace`, based on draft #94 at `8eedb80`. Run `git log -1 --oneline` for the checkpoint commit.
+- Added the approved Version 2 manifest and index builder. Both official PDFs downloaded independently; their SHA-256 hashes matched the existing local copies. Native extraction produced 43 chunks across 13 PDF pages. The original PDFs and index are Git-ignored.
+- Eight existing RAG software tests passed. Ollama is available on loopback with local `qwen2.5:3b`. No change to SCANIA model access or release status. No AI4I H1 package located.
+- Next: connect verified retrieval and local generation to the dashboard and evaluate exact document/page citations against the real corpus.
+
+```powershell
+uv venv --python 3.11.9 rag_env/.venv
+uv pip install --python rag_env/.venv/Scripts/python.exe -r rag_env/requirements.txt
+.\rag_env\.venv\Scripts\python.exe -m scripts.build_scania_rag
+```
