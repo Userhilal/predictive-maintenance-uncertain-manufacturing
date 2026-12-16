@@ -142,7 +142,7 @@ Before any use, a local, read-only schema audit must verify:
 - class values and counts agree with the published five-class definition;
 - the last available validation readout per vehicle is used as the model landmark, with the same 105 sensor columns and preprocessing fitted on `train_fit` only.
 
-Do not join labels to vehicles by row order if an explicit identifier is absent. If the file has no defensible vehicle key, validation calibration is blocked until the source's alignment contract is established. The local file schema and row alignment have not yet been verified by this PR.
+Do not join labels to vehicles by row order if an explicit identifier is absent. If the file has no defensible vehicle key, validation calibration is blocked until the source's alignment contract is established. The owner subsequently completed the local read-only schema audit on 2026-12-16. It confirmed the three validation source hashes, 196,227 operational readouts, 5,046 unique vehicles, the ordered 105-sensor contract, explicit and unique label vehicle IDs, exact vehicle-ID set alignment, and the published class counts (4,910 / 16 / 14 / 30 / 76). The seven targeted schema-audit tests passed. The official test partition remained unopened. The audit report remains local under `data/processed/scania_validation_schema_audit_v1/20261216T005121914234Z/`; its raw files and JSON are not committed.
 
 If the schema and provenance checks pass, a candidate recalibration method is a monotone cumulative-hazard transformation:
 
