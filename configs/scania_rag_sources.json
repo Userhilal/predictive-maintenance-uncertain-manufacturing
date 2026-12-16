@@ -13,7 +13,7 @@
       "rights_evidence": "CC BY 4.0 notice on PDF page 3 and in the Researchdata.se Version 2 catalogue",
       "rights_status": "APPROVED",
       "confidentiality": "PUBLIC",
-      "remote_processing_allowed": false,
+      "remote_processing_allowed": true,
       "content_sha256": "b4261fe713811c9f3c02fe95d01b56f756c181ebec7b1277df36f7fdaeffb87f",
       "bytes": 231630,
       "pages": 3
@@ -28,7 +28,7 @@
       "rights_evidence": "CC BY 4.0 licence on the Researchdata.se Version 2 catalogue for its openly accessible files, including this manuscript",
       "rights_status": "APPROVED",
       "confidentiality": "PUBLIC",
-      "remote_processing_allowed": false,
+      "remote_processing_allowed": true,
       "content_sha256": "fbaba5d37111336f1f1a1a41843f31830b42e3d7795fb4415f280266fe90c87c",
       "bytes": 991767,
       "pages": 10

@@ -17,3 +17,15 @@ Terminal training landmarks differ from the provider's random last readout. The 
 5. Log software version, candidate specification, date, random seeds, source hashes and partition hashes. Publish aggregate estimates and limitations only. Keep the official validation and Official Test files unopened in this comparison.
 
 This research comparison would address binary risk at a single published horizon. It would not replace the existing five-interval joint loss gate or establish transport to the publisher's validation sampling. Review the protocol and censoring assumptions before fitting. The prior release decision and independent approval requirements remain in force. [One-shot release policy](scania_one_shot_release_gates.md)
+
+## Reproduction gate
+
+The [runner](../../scripts/scania_train_only_comparison.py) implements the original-landmark, 48-step ridge versus no-feature comparison. It uses a marginal train-fit Kaplan–Meier censoring curve with left-limit weights for repairs and horizon weights for known event-free observations. Unknown early-censored outcomes contribute to censoring fit only. The runner reports Hájek-normalized proper losses, paired vehicle bootstrap intervals conditional on the fitted models, calibration summaries, discrimination, positivity and effective sample size. A cap sensitivity applies to the internal-holdout weights only.
+
+The draft implementation fixes the seed to 20261217, ridge C to 1 and paired replicates to 2,000. An independent reviewer must approve those choices and the proposed marginal censoring assumption. The separate approval JSON requires schema `scania-train-only-comparison-approval-v1`, scope `ORIGINAL_TRAIN_INTERNAL_HOLDOUT_ONLY`, decision `INDEPENDENT_SCIENTIFIC_APPROVAL`, a review reference, exact runner and proposal hashes, the exact `SPEC` object, `official_test_authorized: false`, and reviewed `g_floor`, `effective_fraction_floor` and `weight_cap_sensitivity`. Obtain its SHA-256 through the trusted review channel.
+
+```powershell
+uv run --locked --python 3.11.9 python -m scripts.scania_train_only_comparison --approval $approvedJson --approval-sha256 $trustedApprovalSha --train-dir "$HOME\Documents\2024-34-2\data" --report data/processed/scania_train_only_comparison/approved-run.json
+```
+
+An exclusive local ledger entry reserves the approval before fitting. Report creation is exclusive. A failed or already used reservation requires review before a fresh approval. No Official Test path is accepted by the runner.

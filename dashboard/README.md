@@ -1,75 +1,85 @@
-# Predictive maintenance evidence dashboard
+# Maintenance Lab
 
-Run from the project root with Python 3.11.9 and uv.
+The academic dashboard listens on IPv4 loopback. The three source contexts remain independent and operational action requires separate approval.
 
-```powershell
-uv run --locked --python 3.11.9 python -m dashboard.server
-```
+## Windows setup
 
-Open [the local dashboard](http://127.0.0.1:8765/). Change the port with `--port`. The process listens only on IPv4 loopback and keeps submitted AI4I inputs in memory for the request.
-
-## Official SCANIA document assistant
-
-Build the local index once. The builder fetches only two pinned public PDFs, verifies their SHA-256 fingerprints and stores the PDFs and extracted pages in ignored storage.
+Build the approved SCANIA PDF index once from the repository root.
 
 ```powershell
 uv venv --python 3.11.9 rag_env/.venv
 uv pip install --python rag_env/.venv/Scripts/python.exe -r rag_env/requirements.txt
 .\rag_env\.venv\Scripts\python.exe -m scripts.build_scania_rag
-uv run --locked --python 3.11.9 python -m dashboard.server
 ```
 
-Use **Document Assistant** to open exact physical PDF pages. The two suggested methodology questions display reviewed answers and citations. Other questions return matching passages or a refusal. With an installed loopback Ollama model, opt into cited answer generation for additional questions.
+Launch the dashboard on [127.0.0.1:8765](http://127.0.0.1:8765/). The optional asset arguments enable the authenticated original Kaggle previews and SCANIA research cases. The SCANIA source verification can take a few minutes on first startup.
 
 ```powershell
-uv run --locked --python 3.11.9 python -m dashboard.server --rag-llm-model qwen2.5:3b
+.\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip" `
+  -ScaniaTrainDir "$HOME\Documents\2024-34-2\data"
 ```
 
-See the [document protocol](../docs/rag/multimodal-rag-protocol.md) for attribution, local generation limitations and evaluation.
+Run `.\scripts\start_dashboard.ps1` by itself for the local PDF and upload-preview workflows without those assets.
 
-## Academic AI4I inference
+## Groq Cloud
 
-Use the owner-approved H1 package and its independently supplied integrity digest. Follow the [H1 transfer and verification guide](../docs/modeling/ai4i_h1_inference.md) before starting the dashboard.
+Supply the API key in the process environment or in a local, Git-ignored `.env` based on [.env.example](../.env.example). Enter credentials in your own PowerShell session or secret manager.
 
 ```powershell
-& $verifiedH1Python -m dashboard.server `
-  --ai4i-package 'C:\path\to\verified\ai4i-h1' `
-  --ai4i-integrity-sha256 $trustedH1IntegritySha256
+$env:GROQ_API_KEY = Read-Host -MaskInput 'Groq API key'
+uv run --locked --python 3.11.9 python -m src.rag.groq
 ```
 
-Set `$verifiedH1Python` to the Python executable from the exact H1 environment in the transfer guide. The verifier runs at startup. The form accepts physical fields and a local AI4I context identifier. The result shows the binary probability, decision threshold, normalized entropy, tree dispersion, package provenance and human-review reason. The five native AI4I flags are listed in the service status, with mode-level inference unavailable.
+Use the account's active identifiers and [Groq text and vision model documentation](https://console.groq.com/docs/models) to set `GROQ_TEXT_MODEL` and `GROQ_VISION_MODEL`. Model listing verifies availability; the actual model request verifies its modality and structured response. Set `GROQ_ALLOW_PUBLIC_PDF_EXCERPTS=1` to permit selected public SCANIA excerpts and `GROQ_ALLOW_IMAGE_UPLOADS=1` to enable consented uploads. Then launch the server from that process or pass `-EnvFile .env`. Provider/model status appears in `/api/health` and the workspace. Keys, provider response bodies and uploaded bytes are excluded from application logs and Git.
 
-## Evidence views
+In **Document Assistant**, query in English or French. The workspace shows exact linked PDF pages and verified supporting quotations for Groq claims. With cloud generation unavailable, matching passages and the two previously reviewed questions remain accessible. In **Vision Workspace**, search for `wear` to review local original previews, or upload a permitted JPEG, PNG or WebP. Cloud analysis requires an enabled model and confirmation for that specific upload. Original Kaggle image bytes remain local while individual rights are unresolved. Camera metadata is stripped from re-encoded previews and cloud requests.
 
-| View | Available evidence |
-| --- | --- |
-| SCANIA | Published anonymized horizons, recorded-repair endpoint, validation gate and Official Test status |
-| Vision | Search retained metadata by original folder or filename, or look up an exact `image_id` from the [published Kaggle catalog](../AI4I_Kaggle_corrected/ai4i_kaggle_canonical_photo_index.csv). Image bytes and fault diagnosis remain gated |
-| RAG | Official SCANIA PDFs, page evidence, citation links, insufficient-evidence refusal and optional loopback generation |
-| Decision support | Technical confirmation and human review. Impact estimation and repair/purchase await operating evidence, approved policy and costs |
+The earlier owner-reported spot check used `openai/gpt-oss-20b` and cited manuscript page 6 for the French landmark-selection question. Verify the account list again before broader live testing. To opt in to corpus-local LSA hybrid ranking, set `RAG_ENABLE_LOCAL_HYBRID=1` before launch. The separate page-judgment evaluation measured the same ranking for lexical and hybrid; lexical remains the default.
+
+## Academic AI4I
+
+The binary package is the pinned H1 release, distinct from mode-level inference. Provide the original verified H1 directory and independent trusted integrity digest per the [transfer guide](../docs/modeling/ai4i_h1_inference.md). Set `$verifiedH1Python` to that guide's verified interpreter. Enable `-Ai4iExplain` only with its pinned explanation dependencies. The full vision path also needs the pinned Pillow dependency from the project's plots group in that environment.
+
+```powershell
+uv run --locked --python 3.11.9 python -m scripts.restore_ai4i_h1 'C:\path\to\ai4i-rf-sigmoid-v1.0.0-h1.zip' 'C:\path\to\verified\ai4i-h1'
+$trustedH1IntegritySha256 = '994e1cdd8dd0fa0bd88dc9bd7b827b0edeb0d0bc3bbea92a8f7d228b3ba5e585'
+.\scripts\start_dashboard.ps1 -VerifiedPython $verifiedH1Python `
+  -Ai4iPackage 'C:\path\to\verified\ai4i-h1' -Ai4iIntegritySha256 $trustedH1IntegritySha256
+```
+
+## Equipment impact
+
+Use **Decision Support** to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
 
 ## Local API
 
 | Request | Contract |
 | --- | --- |
-| `GET /api/status` | Independent module states, scope and available source provenance |
-| `POST /api/ai4i` | JSON with `context_id` prefixed by `ai4i:` and a `record` containing the six physical fields in the H1 inference contract |
-| `GET /api/vision/search?q=wear` | Retained catalog references, capped at 20, and total match count |
-| `GET /api/vision?image_id=<sha256>` | Exact catalog metadata and reuse status |
-| `POST /api/rag` | JSON with one `question`, at most 600 characters. Returns `status`, `answer`, `citations`, and retrieved `evidence` |
+| `GET /api/health`, `GET /api/status` | Readiness, account model state and source contracts |
+| `POST /api/ai4i` | JSON with `ai4i:` context and six physical fields |
+| `POST /api/scania/predict` | JSON with one listed original holdout `context_id`; uncalibrated risks, model spread and hashes |
+| `GET /api/vision/search?q=wear`, `GET /api/vision?image_id=<sha256>` | Retained Kaggle metadata search and exact lookup |
+| `GET /api/vision/preview?image_id=<sha256>` | Sanitized local JPEG from the authenticated ZIP |
+| `POST /api/vision/upload`, `POST /api/vision/analyze` | Raw still image with matching MIME type, up to 4 MiB. Cloud analysis also needs `X-Image-Cloud-Consent: yes` |
+| `POST /api/rag` | JSON `question`, optional approved `document` filename and physical `page`; grounded answer or refusal and cited evidence |
+| `POST /api/decision/impact` | Equipment/context/provenance, currency, optional inputs, action costs/durations and business rule. Returns partial impact, constraints, calculation trace and review status |
 
-The [readiness matrix](../docs/progress/SPRINT_COMPLETION_MATRIX.md) records the test scope and release blockers.
-
-## Academic demonstration
-
-1. Open **Overview** and distinguish the authenticated SCANIA training cohort, the calibration release gate and the approved PDF index.
-2. Open **SCANIA Survival** and compare unknown outcomes at the four anonymized horizons. The 48-step row contains 5,007 early-censored unknowns.
-3. In **Vision Workspace**, search for `wear`, select one retained reference, and review the original filename and unverified reuse rights.
-4. In **Document Assistant**, choose the last-readout question, submit it, and verify the linked challenge page. Ask for the real factory replacement price to demonstrate evidence-based refusal.
-5. Open **Model & Data Provenance** for PDF hashes and **Decision Support** for the available human-review states. If an authenticated H1 package is configured, enter an authorized benchmark row in **AI4I Prediction** and trace its result to **Decision Support**.
+## Acceptance commands
 
 ```powershell
-uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_survival.py tests/prediction/test_scania_rul_data.py
-uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag
-uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag --model qwen2.5:3b --case 3
+uv run --locked --python 3.11.9 --group dev --group plots python -B -m scripts.run_scania_public
+uv run --locked --python 3.11.9 --group dev --group plots python -m scripts.run_ai4i_profiles public
+uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_train_only_comparison.py tests/prediction/test_scania_survival.py tests/prediction/test_scania_rul_data.py
+uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag --report data/processed/rag/local-acceptance.json
+uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag --groq --report data/processed/rag/live-groq-acceptance.json
 ```
+
+Run the Groq command only with a configured account and permission to send public excerpts. When one authentic image has explicit owner cloud permission, set `GROQ_ALLOW_IMAGE_UPLOADS=1` and run:
+
+```powershell
+$authorizedImage = 'C:\path\to\owner-authorized.jpg'
+$authorizedSha = (Get-FileHash -Algorithm SHA256 -LiteralPath $authorizedImage).Hash.ToLowerInvariant()
+uv run --locked --python 3.11.9 --group plots python -m scripts.evaluate_groq_vision --image $authorizedImage --mime image/jpeg --authorized-sha256 $authorizedSha --confirm-owner-cloud-permission --report data/processed/rag/live-vision-acceptance.json
+```
+
+The [acceptance matrix](../docs/progress/SPRINT_COMPLETION_MATRIX.md) separates software checks, actual research inference and pending provider acceptance.

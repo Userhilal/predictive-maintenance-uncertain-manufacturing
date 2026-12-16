@@ -2,7 +2,7 @@
 
 An academic project exploring **failure prediction, time-to-event estimation, uncertainty-aware maintenance planning, multimodal retrieval, and decision support** in industrial settings.
 
-> **Project status (2026-12-16).** The local academic workspace serves searchable Kaggle metadata and cited evidence from the two official SCANIA Version 2 PDFs. SCANIA's 0-of-4 joint validation result keeps calibration freeze and Official Test blocked. AI4I inference requires the verified H1 package. Decision support routes academic signals to human review.
+> **Project status (2026-12-16).** Maintenance Lab runs authenticated SCANIA research inference, local original Kaggle previews, safe image uploads and bilingual search over the two official SCANIA Version 2 PDFs. Groq text and Vision require account configuration and explicit transfer permission. AI4I binary inference requires the verified H1 package. The 0-of-4 SCANIA joint validation result still blocks calibration freeze and Official Test.
 
 See the [dashboard launch guide](dashboard/README.md) and [sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md).
 

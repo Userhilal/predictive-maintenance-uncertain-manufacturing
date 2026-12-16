@@ -11,7 +11,7 @@ from src.rag.ingest import ingest_manifest, load_chunks, sha256_file
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "configs/scania_rag_sources.json"
 WORK = ROOT / "data/processed/rag/scania-v2"
-INDEX = WORK / "index"
+INDEX = WORK / "index-groq-v1"
 
 
 def approved_sources():

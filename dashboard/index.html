@@ -87,6 +87,20 @@
             </div>
             <div class="panel"><h2>Model readiness</h2><dl id="scania-result" class="result"></dl><aside class="notice"><strong>Release blocked</strong><p>0 of 4 candidates met both paired loss criteria. Further fitting requires independent review of censoring and interval support.</p></aside></div>
           </div>
+          <div class="panel upload-panel">
+            <div class="panel-head"><h2>Original holdout research inference</h2><span class="badge" id="scania-inference-state">Checking</span></div>
+            <p>Score an authenticated original holdout landmark with both existing survival models using their saved training preprocessing.</p>
+            <form id="scania-inference-form"><fieldset id="scania-inference-controls" disabled>
+              <legend class="visually-hidden">Research inference inputs</legend>
+              <label>Available research case <select id="scania-case" name="context" required><option value="">Select a case</option></select></label>
+              <button type="submit">Run research inference</button>
+            </fieldset></form>
+            <p class="message" id="scania-inference-message" role="status"></p>
+            <div class="table-wrap" id="scania-prediction-table" hidden>
+              <table><caption>Uncalibrated recorded-repair risk</caption><thead><tr><th scope="col">Anonymized steps</th><th scope="col">Cox PH</th><th scope="col">Weibull AFT</th><th scope="col">Model spread</th></tr></thead><tbody id="scania-prediction"></tbody></table>
+            </div>
+            <dl id="scania-inference-result" class="result" hidden></dl>
+          </div>
         </section>
         <section id="vision" class="page" aria-labelledby="vision-title" hidden>
           <div class="page-heading"><p class="eyebrow">Source evidence</p><h1 id="vision-title" tabindex="-1">Vision Workspace</h1><p>Explore original Kaggle catalog metadata and its review status.</p></div>
@@ -98,7 +112,23 @@
               </fieldset></form>
               <p class="message" id="vision-message" role="status">No reference selected.</p><ul id="vision-matches" class="matches"></ul>
             </div>
-            <div class="panel"><h2>Reference details</h2><p>Image display and real-image diagnosis are gated by reuse rights and verified fault labels.</p><dl id="vision-result" class="result" hidden></dl></div>
+            <div class="panel"><h2>Reference details</h2><p>Authenticated archive images are available for private local review when the ZIP is configured. Folder labels are source metadata.</p>
+              <img id="vision-catalog-image" class="vision-image" alt="Selected original Kaggle archive image" hidden>
+              <dl id="vision-result" class="result" hidden></dl>
+            </div>
+          </div>
+          <div class="panel upload-panel">
+            <div class="panel-head"><h2>Upload for exploratory analysis</h2><span class="badge" id="vision-groq">Checking</span></div>
+            <p>Preview a JPEG, PNG or WebP locally. Cloud analysis requires permission for the selected image and an available Groq Vision model.</p>
+            <form id="upload-form"><fieldset id="upload-controls" disabled><legend class="visually-hidden">Local image preview</legend>
+              <label>Image file (up to 4 MiB) <input id="vision-file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+              <button type="submit">Preview locally</button>
+              <label class="consent"><input id="vision-consent" type="checkbox"> I have permission to send this image to Groq.</label>
+              <button id="vision-analyze" type="button" disabled>Analyze with Groq</button>
+            </fieldset></form>
+            <p id="upload-message" class="message" role="status"></p>
+            <img id="vision-upload-image" class="vision-image" alt="Sanitized preview of selected upload" hidden>
+            <dl id="upload-result" class="result" hidden></dl>
           </div>
         </section>
         <section id="rag" class="page" aria-labelledby="rag-title" hidden>
@@ -121,7 +151,51 @@
           <div class="page-heading"><p class="eyebrow">Research review</p><h1 id="review-title" tabindex="-1">Decision Support</h1><p>Trace source-specific signals and technical confirmation before considering a maintenance action.</p></div>
           <div class="columns">
             <div class="panel"><h2>AI4I case in this session</h2><p id="review-empty">No authenticated AI4I result has been submitted in this session.</p><dl id="review-result" class="result" hidden></dl><a class="inline-link" href="#ai4i">Open AI4I Prediction</a></div>
-            <div class="panel"><h2>Action eligibility</h2><dl class="result"><div><dt>SCANIA</dt><dd>Release blocked</dd></div><div><dt>Vision</dt><dd>Catalog context only</dd></div><div><dt>Document Assistant</dt><dd>Source citation review</dd></div><div><dt>Operational decision</dt><dd>Requires approved policy, costs and supporting measurements</dd></div></dl></div>
+            <div class="panel"><h2>Action eligibility</h2><dl class="result"><div><dt>SCANIA</dt><dd id="review-scania-note">Research only. Release blocked.</dd></div><div><dt>Vision</dt><dd id="review-vision-note">Select an image to review visual evidence.</dd></div><div><dt>Document Assistant</dt><dd id="review-rag-note">Verify cited source pages before using an answer.</dd></div><div><dt>Operational decision</dt><dd>Requires approved policy, costs and supporting measurements</dd></div></dl></div>
+          </div>
+          <div class="panel upload-panel">
+            <div class="panel-head"><h2>Failure impact and intervention comparison</h2><span class="badge">Human approval required</span></div>
+            <p>Enter operating inputs with a source, or label them as scenario assumptions. Blank fields stay missing.</p>
+            <form id="impact-form">
+              <div class="fields">
+                <label>Equipment identifier <input name="equipment_id" maxlength="200" required></label>
+                <label>Input kind <select name="context" required><option value="">Choose</option><option value="USER_SCENARIO">User-entered scenario</option><option value="OWNER_OPERATING_INPUT">Owner operating input</option></select></label>
+                <label>Provenance or assumptions reference <input name="provenance" maxlength="200" required></label>
+                <label>Currency code <input name="currency" pattern="[A-Z]{3}" maxlength="3" required></label>
+                <label>Criticality <select name="criticality"><option value="">Unknown</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="CRITICAL">Critical</option></select></label>
+                <label>Production units per hour <input name="production_units_per_hour" type="number" min="0" step="any"></label>
+                <label>Failure downtime (hours) <input name="failure_downtime_hours" type="number" min="0" step="any"></label>
+                <label>Cost per downtime hour <input name="downtime_cost_per_hour" type="number" min="0" step="any"></label>
+                <label>Direct failure intervention cost <input name="failure_direct_cost" type="number" min="0" step="any"></label>
+                <label>Available inspection slots <input name="inspection_slots" type="number" min="0" step="1"></label>
+              </div>
+              <details><summary>Bounds, business rule and additional interventions</summary>
+                <div class="fields">
+                  <label>Downtime lower bound (hours) <input name="failure_low" type="number" min="0" step="any"></label>
+                  <label>Downtime upper bound (hours) <input name="failure_high" type="number" min="0" step="any"></label>
+                  <label>Maximum action downtime (hours) <input name="max_downtime_hours" type="number" min="0" step="any"></label>
+                  <label>Comparison rule <select name="basis"><option value="">No ranking</option><option value="LOWEST_PLANNED_COST">Lowest planned cost</option><option value="LOWEST_EXPECTED_COST">Lowest expected cost</option></select></label>
+                  <label>Business rule reference <input name="policy_reference" maxlength="200"></label>
+                  <label>Criticality order (highest first) <select name="priority_order"><option value="">No priority rule</option><option value="CRITICAL,HIGH,MEDIUM,LOW">Critical → high → medium → low</option></select></label>
+                  <label>Calibrated probability evidence reference <input name="probability_reference" maxlength="200"></label>
+                  <label>Shared probability horizon <input name="probability_horizon" maxlength="200"></label>
+                  <label>Owner-attested baseline probability <input name="baseline_probability" type="number" min="0" max="1" step="any"></label>
+                  <label>Business rule probability cutoff <input name="priority_probability_cutoff" type="number" min="0" max="1" step="any"></label>
+                </div>
+                <label class="consent"><input type="checkbox" name="probability_attested"> I attest that these calibrated residual probabilities apply to this equipment and the same horizon.</label>
+              </details>
+              <div class="table-wrap">
+                <table><caption>Provide only available action inputs</caption><thead><tr><th scope="col">Action</th><th scope="col">Direct cost</th><th scope="col">Duration (hours)</th><th scope="col">Residual event probability (0–1)</th></tr></thead>
+                <tbody id="impact-action-inputs"></tbody></table>
+              </div>
+              <button type="submit">Calculate impact</button>
+              <button id="impact-export" type="button" disabled>Export assessment</button>
+              <p id="impact-message" class="message" role="status"></p>
+            </form>
+            <dl id="impact-result" class="result" hidden></dl>
+            <div id="impact-comparison" class="table-wrap" hidden><table><caption>Alternatives by supplied evidence</caption>
+              <thead><tr><th scope="col">Action</th><th scope="col">Planned cost</th><th scope="col">Expected total</th><th scope="col">Constraints and missing inputs</th></tr></thead><tbody id="impact-comparison-rows"></tbody>
+            </table></div>
           </div>
         </section>
         <section id="provenance" class="page" aria-labelledby="provenance-title" hidden>
@@ -132,6 +206,7 @@
               <tr><th scope="row">AI4I</th><td><a href="https://data.mendeley.com/datasets/5ww3zv87y7/1">AI4I 2020 original release</a></td><td id="prov-ai4i">Frozen binary research model</td></tr>
               <tr><th scope="row">SCANIA</th><td><a href="https://researchdata.se/en/catalogue/dataset/2024-34/2">Researchdata.se Version 2 · DOI 10.5878/jvb5-d390</a></td><td>Vehicle-level train-only audit and owner validation</td></tr>
               <tr><th scope="row">Vision</th><td><a href="https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset">Original Kaggle collection</a></td><td>Unverified image reuse rights and physical fault labels</td></tr>
+              <tr><th scope="row">Groq Cloud</th><td><a href="https://console.groq.com/docs/models">Provider model catalog</a></td><td id="prov-groq">Checking account configuration…</td></tr>
             </tbody></table>
           </div>
           <div class="panel document-register"><h2>Approved document identity</h2><p id="provenance-empty">Build the local SCANIA PDF index to display verified document fingerprints.</p><ul id="provenance-docs" class="references"></ul></div>

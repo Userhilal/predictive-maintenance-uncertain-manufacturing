@@ -25,17 +25,21 @@ SCANIA_AUDIT = {
 
 
 class Evidence:
-    def __init__(self, ai4i=None, *, ai4i_integrity_sha256=None):
+    def __init__(self, ai4i=None, *, ai4i_integrity_sha256=None, explain_ai4i=False):
         if (ai4i is None) != (ai4i_integrity_sha256 is None):
             raise ValueError("AI4I predictor and trusted integrity pin must be supplied together")
         self.ai4i = ai4i
         self.ai4i_integrity_sha256 = ai4i_integrity_sha256
+        self.explain_ai4i = explain_ai4i
 
     @classmethod
-    def from_package(cls, directory, trusted_sha256):
-        from src.prediction.ai4i.inference import Predictor
+    def from_package(cls, directory, trusted_sha256, *, explain=False):
+        from src.prediction.ai4i.inference import EXTRA, Predictor
 
-        return cls(Predictor(directory, trusted_sha256), ai4i_integrity_sha256=trusted_sha256)
+        predictor = Predictor(directory, trusted_sha256)
+        if explain:
+            predictor._check_versions(EXTRA)
+        return cls(predictor, ai4i_integrity_sha256=trusted_sha256, explain_ai4i=explain)
 
     def status(self):
         return {
@@ -44,6 +48,12 @@ class Evidence:
                 "target": "Binary Machine failure on the publisher-synthetic AI4I benchmark",
                 "model": "ai4i-rf-sigmoid-v1.0.0",
                 "integrity_sha256": self.ai4i_integrity_sha256,
+                "source_identity": {
+                    "doi": "10.17632/5ww3zv87y7.1",
+                    "publisher": "Ragavan K, Mendeley Data Version 1",
+                    "csv_name": "ai4i2020.csv",
+                    "csv_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+                },
                 "five_mode_status": "NO_VERIFIED_MODE_CLASSIFIER",
                 "native_flags": ["TWF", "HDF", "PWF", "OSF", "RNF"],
                 "protected_test": "BLOCKED_PENDING_REQUIRED_APPROVAL",
@@ -89,7 +99,7 @@ class Evidence:
             raise ValueError("Provide only the six physical AI4I input fields")
         if self.ai4i is None:
             return {"source": "AI4I", "context_id": context, "status": "MODEL_PACKAGE_UNAVAILABLE"}
-        prediction = self.ai4i.predict(record)
+        prediction = self.ai4i.predict(record, explain=True) if self.explain_ai4i else self.ai4i.predict(record)
         return {
             "source": "AI4I",
             "context_id": context,
