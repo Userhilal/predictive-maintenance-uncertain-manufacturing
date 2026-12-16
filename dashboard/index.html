@@ -3,94 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Predictive maintenance evidence</title>
+  <title>Maintenance Lab — Research workspace</title>
   <link rel="stylesheet" href="/app.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="shell topbar-inner">
-      <a class="wordmark" href="#">Maintenance research</a>
-      <nav aria-label="Evidence sources">
-        <a href="#ai4i">AI4I</a>
-        <a href="#scania">SCANIA</a>
-        <a href="#vision">Vision</a>
-        <a href="#rag">RAG</a>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <div class="workspace">
+    <aside class="rail">
+      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span><span>Maintenance Lab<small>Research workspace</small></span></a>
+      <nav aria-label="Workspace">
+        <a href="#overview">Overview</a><a href="#ai4i">AI4I Prediction</a><a href="#scania">SCANIA Survival</a>
+        <a href="#vision">Vision Workspace</a><a href="#rag">Document Assistant</a>
+        <a href="#review">Decision Support</a><a href="#provenance">Model &amp; Data Provenance</a>
       </nav>
-    </div>
-  </header>
-  <main class="shell">
-    <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Predictive maintenance evidence</h1>
-      <p>Review independent datasets, model outputs and release gates in this local academic workspace.</p>
-      <p id="connection" role="status">Checking evidence availability…</p>
-    </section>
-    <div class="layout">
-      <section id="ai4i" class="panel primary" aria-labelledby="ai4i-title">
-        <div class="panel-heading">
-          <h2 id="ai4i-title">AI4I failure prediction</h2>
-          <span class="badge" id="ai4i-state">Checking</span>
-        </div>
-        <p>Binary machine-failure inference on the publisher-synthetic benchmark. The five native failure flags have no verified classifier in this release.</p>
-        <form id="ai4i-form">
-          <fieldset id="ai4i-controls" disabled>
-            <legend>Source-specific input</legend>
-            <div class="fields">
-              <label>Context ID <input name="context" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,63}"></label>
-              <label>Product type <select name="product_type" required>
-                <option value="">Select type</option><option>H</option><option>L</option><option>M</option>
-              </select></label>
-              <label>Air temperature (K) <input name="air_temperature_K" type="number" step="any" required></label>
-              <label>Process temperature (K) <input name="process_temperature_K" type="number" step="any" required></label>
-              <label>Rotational speed (rpm) <input name="rotational_speed_rpm" type="number" step="any" required></label>
-              <label>Torque (Nm) <input name="torque_Nm" type="number" step="any" required></label>
-              <label>Tool wear (min) <input name="tool_wear_min" type="number" min="0" step="any" required></label>
+      <p class="rail-note">Local academic environment</p>
+    </aside>
+    <div class="surface">
+      <header class="toolbar">
+        <span id="location">Overview</span>
+        <span id="connection" class="connection" role="status">Checking local service…</span>
+      </header>
+      <main id="workspace" tabindex="-1">
+        <section id="overview" class="page" aria-labelledby="overview-title">
+          <div class="page-heading">
+            <p class="eyebrow">Research overview</p>
+            <h1 id="overview-title" tabindex="-1">Predictive maintenance evidence</h1>
+            <p>Inspect model readiness, reference material and validation results across independent research sources.</p>
+          </div>
+          <div class="metric-grid" aria-label="Verified evidence summary">
+            <article class="metric"><span>SCANIA training vehicles</span><strong id="vehicle-count">—</strong><small>Authenticated train-only audit</small></article>
+            <article class="metric"><span>Calibration gate</span><strong id="gate-count">—</strong><small>SCANIA candidates passed</small></article>
+            <article class="metric"><span>Document corpus</span><strong id="document-count">—</strong><small id="document-pages">Checking official PDFs</small></article>
+          </div>
+          <div class="section-heading"><h2>Module readiness</h2><p>Local availability and scientific release status</p></div>
+          <div class="module-grid">
+            <a class="module" href="#ai4i"><div><h3>AI4I Prediction</h3><p>Frozen binary classifier and uncertainty</p></div><span class="badge" id="ai4i-state">Checking</span></a>
+            <a class="module" href="#scania"><div><h3>SCANIA Survival</h3><p>Recorded-repair proxy and censoring</p></div><span class="badge" id="scania-state">Checking</span></a>
+            <a class="module" href="#vision"><div><h3>Vision Workspace</h3><p>Original Kaggle catalog references</p></div><span class="badge" id="vision-state">Checking</span></a>
+            <a class="module" href="#rag"><div><h3>Document Assistant</h3><p>Official Version 2 SCANIA methodology</p></div><span class="badge" id="rag-state">Checking</span></a>
+          </div>
+          <aside class="notice"><strong>Research scope</strong><p>Each output belongs to its own source and context. Operational action requires separately approved evidence and human confirmation.</p></aside>
+        </section>
+        <section id="ai4i" class="page" aria-labelledby="ai4i-title" hidden>
+          <div class="page-heading"><p class="eyebrow">Predictive models</p><h1 id="ai4i-title" tabindex="-1">AI4I Prediction</h1><p>Evaluate a row from the publisher-synthetic AI4I benchmark with the verified H1 binary model.</p></div>
+          <div class="columns">
+            <div class="panel">
+              <h2>Source inputs</h2>
+              <form id="ai4i-form">
+                <fieldset id="ai4i-controls" disabled>
+                  <legend class="visually-hidden">AI4I physical features</legend>
+                  <div class="fields">
+                    <label>Context ID <input name="context" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,63}" autocomplete="off"></label>
+                    <label>Product type <select name="product_type" required><option value="">Select type</option><option>H</option><option>L</option><option>M</option></select></label>
+                    <label>Air temperature (K) <input name="air_temperature_K" type="number" step="any" required></label>
+                    <label>Process temperature (K) <input name="process_temperature_K" type="number" step="any" required></label>
+                    <label>Rotational speed (rpm) <input name="rotational_speed_rpm" type="number" step="any" required></label>
+                    <label>Torque (Nm) <input name="torque_Nm" type="number" step="any" required></label>
+                    <label>Tool wear (min) <input name="tool_wear_min" type="number" min="0" step="any" required></label>
+                  </div>
+                  <button type="submit">Run verified inference</button>
+                </fieldset>
+              </form>
+              <p class="message" id="ai4i-message" role="status">No case evaluated.</p>
             </div>
-            <button type="submit">Run verified inference</button>
-          </fieldset>
-        </form>
-        <p id="ai4i-message" class="note" role="status">No case has been evaluated.</p>
-        <dl id="ai4i-result" class="result" hidden></dl>
-      </section>
-      <section id="scania" class="panel" aria-labelledby="scania-title">
-        <div class="panel-heading">
-          <h2 id="scania-title">SCANIA survival</h2>
-          <span class="badge" id="scania-state">Checking</span>
-        </div>
-        <p>Time to recorded Component X repair. Horizons are measured in anonymized time steps.</p>
-        <dl id="scania-result" class="result"></dl>
-      </section>
-      <section id="vision" class="panel" aria-labelledby="vision-title">
-        <div class="panel-heading">
-          <h2 id="vision-title">Vision references</h2>
-          <span class="badge" id="vision-state">Checking</span>
-        </div>
-        <p>Look up provenance from the original Kaggle catalog. Image reuse rights and fault labels are unverified.</p>
-        <form id="vision-form">
-          <fieldset id="vision-controls" disabled>
-            <legend>Catalog lookup</legend>
-            <label>Image ID (SHA-256) <input name="image_id" required maxlength="64" pattern="[0-9a-f]{64}" spellcheck="false" autocapitalize="off"></label>
-            <button type="submit">Find reference</button>
-          </fieldset>
-        </form>
-        <p id="vision-message" class="note" role="status">No reference selected.</p>
-        <dl id="vision-result" class="result" hidden></dl>
-      </section>
-      <section id="rag" class="panel" aria-labelledby="rag-title">
-        <div class="panel-heading">
-          <h2 id="rag-title">Document retrieval</h2>
-          <span class="badge" id="rag-state">Checking</span>
-        </div>
-        <p>The rights-gated OCR and lexical retrieval pipeline requires an authentic approved corpus.</p>
-      </section>
-      <section class="panel" aria-labelledby="review-title">
-        <div class="panel-heading">
-          <h2 id="review-title">Decision support</h2>
-          <span class="badge" id="review-state">Checking</span>
-        </div>
-        <p>Use model explanations and uncertainty to support human review. Production impact and repair or purchase decisions require approved operating evidence and costs.</p>
-      </section>
+            <div class="panel">
+              <h2>Prediction and uncertainty</h2>
+              <p id="ai4i-empty">Inference output appears here after evaluating an eligible row.</p>
+              <div id="probability" class="probability" hidden><span>Failure probability</span><strong id="probability-value"></strong><meter id="probability-meter" min="0" max="1" aria-label="Failure probability"></meter></div>
+              <dl id="ai4i-result" class="result" hidden></dl>
+              <p class="minor">TWF, HDF, PWF, OSF and RNF are native flag names. Mode-level inference is unavailable.</p>
+            </div>
+          </div>
+        </section>
+        <section id="scania" class="page" aria-labelledby="scania-title" hidden>
+          <div class="page-heading"><p class="eyebrow">Predictive models</p><h1 id="scania-title" tabindex="-1">SCANIA Survival Analytics</h1><p>The endpoint is recorded Component X repair. Horizons use anonymized time steps.</p></div>
+          <div class="columns scan-columns">
+            <div class="panel">
+              <h2>Train-only censoring by horizon</h2>
+              <p>Unknown outcomes are early-censored vehicles. The chart counts coverage, with no model probabilities.</p>
+              <div id="scan-chart" class="chart" aria-label="Share of training vehicles with unknown outcome"></div>
+              <div class="table-wrap"><table><caption>Authenticated training cohort</caption><thead><tr><th scope="col">Step</th><th scope="col">Repair by step</th><th scope="col">Unknown</th></tr></thead><tbody id="scan-data"></tbody></table></div>
+            </div>
+            <div class="panel"><h2>Model readiness</h2><dl id="scania-result" class="result"></dl><aside class="notice"><strong>Release blocked</strong><p>0 of 4 candidates met both paired loss criteria. Further fitting requires independent review of censoring and interval support.</p></aside></div>
+          </div>
+        </section>
+        <section id="vision" class="page" aria-labelledby="vision-title" hidden>
+          <div class="page-heading"><p class="eyebrow">Source evidence</p><h1 id="vision-title" tabindex="-1">Vision Workspace</h1><p>Explore original Kaggle catalog metadata and its review status.</p></div>
+          <div class="columns">
+            <div class="panel"><h2>Reference catalog</h2><form id="vision-form">
+              <fieldset id="vision-controls" disabled><legend class="visually-hidden">Find an original reference</legend>
+                <label>Folder, filename or exact image SHA-256 <input name="image_id" required maxlength="100" spellcheck="false" autocomplete="off"></label>
+                <button type="submit">Find references</button>
+              </fieldset></form>
+              <p class="message" id="vision-message" role="status">No reference selected.</p><ul id="vision-matches" class="matches"></ul>
+            </div>
+            <div class="panel"><h2>Reference details</h2><p>Image display and real-image diagnosis are gated by reuse rights and verified fault labels.</p><dl id="vision-result" class="result" hidden></dl></div>
+          </div>
+        </section>
+        <section id="rag" class="page" aria-labelledby="rag-title" hidden>
+          <div class="page-heading"><p class="eyebrow">Source evidence</p><h1 id="rag-title" tabindex="-1">Document Assistant</h1><p>Ask about dataset methods, variables, censoring and challenge labels. Review exact pages in the official files.</p></div>
+          <div class="columns rag-columns">
+            <div class="panel conversation">
+              <div class="panel-head"><h2>Ask the SCANIA documents</h2><span class="badge" id="rag-mode">Checking</span></div>
+              <p id="rag-empty">Start with a methodological question about the dataset.</p>
+              <div id="chat" class="chat" role="log" aria-label="Document conversation"></div>
+              <form id="rag-form"><fieldset id="rag-controls" disabled><legend class="visually-hidden">Question composer</legend>
+                <label for="question">Question</label><textarea id="question" name="question" rows="3" maxlength="600" required placeholder="How was the last validation readout selected?"></textarea>
+                <div class="composer"><span>600 characters maximum</span><button type="submit">Ask documents</button></div>
+              </fieldset></form>
+              <p class="message" id="rag-message" role="status"></p>
+            </div>
+            <div class="panel"><h2>Official corpus</h2><p id="corpus-note">Checking local index…</p><ul id="corpus" class="references"></ul></div>
+          </div>
+        </section>
+        <section id="review" class="page" aria-labelledby="review-title" hidden>
+          <div class="page-heading"><p class="eyebrow">Research review</p><h1 id="review-title" tabindex="-1">Decision Support</h1><p>Trace source-specific signals and technical confirmation before considering a maintenance action.</p></div>
+          <div class="columns">
+            <div class="panel"><h2>AI4I case in this session</h2><p id="review-empty">No authenticated AI4I result has been submitted in this session.</p><dl id="review-result" class="result" hidden></dl><a class="inline-link" href="#ai4i">Open AI4I Prediction</a></div>
+            <div class="panel"><h2>Action eligibility</h2><dl class="result"><div><dt>SCANIA</dt><dd>Release blocked</dd></div><div><dt>Vision</dt><dd>Catalog context only</dd></div><div><dt>Document Assistant</dt><dd>Source citation review</dd></div><div><dt>Operational decision</dt><dd>Requires approved policy, costs and supporting measurements</dd></div></dl></div>
+          </div>
+        </section>
+        <section id="provenance" class="page" aria-labelledby="provenance-title" hidden>
+          <div class="page-heading"><p class="eyebrow">Research records</p><h1 id="provenance-title" tabindex="-1">Model &amp; Data Provenance</h1><p>Review source references, model identity, evaluation scope and integrity information.</p></div>
+          <div class="panel table-wrap">
+            <h2>Evidence register</h2>
+            <table><thead><tr><th scope="col">Source</th><th scope="col">Evidence</th><th scope="col">Scope</th></tr></thead><tbody>
+              <tr><th scope="row">AI4I</th><td><a href="https://data.mendeley.com/datasets/5ww3zv87y7/1">AI4I 2020 original release</a></td><td id="prov-ai4i">Frozen binary research model</td></tr>
+              <tr><th scope="row">SCANIA</th><td><a href="https://researchdata.se/en/catalogue/dataset/2024-34/2">Researchdata.se Version 2 · DOI 10.5878/jvb5-d390</a></td><td>Vehicle-level train-only audit and owner validation</td></tr>
+              <tr><th scope="row">Vision</th><td><a href="https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset">Original Kaggle collection</a></td><td>Unverified image reuse rights and physical fault labels</td></tr>
+            </tbody></table>
+          </div>
+          <div class="panel document-register"><h2>Approved document identity</h2><p id="provenance-empty">Build the local SCANIA PDF index to display verified document fingerprints.</p><ul id="provenance-docs" class="references"></ul></div>
+        </section>
+      </main>
     </div>
-  </main>
+  </div>
 </body>
 </html>

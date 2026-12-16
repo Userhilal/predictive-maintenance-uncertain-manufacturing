@@ -67,20 +67,23 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.documents:
                 statuses["rag"] = self.server.documents.status()
             self.json_reply(200, statuses)
-        elif path == "/api/vision":
+        elif path in ("/api/vision", "/api/vision/search"):
             args = parse_qs(query, max_num_fields=1) if "&" not in query else {}
-            if set(args) != {"image_id"}:
-                self.json_reply(400, {"error": "Supply one catalog image ID."})
+            search = path.endswith("/search")
+            field = "q" if search else "image_id"
+            if set(args) != {field}:
+                self.json_reply(400, {"error": "Supply one catalog search term or image ID."})
                 return
             try:
-                result = self.server.evidence.visual_reference(args["image_id"][0])
+                lookup = self.server.evidence.find_visual_references if search else self.server.evidence.visual_reference
+                result = lookup(args[field][0])
             except ValueError as exc:
                 self.json_reply(400, {"error": str(exc)})
                 return
             except OSError:
                 self.json_reply(503, {"error": "The local catalog is unavailable."})
                 return
-            self.json_reply(404 if result["status"] == "REFERENCE_NOT_FOUND" else 200, result)
+            self.json_reply(404 if result.get("status") == "REFERENCE_NOT_FOUND" else 200, result)
         else:
             self.json_reply(404, {"error": "Page or endpoint not found."})
 

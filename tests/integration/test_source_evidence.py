@@ -29,7 +29,8 @@ def test_default_release_states():
     assert statuses["ai4i"]["five_mode_status"] == "NO_VERIFIED_MODE_CLASSIFIER"
     assert statuses["scania"]["release_check"] == {"passing_candidates": 0, "compared_candidates": 4}
     assert statuses["scania"]["protected_test"] == "UNOPENED_FOR_MODEL_EVALUATION"
-    assert statuses["rag"]["status"] == "BLOCKED_NO_APPROVED_CORPUS"
+    assert statuses["rag"]["status"] == "DOCUMENT_INDEX_UNAVAILABLE"
+    assert statuses["scania"]["training_audit"]["horizons"][-1]["unknown"] == 5007
     assert statuses["rag"]["citations"] == []
     assert statuses["decision_support"]["operational_action_authorized"] is False
 
@@ -81,3 +82,14 @@ def test_original_photo_reference_is_metadata_only():
     assert evidence.visual_reference("0" * 64)["status"] == "REFERENCE_NOT_FOUND"
     with pytest.raises(ValueError, match="SHA-256"):
         evidence.visual_reference("../data")
+
+
+def test_catalog_search_excludes_quarantined_entries():
+    evidence = Evidence()
+    found = evidence.find_visual_references("Wear")
+    assert found["total"] >= len(found["references"]) > 0
+    assert len(found["references"]) <= 20
+    for document in found["references"]:
+        detail = evidence.visual_reference(document["image_id"])
+        assert detail["review_disposition"] == "RETAIN_FOR_EXPLORATORY_REFERENCE"
+        assert detail["image_bytes_available"] is False
