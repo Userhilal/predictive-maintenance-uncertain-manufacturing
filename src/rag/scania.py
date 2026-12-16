@@ -101,7 +101,7 @@ class ScaniaDocuments:
                    else "No relevant evidence was retrieved from the two approved PDFs.")
         if OFF_SCOPE.search(normalize(question)):
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": refusal, "citations": [], "evidence": []}
-        if document is not None and document not in {row["path"] for row in self.sources}:
+        if document is not None and (not isinstance(document, str) or document not in {row["path"] for row in self.sources}):
             raise ValueError("Choose an approved SCANIA PDF.")
         if page is not None and (type(page) is not int or not 1 <= page <= 10):
             raise ValueError("Choose a physical PDF page from 1 to 10.")

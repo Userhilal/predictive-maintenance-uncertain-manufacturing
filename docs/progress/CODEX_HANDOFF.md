@@ -174,3 +174,20 @@ uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag --groq --c
 - Actual results: 11/11 PDF retrieval/refusal; separate lexical and hybrid 4/4 each, three relevant questions with Recall@5 1.0 and MRR@5 0.6111 for both. English OCR on a render of actual challenge PDF page 2: 13 blocks, 94.99 mean block confidence, two checked source terms. This is a derivative-render check and not authentic scanned-document acceptance. French Tesseract pack absent. AI4I mode counts (Train/Validation): TWF 32/6, HDF 75/23, PWF 75/11, OSF 68/15, RNF 1/0; no protected partition opened or training performed.
 - Focused locked integration, RAG and SCANIA comparison checks: 47 passed plus JavaScript syntax. Comprehensive public profiles and real Edge run are in progress. This session's Groq environment is empty, no consented cloud image is available, and the original H1 archive remains absent. The owner previously reported the live French page-6 Groq result at this branch's starting checkpoint.
 - Next: record comprehensive results, verify the latest PR CI and finish current reproduction and architecture documentation.
+
+## Final acceptance | delivery record
+
+- Starting `be86da3`; implementation checkpoint `8dbc44d`; delivery is the latest commit on `codex/groq-maintenance-platform`, draft [#97](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/97). #75 is merged. Keep the scientific stack and historical #95 audit separate pending their reviews. See the [merge order](SPRINT_COMPLETION_MATRIX.md#review-and-merge-order).
+- Windows locked public profiles: SCANIA 168 passed, AI4I 79 passed. Final platform, SCANIA survival and approval-gate selection: 55 passed, plus JavaScript syntax. Exact commands are in the [launch guide](../../dashboard/README.md#acceptance-commands). At the implementation checkpoint Windows/Linux integration, RAG, AI4I and SCANIA checks passed.
+- Edge checked all seven views across desktop, tablet and mobile, genuine SCANIA holdout results, local original Kaggle preview, sanitized upload, French PDF page links and a labeled software-only cost comparison.
+- Actual ignored reports: `data/processed/rag/acceptance-final-lexical.json`, `acceptance-independent-lexical.json`, `acceptance-independent-hybrid.json`, `acceptance-ocr-render-eng.json`, and `data/processed/ai4i_mode_feasibility/qualified-train-validation.json`. No new Groq request or scientific fit executed. The owner-reported prior French Groq page-6 result remains distinct.
+- Owners: recover the exact H1 ZIP, supply consented cloud images and account credentials, approve document/reference rights and obtain independent SCANIA review. G2, five-interval model freeze, and protected Official Test are still closed.
+
+```powershell
+git switch codex/groq-maintenance-platform
+git pull --ff-only
+git log -1 --oneline
+.\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip" -ScaniaTrainDir "$HOME\Documents\2024-34-2\data"
+# With Groq account credentials, account-visible model IDs and explicit public-excerpt consent in this process:
+uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag --groq --report data/processed/rag/live-groq-acceptance.json
+```

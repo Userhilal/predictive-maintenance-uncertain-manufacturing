@@ -41,6 +41,13 @@ def test_invalid_questions_rejected(documents, question):
         documents.query(question)
 
 
+def test_invalid_metadata_filter_rejected_without_lookup(documents):
+    with pytest.raises(ValueError, match="approved SCANIA PDF"):
+        documents.query("Histogram bins", document=["wrong shape"])
+    with pytest.raises(ValueError, match="physical PDF page"):
+        documents.query("Histogram bins", page=True)
+
+
 def test_compact_model_citation_resolves_to_immutable_chunk_id():
     class FixtureLLM:
         is_local = True
