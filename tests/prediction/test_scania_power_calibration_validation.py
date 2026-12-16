@@ -108,6 +108,8 @@ def test_vectorized_bootstrap_matches_row_resampling_reference():
         bootstrap_weights=weights,
     )
 
+    left_point = _metrics(labels, left)
+    right_point = _metrics(labels, right)
     reference = {
         "interval_negative_log_likelihood": [],
         "multiclass_brier_score": [],
@@ -146,13 +148,24 @@ def test_vectorized_bootstrap_matches_row_resampling_reference():
     for metric in ("interval_negative_log_likelihood", "multiclass_brier_score"):
         actual = result["metrics"][metric]
         expected = np.asarray(reference[metric])
+        expected_point = left_point[metric] - right_point[metric]
         assert actual["point_estimate_left_minus_right"] == pytest.approx(
-            float(np.mean(expected)), abs=1e-12
+            expected_point, abs=1e-12
         )
         assert actual["percentile_95_ci"] == pytest.approx(
             np.quantile(expected, [0.025, 0.975]), abs=1e-12
         )
     for horizon in ("6", "12", "24", "48"):
+        left_h = left_point["horizon_diagnostics"][horizon]
+        right_h = right_point["horizon_diagnostics"][horizon]
+        point_deltas = {
+            "binary_brier": left_h["binary_brier"] - right_h["binary_brier"],
+            "binary_log_loss": left_h["binary_log_loss"] - right_h["binary_log_loss"],
+            "absolute_event_rate_gap": (
+                abs(left_h["event_rate_gap_predicted_minus_observed"])
+                - abs(right_h["event_rate_gap_predicted_minus_observed"])
+            ),
+        }
         for metric in (
             "binary_brier",
             "binary_log_loss",
@@ -160,6 +173,9 @@ def test_vectorized_bootstrap_matches_row_resampling_reference():
         ):
             actual = result["metrics"]["horizons"][horizon][metric]
             expected = np.asarray(reference["horizons"][horizon][metric])
+            assert actual["point_estimate_left_minus_right"] == pytest.approx(
+                point_deltas[metric], abs=1e-12
+            )
             assert actual["percentile_95_ci"] == pytest.approx(
                 np.quantile(expected, [0.025, 0.975]), abs=1e-12
             )
