@@ -1,6 +1,6 @@
 # SCANIA — Interval-censored survival recalibration protocol
 
-**Status:** `IMPLEMENTED; PUBLIC CI PENDING; OWNER-LOCAL CALIBRATION RUN PENDING`
+**Status:** `IMPLEMENTED; PUBLIC CI PASSED ON UBUNTU AND WINDOWS (100 TESTS EACH); OWNER-LOCAL CALIBRATION RUN PENDING`
 
 ## 1. Objective
 
@@ -136,7 +136,7 @@ This path is Git-ignored. Do not commit the report, raw validation data, source 
 
 ## 8. Acceptance gates
 
-1. Public CI passes on Linux and Windows without owner data.
+1. **Passed:** public CI on Linux and Windows without owner data; 100 tests passed on each runner.
 2. The owner runs the local calibration command and shares the aggregate JSON output for review; raw data and the full CSV files are not needed.
 3. Both model baselines have structural support for all observed interval classes. If a baseline has no support for an observed interval, it is reported as blocked rather than smoothed with invented mass.
 4. Intercept-only calibration is reviewed as the primary candidate. The free-slope sensitivity is not accepted if it is unstable or hits optimization bounds.
