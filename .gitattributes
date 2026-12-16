@@ -48,3 +48,5 @@
 /docs/modeling/ai4i_v1_checkout.json text eol=lf
 /src/prediction/scania/validation_schema_audit.py text eol=lf
 /src/prediction/scania/interval_calibration.py text eol=lf
+/src/prediction/scania/power_calibration_validation.py text eol=lf
+/tests/prediction/test_scania_power_calibration_validation.py text eol=lf

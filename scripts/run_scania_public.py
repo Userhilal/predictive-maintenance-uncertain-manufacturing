@@ -13,6 +13,7 @@ TESTS = [
     "tests/prediction/test_scania_temporal.py",
     "tests/prediction/test_scania_validation_schema_audit.py",
     "tests/prediction/test_scania_interval_calibration.py",
+    "tests/prediction/test_scania_power_calibration_validation.py",
 ]
 
 
@@ -21,7 +22,7 @@ def verify_checkout():
             "build_scania_training_manifest", "profile_scania_trainfit_sensors",
             "review_scania_sensor_profile", "create_scania_model_input_contract")
     lf = ("bundle checkpoint diagnostics figures inference loader metrics recurrent "
-          "report run sprint temporal train_temporal uncertainty validation_schema_audit interval_calibration verify_sprint").split()
+          "report run sprint temporal train_temporal uncertainty validation_schema_audit interval_calibration power_calibration_validation verify_sprint").split()
     expected = {f"src/preprocessing/{name}.py": "crlf" for name in crlf}
     expected.update({f"src/prediction/scania/{name}.py": "lf" for name in lf})
     expected["src/preprocessing/scania_s3.py"] = "lf"
