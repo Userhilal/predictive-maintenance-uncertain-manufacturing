@@ -17,6 +17,8 @@ Return one JSON object with exactly these keys:
 Cite every material factual claim by including the exact supporting chunk_id
 in citation_ids. Never create or alter a chunk_id. Do not infer that separate
 documents describe the same machine unless the evidence explicitly establishes it.
+Use at most three short sentences. These are academic dataset documents.
+Refuse requests for true repair instructions, operating costs or company policy.
 """
 
 
@@ -24,7 +26,11 @@ def answer_question(question: str, chunks: list[dict], llm, *, top_k: int = 5) -
     if not isinstance(question, str) or not question.strip():
         raise ValueError("Question must be non-empty")
     index = HybridLexicalIndex(chunks)
-    evidence = index.search(question, top_k=top_k)
+    return answer_from_evidence(question, index.search(question, top_k=top_k), llm)
+
+
+def answer_from_evidence(question: str, evidence: list[dict], llm) -> dict:
+    """Answer from an already retrieved and policy-checked evidence set."""
     if not evidence:
         return {
             "schema": "rag-answer-v1",
@@ -94,6 +100,9 @@ def answer_question(question: str, chunks: list[dict], llm, *, top_k: int = 5) -
             "human_review_required": True,
             "rejection_reason": "MISSING_VERIFIABLE_CITATIONS",
         }
+    if status == "INSUFFICIENT_EVIDENCE":
+        answer = "The available documents do not establish an answer to this question."
+        citation_ids = []
     cited_ids = set(citation_ids)
     cited = [row for row in evidence if row["chunk_id"] in cited_ids]
     return {

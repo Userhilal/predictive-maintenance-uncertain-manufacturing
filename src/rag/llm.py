@@ -5,7 +5,12 @@ import json
 import os
 from urllib.error import URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, new_url):
+        return None
 
 
 class LocalOpenAICompatibleLLM:
@@ -42,6 +47,7 @@ class LocalOpenAICompatibleLLM:
             "model": self.model,
             "messages": messages,
             "temperature": 0,
+            "max_tokens": 220,
             "stream": False,
             "response_format": {"type": "json_object"},
         }).encode("utf-8")
@@ -50,7 +56,7 @@ class LocalOpenAICompatibleLLM:
             headers["Authorization"] = "Bearer " + self.api_key
         request = Request(url, data=body, headers=headers, method="POST")
         try:
-            with urlopen(request, timeout=self.timeout) as response:
+            with build_opener(NoRedirect()).open(request, timeout=self.timeout) as response:
                 payload = json.loads(response.read().decode("utf-8"))
         except (URLError, TimeoutError, json.JSONDecodeError) as exc:
             raise RuntimeError("Configured LLM endpoint failed") from exc

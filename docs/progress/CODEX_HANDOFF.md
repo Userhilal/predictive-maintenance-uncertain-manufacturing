@@ -82,3 +82,15 @@ uv venv --python 3.11.9 rag_env/.venv
 uv pip install --python rag_env/.venv/Scripts/python.exe -r rag_env/requirements.txt
 .\rag_env\.venv\Scripts\python.exe -m scripts.build_scania_rag
 ```
+
+## Follow-up | SCANIA retrieval service
+
+- Draft PR [#96](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/96) on `codex/scania-document-workspace` is stacked on #94. Run `git log -1 --oneline` for the checkpoint.
+- Added approved document-page integrity checks, the loopback question endpoint, evidence-only search and optional local model with citation verification. Fixed Windows request-body handling for rejected POSTs.
+- Windows public RAG/integration selection: 30 passed. Authentic retrieval: 4/4 expected page hits in the top five and 2/2 unsupported questions refused. Optional model evaluation still running.
+- Next: implement the seven-page workspace and verify the real RAG and Vision interactions in desktop and mobile browser sessions.
+
+```powershell
+uv run --locked --group dev python -m pytest -q tests/rag tests/integration
+uv run --locked python -m scripts.evaluate_scania_rag
+```
