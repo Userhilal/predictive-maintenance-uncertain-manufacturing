@@ -29,7 +29,7 @@ calibration-training folds' labels for each held-out vehicle's null forecast.
 Run from the project root on the follow-up GitHub branch using Python 3.11.9:
 
     uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/prediction/test_scania_release_readiness.py
-    uv run --locked --python 3.11.9 --group dev python scripts/scania_release_readiness.py
+    uv run --locked --python 3.11.9 --group dev python -m scripts.scania_release_readiness
 
 The runner:
 
