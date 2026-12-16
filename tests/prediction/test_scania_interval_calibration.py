@@ -113,9 +113,12 @@ def test_preprocessing_uses_saved_training_statistics_and_missing_indicators():
 def test_crossfit_returns_complete_out_of_fold_probabilities():
     labels = np.tile(np.arange(5), 5)
     hazards = _positive_hazards(rows=len(labels))
-    outputs, folds = _crossfit(hazards, labels, folds=5, seed=20261216)
+    outputs, folds, power_failures = _crossfit(
+        hazards, labels, folds=5, seed=20261216
+    )
 
     assert len(folds) == 5
+    assert power_failures == []
     for probabilities in outputs.values():
         assert probabilities.shape == (len(labels), 5)
         assert np.isfinite(probabilities).all()
