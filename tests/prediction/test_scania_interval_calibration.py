@@ -1,0 +1,122 @@
+import numpy as np
+import pytest
+
+from src.prediction.scania.interval_calibration import (
+    CalibrationSupportError,
+    _class_probabilities,
+    _crossfit,
+    _fit_calibrator,
+    _metrics,
+    _preprocess_from_artifact,
+)
+
+
+def _positive_hazards(rows=25):
+    scale = np.linspace(0.6, 1.8, rows)
+    base = np.asarray([0.08, 0.16, 0.31, 0.62])
+    return scale[:, None] * base[None, :]
+
+
+def test_interval_probabilities_are_valid_and_sum_to_one():
+    hazards = np.asarray([
+        [0.1, 0.2, 0.4, 0.8],
+        [0.2, 0.4, 0.8, 1.6],
+    ])
+    probabilities = _class_probabilities(hazards)
+
+    assert probabilities.shape == (2, 5)
+    assert np.all(probabilities >= 0)
+    assert np.all(probabilities <= 1)
+    np.testing.assert_allclose(probabilities.sum(axis=1), 1.0, atol=1e-12)
+
+
+def test_positive_power_preserves_survival_curve_monotonicity():
+    hazards = _positive_hazards(rows=4)
+    probabilities = _class_probabilities(hazards, alpha=0.3, beta=1.7)
+    survival = np.column_stack((
+        probabilities[:, 0] + probabilities[:, 1] + probabilities[:, 2] + probabilities[:, 3],
+        probabilities[:, 0] + probabilities[:, 1] + probabilities[:, 2],
+        probabilities[:, 0] + probabilities[:, 1],
+        probabilities[:, 0],
+    ))
+
+    assert np.all(np.diff(survival, axis=1) <= 1e-12)
+
+
+def test_intercept_only_calibrator_returns_beta_one_and_finite_objective():
+    hazards = _positive_hazards(rows=50)
+    labels = np.tile(np.arange(5), 10)
+    fitted = _fit_calibrator(hazards, labels, fit_slope=False)
+
+    assert fitted["optimizer_success"] is True
+    assert fitted["beta"] == 1.0
+    assert np.isfinite(fitted["alpha"])
+    assert np.isfinite(fitted["objective_interval_nll"])
+
+
+def test_power_sensitivity_has_strictly_positive_beta():
+    hazards = _positive_hazards(rows=50)
+    labels = np.tile(np.arange(5), 10)
+    fitted = _fit_calibrator(hazards, labels, fit_slope=True)
+
+    assert fitted["optimizer_success"] is True
+    assert fitted["beta"] > 0
+    assert np.isfinite(fitted["objective_interval_nll"])
+
+
+def test_calibration_refuses_observed_class_without_baseline_support():
+    hazards = np.asarray([
+        [0.0, 0.1, 0.2, 0.3],
+        [0.0, 0.2, 0.4, 0.6],
+        [0.0, 0.3, 0.6, 0.9],
+        [0.0, 0.4, 0.8, 1.2],
+        [0.0, 0.5, 1.0, 1.5],
+    ])
+    labels = np.asarray([4, 3, 2, 1, 0])
+
+    with pytest.raises(CalibrationSupportError, match="no support for observed class 4"):
+        _fit_calibrator(hazards, labels)
+
+
+def test_metrics_derive_the_four_boundary_event_counts():
+    labels = np.asarray([0, 0, 1, 2, 3, 4])
+    probabilities = np.full((6, 5), 0.2)
+    metrics = _metrics(labels, probabilities)
+
+    expected = {"6": 1, "12": 2, "24": 3, "48": 4}
+    actual = {
+        horizon: values["observed_event_by_horizon"]
+        for horizon, values in metrics["horizon_diagnostics"].items()
+    }
+    assert actual == expected
+
+
+def test_preprocessing_uses_saved_training_statistics_and_missing_indicators():
+    features = np.zeros((2, 105), dtype=np.float64)
+    features[0, 0] = np.nan
+    times = np.asarray([10.0, 20.0])
+    params = {
+        "sensor_medians": np.zeros(105),
+        "means": np.zeros(106),
+        "scales": np.ones(106),
+    }
+
+    matrix, audit = _preprocess_from_artifact(features, times, params)
+
+    assert matrix.shape == (2, 211)
+    assert matrix[0, 105] == 10.0
+    assert matrix[0, 106] == 1.0
+    assert audit["missing_sensor_values"] == 1
+    assert audit["preprocessing_source"].startswith("saved train_fit")
+
+
+def test_crossfit_returns_complete_out_of_fold_probabilities():
+    labels = np.tile(np.arange(5), 5)
+    hazards = _positive_hazards(rows=len(labels))
+    outputs, folds = _crossfit(hazards, labels, folds=5, seed=20261216)
+
+    assert len(folds) == 5
+    for probabilities in outputs.values():
+        assert probabilities.shape == (len(labels), 5)
+        assert np.isfinite(probabilities).all()
+        np.testing.assert_allclose(probabilities.sum(axis=1), 1.0, atol=1e-10)
