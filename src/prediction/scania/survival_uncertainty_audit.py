@@ -525,13 +525,21 @@ def run(args):
         )
         if cox_value is not None and aft_value is not None
     ]
+    paired_c_summary = _bootstrap_summary(
+        aft_c_point - cox_c_point, paired_c_differences
+    )
+    paired_c_summary["positive_difference_interpretation"] = (
+        "positive values indicate a higher Harrell C-index for Weibull AFT"
+    )
+    paired_ibs_summary = _bootstrap_summary(
+        cox_ibs_point - aft_ibs_point, paired_ibs_differences
+    )
+    paired_ibs_summary["positive_difference_interpretation"] = (
+        "positive values indicate a lower (better) integrated Brier score for Cox PH"
+    )
     paired_model_comparisons = {
-        "weibull_minus_cox_harrell_c_index": _bootstrap_summary(
-            aft_c_point - cox_c_point, paired_c_differences
-        ),
-        "cox_minus_weibull_integrated_brier_score": _bootstrap_summary(
-            cox_ibs_point - aft_ibs_point, paired_ibs_differences
-        ),
+        "weibull_minus_cox_harrell_c_index": paired_c_summary,
+        "cox_minus_weibull_integrated_brier_score": paired_ibs_summary,
     }
 
     paired_calibration_comparison = []
@@ -562,6 +570,10 @@ def run(args):
             "horizon": float(horizons[column]),
             "difference_definition": "Weibull AFT calibration gap minus Cox PH calibration gap",
             "point_estimate": float(aft_gap - cox_gap),
+            "positive_difference_interpretation": (
+                "Weibull AFT has a more positive predicted-minus-observed "
+                "survival gap than Cox PH"
+            ),
             "bootstrap": _bootstrap_summary(
                 aft_gap - cox_gap, difference_samples
             ),
