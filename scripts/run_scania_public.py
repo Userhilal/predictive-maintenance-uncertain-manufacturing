@@ -30,6 +30,7 @@ def verify_checkout():
     expected.update({f"src/prediction/scania/{name}.py": "lf" for name in lf})
     expected["src/preprocessing/scania_s3.py"] = "lf"
     expected["docs/modeling/scania_s4_protocol.md"] = "lf"
+    expected["docs/modeling/scania_calibration_fold_robustness.md"] = "lf"
     listing = subprocess.check_output(["git", "ls-files", "--eol", "--", *expected], text=True)
     seen = set()
     for line in listing.splitlines():
