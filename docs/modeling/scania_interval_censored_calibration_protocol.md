@@ -1,6 +1,6 @@
 # SCANIA — Interval-censored survival recalibration protocol
 
-**Status:** `IMPLEMENTED; PUBLIC CI PASSED ON UBUNTU AND WINDOWS (100 TESTS EACH); OWNER-LOCAL CALIBRATION RUN PENDING`
+**Status:** `PAIRED COX-PH VS WEIBULL-AFT INTERVAL COMPARISON IMPLEMENTED; SCANIA PUBLIC CI PASSED ON UBUNTU AND WINDOWS (104 TESTS EACH); OWNER-LOCAL CALIBRATION RUN PENDING`
 
 ## 1. Objective
 
@@ -112,7 +112,25 @@ Bootstrap intervals are conditional on the observed class counts and the OOF pre
 
 The script also fits a full-validation calibrator for a future frozen candidate. Its fit-set likelihood and parameters are **not** independent performance estimates. Only the out-of-fold metrics are used for the validation comparison.
 
-## 7. Run locally
+## 7. Paired Cox PH versus Weibull AFT comparison
+
+The report now includes a paired model comparison for both:
+- the frozen, uncalibrated interval probabilities; and
+- the primary intercept-only calibrated out-of-fold predictions.
+
+Both models use the same deterministic stratified five-fold vehicle partitions. For each paired comparison, a vehicle-level bootstrap resamples the same vehicle indices for Cox PH and Weibull AFT within each observed interval class. The default is 1,000 replicates, preserving the observed class counts in every replicate.
+
+Reported deltas are always **Cox PH minus Weibull AFT**. They cover:
+- interval negative log-likelihood;
+- multiclass Brier score;
+- binary Brier score and binary log-loss at 6, 12, 24 and 48 time-step units; and
+- the absolute predicted-versus-observed event-rate gap at each boundary.
+
+All these quantities are losses or absolute gaps: a negative delta favours Cox PH, while a positive delta favours Weibull AFT. Each metric includes a paired percentile 95% interval and the descriptive fraction of bootstrap deltas below zero. That fraction is **not a p-value**.
+
+These intervals are conditional on the fixed model predictions and observed class counts. They do not include base-model refitting, fold-assignment uncertainty, or changes in class prevalence. The boundary-specific intervals are pointwise and are not adjusted for multiple comparisons. The report does not automatically declare a winner; effect sizes, interval width, class imbalance and the validation landmark-sampling shift must be considered together.
+
+## 8. Run locally
 
 From the repository root with the existing Python 3.11.9 environment:
 
@@ -134,13 +152,14 @@ The output is written only to:
 
 This path is Git-ignored. Do not commit the report, raw validation data, source sensor values, or fitted calibration parameters.
 
-## 8. Acceptance gates
+## 9. Acceptance gates
 
-1. **Passed:** public CI on Linux and Windows without owner data; 100 tests passed on each runner.
+1. **Passed:** PR #82 and the paired-comparison follow-up public SCANIA CI passed on Linux and Windows without owner data; this follow-up completed 104 tests on each runner.
 2. The owner runs the local calibration command and shares the aggregate JSON output for review; raw data and the full CSV files are not needed.
 3. Both model baselines have structural support for all observed interval classes. If a baseline has no support for an observed interval, it is reported as blocked rather than smoothed with invented mass.
 4. Intercept-only calibration is reviewed as the primary candidate. The free-slope sensitivity is not accepted if it is unstable or hits optimization bounds.
 5. Out-of-fold interval NLL and Brier metrics are compared with the frozen uncalibrated models; the class imbalance and landmark-sampling shift are discussed.
-6. No model is declared the winner unless the prespecified validation comparison supports it.
-7. Calibration parameters are frozen before the official test partition is opened. The official test is used once for final evaluation only.
-8. No physical RUL, exact failure-time, arbitrary-horizon, or industrial-readiness claim is made without corresponding evidence.
+6. The paired Cox-minus-Weibull comparison is reviewed using point estimates and paired confidence intervals; the bootstrap fraction is not treated as a p-value and no automatic winner is declared.
+7. No model is declared the winner unless the prespecified validation comparison supports it.
+8. Calibration parameters are frozen before the official test partition is opened. The official test is used once for final evaluation only.
+9. No physical RUL, exact failure-time, arbitrary-horizon, or industrial-readiness claim is made without corresponding evidence.

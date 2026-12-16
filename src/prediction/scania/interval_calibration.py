@@ -572,7 +572,132 @@ def _crossfit(hazards, labels, folds, seed):
     return outputs, fold_parameters, power_failures
 
 
-def _analyse_model(name, hazards, labels, folds, seed, bootstrap_replicates):
+def _paired_stratified_model_bootstrap(
+    labels, cox_probabilities, aft_probabilities, *, bootstrap_replicates, seed
+):
+    """Compare Cox PH with Weibull AFT on identical, class-stratified vehicle samples.
+
+    Deltas are always Cox PH minus Weibull AFT. Every reported quantity is a
+    loss or an absolute calibration gap, so a negative delta favours Cox PH.
+    The resampling is paired: both models receive the exact same sampled rows.
+    """
+    labels = np.asarray(labels, dtype=np.int64)
+    if (
+        labels.ndim != 1
+        or len(labels) < 2
+        or np.any(~np.isin(labels, np.arange(5)))
+    ):
+        raise ValueError("Paired comparison labels must be a non-empty vector of classes 0..4")
+    if not isinstance(bootstrap_replicates, (int, np.integer)) or bootstrap_replicates < 100:
+        raise ValueError("Use at least 100 paired bootstrap replicates")
+
+    def validate_probabilities(name, values):
+        probabilities = np.asarray(values, dtype=np.float64)
+        if (
+            probabilities.shape != (len(labels), 5)
+            or not np.isfinite(probabilities).all()
+            or np.any(probabilities < 0.0)
+            or np.any(probabilities > 1.0)
+            or not np.allclose(probabilities.sum(axis=1), 1.0, rtol=0.0, atol=1e-8)
+        ):
+            raise ValueError(f"{name} probabilities must be finite (n, 5) rows summing to one")
+        return probabilities
+
+    cox = validate_probabilities("Cox PH", cox_probabilities)
+    aft = validate_probabilities("Weibull AFT", aft_probabilities)
+    by_class = [np.flatnonzero(labels == label) for label in range(5)]
+    if any(len(indices) == 0 for indices in by_class):
+        raise ValueError("Every interval class is required for paired stratified bootstrap")
+
+    def metric_deltas(cox_metrics, aft_metrics):
+        deltas = {
+            "interval_negative_log_likelihood": (
+                cox_metrics["interval_negative_log_likelihood"]
+                - aft_metrics["interval_negative_log_likelihood"]
+            ),
+            "multiclass_brier_score": (
+                cox_metrics["multiclass_brier_score"]
+                - aft_metrics["multiclass_brier_score"]
+            ),
+        }
+        for horizon in ("6", "12", "24", "48"):
+            cox_h = cox_metrics["horizon_diagnostics"][horizon]
+            aft_h = aft_metrics["horizon_diagnostics"][horizon]
+            deltas[f"{horizon}::binary_brier"] = (
+                cox_h["binary_brier"] - aft_h["binary_brier"]
+            )
+            deltas[f"{horizon}::binary_log_loss"] = (
+                cox_h["binary_log_loss"] - aft_h["binary_log_loss"]
+            )
+            deltas[f"{horizon}::absolute_event_rate_gap"] = (
+                abs(cox_h["event_rate_gap_predicted_minus_observed"])
+                - abs(aft_h["event_rate_gap_predicted_minus_observed"])
+            )
+        return {name: float(value) for name, value in deltas.items()}
+
+    point_deltas = metric_deltas(_metrics(labels, cox), _metrics(labels, aft))
+    bootstrap_values = {
+        name: np.empty(int(bootstrap_replicates), dtype=np.float64)
+        for name in point_deltas
+    }
+    rng = np.random.default_rng(seed)
+
+    for replicate in range(int(bootstrap_replicates)):
+        sampled_rows = np.concatenate([
+            rng.choice(indices, size=len(indices), replace=True)
+            for indices in by_class
+        ])
+        sampled_labels = labels[sampled_rows]
+        # Paired resampling: both model matrices use the same sampled row indices.
+        cox_metrics = _metrics(sampled_labels, cox[sampled_rows])
+        aft_metrics = _metrics(sampled_labels, aft[sampled_rows])
+        replicate_deltas = metric_deltas(cox_metrics, aft_metrics)
+        for name, value in replicate_deltas.items():
+            bootstrap_values[name][replicate] = value
+
+    def summarize(name):
+        values = bootstrap_values[name]
+        return {
+            "point_estimate_cox_minus_weibull": point_deltas[name],
+            "percentile_95_ci": [
+                float(np.quantile(values, 0.025)),
+                float(np.quantile(values, 0.975)),
+            ],
+            "bootstrap_fraction_delta_below_zero": float(np.mean(values < 0.0)),
+            "replicates": int(bootstrap_replicates),
+        }
+
+    horizon_results = {}
+    for horizon in ("6", "12", "24", "48"):
+        horizon_results[horizon] = {
+            metric: summarize(f"{horizon}::{metric}")
+            for metric in ("binary_brier", "binary_log_loss", "absolute_event_rate_gap")
+        }
+
+    return {
+        "status": "PAIRED_STRATIFIED_BOOTSTRAP_COMPLETED",
+        "comparison": "Cox PH minus Weibull AFT",
+        "negative_delta_favours": "Cox PH (lower loss or absolute calibration gap)",
+        "positive_delta_favours": "Weibull AFT (lower loss or absolute calibration gap)",
+        "bootstrap_fraction_note": (
+            "Descriptive fraction of bootstrap deltas below zero; not a p-value."
+        ),
+        "resampling": (
+            "Paired vehicle-level bootstrap, stratified by observed interval class; "
+            "both models use identical sampled rows and each replicate preserves "
+            "the observed class counts."
+        ),
+        "metrics": {
+            "interval_negative_log_likelihood": summarize(
+                "interval_negative_log_likelihood"
+            ),
+            "multiclass_brier_score": summarize("multiclass_brier_score"),
+            "horizons": horizon_results,
+        },
+    }
+
+
+def _analyse_model(name, hazards, labels, folds, seed, bootstrap_replicates, *, include_oof_predictions=False):
     baseline = _class_probabilities(hazards)
     try:
         oof, fold_parameters, power_failures = _crossfit(
@@ -624,7 +749,7 @@ def _analyse_model(name, hazards, labels, folds, seed, bootstrap_replicates):
                 "fold_failures": power_failures,
                 "full_validation_fit_parameters_for_future_freeze_only": None,
             }
-    return {
+    result = {
         "status": "CALIBRATION_CANDIDATES_FITTED",
         "uncalibrated_cross_validation_reference_metrics": _metrics(labels, baseline),
         "candidates": candidates,
@@ -633,6 +758,10 @@ def _analyse_model(name, hazards, labels, folds, seed, bootstrap_replicates):
             str(label): float(np.mean(baseline[:, label])) for label in range(5)
         },
     }
+    if include_oof_predictions:
+        # Kept in memory for the paired Cox-vs-Weibull comparison; never serialized.
+        result["_oof_intercept_only_probabilities"] = predictions
+    return result
 
 
 def run(args):
@@ -680,11 +809,53 @@ def run(args):
         raise ValueError("Use at least 100 bootstrap replicates for the reported intervals")
 
     model_results = {}
+    model_oof_predictions = {}
     for name, model_hazards in hazards.items():
-        model_results[name] = _analyse_model(
+        model_result = _analyse_model(
             name, model_hazards, labels, args.folds, args.random_state,
-            args.bootstrap_replicates,
+            args.bootstrap_replicates, include_oof_predictions=True,
         )
+        model_oof_predictions[name] = model_result.pop(
+            "_oof_intercept_only_probabilities", None
+        )
+        model_results[name] = model_result
+
+    if all(model_oof_predictions.get(name) is not None for name in ("cox_ph", "weibull_aft")):
+        paired_model_comparison = {
+            "status": "PAIRED_MODEL_COMPARISON_COMPLETED",
+            "comparison": "Cox PH minus Weibull AFT; lower values are better for every metric",
+            "negative_delta_favours": "Cox PH",
+            "positive_delta_favours": "Weibull AFT",
+            "uncalibrated_reference": _paired_stratified_model_bootstrap(
+                labels,
+                _class_probabilities(hazards["cox_ph"]),
+                _class_probabilities(hazards["weibull_aft"]),
+                bootstrap_replicates=args.bootstrap_replicates,
+                seed=args.random_state + 3,
+            ),
+            "cross_fitted_intercept_only_calibration": _paired_stratified_model_bootstrap(
+                labels,
+                model_oof_predictions["cox_ph"],
+                model_oof_predictions["weibull_aft"],
+                bootstrap_replicates=args.bootstrap_replicates,
+                seed=args.random_state + 4,
+            ),
+            "interpretation": (
+                "Compare point estimates and paired percentile intervals; do not declare "
+                "a winner from the bootstrap fraction alone. Intervals are conditional "
+                "on the fixed out-of-fold predictions and observed class counts."
+            ),
+        }
+    else:
+        blocked_models = [
+            name for name in ("cox_ph", "weibull_aft")
+            if model_oof_predictions.get(name) is None
+        ]
+        paired_model_comparison = {
+            "status": "PAIRED_MODEL_COMPARISON_BLOCKED",
+            "reason": "At least one frozen baseline could not support all observed interval classes.",
+            "blocked_models": blocked_models,
+        }
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     report = {
@@ -765,6 +936,7 @@ def run(args):
             ),
         },
         "models": model_results,
+        "paired_model_comparison": paired_model_comparison,
         "limitations": [
             "The validation landmarks are randomly selected, while model fitting used each training vehicle's last actual readout; this is a material sampling/distribution shift.",
             "Only four published time-step boundaries are directly evaluated; no physical hours/days or arbitrary-horizon accuracy is inferred.",

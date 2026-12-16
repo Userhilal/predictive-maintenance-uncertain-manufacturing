@@ -8,6 +8,7 @@ from src.prediction.scania.interval_calibration import (
     _fit_calibrator,
     _metrics,
     _preprocess_from_artifact,
+    _paired_stratified_model_bootstrap,
 )
 
 
@@ -172,3 +173,69 @@ def test_base_hazards_match_the_frozen_survival_model_predictors():
     np.testing.assert_allclose(
         actual["weibull_aft"], -np.log(aft.predict_survival(x, horizons)), rtol=1e-12, atol=1e-12
     )
+
+
+def _smoothed_class_probabilities(labels, correct_class_mass):
+    probabilities = np.full(
+        (len(labels), 5),
+        (1.0 - correct_class_mass) / 4.0,
+        dtype=np.float64,
+    )
+    probabilities[np.arange(len(labels)), labels] = correct_class_mass
+    return probabilities
+
+
+def test_paired_bootstrap_detects_lower_loss_for_better_cox_predictions():
+    labels = np.tile(np.arange(5), 20)
+    cox = _smoothed_class_probabilities(labels, 0.8)
+    aft = _smoothed_class_probabilities(labels, 0.4)
+
+    result = _paired_stratified_model_bootstrap(
+        labels, cox, aft, bootstrap_replicates=100, seed=31
+    )
+
+    nll = result["metrics"]["interval_negative_log_likelihood"]
+    assert result["status"] == "PAIRED_STRATIFIED_BOOTSTRAP_COMPLETED"
+    assert nll["point_estimate_cox_minus_weibull"] < 0
+    assert nll["percentile_95_ci"][1] < 0
+    assert nll["bootstrap_fraction_delta_below_zero"] == 1.0
+    assert nll["replicates"] == 100
+    assert set(result["metrics"]["horizons"]) == {"6", "12", "24", "48"}
+
+
+def test_paired_bootstrap_returns_zero_deltas_for_identical_models():
+    labels = np.tile(np.arange(5), 20)
+    probabilities = _smoothed_class_probabilities(labels, 0.65)
+
+    result = _paired_stratified_model_bootstrap(
+        labels, probabilities, probabilities, bootstrap_replicates=100, seed=32
+    )
+
+    for metric in (
+        result["metrics"]["interval_negative_log_likelihood"],
+        result["metrics"]["multiclass_brier_score"],
+    ):
+        assert metric["point_estimate_cox_minus_weibull"] == pytest.approx(0.0)
+        assert metric["percentile_95_ci"] == pytest.approx([0.0, 0.0])
+
+
+def test_paired_bootstrap_rejects_probability_rows_that_do_not_sum_to_one():
+    labels = np.tile(np.arange(5), 20)
+    probabilities = _smoothed_class_probabilities(labels, 0.65)
+    invalid = probabilities.copy()
+    invalid[0] *= 0.5
+
+    with pytest.raises(ValueError, match="rows summing to one"):
+        _paired_stratified_model_bootstrap(
+            labels, invalid, probabilities, bootstrap_replicates=100, seed=33
+        )
+
+
+def test_paired_bootstrap_requires_at_least_100_replicates():
+    labels = np.tile(np.arange(5), 20)
+    probabilities = _smoothed_class_probabilities(labels, 0.65)
+
+    with pytest.raises(ValueError, match="at least 100"):
+        _paired_stratified_model_bootstrap(
+            labels, probabilities, probabilities, bootstrap_replicates=99, seed=34
+        )
