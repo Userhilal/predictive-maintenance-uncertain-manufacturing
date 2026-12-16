@@ -63,3 +63,7 @@
 /scripts/scania_paired_ranking_capacity.py text eol=lf
 /tests/prediction/test_scania_paired_ranking_capacity.py text eol=lf
 /docs/modeling/scania_paired_ranking_capacity.md text eol=lf
+/configs/scania_one_shot_acceptance_proposal_v1.json text eol=lf
+/scripts/scania_one_shot_release_gates.py text eol=lf
+/tests/prediction/test_scania_one_shot_release_gates.py text eol=lf
+/docs/modeling/scania_one_shot_release_gates.md text eol=lf
