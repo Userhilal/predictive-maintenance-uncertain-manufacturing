@@ -171,3 +171,37 @@ scientific model.
 **Project policy:** real observations only; no fabricated sensor data, fault
 mechanisms, rights, costs or test labels. Draft stacked PR only, no automatic
 merge and no premature deployment claim.
+
+
+## 7. Owner-local one-shot verification (2026-12-16)
+
+The owner executed the actual one-shot command in the repository checkout on
+`feat/scania-one-shot-release-gates` after a clean Git status and fast-forward
+pull. The targeted public contract tests passed **11/11**; the Python CLI
+exited successfully and wrote the following **Git-ignored, owner-local** report:
+
+`data/processed/scania_one_shot_release_gates_v1/20261216T120714750142Z/scania_release_gates_report.json`
+
+The report was supplied for audit and its observed aggregate result is:
+
+- `BLOCKED_NO_CANDIDATE_PASSES_PROPER_LOSS_GATE` (scientific outcome, **not** a software crash).
+- Proposed academic scenario **48 anonymized steps / top 5% = 253 of 5,046 vehicles**; this is post-hoc, **not** an approved capacity or maintenance policy.
+- **0/4** Power-calibrated candidates meet the joint paired interval-NLL + multiclass-Brier improvement criterion versus the fold-fit no-feature baseline.
+- At horizon 48, **136 observed repair-proxy events**; top-253 retrospective captures: terminal Cox **11/136**, terminal Weibull **11/136**, random-original Cox **15/136**, random-original Weibull **15/136**. These exploratory counts do **not** authorize selecting a model.
+- No model chosen; no calibration parameters written or frozen; no official test file read, no official test executed; integration is not verified end-to-end.
+- Remaining blockers: failed proper-loss criterion; post-hoc horizon/capacity without operational signoff; missing independent scientific approval; no immutable calibrator freeze; no audited single-use official-test evaluator.
+
+Owner-local aggregate output SHA-256:
+`b67889210c820631ab986bc3b871520a35dfac08a292cd96d59e2ad856de3fcb`.
+Verified input aggregate SHA-256s (not raw datasets):
+
+- Selection: `db8ec9c749f9f333fcafef8d5c9c31e83315436feb79b16bae78ef528fcc849e`.
+- Ranking/capacity: `2ebe8fe987a540518a9b24b9398861002de8c7fbd2f7ae8d25243d424ad06322`.
+- Discrimination: `d16175c001f96c3f971adf7398953540f191b74fe8dbfb1cd8545ed65b648e28`.
+
+**Release decision:** continue as validation-only exploratory research. Do not
+merge as a deployable model, relax probability-quality gates, fabricate
+operational costs or labels, sign a model freeze, or open the official test.
+Any future model or calibration redesign requires independent review and a
+non-test-driven evaluation plan, with the full limits of repeated validation
+inspection disclosed.
