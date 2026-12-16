@@ -1,6 +1,6 @@
 # SCANIA — Repeated cross-fit calibration robustness
 
-**Status:** IMPLEMENTED IN FOLLOW-UP BRANCH; OWNER-LOCAL RUN PENDING
+**Status:** IMPLEMENTED; PUBLIC CI PASSED ON UBUNTU AND WINDOWS; OWNER-LOCAL RUN PENDING
 
 ## 1. Purpose
 
