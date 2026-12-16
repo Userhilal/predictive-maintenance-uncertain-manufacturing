@@ -75,6 +75,6 @@ if __name__ == "__main__":
     verify_checkout()
     required = Required()
     result = pytest.main(["-q", "-p", "no:cacheprovider", *TESTS], plugins=[required])
-    if required.invalid or len(required.passed) < 99:
+    if required.invalid or len(required.passed) < 100:
         raise SystemExit(f"Public profile incomplete: {len(required.passed)} passed, {required.invalid}")
     raise SystemExit(result)
