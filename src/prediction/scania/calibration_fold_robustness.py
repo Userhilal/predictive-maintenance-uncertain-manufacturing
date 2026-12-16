@@ -237,7 +237,6 @@ def run(args):
         seed = int(args.random_state + repeat_index)
         repeat_seeds.append(seed)
         predictions = {}
-        metrics_by_model = {}
 
         for model_name, hazards in hazards_by_model.items():
             try:
@@ -279,7 +278,6 @@ def run(args):
                     power_metrics, intercept_metrics
                 )
                 predictions[model_name] = power_metrics
-            metrics_by_model[model_name] = record
             model_records[model_name].append(record)
 
         cox = predictions.get("cox_ph")
@@ -323,7 +321,7 @@ def run(args):
         models_report[model_name] = {
             "status": (
                 "REPEATED_CROSSFIT_COMPLETED"
-                if completed == args.repeats
+                if completed == args.repeats and len(power_sets) == args.repeats
                 else "REPEATED_CROSSFIT_PARTIAL"
             ),
             "repeats_requested": int(args.repeats),
@@ -343,9 +341,20 @@ def run(args):
         for item in cross_model_records
         if item.get("status") == "COMPLETED"
     ]
+    all_repeats_complete = (
+        all(
+            models_report[name]["status"] == "REPEATED_CROSSFIT_COMPLETED"
+            for name in ("cox_ph", "weibull_aft")
+        )
+        and len(complete_cross) == args.repeats
+    )
     report = {
         "schema": "scania-calibration-fold-robustness-v1",
-        "status": "REPEATED_CROSSFIT_ROBUSTNESS_COMPLETED_PENDING_REVIEW",
+        "status": (
+            "REPEATED_CROSSFIT_ROBUSTNESS_COMPLETED_PENDING_REVIEW"
+            if all_repeats_complete
+            else "REPEATED_CROSSFIT_ROBUSTNESS_PARTIAL_PENDING_REVIEW"
+        ),
         "created_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"),
         "validation_schema_audit": {
             "status": schema_report["status"],
