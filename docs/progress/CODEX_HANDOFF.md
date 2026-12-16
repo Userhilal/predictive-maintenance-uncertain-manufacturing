@@ -128,3 +128,10 @@ uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integratio
 uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag
 uv run --locked --python 3.11.9 python -m dashboard.server
 ```
+
+## Groq platform | provider and bilingual PDF retrieval
+
+- Branch `codex/groq-maintenance-platform` stacked on PR #96 at `658cdf6`. Run `git log -1 --oneline` for this checkpoint.
+- Added backend-only Groq account model discovery, explicit public-excerpt opt-in, bounded Retry-After handling, transient retries and verified claim quotations. The dashboard no longer uses Ollama. Both authentic SCANIA PDFs were reindexed under the updated cloud policy, with 43 chunks across 13 pages.
+- `.venv\Scripts\python.exe -m pytest -q tests/rag tests/integration` passed 36 tests. `.venv\Scripts\python.exe -m scripts.evaluate_scania_rag` passed 11/11 actual PDF checks in English and French. No key or model identifiers are configured, so no Groq requests were made.
+- Next: connect the SHA-verified original Kaggle ZIP to local previews and a separately consented upload-to-Groq workflow. Keep protected model test data closed.

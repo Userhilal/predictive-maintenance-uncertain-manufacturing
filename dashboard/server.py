@@ -1,12 +1,13 @@
 """Serve the academic evidence dashboard on IPv4 loopback."""
 import argparse
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
 
 from src.integration.evidence import Evidence
-from src.rag.llm import LocalOpenAICompatibleLLM
+from src.rag.groq import configure_groq
 from src.rag.scania import DEFAULT_INDEX, ScaniaDocuments
 
 ASSETS = {
@@ -18,10 +19,11 @@ HERE = Path(__file__).resolve().parent
 
 
 class DashboardServer(ThreadingHTTPServer):
-    def __init__(self, port, evidence, documents=None):
+    def __init__(self, port, evidence, documents=None, *, groq_status=None):
         super().__init__(("127.0.0.1", port), Handler)
         self.evidence = evidence
         self.documents = documents
+        self.groq_status = groq_status or {}
         self.authority = f"127.0.0.1:{self.server_port}"
 
 
@@ -62,10 +64,13 @@ class Handler(BaseHTTPRequestHandler):
         if path in ASSETS:
             name, kind = ASSETS[path]
             self.reply(200, (HERE / name).read_bytes(), kind)
+        elif path == "/api/health":
+            self.json_reply(200, {"status": "READY", "groq": self.server.groq_status})
         elif path == "/api/status":
             statuses = self.server.evidence.status()
             if self.server.documents:
                 statuses["rag"] = self.server.documents.status()
+            statuses["groq"] = self.server.groq_status
             self.json_reply(200, statuses)
         elif path in ("/api/vision", "/api/vision/search"):
             args = parse_qs(query, max_num_fields=1) if "&" not in query else {}
@@ -133,8 +138,6 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--ai4i-package", type=Path)
     parser.add_argument("--ai4i-integrity-sha256")
-    parser.add_argument("--rag-llm-model", help="installed local model name")
-    parser.add_argument("--rag-llm-url", default="http://127.0.0.1:11434/v1")
     args = parser.parse_args()
     if (args.ai4i_package is None) != (args.ai4i_integrity_sha256 is None):
         parser.error("supply both the AI4I package directory and trusted integrity SHA-256")
@@ -145,13 +148,14 @@ def main():
         except (OSError, ValueError, RuntimeError, KeyError, ImportError) as exc:
             parser.error(f"AI4I package verification failed: {exc}")
     documents = None
-    if DEFAULT_INDEX.exists() or args.rag_llm_model:
+    models, groq_status = configure_groq()
+    allow_excerpts = os.getenv("GROQ_ALLOW_PUBLIC_PDF_EXCERPTS") == "1"
+    if DEFAULT_INDEX.exists():
         try:
-            llm = LocalOpenAICompatibleLLM(args.rag_llm_url, args.rag_llm_model) if args.rag_llm_model else None
-            documents = ScaniaDocuments(llm=llm)
+            documents = ScaniaDocuments(llm=models.get("text") if allow_excerpts else None, allow_cloud=allow_excerpts)
         except (OSError, ValueError, KeyError, TypeError) as exc:
-            parser.error(f"SCANIA PDF index or local LLM configuration failed verification: {exc}")
-    with DashboardServer(args.port, evidence, documents) as server:
+            parser.error(f"SCANIA PDF index failed verification: {exc}")
+    with DashboardServer(args.port, evidence, documents, groq_status=groq_status) as server:
         print(f"Academic evidence dashboard at http://{server.authority}/", flush=True)
         try:
             server.serve_forever()

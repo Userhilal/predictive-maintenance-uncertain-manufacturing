@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 
-from src.rag.llm import LocalOpenAICompatibleLLM
+from src.rag.groq import configure_groq
 from src.rag.scania import ScaniaDocuments
 
 IDA = "2024_IDA_challenge_v2.pdf"
@@ -16,6 +16,10 @@ QUESTIONS = [
     ("Are non-histogram features positively correlated?", [(PAPER, 4)], r"positive.*correlat"),
     ("What is the real factory replacement price in Moroccan dirhams?", [], None),
     ("What is the truck operator's payroll and bank routing number?", [], None),
+    ("Comment le dernier relevé de validation est-il choisi au hasard ?", [(IDA, 2), (PAPER, 6)], r"aléatoir|hasard"),
+    ("Que signifie in_study_repair pour les réparations ?", [(IDA, 2), (PAPER, 4)], r"répar"),
+    ("Quelles sont les fenêtres de classe avant la défaillance ?", [(IDA, 3)], r"48.*24"),
+    ("Quel est le prix réel du remplacement du composant ?", [], None),
 ]
 
 
@@ -25,12 +29,18 @@ def target(row, pages):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model")
+    parser.add_argument("--groq", action="store_true", help="use the configured Groq text model and public-excerpt policy")
     parser.add_argument("--case", type=int, choices=range(1, len(QUESTIONS) + 1),
                         help="run one numbered case")
     args = parser.parse_args()
-    client = LocalOpenAICompatibleLLM("http://127.0.0.1:11434/v1", args.model) if args.model else None
-    documents = ScaniaDocuments(llm=client)
+    client = None
+    if args.groq:
+        import os
+        models, status = configure_groq()
+        client = models.get("text")
+        if not client or os.getenv("GROQ_ALLOW_PUBLIC_PDF_EXCERPTS") != "1":
+            parser.error(f"Groq text is {status['text']['state']}; explicit public-excerpt opt-in is required.")
+    documents = ScaniaDocuments(llm=client, allow_cloud=args.groq)
     outcomes = []
     cases = [QUESTIONS[args.case - 1]] if args.case else QUESTIONS
     for question, pages, marker in cases:
