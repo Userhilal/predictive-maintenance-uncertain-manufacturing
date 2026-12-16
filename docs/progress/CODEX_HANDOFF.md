@@ -31,3 +31,14 @@ Get-ChildItem data/processed/scania_train_only_interval_feasibility_v1 -Recurse 
 ```
 
 Build the independent source-specific API and human-review routing on a draft branch stacked on #93. Review a predeclared censor-aware protocol before any new SCANIA fitting.
+
+## Phase D | Independent sources and human review
+
+- Branch `codex/source-evidence-integration` stacked on `feat/scania-train-only-interval-feasibility` at `ff58592`. Run `git log -1 --oneline` for the checkpoint commit.
+- Source-specific contracts support optional verified AI4I binary inference, original Kaggle metadata lookup, a SCANIA release-status view and RAG abstention. The review policy exposes frozen AI4I signals and support warnings without authorizing maintenance.
+- Windows source-contract and RAG tests: 20 passed. Real AI4I runtime needs the owner-authenticated H1 package. Vision image use, real RAG retrieval, operational actions and both protected final evaluations remain gated.
+- Next: wire the source contracts into a loopback-only dashboard with an HTTP smoke test.
+
+```powershell
+uv run --locked --group dev python -m pytest -q tests/integration/test_source_evidence.py tests/rag/test_rag_core.py
+```
