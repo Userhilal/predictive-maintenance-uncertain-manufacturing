@@ -398,7 +398,7 @@ def run(args):
         raise SystemExit("Report output must be under Git-ignored project data/") from exc
     dest = output_root / stamp
     dest.mkdir(parents=True, exist_ok=False)
-    path = dest / "scanian_pretest_selection_report.json"
+    path = dest / "scania_pretest_selection_report.json"
     path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
                     encoding="utf-8")
     print("SCANIA_SELECTION_READINESS_REPORT", path, flush=True)
