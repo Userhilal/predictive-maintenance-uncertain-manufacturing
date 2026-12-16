@@ -324,9 +324,14 @@ def _predict_base_hazards(x, params):
     cox_hazards = risk[:, None] * baseline[None, :]
 
     shape = float(params["aft_shape"][0])
-    log_scale = float(params["aft_log_scale_intercept"][0]) + x @ params["aft_coefficients"]
+    log_scale = np.clip(
+        float(params["aft_log_scale_intercept"][0]) + x @ params["aft_coefficients"],
+        -50.0,
+        50.0,
+    )
     log_hazards = shape * (np.log(horizons)[None, :] - log_scale[:, None])
-    aft_hazards = np.exp(np.clip(log_hazards, -745.0, 700.0))
+    # Match WeibullAFTModel.predict_survival exactly.
+    aft_hazards = np.exp(np.clip(log_hazards, -50.0, 50.0))
     for name, hazards in (("cox_ph", cox_hazards), ("weibull_aft", aft_hazards)):
         if (
             hazards.shape != (len(x), 4)
