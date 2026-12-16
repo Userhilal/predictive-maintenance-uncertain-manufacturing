@@ -100,6 +100,13 @@ caption { text-align: left; font-weight: 650; margin: .45rem 0; }
 thead { background: #edf3f8; color: #29445b; }
 th, td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
 .document-register { margin-top: .9rem; }
+.upload-panel { margin-top: .9rem; }
+.vision-image { display: block; width: min(100%, 500px); max-height: 340px; object-fit: contain; background: #e8eef5; border: 1px solid var(--line); border-radius: 5px; margin-top: .85rem; }
+.consent { display: flex; gap: .5rem; align-items: center; font-weight: 500; margin-top: .9rem; }
+.consent input { width: auto; margin: 0; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: .5rem; }
+.gallery button { height: 100%; font-size: .75rem; overflow-wrap: anywhere; }
+.gallery img { width: 100%; height: 74px; object-fit: cover; display: block; margin-bottom: .35rem; border-radius: 3px; }
 .matches, .references { padding: 0; margin: .6rem 0 0; list-style: none; }
 .matches li, .references li { border-top: 1px solid var(--line); padding: .52rem 0; overflow-wrap: anywhere; }
 .matches button { display: block; width: 100%; text-align: left; background: #ecf3f8; color: #204d72; margin: 0; }

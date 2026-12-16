@@ -98,7 +98,23 @@
               </fieldset></form>
               <p class="message" id="vision-message" role="status">No reference selected.</p><ul id="vision-matches" class="matches"></ul>
             </div>
-            <div class="panel"><h2>Reference details</h2><p>Image display and real-image diagnosis are gated by reuse rights and verified fault labels.</p><dl id="vision-result" class="result" hidden></dl></div>
+            <div class="panel"><h2>Reference details</h2><p>Authenticated archive images are available for private local review when the ZIP is configured. Folder labels are source metadata.</p>
+              <img id="vision-catalog-image" class="vision-image" alt="Selected original Kaggle archive image" hidden>
+              <dl id="vision-result" class="result" hidden></dl>
+            </div>
+          </div>
+          <div class="panel upload-panel">
+            <div class="panel-head"><h2>Upload for exploratory analysis</h2><span class="badge" id="vision-groq">Checking</span></div>
+            <p>Preview a JPEG, PNG or WebP locally. Cloud analysis requires permission for the selected image and an available Groq Vision model.</p>
+            <form id="upload-form"><fieldset id="upload-controls" disabled><legend class="visually-hidden">Local image preview</legend>
+              <label>Image file (up to 4 MiB) <input id="vision-file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+              <button type="submit">Preview locally</button>
+              <label class="consent"><input id="vision-consent" type="checkbox"> I have permission to send this image to Groq.</label>
+              <button id="vision-analyze" type="button" disabled>Analyze with Groq</button>
+            </fieldset></form>
+            <p id="upload-message" class="message" role="status"></p>
+            <img id="vision-upload-image" class="vision-image" alt="Sanitized preview of selected upload" hidden>
+            <dl id="upload-result" class="result" hidden></dl>
           </div>
         </section>
         <section id="rag" class="page" aria-labelledby="rag-title" hidden>
@@ -121,7 +137,7 @@
           <div class="page-heading"><p class="eyebrow">Research review</p><h1 id="review-title" tabindex="-1">Decision Support</h1><p>Trace source-specific signals and technical confirmation before considering a maintenance action.</p></div>
           <div class="columns">
             <div class="panel"><h2>AI4I case in this session</h2><p id="review-empty">No authenticated AI4I result has been submitted in this session.</p><dl id="review-result" class="result" hidden></dl><a class="inline-link" href="#ai4i">Open AI4I Prediction</a></div>
-            <div class="panel"><h2>Action eligibility</h2><dl class="result"><div><dt>SCANIA</dt><dd>Release blocked</dd></div><div><dt>Vision</dt><dd>Catalog context only</dd></div><div><dt>Document Assistant</dt><dd>Source citation review</dd></div><div><dt>Operational decision</dt><dd>Requires approved policy, costs and supporting measurements</dd></div></dl></div>
+            <div class="panel"><h2>Action eligibility</h2><dl class="result"><div><dt>SCANIA</dt><dd id="review-scania-note">Research only. Release blocked.</dd></div><div><dt>Vision</dt><dd id="review-vision-note">Select an image to review visual evidence.</dd></div><div><dt>Document Assistant</dt><dd id="review-rag-note">Verify cited source pages before using an answer.</dd></div><div><dt>Operational decision</dt><dd>Requires approved policy, costs and supporting measurements</dd></div></dl></div>
           </div>
         </section>
         <section id="provenance" class="page" aria-labelledby="provenance-title" hidden>

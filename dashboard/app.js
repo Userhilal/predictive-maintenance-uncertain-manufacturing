@@ -21,10 +21,11 @@ const labels = {
   INSUFFICIENT_EVIDENCE: "Insufficient evidence",
   VERIFIED_REFERENCE_ANSWER: "Reviewed reference answer",
   EVIDENCE_ONLY: "Retrieved evidence",
-  ANSWERED: "Local answer",
+  ANSWERED: "Groq grounded answer",
 };
 const whole = new Intl.NumberFormat("en");
 const percent = new Intl.NumberFormat("en", {style: "percent", maximumFractionDigits: 2});
+let visionStatus = {};
 const el = (tag, text, className) => {
   const element = document.createElement(tag);
   if (text !== undefined) element.textContent = text;
@@ -144,7 +145,7 @@ function showCorpus(rag) {
   byId("document-count").textContent = available ? whole.format(rag.document_count) : "—";
   byId("document-pages").textContent = available ? rag.page_count + " verified pages indexed" : "Local index unavailable";
   byId("corpus-note").textContent = available
-    ? (rag.model ? "Loopback model: " + rag.model : "Lexical search and page-level evidence are available.")
+    ? (rag.model ? "Groq · " + rag.model : "Lexical search and page evidence are available. Groq generation is not active.")
     : "Build the approved SCANIA PDF index to enable document search.";
   byId("provenance-empty").hidden = available;
   for (const row of rag.documents || []) {
@@ -178,6 +179,10 @@ async function loadStatus() {
     badge("ai4i-state", data.ai4i.status, ai4iReady);
     badge("scania-state", data.scania.status);
     badge("vision-state", data.vision.status, true);
+    visionStatus = data.vision;
+    byId("upload-controls").disabled = !data.vision.upload_preview;
+    badge("vision-groq", data.vision.groq_upload_analysis ? "Groq · " + data.vision.model : "Groq analysis unavailable",
+      data.vision.groq_upload_analysis);
     byId("ai4i-controls").disabled = !ai4iReady;
     byId("vision-controls").disabled = false;
     byId("connection").textContent = "Local service connected";
@@ -252,6 +257,12 @@ bindForm("ai4i", async (form) => {
 
 async function showReference(imageId) {
   const data = await request("/api/vision?" + new URLSearchParams({image_id: imageId}));
+  if (visionStatus.catalog_preview && data.review_disposition === "RETAIN_FOR_EXPLORATORY_REFERENCE") {
+    const preview = byId("vision-catalog-image");
+    preview.hidden = false;
+    preview.src = "/api/vision/preview?" + new URLSearchParams({image_id: imageId});
+    preview.onerror = () => { preview.hidden = true; };
+  }
   result("vision", [
     ["Context", data.context_id],
     ["Original reference", data.original_reference],
@@ -266,16 +277,26 @@ async function showReference(imageId) {
 bindForm("vision", async (form) => {
   const term = form.get("image_id").trim();
   byId("vision-matches").replaceChildren();
+  byId("vision-catalog-image").hidden = true;
   result("vision", []);
   if (/^[0-9a-f]{64}$/i.test(term)) {
     await showReference(term.toLowerCase());
     return "Catalog reference ready.";
   }
   const data = await request("/api/vision/search?" + new URLSearchParams({q: term}));
+  byId("vision-matches").classList.toggle("gallery", Boolean(visionStatus.catalog_preview));
   for (const row of data.references) {
     const item = el("li");
     const button = el("button", row.original_reference);
     button.type = "button";
+    if (visionStatus.catalog_preview) {
+      const thumbnail = el("img");
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+      thumbnail.src = "/api/vision/preview?" + new URLSearchParams({image_id: row.image_id});
+      thumbnail.onerror = () => { thumbnail.hidden = true; };
+      button.prepend(thumbnail);
+    }
     button.addEventListener("click", async () => {
       byId("vision-message").textContent = "Loading reference…";
       try {
@@ -290,6 +311,64 @@ bindForm("vision", async (form) => {
   }
   if (data.references.length === 0) return "No retained catalog references matched.";
   return "Showing " + data.references.length + " of " + data.total + " matching references.";
+});
+
+async function imageUpload(file, analyze) {
+  if (!file?.size || file.size > 4 * 1024 * 1024) throw new Error("Select an image of at most 4 MiB.");
+  const path = analyze ? "/api/vision/analyze" : "/api/vision/upload";
+  const data = await request(path, {
+    method: "POST", body: file,
+    headers: {"Content-Type": file.type, "X-Image-Cloud-Consent": analyze ? "yes" : "no"},
+  });
+  if (byId("vision-file").files[0] !== file) return;
+  byId("vision-upload-image").src = data.preview;
+  byId("vision-upload-image").hidden = false;
+  const details = [["Dimensions", data.provenance.width + " × " + data.provenance.height],
+    ["Image SHA-256", data.provenance.sha256]];
+  if (data.analysis) {
+    details.push(["Provider", data.provider + " · " + data.model],
+      ["Visible observations", data.analysis.visible.join(" ")],
+      ["Tentative interpretation", data.analysis.interpretation],
+      ["Limitations", data.analysis.limitations]);
+    byId("review-vision-note").textContent = "Groq observations for image " + data.provenance.sha256.slice(0, 12) +
+      " require human review. " + data.analysis.limitations;
+  }
+  result("upload", details);
+}
+
+function updateVisionConsent() {
+  byId("vision-analyze").disabled = !visionStatus.groq_upload_analysis ||
+    !byId("vision-file").files.length || !byId("vision-consent").checked;
+}
+byId("vision-consent").addEventListener("change", updateVisionConsent);
+byId("vision-file").addEventListener("change", () => {
+  byId("vision-consent").checked = false;
+  byId("vision-upload-image").hidden = true;
+  byId("upload-message").textContent = "";
+  byId("review-vision-note").textContent = "Select an image to review visual evidence.";
+  result("upload", []);
+  updateVisionConsent();
+});
+bindForm("upload", async () => {
+  await imageUpload(byId("vision-file").files[0], false);
+  return "Sanitized local preview ready.";
+});
+byId("vision-analyze").addEventListener("click", async () => {
+  const file = byId("vision-file").files[0];
+  byId("vision-analyze").disabled = true;
+  byId("vision-consent").disabled = true;
+  byId("vision-file").disabled = true;
+  byId("upload-message").textContent = "Waiting for Groq Vision…";
+  try {
+    await imageUpload(file, true);
+    byId("upload-message").textContent = "Exploratory observations ready for review.";
+  } catch (error) {
+    byId("upload-message").textContent = error.message;
+  } finally {
+    byId("vision-file").disabled = false;
+    byId("vision-consent").disabled = false;
+    updateVisionConsent();
+  }
 });
 
 bindForm("rag", async (form) => {
@@ -311,6 +390,9 @@ bindForm("rag", async (form) => {
         chips.append(sourceLink(citation, citation.title.split(" — ")[0] + " · p. " + citation.page));
       }
       answer.append(chips);
+      byId("review-rag-note").textContent = "Latest answer cites " +
+        data.citations.map(citation => citation.title.split(" — ")[0] + " p. " + citation.page).join(", ") +
+        ". Check the source before acting.";
     }
     if (data.evidence.length) {
       const passages = el("details", undefined, "passages");

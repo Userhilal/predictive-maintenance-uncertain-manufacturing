@@ -135,3 +135,10 @@ uv run --locked --python 3.11.9 python -m dashboard.server
 - Added backend-only Groq account model discovery, explicit public-excerpt opt-in, bounded Retry-After handling, transient retries and verified claim quotations. The dashboard no longer uses Ollama. Both authentic SCANIA PDFs were reindexed under the updated cloud policy, with 43 chunks across 13 pages.
 - `.venv\Scripts\python.exe -m pytest -q tests/rag tests/integration` passed 36 tests. `.venv\Scripts\python.exe -m scripts.evaluate_scania_rag` passed 11/11 actual PDF checks in English and French. No key or model identifiers are configured, so no Groq requests were made.
 - Next: connect the SHA-verified original Kaggle ZIP to local previews and a separately consented upload-to-Groq workflow. Keep protected model test data closed.
+
+## Groq platform | local Vision and uploads
+
+- Draft PR [#97](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/97), branch `codex/groq-maintenance-platform`. Parent PR #96 is unchanged.
+- Verified the original Kaggle archive SHA-256 and three real image IDs. The catalog now supports thumbnails and local previews. Uploads are decoded and re-encoded in memory, and the separately enabled Groq action requires image permission and a configured model. Known catalog bytes remain blocked from cloud uploads while individual rights are unverified. Kaggle reports collection-level CC0.
+- Windows public RAG and integration tests: 38 passed. JavaScript syntax passed. Real archive checks decoded Wear/14_.jpg, Wear/7_.png and Wear/13_.png. No cloud credentials found.
+- Next: authenticate existing SCANIA models and expose original internal-holdout research cases. Verify the AI4I approved H1 build prerequisites.
