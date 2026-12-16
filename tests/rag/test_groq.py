@@ -16,6 +16,7 @@ def test_retry_after_and_no_retry_on_auth_failure(monkeypatch):
 
     def open_response(request, timeout):
         assert request.full_url == groq.BASE_URL + "/models"
+        assert request.get_header("User-agent") == "MaintenanceLab/1.0"
         item = responses.pop(0)
         if isinstance(item, Exception):
             raise item
@@ -29,6 +30,36 @@ def test_retry_after_and_no_retry_on_auth_failure(monkeypatch):
     with pytest.raises(groq.GroqError, match="credentials"):
         client.models()
     assert calls == [2]
+
+
+def test_timeout_never_retries_post_or_leaks_provider_detail(monkeypatch):
+    client = groq.GroqClient("software-secret-fixture")
+    count = 0
+
+    def timeout(*args, **kwargs):
+        nonlocal count
+        count += 1
+        raise TimeoutError("software-secret-fixture")
+
+    monkeypatch.setattr(client._opener, "open", timeout)
+    with pytest.raises(groq.GroqError, match="timeout") as error:
+        client.complete("example", [], 32)
+    assert count == 1
+    assert "software-secret-fixture" not in str(error.value)
+
+
+def test_config_marks_unlisted_model_and_invalid_completion(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "software-secret-fixture")
+    monkeypatch.setenv("GROQ_TEXT_MODEL", "available")
+    monkeypatch.setenv("GROQ_VISION_MODEL", "absent")
+    monkeypatch.setattr(groq.GroqClient, "models", lambda self: {"available"})
+    models, status = groq.configure_groq()
+    assert set(models) == {"text"}
+    assert status["vision"]["state"] == "MODEL_NOT_AVAILABLE_TO_ACCOUNT"
+    monkeypatch.setattr(models["text"].client, "request",
+                        lambda *args: {"choices": [{"finish_reason": "length", "message": {"content": "{}"}}]})
+    with pytest.raises(groq.GroqError, match="complete structured"):
+        models["text"].generate([])
 
 
 def test_exact_quotation_required_and_private_excerpt_never_sent():

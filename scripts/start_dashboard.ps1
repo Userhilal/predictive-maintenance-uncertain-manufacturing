@@ -12,7 +12,8 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($EnvFile) {
     $allowedKeys = @('GROQ_API_KEY', 'GROQ_TEXT_MODEL', 'GROQ_VISION_MODEL',
-        'GROQ_TIMEOUT_SECONDS', 'GROQ_ALLOW_PUBLIC_PDF_EXCERPTS', 'GROQ_ALLOW_IMAGE_UPLOADS')
+        'GROQ_TIMEOUT_SECONDS', 'GROQ_ALLOW_PUBLIC_PDF_EXCERPTS', 'GROQ_ALLOW_IMAGE_UPLOADS',
+        'RAG_ENABLE_LOCAL_HYBRID')
     foreach ($line in Get-Content -LiteralPath $EnvFile) {
         if ($line -match '^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$' -and $allowedKeys -contains $Matches[1]) {
             [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')

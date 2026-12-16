@@ -29,7 +29,7 @@ def test_permissions_apply_before_vision_provider_is_called():
 
         def generate(self, messages):
             assert messages[0]["content"][1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
-            return '{"visible":["Fixture."],"interpretation":"Fixture.","limitations":"Fixture."}'
+            return '{"visible":["Fixture."],"appearance":"INDETERMINATE","interpretation":"Fixture.","limitations":"Fixture."}'
 
     image = fixture_png()
     vision = Vision(model=Model(), allow_uploads=True)

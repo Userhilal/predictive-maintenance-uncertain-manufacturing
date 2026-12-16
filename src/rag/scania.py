@@ -43,7 +43,7 @@ def snippet(text, terms, maximum=260):
 
 
 class ScaniaDocuments:
-    def __init__(self, index_dir=DEFAULT_INDEX, llm=None, *, allow_cloud=False):
+    def __init__(self, index_dir=DEFAULT_INDEX, llm=None, *, allow_cloud=False, hybrid=False):
         if llm is not None and not (allow_cloud and getattr(llm, "provider", None) == "Groq"):
             raise PermissionError("Groq document generation requires explicit permission to send public excerpts.")
         self.llm = llm
@@ -72,6 +72,12 @@ class ScaniaDocuments:
         if any(len(page_sets[digest]) != source["pages"] for digest, source in approved.items()):
             raise ValueError("SCANIA index has missing approved pages")
         self.index = HybridLexicalIndex(chunks)
+        self.retrieval = {"method": "BM25_TFIDF_RRF"}
+        if hybrid:
+            from .latent import LatentHybridIndex, VERSION
+            self.index = LatentHybridIndex(self.index)
+            self.retrieval = {"method": VERSION, "dimensions": self.index.dimensions,
+                              "index_fingerprint": self.index.fingerprint}
         self.sources = approval["documents"]
         self.catalogue = approval["catalogue"]
 
@@ -84,9 +90,10 @@ class ScaniaDocuments:
             "documents": self.sources,
             "model": self.llm.model if self.llm else None,
             "provider": "Groq" if self.llm else None,
+            "retrieval": self.retrieval,
         }
 
-    def query(self, question, *, use_reviewed_answers=True):
+    def query(self, question, *, use_reviewed_answers=True, document=None, page=None):
         if not isinstance(question, str) or not 1 <= len(question.strip()) <= 600:
             raise ValueError("Enter a question of 1–600 characters")
         search, french = retrieval_query(question)
@@ -94,11 +101,17 @@ class ScaniaDocuments:
                    else "No relevant evidence was retrieved from the two approved PDFs.")
         if OFF_SCOPE.search(normalize(question)):
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": refusal, "citations": [], "evidence": []}
+        if document is not None and document not in {row["path"] for row in self.sources}:
+            raise ValueError("Choose an approved SCANIA PDF.")
+        if page is not None and (type(page) is not int or not 1 <= page <= 10):
+            raise ValueError("Choose a physical PDF page from 1 to 10.")
         terms = {term for term in tokenize(search) if len(term) > 1} - STOP_WORDS
         minimum_matches = max(1, min(3, len(terms)) if french else (len(terms) + 1) // 2)
         matches = [
-            row for row in self.index.search(search, top_k=10)
+            row for row in self.index.search(search, top_k=50 if document or page else 10)
             if len(terms.intersection(tokenize(row["text"]))) >= minimum_matches
+            and (document is None or row["source_reference"].endswith("/" + document))
+            and (page is None or row["page"] == page)
         ][:5]
         if not matches:
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": refusal,
@@ -124,10 +137,12 @@ class ScaniaDocuments:
             context = [row | {"text": snippet(row["text"], terms, maximum=850)} for row in matches[:3]]
             answer, citations = grounded_answer(question, context, self.llm, french)
         except RuntimeError as exc:
-            return {"status": "EVIDENCE_ONLY", "answer": "Groq is unavailable. Review the retrieved passages.",
+            return {"status": "EVIDENCE_ONLY", "answer": ("Groq est indisponible. Consultez les extraits retrouvés." if french
+                                                        else "Groq is unavailable. Review the retrieved passages."),
                     "reason": str(exc), "citations": [], "evidence": evidence}
         except (ValueError, PermissionError):
-            return {"status": "EVIDENCE_ONLY", "answer": "The reply failed citation verification. Review the retrieved passages.",
+            return {"status": "EVIDENCE_ONLY", "answer": ("La réponse n’a pas satisfait la vérification des citations." if french
+                                                        else "The reply failed citation verification. Review the retrieved passages."),
                     "citations": [], "evidence": evidence}
         return {"status": "ANSWERED" if answer else "INSUFFICIENT_EVIDENCE", "answer": answer or refusal,
                 "citations": citations, "evidence": evidence}

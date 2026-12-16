@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
 from zipfile import BadZipFile
+from src.decision_support.impact import compare
 
 from src.integration.evidence import Evidence
 from src.integration.scania_research import ScaniaResearch
@@ -120,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/api/vision/upload", "/api/vision/analyze"):
             self.upload_image()
             return
-        if self.path not in ("/api/ai4i", "/api/rag", "/api/scania/predict"):
+        if self.path not in ("/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"):
             self.json_reply(404, {"error": "Endpoint not found."})
             return
         if self.headers.get("Transfer-Encoding"):
@@ -140,6 +141,9 @@ class Handler(BaseHTTPRequestHandler):
             self.json_reply(400, {"error": "The request body must be valid UTF-8 JSON."})
             return
         try:
+            if self.path == "/api/decision/impact":
+                self.json_reply(200, compare(payload))
+                return
             if self.path == "/api/rag":
                 self.query_documents(payload)
                 return
@@ -179,12 +183,13 @@ class Handler(BaseHTTPRequestHandler):
             self.json_reply(422, {"error": "Send a valid still JPEG, PNG or WebP image under 20 megapixels, or try again if the model reply was incomplete."})
 
     def query_documents(self, payload):
-        if not isinstance(payload, dict) or set(payload) != {"question"}:
-            raise ValueError("Provide exactly one question")
+        if not isinstance(payload, dict) or "question" not in payload or set(payload) - {"question", "document", "page"}:
+            raise ValueError("Provide one question and optional document and page filters.")
         if not self.server.documents:
             self.json_reply(503, {"error": "Build the approved SCANIA PDF index to enable document search."})
             return
-        self.json_reply(200, self.server.documents.query(payload["question"]))
+        filters = {key: payload[key] for key in ("document", "page") if key in payload}
+        self.json_reply(200, self.server.documents.query(payload["question"], **filters))
 
 
 def main():
@@ -209,7 +214,8 @@ def main():
     allow_excerpts = os.getenv("GROQ_ALLOW_PUBLIC_PDF_EXCERPTS") == "1"
     if DEFAULT_INDEX.exists():
         try:
-            documents = ScaniaDocuments(llm=models.get("text") if allow_excerpts else None, allow_cloud=allow_excerpts)
+            documents = ScaniaDocuments(llm=models.get("text") if allow_excerpts else None, allow_cloud=allow_excerpts,
+                                        hybrid=os.getenv("RAG_ENABLE_LOCAL_HYBRID") == "1")
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(f"SCANIA PDF index failed verification: {exc}")
     try:

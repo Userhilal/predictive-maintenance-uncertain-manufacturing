@@ -153,6 +153,50 @@
             <div class="panel"><h2>AI4I case in this session</h2><p id="review-empty">No authenticated AI4I result has been submitted in this session.</p><dl id="review-result" class="result" hidden></dl><a class="inline-link" href="#ai4i">Open AI4I Prediction</a></div>
             <div class="panel"><h2>Action eligibility</h2><dl class="result"><div><dt>SCANIA</dt><dd id="review-scania-note">Research only. Release blocked.</dd></div><div><dt>Vision</dt><dd id="review-vision-note">Select an image to review visual evidence.</dd></div><div><dt>Document Assistant</dt><dd id="review-rag-note">Verify cited source pages before using an answer.</dd></div><div><dt>Operational decision</dt><dd>Requires approved policy, costs and supporting measurements</dd></div></dl></div>
           </div>
+          <div class="panel upload-panel">
+            <div class="panel-head"><h2>Failure impact and intervention comparison</h2><span class="badge">Human approval required</span></div>
+            <p>Enter operating inputs with a source, or label them as scenario assumptions. Blank fields stay missing.</p>
+            <form id="impact-form">
+              <div class="fields">
+                <label>Equipment identifier <input name="equipment_id" maxlength="200" required></label>
+                <label>Input kind <select name="context" required><option value="">Choose</option><option value="USER_SCENARIO">User-entered scenario</option><option value="OWNER_OPERATING_INPUT">Owner operating input</option></select></label>
+                <label>Provenance or assumptions reference <input name="provenance" maxlength="200" required></label>
+                <label>Currency code <input name="currency" pattern="[A-Z]{3}" maxlength="3" required></label>
+                <label>Criticality <select name="criticality"><option value="">Unknown</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="CRITICAL">Critical</option></select></label>
+                <label>Production units per hour <input name="production_units_per_hour" type="number" min="0" step="any"></label>
+                <label>Failure downtime (hours) <input name="failure_downtime_hours" type="number" min="0" step="any"></label>
+                <label>Cost per downtime hour <input name="downtime_cost_per_hour" type="number" min="0" step="any"></label>
+                <label>Direct failure intervention cost <input name="failure_direct_cost" type="number" min="0" step="any"></label>
+                <label>Available inspection slots <input name="inspection_slots" type="number" min="0" step="1"></label>
+              </div>
+              <details><summary>Bounds, business rule and additional interventions</summary>
+                <div class="fields">
+                  <label>Downtime lower bound (hours) <input name="failure_low" type="number" min="0" step="any"></label>
+                  <label>Downtime upper bound (hours) <input name="failure_high" type="number" min="0" step="any"></label>
+                  <label>Maximum action downtime (hours) <input name="max_downtime_hours" type="number" min="0" step="any"></label>
+                  <label>Comparison rule <select name="basis"><option value="">No ranking</option><option value="LOWEST_PLANNED_COST">Lowest planned cost</option><option value="LOWEST_EXPECTED_COST">Lowest expected cost</option></select></label>
+                  <label>Business rule reference <input name="policy_reference" maxlength="200"></label>
+                  <label>Criticality order (highest first) <select name="priority_order"><option value="">No priority rule</option><option value="CRITICAL,HIGH,MEDIUM,LOW">Critical → high → medium → low</option></select></label>
+                  <label>Calibrated probability evidence reference <input name="probability_reference" maxlength="200"></label>
+                  <label>Shared probability horizon <input name="probability_horizon" maxlength="200"></label>
+                  <label>Owner-attested baseline probability <input name="baseline_probability" type="number" min="0" max="1" step="any"></label>
+                  <label>Business rule probability cutoff <input name="priority_probability_cutoff" type="number" min="0" max="1" step="any"></label>
+                </div>
+                <label class="consent"><input type="checkbox" name="probability_attested"> I attest that these calibrated residual probabilities apply to this equipment and the same horizon.</label>
+              </details>
+              <div class="table-wrap">
+                <table><caption>Provide only available action inputs</caption><thead><tr><th scope="col">Action</th><th scope="col">Direct cost</th><th scope="col">Duration (hours)</th><th scope="col">Residual event probability (0–1)</th></tr></thead>
+                <tbody id="impact-action-inputs"></tbody></table>
+              </div>
+              <button type="submit">Calculate impact</button>
+              <button id="impact-export" type="button" disabled>Export assessment</button>
+              <p id="impact-message" class="message" role="status"></p>
+            </form>
+            <dl id="impact-result" class="result" hidden></dl>
+            <div id="impact-comparison" class="table-wrap" hidden><table><caption>Alternatives by supplied evidence</caption>
+              <thead><tr><th scope="col">Action</th><th scope="col">Planned cost</th><th scope="col">Expected total</th><th scope="col">Constraints and missing inputs</th></tr></thead><tbody id="impact-comparison-rows"></tbody>
+            </table></div>
+          </div>
         </section>
         <section id="provenance" class="page" aria-labelledby="provenance-title" hidden>
           <div class="page-heading"><p class="eyebrow">Research records</p><h1 id="provenance-title" tabindex="-1">Model &amp; Data Provenance</h1><p>Review source references, model identity, evaluation scope and integrity information.</p></div>

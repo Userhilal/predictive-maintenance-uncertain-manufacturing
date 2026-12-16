@@ -267,6 +267,8 @@ bindForm("ai4i", async (form) => {
     ...review,
     ["Model", prediction.model_version],
     ["Alert threshold", percent.format(prediction.decision_threshold)],
+    ["Threshold distance", percent.format(prediction.distance_to_threshold)],
+    ["Model status", prediction.status],
     ["Normalized entropy", prediction.normalized_entropy.toFixed(3)],
     ["Tree dispersion", prediction.tree_dispersion.toFixed(3)],
     ...explanation,
@@ -375,6 +377,7 @@ async function imageUpload(file, analyze) {
   if (data.analysis) {
     details.push(["Provider", data.provider + " · " + data.model],
       ["Visible observations", data.analysis.visible.join(" ")],
+      ["Visual appearance", data.analysis.appearance.replaceAll("_", " ").toLowerCase()],
       ["Tentative interpretation", data.analysis.interpretation],
       ["Limitations", data.analysis.limitations]);
     byId("review-vision-note").textContent = "Groq observations for image " + data.provenance.sha256.slice(0, 12) +
@@ -469,6 +472,125 @@ bindForm("rag", async (form) => {
     answer.textContent = error.message;
     throw error;
   }
+});
+
+const impactActions = {inspection: "Inspection", monitoring: "Monitoring", repair: "Repair",
+  replacement: "Replacement", expert_escalation: "Escalate to an expert"};
+for (const [action, title] of Object.entries(impactActions)) {
+  const row = el("tr");
+  const heading = el("th", title);
+  heading.scope = "row";
+  row.append(heading);
+  for (const [field, description] of [["direct_cost", "direct cost"], ["duration_hours", "duration in hours"],
+                                     ["residual_probability", "residual probability"]]) {
+    const cell = el("td");
+    const input = el("input");
+    input.name = action + "_" + field;
+    input.type = "number";
+    input.min = "0";
+    input.step = "any";
+    if (field === "residual_probability") input.max = "1";
+    input.setAttribute("aria-label", title + " " + description);
+    cell.append(input);
+    row.append(cell);
+  }
+  byId("impact-action-inputs").append(row);
+}
+
+let latestImpact;
+const numeric = (form, key) => form.get(key) === "" ? undefined : Number(form.get(key));
+const prettyField = (item) => item.toLowerCase().replaceAll("_", " ");
+function range(value, currency = "") {
+  if (!value) return "Unavailable";
+  const format = new Intl.NumberFormat("en", {maximumFractionDigits: 3});
+  const suffix = currency ? " " + currency : "";
+  return format.format(value.base) + suffix + (value.low === value.high ? "" :
+    " (" + format.format(value.low) + "–" + format.format(value.high) + suffix + ")");
+}
+
+bindForm("impact", async (form) => {
+  latestImpact = undefined;
+  byId("impact-export").disabled = true;
+  result("impact", []);
+  byId("impact-comparison").hidden = true;
+  const inputs = Object.fromEntries(["production_units_per_hour", "failure_downtime_hours",
+    "downtime_cost_per_hour", "failure_direct_cost", "inspection_slots"].map(key => [key, numeric(form, key)]));
+  const low = numeric(form, "failure_low");
+  const high = numeric(form, "failure_high");
+  if (low !== undefined || high !== undefined) {
+    if ([low, high, inputs.failure_downtime_hours].includes(undefined)) throw new Error("Provide lower, base and upper downtime values.");
+    inputs.failure_downtime_hours = {low, base: inputs.failure_downtime_hours, high};
+  }
+  const actions = {};
+  for (const action of Object.keys(impactActions)) {
+    const values = Object.fromEntries(["direct_cost", "duration_hours", "residual_probability"].map(
+      key => [key, numeric(form, action + "_" + key)]));
+    if (Object.values(values).some(value => value !== undefined)) actions[action] = values;
+  }
+  const policy = {};
+  if (form.get("basis")) policy.basis = form.get("basis");
+  if (form.get("policy_reference")) policy.reference = form.get("policy_reference");
+  if (form.get("priority_order")) policy.criticality_order = form.get("priority_order").split(",");
+  const maximum = numeric(form, "max_downtime_hours");
+  if (maximum !== undefined) policy.max_downtime_hours = maximum;
+  const cutoff = numeric(form, "priority_probability_cutoff");
+  if (cutoff !== undefined) policy.priority_probability_cutoff = cutoff;
+  const probability = form.has("probability_attested") ? {
+    kind: "OWNER_ATTESTED_CALIBRATED", equipment_id: form.get("equipment_id").trim(),
+    reference: form.get("probability_reference"), horizon: form.get("probability_horizon"),
+    baseline_probability: numeric(form, "baseline_probability"),
+  } : {};
+  const assessment = await post("/api/decision/impact", {
+    equipment_id: form.get("equipment_id"), context: form.get("context"), provenance: form.get("provenance"),
+    currency: form.get("currency"), criticality: form.get("criticality") || null,
+    inputs, actions, policy, probability_evidence: probability,
+  });
+  latestImpact = assessment;
+  byId("impact-export").disabled = false;
+  const {failure_impact: impact, currency} = assessment;
+  result("impact", [
+    ["Equipment and source", assessment.equipment_id + " · " + assessment.provenance],
+    ["Context", prettyField(assessment.context)],
+    ["Production units lost", range(impact.lost_production_units)],
+    ["Downtime cost", range(impact.downtime_cost, currency)],
+    ["Failure consequence", range(impact.additional_failure_consequence, currency)],
+    ["Missing inputs", assessment.missing_inputs.map(prettyField).join(", ") || "None"],
+    ["Criticality priority", assessment.priority_band ?? "No applicable rule"],
+    ["Risk-based priority", prettyField(assessment.risk_priority)],
+    ["Comparison order", assessment.ranking.map(action => impactActions[action]).join(" → ") || "Insufficient comparable evidence"],
+    ["Range sensitivity", assessment.ranking_stable_over_ranges === null ? "Unavailable" :
+      assessment.ranking_stable_over_ranges ? "Order holds across supplied bounds" : "Supplied ranges overlap"],
+    ["Calculation", Object.values(assessment.formulas).join(" · ")],
+    ["Approval", "Technical confirmation and human approval are required."],
+  ]);
+  byId("impact-comparison-rows").replaceChildren(...assessment.alternatives.map((item) => {
+    const row = el("tr");
+    const name = el("th", impactActions[item.action]);
+    name.scope = "row";
+    row.append(name, el("td", range(item.planned_cost, currency)), el("td", range(item.expected_total, currency)),
+      el("td", item.constraints.concat(item.missing).map(prettyField).join(", ") || "None recorded"));
+    return row;
+  }));
+  byId("impact-comparison").hidden = !assessment.alternatives.length;
+  return assessment.status === "COMPARISON_READY" ? "Cost comparison ready for human review." : "Partial assessment. Check the missing inputs.";
+});
+
+byId("impact-export").addEventListener("click", () => {
+  if (!latestImpact) return;
+  const {equipment_id, provenance, policy, probability_evidence, ...summary} = latestImpact;
+  if (summary.context === "OWNER_OPERATING_INPUT") {
+    delete summary.inputs;
+    delete summary.failure_impact;
+    summary.alternatives = summary.alternatives.map(({action, constraints, missing}) => ({action, constraints, missing}));
+  }
+  const safe = {...summary, policy: {basis: policy.basis},
+    probability_evidence: {kind: probability_evidence.kind, horizon_specified: Boolean(probability_evidence.horizon)}};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(safe, null, 2)], {type: "application/json"}));
+  const download = el("a");
+  download.href = url;
+  download.download = "maintenance-assessment.json";
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 loadStatus();

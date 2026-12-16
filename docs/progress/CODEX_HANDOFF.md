@@ -165,3 +165,12 @@ uv run --locked --python 3.11.9 python -m src.rag.groq
 .\scripts\start_dashboard.ps1 -EnvFile .env -VisionArchive "$HOME\Downloads\archive.zip" -ScaniaTrainDir "$HOME\Documents\2024-34-2\data"
 uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag --groq --case 8
 ```
+
+## Final acceptance | implementation checkpoint
+
+- Branch `codex/groq-maintenance-platform`, starting commit `be86da3`, draft [#97](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/97). Use `git log -1 --oneline` for this checkpoint.
+- Preserved the working Groq User-Agent. Added redaction, timeout and model checks, bilingual report persistence, Vision acceptance tooling, exact H1 ZIP restoration, qualified AI4I Train/Validation mode counts, optional local lexical/LSA hybrid ranking, owner-approved local document search and a gated OpenCLIP reference workflow.
+- Added a transparent decision assessment with optional bounds, owner-attested calibrated risk, repair/replacement and other action comparisons, source-specific business rules, and human review. Implemented the 48-step SCANIA IPCW comparison runner. The latter refused before opening training inputs because independent approval is unavailable. Existing Official Test locks are unchanged.
+- Actual results: 11/11 PDF retrieval/refusal; separate lexical and hybrid 4/4 each, three relevant questions with Recall@5 1.0 and MRR@5 0.6111 for both. English OCR on a render of actual challenge PDF page 2: 13 blocks, 94.99 mean block confidence, two checked source terms. This is a derivative-render check and not authentic scanned-document acceptance. French Tesseract pack absent. AI4I mode counts (Train/Validation): TWF 32/6, HDF 75/23, PWF 75/11, OSF 68/15, RNF 1/0; no protected partition opened or training performed.
+- Focused locked integration, RAG and SCANIA comparison checks: 47 passed plus JavaScript syntax. Comprehensive public profiles and real Edge run are in progress. This session's Groq environment is empty, no consented cloud image is available, and the original H1 archive remains absent. The owner previously reported the live French page-6 Groq result at this branch's starting checkpoint.
+- Next: record comprehensive results, verify the latest PR CI and finish current reproduction and architecture documentation.
