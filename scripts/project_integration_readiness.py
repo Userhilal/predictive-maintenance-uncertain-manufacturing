@@ -171,7 +171,7 @@ def assess_repository(root: Path = ROOT) -> dict:
     integration_test_dir = root / "tests/integration"
     end_to_end_implemented = (
         integration_test_dir.is_dir()
-        and any(x.name.startswith("test_") and x.suffix == ".py"
+        and any(x.name.startswith(("test_e2e_", "test_end_to_end_")) and x.suffix == ".py"
                 for x in integration_test_dir.iterdir() if x.is_file())
     )
     components = {
