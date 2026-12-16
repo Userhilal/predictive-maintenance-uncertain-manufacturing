@@ -17,6 +17,8 @@ It produces:
 
 - Uses the existing train_fit partition to estimate the censoring distribution.
 - Resamples vehicles with replacement from the existing internal_holdout partition.
+- Applies the exact same resampled vehicle indices to Cox PH and Weibull AFT for paired metric and calibration-in-the-large comparisons.
+- Defines calibration quantile bins once from the full internal holdout predictions, then holds those assignments fixed during bootstrap; bin intervals are conditional on those assignments.
 - Keeps fitted model parameters fixed during bootstrap.
 - Uses only the existing local training artifact survival_parameters.npz and the original authenticated training data.
 - Revalidates the source hashes and the code/artifact hashes recorded by the original training report.
