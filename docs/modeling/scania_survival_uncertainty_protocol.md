@@ -110,19 +110,54 @@ These are 30 unadjusted, pointwise bin intervals. No multiplicity correction was
 
 The internal-holdout evidence does **not** support selecting Cox PH or Weibull AFT as a universal winner. Their relative calibration depends on the horizon, and the grouped diagnostics reveal deviations that are hidden by some overall averages. No recalibration transform has been fitted or applied. No model parameters, source data, official validation data or official test data were changed or opened for this review.
 
-## Next acceptance gate: establish whether survival recalibration is possible
+## Next acceptance gate: interval-censored validation review
 
-Before implementing a recalibration transform, the official validation target schema and endpoint semantics must be inspected without opening the official test partition.
+The public SCANIA data descriptor describes the official validation set as a randomly truncated operational history plus one `class_label` per vehicle. The validation operational file contains 196,227 readouts from 5,046 vehicles (107 columns); each vehicle's supplied history stops at a randomly selected readout. The validation labels encode the time window from that last readout to the recorded failure:
 
-A survival recalibration experiment is allowed only if the official validation data provide, for the same eligible vehicle unit:
-- a valid time-to-recorded-repair or right-censoring duration from a documented landmark;
-- an event indicator distinguishing recorded repair from right-censoring;
-- a defensible vehicle-level join to the corresponding validation readouts;
-- sufficient event and censoring support at each proposed calibration horizon.
+| `class_label` | Time-to-failure interval | Published count |
+|---:|---|---:|
+| 0 | greater than 48 time-step units | 4,910 |
+| 1 | 24 to 48 | 16 |
+| 2 | 12 to 24 | 14 |
+| 3 | 6 to 12 | 30 |
+| 4 | 0 to 6 | 76 |
 
-A binary label alone is not a time-to-event outcome and is insufficient for survival recalibration. If the validation files do not provide the required duration/event information, recalibration on that partition is blocked; do not infer missing event times or convert anonymized time steps to physical time.
+Source: Kharazian et al., *Scania component X dataset: A real-world multivariate time series dataset for predictive maintenance*, Scientific Data 12 (2025), DOI [10.1038/s41597-025-04802-6](https://doi.org/10.1038/s41597-025-04802-6), section 3.2. The Researchdata catalogue lists the three version-2 validation files: `validation_labels.csv`, `validation_operational_readouts.csv` and `validation_specifications.csv`.
 
-If the schema and provenance pass review, use the official validation partition only to fit and freeze a prespecified calibration mapping. Do not fit that mapping on the already-used internal holdout. Preserve the official test partition as an untouched final evaluation set, and do not open it until the calibration method and model-selection rules are frozen. Check that recalibrated survival predictions remain within [0, 1] and non-increasing across time; horizon-wise mappings that violate survival-curve coherence must not be accepted.
+These labels are **coarsened / interval-censored time-to-failure information**, not exact event durations and not a conventional right-censored `(duration, event)` pair. They can support binary survival-status checks at the four published interval boundaries, but cannot validate a continuous exact-time survival curve:
+
+| Boundary horizon | Event by horizon | Known event-free by horizon |
+|---:|---|---|
+| 6 | class 4 | classes 0–3 |
+| 12 | classes 3–4 | classes 0–2 |
+| 24 | classes 2–4 | classes 0–1 |
+| 48 | classes 1–4 | class 0 |
+
+At these boundaries the interval label determines the binary status, so IPCW is not required for that derived binary outcome. This does **not** turn the labels into exact TTE observations. It also does not justify extrapolating calibration to arbitrary horizons.
+
+Before any use, a local, read-only schema audit must verify:
+- the validation CSVs match the owner's recorded SHA-256 checksums;
+- `validation_labels.csv` contains both an explicit vehicle identifier and `class_label`;
+- identifiers are unique and align exactly with vehicles in `validation_operational_readouts.csv`;
+- class values and counts agree with the published five-class definition;
+- the last available validation readout per vehicle is used as the model landmark, with the same 105 sensor columns and preprocessing fitted on `train_fit` only.
+
+Do not join labels to vehicles by row order if an explicit identifier is absent. If the file has no defensible vehicle key, validation calibration is blocked until the source's alignment contract is established. The local file schema and row alignment have not yet been verified by this PR.
+
+If the schema and provenance checks pass, a candidate recalibration method is a monotone cumulative-hazard transformation:
+
+`H^*(t\mid x)=\exp(\alpha) H(t\mid x)^\beta,\quad \beta>0,\quad S^*(t\mid x)=\exp(-H^*(t\mid x))`.
+
+The transformation preserves a non-increasing survival curve when the original cumulative hazard is non-decreasing. Fit it by interval-censored likelihood using the five class probabilities:
+- class 4: `1 - S*(6)`;
+- class 3: `S*(6) - S*(12)`;
+- class 2: `S*(12) - S*(24)`;
+- class 1: `S*(24) - S*(48)`;
+- class 0: `S*(48)`.
+
+Because classes 1 and 2 are rare in the published validation distribution, an intercept-only version (`beta = 1`) should be the primary low-complexity candidate; fitting a free slope is a sensitivity analysis and must be checked for instability. Use prespecified vehicle-level stratified cross-fitting to obtain out-of-fold validation diagnostics. Do not report the fit-set calibration as independent performance. If the method is accepted and frozen, fit the final calibration mapping on all eligible validation vehicles, then reserve the official test partition for a single untouched final evaluation. The test partition remains unopened in this work.
+
+The training endpoint is time to first recorded Component X repair or right-censoring, while the validation classes are published as windows before failure. The dataset paper says repaired/replaced components are treated as failed, but the owner must still verify the local version-2 files and the intended event semantics before treating these targets as interchangeable. Given the highly imbalanced validation classes, report class counts and uncertainty; do not imply precise calibration where the available event counts do not support it.
 
 ## Acceptance gates
 
