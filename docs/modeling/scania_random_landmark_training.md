@@ -38,8 +38,9 @@ Select the new run directory and pass it explicitly to the existing validation c
     $run = Get-ChildItem .\data\processed\scania_rul_random_landmark_v1 -Directory | Sort-Object Name -Descending | Select-Object -First 1
     if (-not $run) { throw "Random-landmark training run not found" }
 
-    uv run --locked --python 3.11.9 --group dev python -m src.prediction.scania.interval_calibration --run-dir $run.FullName
     uv run --locked --python 3.11.9 --group dev python -m src.prediction.scania.power_calibration_validation --run-dir $run.FullName
+
+The paired power-calibration validator already evaluates both intercept-only and power-sensitivity candidates. Run interval_calibration separately only if its standalone report is also needed.
 
 Compare these results with the terminal-landmark model run 20261215T234934677787Z. Keep the same validation labels, cross-fitting folds, and bootstrap seed. Do not open the official test partition.
 
