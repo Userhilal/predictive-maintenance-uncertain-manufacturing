@@ -18,7 +18,7 @@ This implementation supports the approved `System Functional Workflow` block **T
 
 ## Privacy boundary
 
-The default LLM client accepts loopback endpoints only. A remote endpoint requires explicit configuration and `RAG_ALLOW_REMOTE_LLM=1`. The pipeline additionally checks that every retrieved document is `PUBLIC` and explicitly allows remote processing. `INTERNAL` and `CONFIDENTIAL` sources are never sent remotely.
+Current generation uses the fixed Groq Cloud HTTPS endpoint. The server requires an account-visible configured model and `GROQ_ALLOW_PUBLIC_PDF_EXCERPTS=1`. Every selected chunk must be public and approved for transfer in the pinned manifest. Only bounded excerpts and the question are sent. Internal and confidential material stays ineligible.
 
 The local index stores extracted text and provenance under the Git-ignored `data/processed/rag/` path. Original documents are not copied or committed.
 
@@ -33,13 +33,13 @@ OCR of an approved local image is supported. This does not mean that the existin
 - [x] Image OCR code with page/region/confidence metadata.
 - [x] Deterministic evidence chunking.
 - [x] BM25 + sparse TF-IDF retrieval.
-- [x] Local-only LLM adapter by default.
+- [x] Local retrieval by default, with opt-in Groq generation.
 - [x] Citation validation and insufficient-evidence abstention.
 - [x] Software tests using temporary text fixtures only.
 - [x] Official SCANIA Version 2 academic source corpus verified and indexed.
 - [ ] Tesseract and language packs installed and version recorded on the owner machine.
 - [ ] Actual OCR quality reviewed against source pages.
-- [x] Local Ollama answer path exercised with a verified citation and fallback.
+- [ ] Live Groq text acceptance with owner-local credentials and an account-visible model.
 - [x] Small source-backed page retrieval and unsupported-question check.
 - [ ] Dense text and visual embeddings approved and integrated.
 - [x] Academic retrieval and page-citation workflow exercised in Edge on real approved PDFs.
@@ -50,8 +50,8 @@ The [official catalogue](https://researchdata.se/en/catalogue/dataset/2024-34/2)
 
 The official downloads and existing owner-local copies matched byte-for-byte. Native text extraction returned 43 chunks across 13 pages. Extraction normalized Unicode text and removed discretionary hyphens, while chunking preserved physical page numbers and retained source attribution. OCR was unnecessary. The index stores a hash of its approval manifest and checks its chunk bytes, original document IDs, page coverage and citation metadata before enabling the dashboard. Citation links use the immutable Version 2 file and its physical page number.
 
-The dashboard answers two reviewed methodology questions when their exact support is retrieved and presents other queries as cited model output or matching passages. The model sees only retrieved evidence through an explicitly selected loopback client. Model-facing short identifiers resolve to authenticated retrieved chunks and their original pages. A failed or unverifiable response falls back to passages. Citation verification establishes source identity. The reader still checks whether the passage supports the claim.
+The dashboard answers two reviewed methodology questions when their exact support is retrieved. Groq must return a short claim, a retrieved passage ID and a quotation that occurs in that passage. A failed or unverifiable response falls back to passages. English and French query normalization preserve the original source language in evidence snippets. Citation and quotation checks establish traceability. The reader still checks whether each passage supports the claim.
 
-The [evaluation script](../../scripts/evaluate_scania_rag.py) passed all five expected document/page checks at rank 1 and refused two unsupported questions. The two reviewed answers returned challenge pages 2 and 3, respectively. The installed local `qwen2.5:3b` produced supported answers in two spot checks: landmark selection cited manuscript page 6, and class windows cited challenge page 3. Earlier attempts fell back to passages. This small query set measures behavior in this corpus only. Open-ended answer quality and additional company, visual and OCR corpora remain outside the verified scope.
+The [evaluation script](../../scripts/evaluate_scania_rag.py) passed 11 on-corpus checks: five supported English questions, three supported French questions, and three unsupported questions across the two languages. All eight supported cases retrieved an expected page at rank 1. The two reviewed answers cited challenge pages 2 and 3. The prior local-model trials remain historical. The expanded suite establishes bilingual retrieval and refusal, with live Groq generation and broader factual acceptance pending.
 
-**Sprint status:** `COMPLETED` for academic SCANIA PDF retrieval, reviewed citations and refusal. Optional open-ended generation remains exploratory.
+**Sprint status:** FUNCTIONAL AND VERIFIED for bilingual SCANIA PDF retrieval and reviewed citations. IMPLEMENTED, REAL ACCEPTANCE PENDING for Groq answers.

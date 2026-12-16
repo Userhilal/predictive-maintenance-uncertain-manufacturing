@@ -1,5 +1,22 @@
 # Sprint completion matrix
 
+## PR #97 platform acceptance
+
+The previous PR #96 evidence is retained below. This follow-up reflects the current academic workflows.
+
+| Workflow | Classification | Actual acceptance and remaining gate |
+| --- | --- | --- |
+| AI4I Prediction | BLOCKED BY MISSING AUTHENTIC ARTIFACT | Local Mendeley v1 `ai4i2020.csv`, DOI `10.17632/5ww3zv87y7.1`, matched the existing 14-column contract and SHA-256 `dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e`. This is the pinned Mendeley republication, with no UCI byte-identity claim. The approved build stopped at its missing original `candidate.joblib`; the baseline archive is also absent. Verified H1 load, threshold, uncertainty and optional frozen SHAP are wired. G2 and mode-level scientific evaluation remain gated. |
+| SCANIA Survival | FUNCTIONAL — RESEARCH / EXPLORATORY | Authenticated Version 2 `train_operational_readouts.csv`, `train_tte.csv` and the local original training manifest; loaded the pinned random-original Cox PH and Weibull AFT run `20261216T110204006015Z`, NPZ SHA-256 `c042f9805e2cb8b732ec1281c4da9443de444099e199cfd82c104c34b01a453d`. At 48 anonymized steps, the first original internal-holdout case returned 1.93% and 2.03% uncalibrated recorded-repair risk. Calibration freeze, industrial inference and Official Test remain blocked. |
+| SCANIA PDF retrieval | FUNCTIONAL AND VERIFIED | Both approved public Version 2 PDFs, 13 native-text pages and 43 chunks. Eight rank-one supported cases and three refusals across English and French passed. Exact source/page links verified in Edge. |
+| Groq Text | IMPLEMENTED, REAL ACCEPTANCE PENDING | Configurable account inventory, retries, scoped excerpts, bilingual prompting and source quotation verification. No credentials or model identifiers in this session; no live Groq request. |
+| Vision gallery and upload | FUNCTIONAL AND VERIFIED | Pinned official Kaggle archive `archive.zip`, SHA-256 `d30ffdcdcda1258ac95d89dd90539fe7ffd7b398e693ada652b4f63c073c9b28`. Actual local requests included Wear/14_.jpg, Wear/7_.png and Wear/13_.png; Edge verified selection, preview and local upload. Kaggle's public catalog API reported CC0. Individual reuse rights and ground truth remain unverified. |
+| Groq Vision | IMPLEMENTED, REAL ACCEPTANCE PENDING | Opt-in upload analysis strips metadata and separates observations, interpretation and limits. Known original catalog bytes remain ineligible for cloud upload in this workflow. No Groq account request or model output obtained. |
+| Decision Support | FUNCTIONAL — RESEARCH / EXPLORATORY | Actual SCANIA context and PDF evidence reach independent human-review states. AI4I and Groq outputs require their respective gates. Industrial action, repair costs and cross-source machine claims remain unavailable. |
+| Clean Windows startup | FUNCTIONAL AND VERIFIED | Fresh shallow checkout, locked dependencies, both authentic PDF files, PowerShell launcher, API status and frontend served successfully. |
+
+Actual Edge checks covered the seven views at desktop, tablet and mobile widths. The Windows software selection passed 46 tests and the JavaScript syntax check passed. See the [launch and API guide](../../dashboard/README.md), [RAG protocol](../rag/multimodal-rag-protocol.md) and draft [PR #97](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/97).
+
 **2026-12-16 · Seven-view academic workspace and official SCANIA document assistant delivered on draft PRs. Operational release blocked.**
 
 [The approved workflow status](../architecture/sprint1_sprint2_status.md) and GitHub sprint titles identify Sprint 1 and Sprint 2. The remaining rows use roadmap workstream names. Prior qualified data-stage work is included because it establishes the integration boundary.

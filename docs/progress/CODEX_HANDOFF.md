@@ -150,3 +150,18 @@ uv run --locked --python 3.11.9 python -m dashboard.server
 - The local AI4I CSV matches the Mendeley source pin and the 14-column contract. The approved H1 package rebuild stopped before inference because `reports/ai4i/step513_local/task_b_20261215T031028510736Z/candidate.joblib` is absent. The baseline archive is also absent. Existing frozen predictor and authorized SHAP explanations remain usable with the actual H1 package.
 - Verified 46 locked Windows tests and JavaScript syntax. Edge verified all seven views, desktop/tablet/mobile, actual SCANIA inference, real archive preview, sanitized upload preview, French page retrieval and the source-specific decision state. Groq key and account identifiers remain unconfigured.
 - Next: verify workflow checks and finalize the cross-source acceptance record and launch guide.
+
+## Groq platform | delivery
+
+- Branch `codex/groq-maintenance-platform`, code checkpoint `e1aaca5`, draft [#97](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/97) stacked on #96. Run `git log -1 --oneline` for the final documentation commit.
+- Finalized [Windows startup and API](../../dashboard/README.md), [RAG protocol](../rag/multimodal-rag-protocol.md), and [actual acceptance matrix](SPRINT_COMPLETION_MATRIX.md). Fresh shallow checkout served the real app with locked dependencies and the approved PDFs.
+- 46 Windows software tests passed. Browser exercised authenticated SCANIA Cox/Weibull, local authentic images and uploads, and French PDF retrieval. English/French PDF spot checks passed 11/11. Integration and RAG CI passed Windows/Linux at the code checkpoint.
+- Next owner-local action: configure Groq environment variables, check the account model list and opt in to public excerpts and permitted images. Run a single live PDF acceptance request and one consented image test. Import the verified H1 package when its pinned artifact is available.
+
+```powershell
+git switch codex/groq-maintenance-platform
+git pull --ff-only
+uv run --locked --python 3.11.9 python -m src.rag.groq
+.\scripts\start_dashboard.ps1 -EnvFile .env -VisionArchive "$HOME\Downloads\archive.zip" -ScaniaTrainDir "$HOME\Documents\2024-34-2\data"
+uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag --groq --case 8
+```
