@@ -1,6 +1,6 @@
 # SCANIA — Paired ranking and inspection-capacity sensitivity
 
-**Status:** Implemented in draft follow-up; public CI and owner-local audit to be verified. **No final model selected, no freeze, official test unopened.**
+**Status:** Public cross-platform CI and owner-local paired ranking audit completed; scientific collaborator review pending. **No final model selected, no freeze, official test unopened.**
 
 ## 1. Scientific context
 
@@ -148,3 +148,116 @@ implement or claim the full application.
 **Current decision: exploratory analysis only. NO model winner, NO freeze,
 NO official test access, NO claimed integrated dashboard and NO automatic
 merge of the stacked PRs.**
+
+
+## 6. Owner-local real-data results — 2026-12-16
+
+**Completed authentic validation run** (UTC `20261216T114200327537Z`):
+`VALIDATION_ONLY_PAIRED_RANKING_COMPLETED_REVIEW_REQUIRED`.
+
+Original aggregate JSON (kept owner-local and Git-ignored):
+`data/processed/scania_paired_ranking_capacity_v1/20261216T114200327537Z/paired_ranking_capacity_report.json`.
+
+- **5,046** schema-audited original validation vehicles; exact class counts **4,910 / 16 / 14 / 30 / 76**.
+- Four authenticated frozen base-model candidates with identical underlying training-source hashes, original train-fit preprocessing, and stratified **5-fold** out-of-fold power calibration.
+- **All six** direct candidate pairs at **6, 12, 24 and 48** anonymized horizon boundaries.
+- **1,000** paired, class-stratified vehicle-bootstrap resamples; exact same weights reused across pairs, horizons and capacities.
+- **61.5 seconds** reported runtime. No new base-model training, fabricated rows, original data mutation, exported vehicle-level predictions or official test access.
+- Public SCANIA implementation verification: **149 passed on Ubuntu and 149 passed on Windows**. GitHub CI does not have the private real-data report.
+
+### 6.1 ROC-AUC / Average Precision (AP) — descriptive point estimates
+
+| Horizon | Events / 5,046 | Terminal Cox ROC / AP | Terminal Weibull ROC / AP | Random Cox ROC / AP | Random Weibull ROC / AP |
+|---|---:|---:|---:|---:|---:|
+| 6 | 76 | **0.7203 / 0.0387** | 0.7133 / 0.0361 | 0.6943 / 0.0313 | 0.7000 / 0.0326 |
+| 12 | 106 | **0.6914 / 0.0423** | 0.6825 / 0.0396 | 0.6664 / 0.0355 | 0.6727 / 0.0367 |
+| 24 | 120 | **0.6943 / 0.0465** | 0.6847 / 0.0438 | 0.6719 / 0.0410 | 0.6777 / 0.0422 |
+| 48 | 136 | **0.6843 / 0.0487** | 0.6773 / 0.0463 | 0.6668 / 0.0442 | 0.6717 / 0.0455 |
+
+Terminal Cox ranks first by both global ranking metrics at each published
+horizon **as an observed validation point estimate only**. It is not an
+accepted model selection or a prospective, adjusted inference.
+
+### 6.2 Directly paired Terminal Cox minus Terminal Weibull
+
+Positive difference favours Terminal Cox for ROC-AUC and AP.
+
+| Horizon | ROC-AUC Δ [95% paired interval] | AP Δ [95% paired interval] |
+|---|---|---|
+| 6 | +0.00702 [−0.00283, +0.01648] | **+0.00264** [+0.00089, +0.00944] |
+| 12 | +0.00888 [−0.00004, +0.01757] | **+0.00274** [+0.00132, +0.00787] |
+| 24 | **+0.00965** [+0.00138, +0.01726] | **+0.00276** [+0.00135, +0.00746] |
+| 48 | +0.00705 [−0.00135, +0.01442] | **+0.00246** [+0.00117, +0.00661] |
+
+The unadjusted paired **AP differences** are positive with intervals above
+zero at all four horizons; for **ROC-AUC**, only horizon 24 has an
+entirely positive pointwise interval. This distinction matters. These are
+post-hoc, repeated validation comparisons with no familywise multiplicity
+correction: they do not establish that Cox is the universal best model.
+
+All four Random-original Weibull-versus-Random-original Cox direct ROC
+and AP intervals favour Weibull, though the observed between-training-
+landmark differences usually have ROC intervals crossing zero. Thus
+**the better base-model family can depend on the training design.**
+
+### 6.3 Inspection-capacity tradeoff
+
+Each entry counts **observed repair/replacement events** among the top-ranked
+vehicles. The remaining reviewed vehicles were non-events in the available
+validation labels; no economic inspection cost has been measured.
+
+| Horizon | All observed events | Top 1% (51 vehicles): Terminal Cox / Random Weibull | Top 5% (253 vehicles): Terminal Cox / Random Weibull | Top 10% (505 vehicles): Terminal Cox / Random Weibull |
+|---|---:|---:|---:|---:|
+| 6 | 76 | 4 / 2 | 10 / 11 | 16 / 16 |
+| 12 | 106 | 4 / 2 | 10 / 12 | 20 / 18 |
+| 24 | 120 | 4 / 3 | 11 / 15 | 23 / 21 |
+| 48 | 136 | 4 / 3 | 11 / 15 | 23 / 22 |
+
+At horizon 48 and a 5% workload, Random Weibull captures **15/136
+(11.03%)** events while Terminal Cox captures **11/136 (8.09%)**.
+Terminal-Cox-minus-Random-Weibull captured-event delta is **−4**;
+the paired 95% interval is approximately **[−9.03, +1]** and crosses
+zero. The 5% workload point differences at 6, 12 and 24 also have paired
+intervals crossing zero. This is **not** persuasive evidence that either
+candidate improves event capture at 5% capacity.
+
+At horizon 48, Terminal Cox top-10% captures **23/136 (16.91%)**
+events, leaving 113 events outside the reviewed 505 vehicles. Even the
+higher-risk list misses most recorded events under this restricted workload.
+
+**No single model dominates all workloads and all metrics.** ROC/AP
+aggregate ranking does not define which operational capacity a user can
+afford, nor a valid maintenance action.
+
+### 6.4 Scientific interpretation / decision
+
+The paired audit confirms **relative differences in exploratory internal
+ranking**, while demonstrating **uncertain practical capture gains at fixed
+inspection capacity**. No actual capacity constraints, labor cost,
+equipment downtime cost, service costs or intervention utility were supplied.
+The three capacity percentages are hypothetical review workloads, not a
+measured operations policy.
+
+**Crucially unchanged:** PR #89's pre-test probability-quality gate failed:
+**0/4** fitted candidates jointly beat the fold-fit no-feature benchmark
+on both interval NLL and multiclass Brier. Direct ROC/AP comparisons cannot
+reverse that finding. With severe class imbalance, limited rare-class
+support, many post-hoc comparisons and conditional resampling, it would be
+scientifically premature to declare a model winner or deployment readiness.
+
+**Decision recorded:**
+- **NO final model winner, NO parameter freeze, NO official test opening.**
+- Keep this PR a **draft**, stacked on PR #90, awaiting collaborator review.
+- Before any future acceptance rule, define the real action, prioritised
+  horizon, observed inspection capacity, measurable cost/benefit assumptions,
+  a predefined model-vs-baseline skill criterion and uncertainty/multiplicity
+  handling.
+- Independently review model probability calibration and preserve the
+  negative baseline result. No fabricated costs or observations.
+- Keep AI4I, SCANIA, photographs and RAG as independent evidence sources
+  without asserting a real shared machine identifier; implement/verify
+  Dashboard, Decision Support and end-to-end links separately.
+
+All reported time horizons are **anonymized SCANIA steps**, not physical
+hours/days. The published outcome is a recorded Component X
+repair/replacement proxy, not an independently verified exact failure time.
