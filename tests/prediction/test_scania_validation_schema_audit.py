@@ -1,5 +1,3 @@
-import csv
-
 from src.prediction.scania.validation_schema_audit import (
     CLASS_EVENT_BY_HORIZON,
     _boundary_event_counts,
@@ -66,7 +64,9 @@ def test_labels_with_explicit_vehicle_ids_can_pass_schema_gate(tmp_path):
         "invalid_time_rows": 0,
         "non_increasing_time_transitions": 0,
     }
-    alignment = {"label_vehicle_ids_match_operational": vehicle_ids == {"V1", "V2"}}
+    alignment = {
+        "label_vehicle_ids_match_operational": vehicle_ids == {"V1", "V2"}
+    }
 
     assert _status(operational, labels, alignment) == (
         "INTERVAL_CENSORED_VALIDATION_SCHEMA_CONFIRMED_PENDING_SEMANTIC_REVIEW"
@@ -92,4 +92,46 @@ def test_invalid_class_labels_are_rejected(tmp_path):
     assert labels["invalid_class_rows"] == 1
     assert _status(operational, labels, alignment) == (
         "BLOCKED_VALIDATION_CLASS_LABEL_SCHEMA"
+    )
+
+
+def test_vehicle_id_set_mismatch_is_blocked():
+    operational = {
+        "same_ordered_sensor_contract_as_train": True,
+        "blank_vehicle_id_rows": 0,
+        "invalid_time_rows": 0,
+        "non_increasing_time_transitions": 0,
+    }
+    labels = {
+        "has_class_label": True,
+        "invalid_class_rows": 0,
+        "has_explicit_vehicle_id": True,
+        "duplicate_vehicle_ids": 0,
+        "blank_vehicle_ids": 0,
+    }
+    alignment = {"label_vehicle_ids_match_operational": False}
+
+    assert _status(operational, labels, alignment) == (
+        "BLOCKED_VALIDATION_LABEL_VEHICLE_ALIGNMENT"
+    )
+
+
+def test_non_increasing_validation_readout_time_is_blocked():
+    operational = {
+        "same_ordered_sensor_contract_as_train": True,
+        "blank_vehicle_id_rows": 0,
+        "invalid_time_rows": 0,
+        "non_increasing_time_transitions": 1,
+    }
+    labels = {
+        "has_class_label": True,
+        "invalid_class_rows": 0,
+        "has_explicit_vehicle_id": True,
+        "duplicate_vehicle_ids": 0,
+        "blank_vehicle_ids": 0,
+    }
+    alignment = {"label_vehicle_ids_match_operational": True}
+
+    assert _status(operational, labels, alignment) == (
+        "BLOCKED_VALIDATION_OPERATIONAL_QUALITY"
     )
