@@ -53,3 +53,4 @@
 /src/prediction/scania/calibration_fold_robustness.py text eol=lf
 /tests/prediction/test_scania_power_calibration_validation.py text eol=lf
 /tests/prediction/test_scania_calibration_fold_robustness.py text eol=lf
+/docs/modeling/scania_calibration_fold_robustness.md text eol=lf
