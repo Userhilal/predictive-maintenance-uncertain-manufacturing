@@ -780,7 +780,10 @@ def run(args):
         "source_rows_modified": False,
         "synthetic_data_created": False,
         "model_trained": False,
-        "calibration_fitted": True,
+        "calibration_fitted": any(
+            result.get("status") == "CALIBRATION_CANDIDATES_FITTED"
+            for result in model_results.values()
+        ),
         "runtime_seconds": round(time.perf_counter() - started, 3),
     }
 
