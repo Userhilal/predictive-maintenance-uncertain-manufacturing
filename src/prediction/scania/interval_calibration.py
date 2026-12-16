@@ -241,7 +241,7 @@ def _preprocess_from_artifact(features, landmark_times, params):
     }
 
 
-def _load_training_models(run_dir: Path):
+def _load_training_models(run_dir: Path, data_dir: Path, audit_path: Path, manifest_path: Path):
     report_path = run_dir / "survival_report.json"
     model_path = run_dir / "survival_parameters.npz"
     report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -255,6 +255,23 @@ def _load_training_models(run_dir: Path):
     ):
         raise ValueError("Training report does not satisfy the original model provenance gate")
     _validate_training_artifacts(run_dir, report)
+
+    expected_sources = report.get("cohort", {}).get("source_sha256", {})
+    source_paths = {
+        "train_operational_readouts.csv": data_dir / "train_operational_readouts.csv",
+        "train_tte.csv": data_dir / "train_tte.csv",
+        "scania_audit.json": audit_path,
+        "train_original_observation_manifest.csv": manifest_path,
+        "manifest_report.json": manifest_path.parent / "manifest_report.json",
+    }
+    verified_source_hashes = {}
+    for name, source_path in source_paths.items():
+        expected_hash = expected_sources.get(name)
+        if not isinstance(expected_hash, str) or len(expected_hash) != 64:
+            raise ValueError(f"Training report is missing source hash for {name}")
+        if not source_path.is_file() or _sha256(source_path) != expected_hash:
+            raise ValueError(f"Authenticated training source changed: {name}")
+        verified_source_hashes[name] = expected_hash
 
     with np.load(model_path, allow_pickle=False) as archive:
         params = {name: archive[name].copy() for name in archive.files}
@@ -292,6 +309,7 @@ def _load_training_models(run_dir: Path):
         "training_report_sha256": _sha256(report_path),
         "survival_parameters_sha256": _sha256(model_path),
         "training_run_id": report.get("created_utc"),
+        "verified_training_source_sha256": verified_source_hashes,
     }
 
 
@@ -579,13 +597,24 @@ def run(args):
             ("survival_report.json", "survival_parameters.npz"),
         )
     )
-    training_report, params, artifact_audit = _load_training_models(run_dir)
+    audit_path = Path(args.audit).expanduser().resolve()
+    manifest_path = Path(args.manifest).expanduser().resolve()
+    training_report, params, artifact_audit = _load_training_models(
+        run_dir, data_dir, audit_path, manifest_path
+    )
     train_data_header = _read_header(data_dir / "train_operational_readouts.csv")
     vehicle_ids, raw_features, landmark_times, labels, sensor_names = (
         _load_validation_landmarks(data_dir, train_data_header)
     )
     if len(sensor_names) != 105:
         raise ValueError("Expected the original 105-sensor feature contract")
+    expected_model_feature_names = (
+        [f"sensor::{name}" for name in sensor_names]
+        + ["current_age_time_step"]
+        + [f"missing::{name}" for name in sensor_names]
+    )
+    if params["model_feature_names"].tolist() != expected_model_feature_names:
+        raise ValueError("Validation sensor order differs from the saved model feature order")
     x, preprocessing_audit = _preprocess_from_artifact(raw_features, landmark_times, params)
     hazards = _predict_base_hazards(x, params)
 
@@ -743,6 +772,14 @@ def main():
         default=str(ROOT / "data/processed/scania_rul_v1"),
     )
     parser.add_argument("--run-dir", default=None)
+    parser.add_argument(
+        "--audit",
+        default=str(ROOT / "data/processed/scania_audit.json"),
+    )
+    parser.add_argument(
+        "--manifest",
+        default=str(ROOT / "data/processed/scania_training_manifest/train_original_observation_manifest.csv"),
+    )
     parser.add_argument(
         "--output-root",
         default=str(ROOT / "data/processed/scania_interval_calibration_v1"),
