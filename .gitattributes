@@ -46,3 +46,4 @@
 /tests/prediction/test_ai4i_robustness.py text eol=lf
 /uv.lock text eol=lf
 /docs/modeling/ai4i_v1_checkout.json text eol=lf
+/src/prediction/scania/validation_schema_audit.py text eol=lf
