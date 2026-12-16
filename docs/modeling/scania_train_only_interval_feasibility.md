@@ -75,3 +75,39 @@ is not established by these anonymized repair-proxy labels.
 
 Data-free software unit tests use abstract arrays only to verify edge-case
 handling. They are not SCANIA data or reported experimental evidence.
+
+## Verified original-training run | 2026-12-16
+
+The authenticated command completed on the original training source. Aggregate
+report `20261216T122652211186Z/train_only_interval_feasibility_report.json`
+(SHA-256 `60ac517665f0a44017423fb8f18cac89ece7f7497e2cf8e968a9ee1d5657bcdb`).
+
+| Horizon (anonymized steps) | Train fit repairs | Train fit unknown | Internal holdout repairs | Internal holdout unknown |
+| --- | ---: | ---: | ---: | ---: |
+| 6 | 90 | 670 | 22 | 152 |
+| 12 | 155 | 1,156 | 39 | 266 |
+| 24 | 281 | 2,041 | 65 | 512 |
+| 48 | 548 | 4,007 | 130 | 1,000 |
+
+At step 48, 14,862 of 18,869 train-fit vehicles and 3,681 of 4,681
+internal-holdout vehicles have complete interval labels. The smallest
+event interval has 65 train-fit and 17 holdout events (6, 12]. Overall,
+5,007 of 23,550 labels are unknown by step 48 (21.3%). The observed event
+counts and censoring coverage are feasibility results.
+
+The similar aggregate coverage across the two training partitions does not
+establish conditional independent censoring or transport to the provider's
+official validation sampling. Random-original landmarks aligned the design
+more closely and improved retrospective top-253 captures from 11 to 15 of
+136 validation events, while the four existing candidates still failed
+the joint paired proper-loss gate. That evaluation cannot identify a
+single cause for the loss failure. Rare interval events and exclusion of
+short-censored vehicles limit a naive five-class redesign.
+
+Hold further fitting and recalibration for independent review of one
+predeclared train-only comparison. Specify the censoring model, support and
+positivity checks, a training-fitted no-feature comparator, paired
+vehicle-level confidence intervals and the treatment of sparse bins before
+fitting. Keep the probability freeze and Official Test blocked under the
+one-shot release policy. This execution fit no model and accessed neither
+official validation nor test.

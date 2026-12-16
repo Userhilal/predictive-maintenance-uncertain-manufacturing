@@ -5,7 +5,7 @@
 - Branch `feat/scania-train-only-interval-feasibility`; verified implementation `c18ac1e949f1c36d977c5c671813cacec7503cfd`. Run `git log -1 --oneline` for the checkpoint commit.
 - Draft PR [#93](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/93) is stacked on [#92](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/92).
 - Windows focused tests: 8 passed. Locked Windows public profile: 168 passed, 40 checkout paths verified. GitHub reported success for SCANIA run 49793836582 and AI4I run 49793836610 at the implementation commit.
-- Phase B started the authenticated original-training-only feasibility command. The output is local and ignored. Phase C remains blocked by the owner-observed 0/4 joint loss gate and missing approval. Official Test remains unopened for model evaluation.
+- Phase B completed the authenticated original-training-only feasibility audit: 18,543/23,550 complete interval labels; 5,007 early-censored unknowns at step 48. The output and SHA-256 are recorded in the modeling document. Phase B redesign awaits independent censoring and sparse-bin protocol review. Phase C remains blocked by the owner-observed 0/4 joint loss gate and missing approval. Official Test remains unopened for model evaluation.
 
 ## Baseline sprint inventory
 
@@ -30,4 +30,4 @@ uv run --locked --python 3.11.9 --group dev --group plots python -B -m scripts.r
 Get-ChildItem data/processed/scania_train_only_interval_feasibility_v1 -Recurse -Filter train_only_interval_feasibility_report.json
 ```
 
-Review the genuine train-only counts and decide whether a constrained follow-up is justified. Continue the independent source-safe integration while maintaining the scientific release gates.
+Build the independent source-specific API and human-review routing on a draft branch stacked on #93. Review a predeclared censor-aware protocol before any new SCANIA fitting.
