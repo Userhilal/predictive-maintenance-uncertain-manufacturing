@@ -237,6 +237,71 @@ def _calibration_summary(prediction, weights, outcomes, horizon, n_bins=5):
     }
 
 
+
+def _calibration_bin_labels(prediction, weights, n_bins=5):
+    """Freeze full-holdout quantile bins for conditional bootstrap diagnostics."""
+    prediction = np.asarray(prediction, dtype=np.float64)
+    weights = np.asarray(weights, dtype=np.float64)
+    if prediction.ndim != 1 or weights.shape != prediction.shape:
+        raise ValueError("prediction and weights must be aligned 1-D arrays")
+    labels = np.full(len(prediction), -1, dtype=np.int16)
+    valid = np.flatnonzero(weights > 0)
+    if not len(valid):
+        return labels
+    if np.unique(prediction[valid]).size <= 1:
+        groups = [valid]
+    else:
+        order = valid[np.argsort(prediction[valid], kind="mergesort")]
+        groups = [
+            group for group in np.array_split(order, min(n_bins, len(order)))
+            if len(group)
+        ]
+    for bin_index, group in enumerate(groups):
+        labels[group] = bin_index
+    return labels
+
+
+def _calibration_gap(prediction, weights, outcomes, indices=None):
+    """IPCW weighted mean prediction-minus-observation gap."""
+    if indices is None:
+        indices = np.arange(len(prediction), dtype=np.int64)
+    else:
+        indices = np.asarray(indices, dtype=np.int64)
+    selected_weights = weights[indices]
+    if not np.any(selected_weights > 0):
+        return None
+    predicted = float(np.average(prediction[indices], weights=selected_weights))
+    observed = float(np.average(outcomes[indices], weights=selected_weights))
+    return predicted - observed
+
+
+def _calibration_bin_gaps(prediction, weights, outcomes, labels, indices=None):
+    """Per-bin IPCW calibration gaps; repeated indices retain bootstrap multiplicity."""
+    if indices is None:
+        indices = np.arange(len(prediction), dtype=np.int64)
+    else:
+        indices = np.asarray(indices, dtype=np.int64)
+    bin_numbers = sorted(int(value) + 1 for value in np.unique(labels) if value >= 0)
+    gaps = {}
+    for bin_number in bin_numbers:
+        selected = indices[labels[indices] == (bin_number - 1)]
+        if not len(selected):
+            gaps[bin_number] = None
+            continue
+        selected_weights = weights[selected]
+        if not np.any(selected_weights > 0):
+            gaps[bin_number] = None
+            continue
+        predicted = float(np.average(
+            prediction[selected], weights=selected_weights
+        ))
+        observed = float(np.average(
+            outcomes[selected], weights=selected_weights
+        ))
+        gaps[bin_number] = predicted - observed
+    return gaps
+
+
 def _bootstrap_summary(point, samples):
     values = np.asarray([value for value in samples if value is not None], dtype=np.float64)
     if len(values) < 20:
@@ -363,6 +428,7 @@ def run(args):
         for position in np.linspace(0, len(horizons) - 1, num=min(3, len(horizons)))
     ))
     results = {}
+    model_bootstrap_values = {}
     for model_name, prediction in predictions.items():
         c_point = _fast_concordance_index(t_hold, e_hold, risks[model_name])
         ibs_point = _ibs_from_weights(prediction, weights, outcomes, horizons)
@@ -375,22 +441,131 @@ def run(args):
             ibs_boot.append(_ibs_from_weights(
                 prediction, weights, outcomes, horizons, indices
             ))
+        model_bootstrap_values[model_name] = {
+            "c_index": c_boot,
+            "ibs": ibs_boot,
+        }
 
         calibration = []
         for column in calibration_columns:
             if not np.any(weights[:, column] > 0):
                 continue
-            calibration.append(_calibration_summary(
-                prediction[:, column],
-                weights[:, column],
-                outcomes[:, column],
+            horizon_prediction = prediction[:, column]
+            horizon_weights = weights[:, column]
+            horizon_outcomes = outcomes[:, column]
+            summary = _calibration_summary(
+                horizon_prediction,
+                horizon_weights,
+                horizon_outcomes,
                 float(horizons[column]),
-            ))
+            )
+            labels = _calibration_bin_labels(
+                horizon_prediction, horizon_weights, n_bins=5
+            )
+            point_bin_gaps = _calibration_bin_gaps(
+                horizon_prediction, horizon_weights, horizon_outcomes, labels
+            )
+            overall_gap_samples = []
+            bin_gap_samples = {
+                bin_number: [] for bin_number in point_bin_gaps
+            }
+            for indices in bootstrap_indices:
+                overall_gap_samples.append(_calibration_gap(
+                    horizon_prediction, horizon_weights, horizon_outcomes, indices
+                ))
+                replicate_gaps = _calibration_bin_gaps(
+                    horizon_prediction, horizon_weights, horizon_outcomes,
+                    labels, indices
+                )
+                for bin_number in bin_gap_samples:
+                    bin_gap_samples[bin_number].append(
+                        replicate_gaps.get(bin_number)
+                    )
+            summary["calibration_in_the_large_gap_bootstrap"] = (
+                _bootstrap_summary(
+                    summary["calibration_in_the_large_gap"],
+                    overall_gap_samples,
+                )
+            )
+            summary["bin_bootstrap_intervals"] = [
+                {
+                    "bin": bin_number,
+                    **_bootstrap_summary(
+                        point_bin_gaps[bin_number],
+                        bin_gap_samples[bin_number],
+                    ),
+                }
+                for bin_number in sorted(point_bin_gaps)
+            ]
+            calibration.append(summary)
+
         results[model_name] = {
             "harrell_c_index": _bootstrap_summary(c_point, c_boot),
             "integrated_brier_score": _bootstrap_summary(ibs_point, ibs_boot),
             "calibration_diagnostics": calibration,
         }
+
+    cox_c_point = results["cox_ph"]["harrell_c_index"]["point_estimate"]
+    aft_c_point = results["weibull_aft"]["harrell_c_index"]["point_estimate"]
+    cox_ibs_point = results["cox_ph"]["integrated_brier_score"]["point_estimate"]
+    aft_ibs_point = results["weibull_aft"]["integrated_brier_score"]["point_estimate"]
+    paired_c_differences = [
+        aft_value - cox_value
+        for aft_value, cox_value in zip(
+            model_bootstrap_values["weibull_aft"]["c_index"],
+            model_bootstrap_values["cox_ph"]["c_index"],
+        )
+        if aft_value is not None and cox_value is not None
+    ]
+    paired_ibs_differences = [
+        cox_value - aft_value
+        for cox_value, aft_value in zip(
+            model_bootstrap_values["cox_ph"]["ibs"],
+            model_bootstrap_values["weibull_aft"]["ibs"],
+        )
+        if cox_value is not None and aft_value is not None
+    ]
+    paired_model_comparisons = {
+        "weibull_minus_cox_harrell_c_index": _bootstrap_summary(
+            aft_c_point - cox_c_point, paired_c_differences
+        ),
+        "cox_minus_weibull_integrated_brier_score": _bootstrap_summary(
+            cox_ibs_point - aft_ibs_point, paired_ibs_differences
+        ),
+    }
+
+    paired_calibration_comparison = []
+    for column in calibration_columns:
+        if not np.any(weights[:, column] > 0):
+            continue
+        cox_prediction = predictions["cox_ph"][:, column]
+        aft_prediction = predictions["weibull_aft"][:, column]
+        horizon_weights = weights[:, column]
+        horizon_outcomes = outcomes[:, column]
+        cox_gap = _calibration_gap(
+            cox_prediction, horizon_weights, horizon_outcomes
+        )
+        aft_gap = _calibration_gap(
+            aft_prediction, horizon_weights, horizon_outcomes
+        )
+        difference_samples = []
+        for indices in bootstrap_indices:
+            cox_replicate_gap = _calibration_gap(
+                cox_prediction, horizon_weights, horizon_outcomes, indices
+            )
+            aft_replicate_gap = _calibration_gap(
+                aft_prediction, horizon_weights, horizon_outcomes, indices
+            )
+            if cox_replicate_gap is not None and aft_replicate_gap is not None:
+                difference_samples.append(aft_replicate_gap - cox_replicate_gap)
+        paired_calibration_comparison.append({
+            "horizon": float(horizons[column]),
+            "difference_definition": "Weibull AFT calibration gap minus Cox PH calibration gap",
+            "point_estimate": float(aft_gap - cox_gap),
+            "bootstrap": _bootstrap_summary(
+                aft_gap - cox_gap, difference_samples
+            ),
+        })
 
     report = {
         "schema": "scania-survival-uncertainty-audit-v1",
@@ -408,6 +583,8 @@ def run(args):
             "synthetic_data_created": False,
             "bootstrap_unit": "vehicle",
             "bootstrap_method": "resample internal_holdout vehicles with replacement",
+            "paired_model_comparison": "the same vehicle bootstrap indices are applied to Cox PH and Weibull AFT in every replicate",
+            "calibration_bin_bootstrap": "quantile-bin assignments are fixed from the full internal_holdout predictions; bootstrap intervals are conditional on these bins",
             "bootstrap_replicates_requested": int(args.bootstrap_replicates),
             "bootstrap_seed": int(args.seed),
             "uncertainty_scope": (
@@ -427,12 +604,16 @@ def run(args):
             "values": horizons.tolist(),
         },
         "models": results,
+        "paired_model_comparisons": paired_model_comparisons,
+        "paired_calibration_comparison": paired_calibration_comparison,
         "limitations": [
             "The endpoint is time to recorded Component X repair or right-censoring, not verified physical failure time.",
             "This terminal-landmark retrospective experiment is not a validated arbitrary-time online RUL protocol.",
             "The internal holdout is not independent external validation.",
             "Bootstrap intervals quantify holdout sampling variability conditional on fitted models; they are not full training-procedure uncertainty intervals.",
             "Calibration summaries are diagnostics only and do not establish calibrated individual prediction intervals.",
+            "Calibration-bin bootstrap intervals condition on quantile-bin assignments defined from the full internal holdout predictions.",
+            "Paired model differences are conditional on the already-fitted models and fixed train-fit censoring distribution.",
             "No anonymized time-step conversion to hours or days is made.",
         ],
         "runtime_seconds": round(time.perf_counter() - started, 3),
@@ -455,6 +636,8 @@ def run(args):
             }
             for name, value in results.items()
         },
+        "paired_model_comparisons": paired_model_comparisons,
+        "paired_calibration_comparison": paired_calibration_comparison,
         "runtime_seconds": report["runtime_seconds"],
     }, indent=2), flush=True)
     return report
