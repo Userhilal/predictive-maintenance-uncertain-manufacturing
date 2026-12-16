@@ -87,6 +87,20 @@
             </div>
             <div class="panel"><h2>Model readiness</h2><dl id="scania-result" class="result"></dl><aside class="notice"><strong>Release blocked</strong><p>0 of 4 candidates met both paired loss criteria. Further fitting requires independent review of censoring and interval support.</p></aside></div>
           </div>
+          <div class="panel upload-panel">
+            <div class="panel-head"><h2>Original holdout research inference</h2><span class="badge" id="scania-inference-state">Checking</span></div>
+            <p>Score an authenticated original holdout landmark with both existing survival models using their saved training preprocessing.</p>
+            <form id="scania-inference-form"><fieldset id="scania-inference-controls" disabled>
+              <legend class="visually-hidden">Research inference inputs</legend>
+              <label>Available research case <select id="scania-case" name="context" required><option value="">Select a case</option></select></label>
+              <button type="submit">Run research inference</button>
+            </fieldset></form>
+            <p class="message" id="scania-inference-message" role="status"></p>
+            <div class="table-wrap" id="scania-prediction-table" hidden>
+              <table><caption>Uncalibrated recorded-repair risk</caption><thead><tr><th scope="col">Anonymized steps</th><th scope="col">Cox PH</th><th scope="col">Weibull AFT</th><th scope="col">Model spread</th></tr></thead><tbody id="scania-prediction"></tbody></table>
+            </div>
+            <dl id="scania-inference-result" class="result" hidden></dl>
+          </div>
         </section>
         <section id="vision" class="page" aria-labelledby="vision-title" hidden>
           <div class="page-heading"><p class="eyebrow">Source evidence</p><h1 id="vision-title" tabindex="-1">Vision Workspace</h1><p>Explore original Kaggle catalog metadata and its review status.</p></div>
@@ -148,6 +162,7 @@
               <tr><th scope="row">AI4I</th><td><a href="https://data.mendeley.com/datasets/5ww3zv87y7/1">AI4I 2020 original release</a></td><td id="prov-ai4i">Frozen binary research model</td></tr>
               <tr><th scope="row">SCANIA</th><td><a href="https://researchdata.se/en/catalogue/dataset/2024-34/2">Researchdata.se Version 2 · DOI 10.5878/jvb5-d390</a></td><td>Vehicle-level train-only audit and owner validation</td></tr>
               <tr><th scope="row">Vision</th><td><a href="https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset">Original Kaggle collection</a></td><td>Unverified image reuse rights and physical fault labels</td></tr>
+              <tr><th scope="row">Groq Cloud</th><td><a href="https://console.groq.com/docs/models">Provider model catalog</a></td><td id="prov-groq">Checking account configuration…</td></tr>
             </tbody></table>
           </div>
           <div class="panel document-register"><h2>Approved document identity</h2><p id="provenance-empty">Build the local SCANIA PDF index to display verified document fingerprints.</p><ul id="provenance-docs" class="references"></ul></div>

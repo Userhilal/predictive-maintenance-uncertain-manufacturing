@@ -8,6 +8,7 @@ from urllib.parse import parse_qs
 from zipfile import BadZipFile
 
 from src.integration.evidence import Evidence
+from src.integration.scania_research import ScaniaResearch
 from src.integration.vision import MAX_IMAGE_BYTES, Vision
 from src.rag.groq import GroqError, configure_groq
 from src.rag.scania import DEFAULT_INDEX, ScaniaDocuments
@@ -21,12 +22,13 @@ HERE = Path(__file__).resolve().parent
 
 
 class DashboardServer(ThreadingHTTPServer):
-    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None):
+    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None):
         super().__init__(("127.0.0.1", port), Handler)
         self.evidence = evidence
         self.documents = documents
         self.groq_status = groq_status or {}
         self.vision = vision
+        self.scania = scania
         self.authority = f"127.0.0.1:{self.server_port}"
 
 
@@ -75,6 +77,8 @@ class Handler(BaseHTTPRequestHandler):
                 statuses["rag"] = self.server.documents.status()
             if self.server.vision:
                 statuses["vision"].update(self.server.vision.status())
+            if self.server.scania:
+                statuses["scania"]["research_inference"] = self.server.scania.status()
             statuses["groq"] = self.server.groq_status
             self.json_reply(200, statuses)
         elif path == "/api/vision/preview":
@@ -116,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/api/vision/upload", "/api/vision/analyze"):
             self.upload_image()
             return
-        if self.path not in ("/api/ai4i", "/api/rag"):
+        if self.path not in ("/api/ai4i", "/api/rag", "/api/scania/predict"):
             self.json_reply(404, {"error": "Endpoint not found."})
             return
         if self.headers.get("Transfer-Encoding"):
@@ -138,6 +142,14 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == "/api/rag":
                 self.query_documents(payload)
+                return
+            if self.path == "/api/scania/predict":
+                if not isinstance(payload, dict) or set(payload) != {"context_id"}:
+                    raise ValueError("Provide one SCANIA research context ID.")
+                if self.server.scania is None:
+                    self.json_reply(503, {"error": "Configure the authenticated original SCANIA training directory."})
+                    return
+                self.json_reply(200, self.server.scania.predict(payload["context_id"]))
                 return
             result = self.server.evidence.predict_ai4i(payload)
         except ValueError as exc:
@@ -180,14 +192,16 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--ai4i-package", type=Path)
     parser.add_argument("--ai4i-integrity-sha256")
+    parser.add_argument("--ai4i-explain", action="store_true", help="enable frozen SHAP explanations with verified dependencies")
     parser.add_argument("--vision-archive", type=Path, help="owner-local pinned Kaggle ZIP")
+    parser.add_argument("--scania-train-dir", type=Path, help="original SCANIA Version 2 training-data directory")
     args = parser.parse_args()
-    if (args.ai4i_package is None) != (args.ai4i_integrity_sha256 is None):
+    if (args.ai4i_package is None) != (args.ai4i_integrity_sha256 is None) or (args.ai4i_explain and not args.ai4i_package):
         parser.error("supply both the AI4I package directory and trusted integrity SHA-256")
     evidence = Evidence()
     if args.ai4i_package:
         try:
-            evidence = Evidence.from_package(args.ai4i_package, args.ai4i_integrity_sha256.lower())
+            evidence = Evidence.from_package(args.ai4i_package, args.ai4i_integrity_sha256.lower(), explain=args.ai4i_explain)
         except (OSError, ValueError, RuntimeError, KeyError, ImportError) as exc:
             parser.error(f"AI4I package verification failed: {exc}")
     documents = None
@@ -202,7 +216,14 @@ def main():
         vision = Vision(args.vision_archive, models.get("vision"), allow_uploads=os.getenv("GROQ_ALLOW_IMAGE_UPLOADS") == "1")
     except (OSError, ValueError) as exc:
         parser.error(f"Vision archive verification failed: {exc}")
-    with DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision) as server:
+    scania = None
+    if args.scania_train_dir:
+        print("Verifying the original SCANIA training inputs and research artifacts…", flush=True)
+        try:
+            scania = ScaniaResearch(args.scania_train_dir)
+        except (OSError, ValueError, KeyError) as exc:
+            parser.error(f"SCANIA research artifact verification failed: {exc}")
+    with DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania) as server:
         print(f"Academic evidence dashboard at http://{server.authority}/", flush=True)
         try:
             server.serve_forever()

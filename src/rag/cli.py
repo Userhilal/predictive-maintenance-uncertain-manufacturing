@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .ingest import ingest_manifest, load_chunks
-from .llm import client_from_environment
-from .pipeline import answer_question
+from .groq import configure_groq
+from .ingest import ingest_manifest
+from .scania import DEFAULT_INDEX, ScaniaDocuments
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,9 +38,9 @@ def main():
     ingest_parser.add_argument("--ocr-language", default="eng")
 
     query_parser = sub.add_parser("query")
-    query_parser.add_argument("--index", required=True)
+    query_parser.add_argument("--index", type=Path, default=DEFAULT_INDEX)
     query_parser.add_argument("--question", required=True)
-    query_parser.add_argument("--top-k", type=int, default=5)
+    query_parser.add_argument("--groq", action="store_true")
 
     args = parser.parse_args()
     if args.command == "ingest":
@@ -57,11 +58,14 @@ def main():
         return
 
     if args.command == "query":
-        chunks, manifest = load_chunks(Path(args.index))
-        llm = client_from_environment()
-        result = answer_question(args.question, chunks, llm, top_k=args.top_k)
-        result["index_schema"] = manifest["schema"]
-        result["source_manifest_sha256"] = manifest["source_manifest_sha256"]
+        llm = None
+        if args.groq:
+            models, status = configure_groq()
+            llm = models.get("text")
+            if llm is None or os.getenv("GROQ_ALLOW_PUBLIC_PDF_EXCERPTS") != "1":
+                parser.error(f"Groq text is {status['text']['state']}; public-excerpt opt-in is required.")
+        documents = ScaniaDocuments(index_dir=args.index, llm=llm, allow_cloud=args.groq)
+        result = documents.query(args.question, use_reviewed_answers=not args.groq)
         print(json.dumps(result, indent=2, ensure_ascii=False))
 
 

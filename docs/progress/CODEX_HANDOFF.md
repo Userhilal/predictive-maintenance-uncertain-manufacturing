@@ -142,3 +142,11 @@ uv run --locked --python 3.11.9 python -m dashboard.server
 - Verified the original Kaggle archive SHA-256 and three real image IDs. The catalog now supports thumbnails and local previews. Uploads are decoded and re-encoded in memory, and the separately enabled Groq action requires image permission and a configured model. Known catalog bytes remain blocked from cloud uploads while individual rights are unverified. Kaggle reports collection-level CC0.
 - Windows public RAG and integration tests: 38 passed. JavaScript syntax passed. Real archive checks decoded Wear/14_.jpg, Wear/7_.png and Wear/13_.png. No cloud credentials found.
 - Next: authenticate existing SCANIA models and expose original internal-holdout research cases. Verify the AI4I approved H1 build prerequisites.
+
+## Groq platform | authenticated research and startup
+
+- Branch `codex/groq-maintenance-platform`, draft [#97](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/97). Run `git log -1 --oneline` for the current checkpoint.
+- Ran pinned random-original SCANIA Cox PH and Weibull AFT on an authenticated original internal-holdout landmark in Edge. At 48 anonymized steps the first case returned 1.93% and 2.03% uncalibrated recorded-repair risk. Official Test stayed closed. Decision Support identifies the source separately and grants no action authority.
+- The local AI4I CSV matches the Mendeley source pin and the 14-column contract. The approved H1 package rebuild stopped before inference because `reports/ai4i/step513_local/task_b_20261215T031028510736Z/candidate.joblib` is absent. The baseline archive is also absent. Existing frozen predictor and authorized SHAP explanations remain usable with the actual H1 package.
+- Verified 46 locked Windows tests and JavaScript syntax. Edge verified all seven views, desktop/tablet/mobile, actual SCANIA inference, real archive preview, sanitized upload preview, French page retrieval and the source-specific decision state. Groq key and account identifiers remain unconfigured.
+- Next: verify workflow checks and finalize the cross-source acceptance record and launch guide.

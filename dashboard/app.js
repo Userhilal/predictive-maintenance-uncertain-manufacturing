@@ -13,7 +13,7 @@ const labels = {
   CATALOG_METADATA_ONLY: "Metadata only",
   DOCUMENT_INDEX_UNAVAILABLE: "Build index to enable",
   DOCUMENT_RETRIEVAL_AVAILABLE: "Indexed PDFs",
-  DOCUMENT_ASSISTANT_AVAILABLE: "Local model configured",
+  DOCUMENT_ASSISTANT_AVAILABLE: "Groq text available",
   HUMAN_REVIEW_ONLY: "Human review only",
   UNOPENED_FOR_MODEL_EVALUATION: "Unopened for model evaluation",
   NO_BENCHMARK_ALERT: "No benchmark alert",
@@ -135,6 +135,15 @@ function showScania(source) {
     ["Feasibility report SHA-256", audit.report_sha256],
     ["Evidence record", audit.provenance],
   ]);
+  const inference = source.research_inference;
+  badge("scania-inference-state", inference ? "Research only" : "Model inputs unavailable", Boolean(inference));
+  byId("scania-inference-controls").disabled = !inference;
+  if (!inference) byId("scania-inference-message").textContent = "Start with the authorized SCANIA Version 2 training directory.";
+  for (const context of inference?.cases || []) {
+    const option = el("option", "Internal holdout · " + context.split("-").at(-1));
+    option.value = context;
+    byId("scania-case").append(option);
+  }
 }
 
 function showCorpus(rag) {
@@ -178,8 +187,8 @@ async function loadStatus() {
     const ai4iReady = data.ai4i.status === "ACADEMIC_INFERENCE_AVAILABLE";
     badge("ai4i-state", data.ai4i.status, ai4iReady);
     badge("scania-state", data.scania.status);
-    badge("vision-state", data.vision.status, true);
     visionStatus = data.vision;
+    badge("vision-state", data.vision.catalog_preview ? "Local archive ready" : data.vision.status, true);
     byId("upload-controls").disabled = !data.vision.upload_preview;
     badge("vision-groq", data.vision.groq_upload_analysis ? "Groq · " + data.vision.model : "Groq analysis unavailable",
       data.vision.groq_upload_analysis);
@@ -187,8 +196,15 @@ async function loadStatus() {
     byId("vision-controls").disabled = false;
     byId("connection").textContent = "Local service connected";
     byId("connection").classList.add("online");
-    byId("prov-ai4i").textContent = data.ai4i.model + " · Protected G2 evaluation pending" +
+    byId("prov-ai4i").textContent = data.ai4i.model + " · Mendeley DOI " + data.ai4i.source_identity.doi +
+      " · CSV SHA-256 " + data.ai4i.source_identity.csv_sha256 + " · Protected G2 evaluation pending" +
       (ai4iReady ? " · Package SHA-256 " + data.ai4i.integrity_sha256 : " · H1 package unavailable");
+    const providerStates = data.groq || {};
+    byId("prov-groq").textContent = ["text", "vision"].map(kind => {
+      const config = providerStates[kind];
+      return kind + ": " + (config?.model || "model unset") + " · " +
+        (config?.state || "UNAVAILABLE").replaceAll("_", " ").toLowerCase();
+    }).join(" / ");
     if (!ai4iReady) byId("ai4i-message").textContent = "Start the dashboard with the verified AI4I H1 package to enable inference.";
     showScania(data.scania);
     showCorpus(data.rag);
@@ -243,16 +259,47 @@ bindForm("ai4i", async (form) => {
     ["Reason", data.review.reasons.join(" ")],
     ["Support warnings", prediction.support_warnings.join(", ") || "None reported"],
   ];
+  const explanation = prediction.explanation ? [
+    ["Raw score increases", prediction.explanation.increasing.join(", ") || "None"],
+    ["Raw score decreases", prediction.explanation.decreasing.join(", ") || "None"],
+  ] : [];
   result("ai4i", [
     ...review,
     ["Model", prediction.model_version],
     ["Alert threshold", percent.format(prediction.decision_threshold)],
     ["Normalized entropy", prediction.normalized_entropy.toFixed(3)],
     ["Tree dispersion", prediction.tree_dispersion.toFixed(3)],
+    ...explanation,
     ["Package integrity SHA-256", data.provenance.integrity_sha256],
   ]);
   result("review", [...review, ["Action authority", "Human confirmation required"]]);
   return "Prediction ready.";
+});
+
+bindForm("scania-inference", async (form) => {
+  byId("scania-prediction-table").hidden = true;
+  result("scania-inference", []);
+  const data = await post("/api/scania/predict", {context_id: form.get("context")});
+  const rows = data.horizons.map((row) => {
+    const tr = el("tr");
+    const horizon = el("th", row.horizon);
+    horizon.scope = "row";
+    tr.append(horizon, el("td", percent.format(row.cox_ph)), el("td", percent.format(row.weibull_aft)),
+      el("td", percent.format(row.between_model_spread)));
+    return tr;
+  });
+  byId("scania-prediction").replaceChildren(...rows);
+  byId("scania-prediction-table").hidden = false;
+  byId("scania-prediction-table").scrollIntoView({block: "nearest"});
+  result("scania-inference", [
+    ["Research context", data.context_id],
+    ["Missing sensor values", data.missing_sensor_values],
+    ["Uncertainty", data.uncertainty],
+    ["Model run", data.provenance.training_run_id],
+    ["Model SHA-256", data.provenance.survival_parameters_sha256],
+  ]);
+  byId("review-scania-note").textContent = data.context_id + " · Uncalibrated recorded-repair risk. Operational release blocked.";
+  return "Research estimates ready. No operational action is authorized.";
 });
 
 async function showReference(imageId) {
@@ -390,6 +437,15 @@ bindForm("rag", async (form) => {
         chips.append(sourceLink(citation, citation.title.split(" — ")[0] + " · p. " + citation.page));
       }
       answer.append(chips);
+      const quoted = data.citations.filter(citation => citation.quote);
+      if (quoted.length) {
+        const verification = el("details", undefined, "passages");
+        verification.append(el("summary", "Verified supporting quotations"));
+        for (const citation of quoted) {
+          verification.append(el("p", "p. " + citation.page + " · " + citation.quote));
+        }
+        answer.append(verification);
+      }
       byId("review-rag-note").textContent = "Latest answer cites " +
         data.citations.map(citation => citation.title.split(" — ")[0] + " p. " + citation.page).join(", ") +
         ". Check the source before acting.";

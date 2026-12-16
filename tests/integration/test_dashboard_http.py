@@ -100,3 +100,22 @@ def test_document_route_accepts_question_payload_and_preserves_refusal(server):
                               headers={"Content-Type": "application/json"})
     assert status == 200
     assert json.loads(body)["status"] == "INSUFFICIENT_EVIDENCE"
+
+
+def test_scania_route_preserves_case_namespace_and_availability(server):
+    headers = {"Content-Type": "application/json"}
+    path = "/api/scania/predict"
+    status, _, _ = request(server, "POST", path, body='{"context_id":"scania:holdout-1"}', headers=headers)
+    assert status == 503
+
+    class FixtureResearch:
+        def predict(self, context_id):
+            if context_id != "scania:holdout-1":
+                raise ValueError("Select one authenticated SCANIA internal-holdout context.")
+            return {"context_id": context_id, "status": "RESEARCH_ONLY_RELEASE_BLOCKED"}
+
+    server.scania = FixtureResearch()
+    status, _, body = request(server, "POST", path, body='{"context_id":"scania:holdout-1"}', headers=headers)
+    assert status == 200
+    assert json.loads(body)["status"] == "RESEARCH_ONLY_RELEASE_BLOCKED"
+    assert request(server, "POST", path, body='{"context_id":"ai4i:fixture"}', headers=headers)[0] == 400

@@ -42,4 +42,4 @@ jobs:
       - name: Check dashboard JavaScript
         run: node --check dashboard/app.js
       - name: Run source contracts, loopback HTTP smoke tests and RAG refusal tests
-        run: uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag
+        run: uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/integration tests/rag
