@@ -54,3 +54,6 @@
 /src/prediction/scania/train_survival_random_landmark.py text eol=lf
 /tests/prediction/test_scania_random_landmark_training.py text eol=lf
 /docs/modeling/scania_random_landmark_training.md text eol=lf
+/scripts/scania_release_readiness.py text eol=lf
+/tests/prediction/test_scania_release_readiness.py text eol=lf
+/docs/modeling/scania_release_readiness.md text eol=lf
