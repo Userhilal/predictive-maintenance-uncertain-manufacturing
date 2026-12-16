@@ -1,0 +1,25 @@
+{
+  "schema": "scania-acceptance-protocol-v1",
+  "approval_status": "DRAFT_NOT_APPROVED",
+  "scope": "Research protocol planning only. Neither a selection decision nor an official-test access grant.",
+  "prior_validation": {
+    "global_skill_gate": "FAILED_0_OF_4_AGAINST_OOF_NO_FEATURE_ON_BOTH_NLL_AND_BRIER",
+    "ranking_signal": "EXPLORATORY_ABOVE_NO_FEATURE_AT_FOUR_ANONYMIZED_HORIZONS",
+    "paired_capacity": "NO_UNIVERSALLY_SUPERIOR_MODEL_AT_FIXED_REVIEW_CAPACITY",
+    "external_validation": "NOT_PERFORMED"
+  },
+  "freeze_authorized": false,
+  "official_test_evaluation_allowed": false,
+  "unresolved_decisions": {
+    "primary_horizon": null,
+    "approved_inspection_capacity": null,
+    "approved_operational_objective": null,
+    "real_cost_evidence_reference": null,
+    "collaborator_review_reference": null,
+    "selected_model_version": null,
+    "selected_calibrator_version": null,
+    "signed_freeze_sha256": null,
+    "single_use_official_test_evaluator_reference": null
+  },
+  "note": "Nulls must not be auto-filled from observed validation winners. A separately approved, immutable versioned release process is required. Merely editing this file is not authorization."
+}

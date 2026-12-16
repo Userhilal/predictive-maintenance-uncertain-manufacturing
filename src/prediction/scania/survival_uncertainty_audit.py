@@ -61,6 +61,15 @@ def _validate_training_artifacts(run_dir: Path, report: dict) -> Path:
         "survival.py": Path(__file__).with_name("survival.py"),
         "rul_data.py": Path(__file__).with_name("rul_data.py"),
     }
+    optional_checks = {
+        "train_survival_random_landmark.py": Path(__file__).with_name(
+            "train_survival_random_landmark.py"
+        ),
+    }
+    for name, path in optional_checks.items():
+        if name in expected:
+            checks[name] = path
+
     for name, path in checks.items():
         if not path.is_file() or name not in expected:
             raise FileNotFoundError(f"Missing artifact or recorded hash: {name}")

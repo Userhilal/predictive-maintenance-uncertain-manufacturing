@@ -13,6 +13,11 @@ TESTS = [
     "tests/prediction/test_scania_temporal.py",
     "tests/prediction/test_scania_validation_schema_audit.py",
     "tests/prediction/test_scania_interval_calibration.py",
+    "tests/prediction/test_scania_power_calibration_validation.py",
+    "tests/prediction/test_scania_random_landmark_training.py",
+    "tests/prediction/test_scania_release_readiness.py",
+    "tests/prediction/test_scania_discrimination_audit.py",
+    "tests/prediction/test_scania_paired_ranking_capacity.py",
 ]
 
 
@@ -21,11 +26,17 @@ def verify_checkout():
             "build_scania_training_manifest", "profile_scania_trainfit_sensors",
             "review_scania_sensor_profile", "create_scania_model_input_contract")
     lf = ("bundle checkpoint diagnostics figures inference loader metrics recurrent "
-          "report run sprint temporal train_temporal uncertainty validation_schema_audit interval_calibration verify_sprint").split()
+          "report run sprint temporal train_temporal uncertainty validation_schema_audit interval_calibration power_calibration_validation survival_uncertainty_audit train_survival_random_landmark verify_sprint").split()
     expected = {f"src/preprocessing/{name}.py": "crlf" for name in crlf}
     expected.update({f"src/prediction/scania/{name}.py": "lf" for name in lf})
     expected["src/preprocessing/scania_s3.py"] = "lf"
     expected["docs/modeling/scania_s4_protocol.md"] = "lf"
+    expected["scripts/scania_release_readiness.py"] = "lf"
+    expected["docs/modeling/scania_release_readiness.md"] = "lf"
+    expected["scripts/scania_discrimination_audit.py"] = "lf"
+    expected["docs/modeling/scania_discrimination_audit.md"] = "lf"
+    expected["scripts/scania_paired_ranking_capacity.py"] = "lf"
+    expected["docs/modeling/scania_paired_ranking_capacity.md"] = "lf"
     listing = subprocess.check_output(["git", "ls-files", "--eol", "--", *expected], text=True)
     seen = set()
     for line in listing.splitlines():
@@ -75,6 +86,6 @@ if __name__ == "__main__":
     verify_checkout()
     required = Required()
     result = pytest.main(["-q", "-p", "no:cacheprovider", *TESTS], plugins=[required])
-    if required.invalid or len(required.passed) < 100:
+    if required.invalid or len(required.passed) < 145:
         raise SystemExit(f"Public profile incomplete: {len(required.passed)} passed, {required.invalid}")
     raise SystemExit(result)
