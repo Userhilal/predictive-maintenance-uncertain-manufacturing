@@ -18,6 +18,7 @@ TESTS = [
     "tests/prediction/test_scania_release_readiness.py",
     "tests/prediction/test_scania_discrimination_audit.py",
     "tests/prediction/test_scania_paired_ranking_capacity.py",
+    "tests/prediction/test_scania_one_shot_release_gates.py",
 ]
 
 
@@ -37,6 +38,9 @@ def verify_checkout():
     expected["docs/modeling/scania_discrimination_audit.md"] = "lf"
     expected["scripts/scania_paired_ranking_capacity.py"] = "lf"
     expected["docs/modeling/scania_paired_ranking_capacity.md"] = "lf"
+    expected["configs/scania_one_shot_acceptance_proposal_v1.json"] = "lf"
+    expected["scripts/scania_one_shot_release_gates.py"] = "lf"
+    expected["docs/modeling/scania_one_shot_release_gates.md"] = "lf"
     listing = subprocess.check_output(["git", "ls-files", "--eol", "--", *expected], text=True)
     seen = set()
     for line in listing.splitlines():
@@ -86,6 +90,6 @@ if __name__ == "__main__":
     verify_checkout()
     required = Required()
     result = pytest.main(["-q", "-p", "no:cacheprovider", *TESTS], plugins=[required])
-    if required.invalid or len(required.passed) < 145:
+    if required.invalid or len(required.passed) < 160:
         raise SystemExit(f"Public profile incomplete: {len(required.passed)} passed, {required.invalid}")
     raise SystemExit(result)
