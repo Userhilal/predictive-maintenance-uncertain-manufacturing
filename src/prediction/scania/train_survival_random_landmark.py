@@ -372,6 +372,21 @@ def run(args):
         raise ValueError("Insufficient distinct supported evaluation horizons")
 
     km_survival = np.repeat(_survival_from_km(km, horizons), len(t_hold), axis=0)
+    km_bands = []
+    for horizon in horizons:
+        index = int(np.searchsorted(km.times, horizon, side="right")) - 1
+        if index < 0:
+            lower = upper = estimate = 1.0
+        else:
+            estimate = float(km.survival[index])
+            lower = float(km.confidence_lower[index])
+            upper = float(km.confidence_upper[index])
+        km_bands.append({
+            "horizon": float(horizon),
+            "survival": estimate,
+            "greenwood_95_lower": lower,
+            "greenwood_95_upper": upper,
+        })
     cox_survival = cox.predict_survival(x_hold, horizons)
     aft_survival = aft.predict_survival(x_hold, horizons)
     cox_risk = cox.risk_score(x_hold)
@@ -484,6 +499,7 @@ def run(args):
         },
         "uncertainty": {
             "kaplan_meier": "Greenwood pointwise 95% confidence intervals",
+            "kaplan_meier_bands": km_bands,
             "weibull_aft": (
                 "Model-implied q10/q50/q90 parametric quantiles; not calibrated"
             ),
