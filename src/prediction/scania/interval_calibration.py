@@ -532,6 +532,7 @@ def _crossfit(hazards, labels, folds, seed):
         "intercept_only": np.full((len(labels), 5), np.nan, dtype=np.float64),
         "power_sensitivity": np.full((len(labels), 5), np.nan, dtype=np.float64),
     }
+    power_failures = []
     fold_parameters = []
     for fold, (train_index, test_index) in enumerate(
         splitter.split(np.zeros(len(labels)), labels), start=1
@@ -540,13 +541,18 @@ def _crossfit(hazards, labels, folds, seed):
         train_y = labels[train_index]
         test_h = hazards[test_index]
         alpha_only = _fit_calibrator(train_h, train_y, fit_slope=False)
-        power = _fit_calibrator(train_h, train_y, fit_slope=True)
         outputs["intercept_only"][test_index] = _class_probabilities(
             test_h, alpha_only["alpha"], 1.0
         )
-        outputs["power_sensitivity"][test_index] = _class_probabilities(
-            test_h, power["alpha"], power["beta"]
-        )
+        try:
+            power = _fit_calibrator(train_h, train_y, fit_slope=True)
+            outputs["power_sensitivity"][test_index] = _class_probabilities(
+                test_h, power["alpha"], power["beta"]
+            )
+            power_status = power
+        except (CalibrationSupportError, RuntimeError, ValueError) as exc:
+            power_failures.append({"fold": fold, "error": str(exc)})
+            power_status = {"status": "FIT_FAILED", "error": str(exc)}
         fold_parameters.append({
             "fold": fold,
             "fit_vehicles": int(len(train_index)),
@@ -555,34 +561,71 @@ def _crossfit(hazards, labels, folds, seed):
                 str(label): int(np.sum(train_y == label)) for label in range(5)
             },
             "intercept_only": alpha_only,
-            "power_sensitivity": power,
+            "power_sensitivity": power_status,
         })
-    for name, values in outputs.items():
-        if not np.isfinite(values).all():
-            raise RuntimeError(f"Cross-fitting did not produce all OOF values for {name}")
-    return outputs, fold_parameters
+    if not np.isfinite(outputs["intercept_only"]).all():
+        raise RuntimeError("Cross-fitting did not produce all intercept-only OOF values")
+    if power_failures:
+        outputs["power_sensitivity"] = None
+    elif not np.isfinite(outputs["power_sensitivity"]).all():
+        raise RuntimeError("Cross-fitting did not produce all power-sensitivity OOF values")
+    return outputs, fold_parameters, power_failures
 
 
 def _analyse_model(name, hazards, labels, folds, seed, bootstrap_replicates):
     baseline = _class_probabilities(hazards)
-    oof, fold_parameters = _crossfit(hazards, labels, folds, seed)
-    final_alpha = _fit_calibrator(hazards, labels, fit_slope=False)
-    final_power = _fit_calibrator(hazards, labels, fit_slope=True)
-    candidates = {}
-    for key, parameters in (
-        ("intercept_only", final_alpha),
-        ("power_sensitivity", final_power),
-    ):
-        predictions = oof[key]
-        candidates[key] = {
-            "cross_fitted_metrics": _metrics(labels, predictions),
-            "paired_stratified_bootstrap_vs_uncalibrated": _stratified_bootstrap_deltas(
-                labels, baseline, predictions, bootstrap_replicates, seed + (1 if key == "intercept_only" else 2)
-            ),
-            "full_validation_fit_parameters_for_future_freeze_only": parameters,
-            "full_validation_fit_is_not_an_independent_performance_estimate": True,
+    try:
+        oof, fold_parameters, power_failures = _crossfit(
+            hazards, labels, folds, seed
+        )
+    except CalibrationSupportError as exc:
+        return {
+            "status": "BLOCKED_BASELINE_INTERVAL_SUPPORT",
+            "reason": str(exc),
+            "uncalibrated_reference_metrics": _metrics(labels, baseline),
+            "calibration_fitted": False,
         }
+
+    final_alpha = _fit_calibrator(hazards, labels, fit_slope=False)
+    candidates = {}
+    predictions = oof["intercept_only"]
+    candidates["intercept_only"] = {
+        "status": "CROSS_FITTED",
+        "cross_fitted_metrics": _metrics(labels, predictions),
+        "paired_stratified_bootstrap_vs_uncalibrated": _stratified_bootstrap_deltas(
+            labels, baseline, predictions, bootstrap_replicates, seed + 1
+        ),
+        "full_validation_fit_parameters_for_future_freeze_only": final_alpha,
+        "full_validation_fit_is_not_an_independent_performance_estimate": True,
+    }
+
+    if oof["power_sensitivity"] is None:
+        candidates["power_sensitivity"] = {
+            "status": "SENSITIVITY_FIT_FAILED",
+            "fold_failures": power_failures,
+            "full_validation_fit_parameters_for_future_freeze_only": None,
+        }
+    else:
+        try:
+            final_power = _fit_calibrator(hazards, labels, fit_slope=True)
+            candidates["power_sensitivity"] = {
+                "status": "CROSS_FITTED_SENSITIVITY",
+                "cross_fitted_metrics": _metrics(labels, oof["power_sensitivity"]),
+                "paired_stratified_bootstrap_vs_uncalibrated": _stratified_bootstrap_deltas(
+                    labels, baseline, oof["power_sensitivity"], bootstrap_replicates, seed + 2
+                ),
+                "full_validation_fit_parameters_for_future_freeze_only": final_power,
+                "full_validation_fit_is_not_an_independent_performance_estimate": True,
+            }
+        except (CalibrationSupportError, RuntimeError, ValueError) as exc:
+            candidates["power_sensitivity"] = {
+                "status": "SENSITIVITY_FIT_FAILED",
+                "error": str(exc),
+                "fold_failures": power_failures,
+                "full_validation_fit_parameters_for_future_freeze_only": None,
+            }
     return {
+        "status": "CALIBRATION_CANDIDATES_FITTED",
         "uncalibrated_cross_validation_reference_metrics": _metrics(labels, baseline),
         "candidates": candidates,
         "fold_parameters": fold_parameters,
