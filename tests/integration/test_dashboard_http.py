@@ -1,0 +1,78 @@
+"""Exercise the dashboard HTTP entry points without private assets."""
+import csv
+import http.client
+import json
+from threading import Thread
+
+import pytest
+
+from dashboard.server import DashboardServer
+from src.integration.evidence import AI4I_FIELDS, PHOTO_INDEX, Evidence
+
+
+@pytest.fixture
+def server():
+    with DashboardServer(0, Evidence()) as app:
+        worker = Thread(target=app.serve_forever, daemon=True)
+        worker.start()
+        try:
+            yield app
+        finally:
+            app.shutdown()
+            worker.join()
+
+
+def request(server, method, path, *, body=None, headers=None):
+    connection = http.client.HTTPConnection(server.authority, timeout=5)
+    try:
+        connection.request(method, path, body=body, headers=headers or {})
+        response = connection.getresponse()
+        return response.status, dict(response.getheaders()), response.read()
+    finally:
+        connection.close()
+
+
+def test_serves_dashboard_and_local_assets(server):
+    status, headers, body = request(server, "GET", "/")
+    assert status == 200
+    assert b"Predictive maintenance evidence" in body
+    assert headers["Cache-Control"] == "no-store"
+    assert "frame-ancestors 'none'" in headers["Content-Security-Policy"]
+    assert request(server, "GET", "/app.css")[0] == 200
+    assert request(server, "GET", "/app.js")[0] == 200
+    assert request(server, "GET", "/data/raw/ai4i2020.csv")[0] == 404
+    assert request(server, "GET", "/../README.md")[0] == 404
+
+
+def test_exposes_source_specific_empty_states_and_real_catalog_metadata(server):
+    status, _, body = request(server, "GET", "/api/status")
+    assert status == 200
+    data = json.loads(body)
+    assert data["scania"]["status"] == "RELEASE_BLOCKED"
+    assert data["rag"]["citations"] == []
+    with PHOTO_INDEX.open(encoding="utf-8-sig", newline="") as stream:
+        first = next(csv.DictReader(stream))
+    status, _, body = request(server, "GET", "/api/vision?image_id=" + first["image_id"])
+    assert status == 200
+    assert json.loads(body)["original_reference"] == first["canonical_original_reference"]
+    assert json.loads(body)["image_bytes_available"] is False
+    assert request(server, "GET", "/api/vision?image_id=invalid")[0] == 400
+    assert request(server, "GET", "/api/vision?image_id=" + "0" * 64)[0] == 404
+
+
+def test_predict_reports_unavailable_and_validates_requests(server):
+    headers = {"Content-Type": "application/json", "Origin": f"http://{server.authority}"}
+    record = dict.fromkeys(AI4I_FIELDS, 1.0) | {"product_type": "L"}
+    payload = json.dumps({"context_id": "ai4i:local-case", "record": record})
+    status, _, body = request(server, "POST", "/api/ai4i", body=payload, headers=headers)
+    assert status == 503
+    assert json.loads(body)["status"] == "MODEL_PACKAGE_UNAVAILABLE"
+    assert request(server, "POST", "/api/ai4i", body="{", headers=headers)[0] == 400
+    assert request(server, "POST", "/api/ai4i", body=payload)[0] == 415
+
+
+@pytest.mark.parametrize("headers", [
+    {"Host": "other.example"}, {"Origin": "https://other.example"},
+])
+def test_rejects_foreign_host_and_browser_origin(server, headers):
+    assert request(server, "GET", "/api/status", headers=headers)[0] == 403

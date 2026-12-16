@@ -42,3 +42,15 @@ Build the independent source-specific API and human-review routing on a draft br
 ```powershell
 uv run --locked --group dev python -m pytest -q tests/integration/test_source_evidence.py tests/rag/test_rag_core.py
 ```
+
+## Phase D | Dashboard
+
+- Branch `codex/source-evidence-integration`, draft PR [#94](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/94). Run `git log -1 --oneline` for the dashboard commit.
+- Local dashboard and HTTP API show independent source, uncertainty, provenance, blocked and empty states. AI4I inputs remain disabled until its H1 package is verified at startup.
+- Windows integration and RAG tests: 25 passed. AI4I public profile: 79 passed. JavaScript syntax and headless Edge render smoke passed in the absence of the H1 package and corpus.
+- Next: add Windows/Linux integration CI, update the launch guide and publish the final readiness matrix.
+
+```powershell
+uv run --locked --group dev python -m pytest -q tests/integration tests/rag/test_rag_core.py
+uv run --locked python -m dashboard.server
+```
