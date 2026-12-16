@@ -67,3 +67,6 @@
 /scripts/scania_one_shot_release_gates.py text eol=lf
 /tests/prediction/test_scania_one_shot_release_gates.py text eol=lf
 /docs/modeling/scania_one_shot_release_gates.md text eol=lf
+/src/prediction/scania/train_only_interval_feasibility.py text eol=lf
+/tests/prediction/test_scania_train_only_interval_feasibility.py text eol=lf
+/docs/modeling/scania_train_only_interval_feasibility.md text eol=lf
