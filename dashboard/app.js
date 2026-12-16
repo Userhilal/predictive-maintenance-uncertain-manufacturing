@@ -1,20 +1,69 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
+const pages = {
+  overview: "Overview", ai4i: "AI4I Prediction", scania: "SCANIA Survival",
+  vision: "Vision Workspace", rag: "Document Assistant", review: "Decision Support",
+  provenance: "Model & Data Provenance",
+};
 const labels = {
   ACADEMIC_INFERENCE_AVAILABLE: "Academic inference ready",
   MODEL_PACKAGE_UNAVAILABLE: "Model package unavailable",
   RELEASE_BLOCKED: "Release blocked",
   CATALOG_METADATA_ONLY: "Metadata only",
-  BLOCKED_NO_APPROVED_CORPUS: "No approved corpus",
+  DOCUMENT_INDEX_UNAVAILABLE: "Build index to enable",
+  DOCUMENT_RETRIEVAL_AVAILABLE: "Indexed PDFs",
+  DOCUMENT_ASSISTANT_AVAILABLE: "Local model configured",
   HUMAN_REVIEW_ONLY: "Human review only",
   UNOPENED_FOR_MODEL_EVALUATION: "Unopened for model evaluation",
   NO_BENCHMARK_ALERT: "No benchmark alert",
   REVIEW_REQUIRED: "Review required",
+  INSUFFICIENT_EVIDENCE: "Insufficient evidence",
+  VERIFIED_REFERENCE_ANSWER: "Reviewed reference answer",
+  EVIDENCE_ONLY: "Retrieved evidence",
+  ANSWERED: "Local answer",
+};
+const whole = new Intl.NumberFormat("en");
+const percent = new Intl.NumberFormat("en", {style: "percent", maximumFractionDigits: 2});
+const el = (tag, text, className) => {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
 };
 
+function navigate(focus) {
+  const requested = location.hash.slice(1);
+  const key = Object.hasOwn(pages, requested) ? requested : "overview";
+  for (const name of Object.keys(pages)) {
+    byId(name).hidden = name !== key;
+    const link = document.querySelector("nav a[href='#" + name + "']");
+    if (name === key) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  byId("location").textContent = pages[key];
+  document.title = pages[key] + " · Maintenance Lab";
+  if (focus) {
+    byId(key + "-title").focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+}
+history.scrollRestoration = "manual";
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href^='#']");
+  if (!link || !Object.hasOwn(pages, link.hash.slice(1)) || event.ctrlKey || event.metaKey ||
+      event.altKey || event.shiftKey || event.button !== 0) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  navigate(true);
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash !== "#workspace") navigate(true);
+});
+navigate(false);
+
 function badge(id, status, ready = false) {
-  const node = byId(id + "-state");
+  const node = byId(id);
   node.textContent = labels[status] || status;
   node.classList.toggle("ready", ready);
 }
@@ -22,12 +71,8 @@ function badge(id, status, ready = false) {
 function result(id, entries) {
   const node = byId(id + "-result");
   node.replaceChildren(...entries.map(([label, value]) => {
-    const wrapper = document.createElement("div");
-    const name = document.createElement("dt");
-    const detail = document.createElement("dd");
-    name.textContent = label;
-    detail.textContent = value;
-    wrapper.append(name, detail);
+    const wrapper = el("div");
+    wrapper.append(el("dt", label), el("dd", value));
     return wrapper;
   }));
   node.hidden = entries.length === 0;
@@ -43,32 +88,108 @@ async function request(path, options) {
   return data;
 }
 
+function post(path, payload) {
+  return request(path, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload),
+  });
+}
+
+function sourceLink(row, label) {
+  const link = el("a", label);
+  const url = new URL(row.source_reference);
+  if (url.protocol === "https:" && url.hostname === "scania.open.care.snd.se") {
+    if (row.page) url.hash = "page=" + row.page;
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+  }
+  return link;
+}
+
+function showScania(source) {
+  const audit = source.training_audit;
+  byId("vehicle-count").textContent = whole.format(audit.vehicles);
+  byId("gate-count").textContent = source.release_check.passing_candidates + " / " + source.release_check.compared_candidates;
+  for (const row of audit.horizons) {
+    const ratio = row.unknown / audit.vehicles;
+    const bar = el("progress");
+    bar.max = audit.vehicles;
+    bar.value = row.unknown;
+    bar.setAttribute("aria-label", "Step " + row.step + ": " + percent.format(ratio) + " unknown");
+    const line = el("div", undefined, "bar-row");
+    line.append(el("span", "Step " + row.step), bar, el("span", percent.format(ratio)));
+    byId("scan-chart").append(line);
+    const tr = el("tr");
+    const heading = el("th", row.step);
+    heading.scope = "row";
+    tr.append(heading, el("td", whole.format(row.repairs)), el("td", whole.format(row.unknown)));
+    byId("scan-data").append(tr);
+  }
+  result("scania", [
+    ["Supported horizons", source.horizons.join(", ") + " anonymized steps"],
+    ["Uncertainty", source.uncertainty],
+    ["Official Test", labels[source.protected_test]],
+    ["Feasibility report SHA-256", audit.report_sha256],
+    ["Evidence record", audit.provenance],
+  ]);
+}
+
+function showCorpus(rag) {
+  const available = Boolean(rag.documents?.length);
+  badge("rag-state", rag.status, available);
+  badge("rag-mode", rag.status, available);
+  byId("rag-controls").disabled = !available;
+  byId("document-count").textContent = available ? whole.format(rag.document_count) : "—";
+  byId("document-pages").textContent = available ? rag.page_count + " verified pages indexed" : "Local index unavailable";
+  byId("corpus-note").textContent = available
+    ? (rag.model ? "Loopback model: " + rag.model : "Lexical search and page-level evidence are available.")
+    : "Build the approved SCANIA PDF index to enable document search.";
+  byId("provenance-empty").hidden = available;
+  for (const row of rag.documents || []) {
+    const item = el("li");
+    item.append(sourceLink(row, row.title), el("small", row.pages + " pages · " + row.license));
+    byId("corpus").append(item);
+    const record = el("li");
+    record.append(sourceLink(row, row.title), el("small", row.source_owner + " · " + row.document_version),
+      el("small", row.license + " · SHA-256 " + row.content_sha256));
+    byId("provenance-docs").append(record);
+  }
+  if (available) {
+    const samples = el("div", undefined, "samples");
+    for (const question of ["How is the last readout selected at random in validation?", "What are the class time windows before failure?"]) {
+      const button = el("button", question);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        byId("question").value = question;
+        byId("question").focus();
+      });
+      samples.append(button);
+    }
+    byId("rag-empty").after(samples);
+  }
+}
+
 async function loadStatus() {
   try {
     const data = await request("/api/status");
     const ai4iReady = data.ai4i.status === "ACADEMIC_INFERENCE_AVAILABLE";
-    badge("ai4i", data.ai4i.status, ai4iReady);
-    badge("scania", data.scania.status);
-    badge("vision", data.vision.status, true);
-    badge("rag", data.rag.status);
-    badge("review", data.decision_support.status);
+    badge("ai4i-state", data.ai4i.status, ai4iReady);
+    badge("scania-state", data.scania.status);
+    badge("vision-state", data.vision.status, true);
     byId("ai4i-controls").disabled = !ai4iReady;
     byId("vision-controls").disabled = false;
-    byId("connection").textContent = "Connected to the local evidence service.";
-    if (!ai4iReady) {
-      byId("ai4i-message").textContent = "Start the dashboard with the verified AI4I H1 package to enable inference.";
-    }
-    result("scania", [
-      ["Supported horizons", data.scania.horizons.join(", ") + " " + data.scania.unit],
-      ["Joint validation gate", data.scania.release_check.passing_candidates + " of " +
-        data.scania.release_check.compared_candidates + " candidates passed"],
-      ["Uncertainty", data.scania.uncertainty],
-      ["Official Test", labels[data.scania.protected_test]],
-      ["Evidence record", data.scania.provenance],
-    ]);
-  } catch (error) {
-    byId("connection").textContent = "Local evidence service unavailable. Reload to retry.";
-    for (const id of ["ai4i", "scania", "vision", "rag", "review"]) badge(id, "Unavailable");
+    byId("connection").textContent = "Local service connected";
+    byId("connection").classList.add("online");
+    byId("prov-ai4i").textContent = data.ai4i.model + " · Protected G2 evaluation pending" +
+      (ai4iReady ? " · Package SHA-256 " + data.ai4i.integrity_sha256 : " · H1 package unavailable");
+    if (!ai4iReady) byId("ai4i-message").textContent = "Start the dashboard with the verified AI4I H1 package to enable inference.";
+    showScania(data.scania);
+    showCorpus(data.rag);
+  } catch {
+    byId("connection").textContent = "Local evidence service unavailable";
+    for (const id of ["ai4i-state", "scania-state", "vision-state", "rag-state", "rag-mode"]) badge(id, "Unavailable");
   }
 }
 
@@ -77,58 +198,139 @@ function bindForm(id, callback) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const fields = new FormData(form);
-    const button = form.querySelector("button");
+    const button = form.querySelector("button[type=submit]");
     const message = byId(id + "-message");
-    result(id, []);
     button.disabled = true;
+    form.setAttribute("aria-busy", "true");
     message.textContent = "Working…";
     try {
-      result(id, await callback(fields));
-      message.textContent = "Result ready.";
+      message.textContent = await callback(fields);
     } catch (error) {
       message.textContent = error.message;
     } finally {
       button.disabled = false;
+      form.removeAttribute("aria-busy");
     }
   });
 }
 
 bindForm("ai4i", async (form) => {
+  result("ai4i", []);
+  result("review", []);
+  byId("ai4i-empty").hidden = false;
+  byId("review-empty").hidden = false;
+  byId("probability").hidden = true;
   const record = Object.fromEntries(form);
   delete record.context;
   for (const field of Object.keys(record)) {
     if (field !== "product_type") record[field] = Number(record[field]);
   }
-  const data = await request("/api/ai4i", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({context_id: "ai4i:" + form.get("context"), record}),
-  });
+  const data = await post("/api/ai4i", {context_id: "ai4i:" + form.get("context"), record});
   const prediction = data.prediction;
-  return [
+  byId("probability").hidden = false;
+  byId("ai4i-empty").hidden = true;
+  byId("review-empty").hidden = true;
+  byId("probability-value").textContent = percent.format(prediction.calibrated_failure_probability);
+  byId("probability-meter").value = prediction.calibrated_failure_probability;
+  const review = [
     ["Context", data.context_id],
-    ["Model", prediction.model_version],
-    ["Frozen release status", data.status],
-    ["Failure probability", (prediction.calibrated_failure_probability * 100).toFixed(2) + "%"],
-    ["Normalized entropy", prediction.normalized_entropy.toFixed(3)],
-    ["Tree dispersion", prediction.tree_dispersion.toFixed(3)],
-    ["Support warnings", prediction.support_warnings.join(", ") || "None reported"],
     ["Review", labels[data.review.status]],
     ["Reason", data.review.reasons.join(" ")],
-    ["Package integrity SHA-256", data.provenance.integrity_sha256],
+    ["Support warnings", prediction.support_warnings.join(", ") || "None reported"],
   ];
+  result("ai4i", [
+    ...review,
+    ["Model", prediction.model_version],
+    ["Alert threshold", percent.format(prediction.decision_threshold)],
+    ["Normalized entropy", prediction.normalized_entropy.toFixed(3)],
+    ["Tree dispersion", prediction.tree_dispersion.toFixed(3)],
+    ["Package integrity SHA-256", data.provenance.integrity_sha256],
+  ]);
+  result("review", [...review, ["Action authority", "Human confirmation required"]]);
+  return "Prediction ready.";
 });
 
-bindForm("vision", async (form) => {
-  const data = await request("/api/vision?" + new URLSearchParams(form));
-  return [
+async function showReference(imageId) {
+  const data = await request("/api/vision?" + new URLSearchParams({image_id: imageId}));
+  result("vision", [
     ["Context", data.context_id],
     ["Original reference", data.original_reference],
     ["Kaggle folder", data.original_folder_labels],
+    ["Review disposition", data.review_disposition.replaceAll("_", " ").toLowerCase()],
     ["Reuse rights", data.reuse_rights],
     ["Verified failure label", data.verified_failure_label],
     ["Catalog", data.provenance],
-  ];
+  ]);
+}
+
+bindForm("vision", async (form) => {
+  const term = form.get("image_id").trim();
+  byId("vision-matches").replaceChildren();
+  result("vision", []);
+  if (/^[0-9a-f]{64}$/i.test(term)) {
+    await showReference(term.toLowerCase());
+    return "Catalog reference ready.";
+  }
+  const data = await request("/api/vision/search?" + new URLSearchParams({q: term}));
+  for (const row of data.references) {
+    const item = el("li");
+    const button = el("button", row.original_reference);
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      byId("vision-message").textContent = "Loading reference…";
+      try {
+        await showReference(row.image_id);
+        byId("vision-message").textContent = "Catalog reference ready.";
+      } catch (error) {
+        byId("vision-message").textContent = error.message;
+      }
+    });
+    item.append(button);
+    byId("vision-matches").append(item);
+  }
+  if (data.references.length === 0) return "No retained catalog references matched.";
+  return "Showing " + data.references.length + " of " + data.total + " matching references.";
+});
+
+bindForm("rag", async (form) => {
+  const question = form.get("question").trim();
+  if (!question) throw new Error("Enter a question.");
+  const turn = el("div", undefined, "turn");
+  const answer = el("div", "Searching approved PDF pages…", "answer");
+  turn.append(el("p", question, "query"), answer);
+  const chat = byId("chat");
+  chat.append(turn);
+  chat.scrollTop = chat.scrollHeight;
+  byId("rag-empty").hidden = true;
+  try {
+    const data = await post("/api/rag", {question});
+    answer.replaceChildren(el("strong", labels[data.status]), el("p", data.answer));
+    if (data.citations.length) {
+      const chips = el("div", undefined, "citations");
+      for (const citation of data.citations) {
+        chips.append(sourceLink(citation, citation.title.split(" — ")[0] + " · p. " + citation.page));
+      }
+      answer.append(chips);
+    }
+    if (data.evidence.length) {
+      const passages = el("details", undefined, "passages");
+      passages.open = data.status === "EVIDENCE_ONLY";
+      passages.append(el("summary", "Retrieved evidence (" + data.evidence.length + ")"));
+      for (const passage of data.evidence) {
+        const para = el("p");
+        para.append(sourceLink(passage, passage.title.split(" — ")[0] + " · p. " + passage.page),
+          document.createTextNode(" — " + passage.snippet));
+        passages.append(para);
+      }
+      answer.append(passages);
+    }
+    if (byId("question").value.trim() === question) byId("question").value = "";
+    chat.scrollTop = chat.scrollHeight;
+    return labels[data.status];
+  } catch (error) {
+    answer.textContent = error.message;
+    throw error;
+  }
 });
 
 loadStatus();

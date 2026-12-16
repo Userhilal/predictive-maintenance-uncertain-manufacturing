@@ -76,3 +76,27 @@ def test_predict_reports_unavailable_and_validates_requests(server):
 ])
 def test_rejects_foreign_host_and_browser_origin(server, headers):
     assert request(server, "GET", "/api/status", headers=headers)[0] == 403
+
+
+def test_catalog_search_and_unconfigured_document_route(server):
+    status, _, body = request(server, "GET", "/api/vision/search?q=wear")
+    assert status == 200
+    assert json.loads(body)["references"]
+    headers = {"Content-Type": "application/json"}
+    status, _, body = request(server, "POST", "/api/rag", body='{"question":"What are censoring labels?"}', headers=headers)
+    assert status == 503
+    assert "approved SCANIA PDF index" in json.loads(body)["error"]
+
+
+def test_document_route_accepts_question_payload_and_preserves_refusal(server):
+    class FixtureDocuments:
+        def query(self, question):
+            assert question == "Unsupported fixture question"
+            return {"status": "INSUFFICIENT_EVIDENCE", "answer": "Software fixture", "evidence": [], "citations": []}
+
+    server.documents = FixtureDocuments()
+    status, _, body = request(server, "POST", "/api/rag",
+                              body='{"question":"Unsupported fixture question"}',
+                              headers={"Content-Type": "application/json"})
+    assert status == 200
+    assert json.loads(body)["status"] == "INSUFFICIENT_EVIDENCE"

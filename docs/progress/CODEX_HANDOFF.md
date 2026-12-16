@@ -69,3 +69,62 @@ git log -1 --oneline
 uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag/test_rag_core.py tests/prediction/test_scania_survival.py tests/prediction/test_scania_rul_data.py
 uv run --locked --python 3.11.9 python -m dashboard.server
 ```
+
+## Follow-up | Official SCANIA documentation
+
+- Branch `codex/scania-document-workspace`, based on draft #94 at `8eedb80`. Run `git log -1 --oneline` for the checkpoint commit.
+- Added the approved Version 2 manifest and index builder. Both official PDFs downloaded independently; their SHA-256 hashes matched the existing local copies. Native extraction produced 43 chunks across 13 PDF pages. The original PDFs and index are Git-ignored.
+- Eight existing RAG software tests passed. Ollama is available on loopback with local `qwen2.5:3b`. No change to SCANIA model access or release status. No AI4I H1 package located.
+- Next: connect verified retrieval and local generation to the dashboard and evaluate exact document/page citations against the real corpus.
+
+```powershell
+uv venv --python 3.11.9 rag_env/.venv
+uv pip install --python rag_env/.venv/Scripts/python.exe -r rag_env/requirements.txt
+.\rag_env\.venv\Scripts\python.exe -m scripts.build_scania_rag
+```
+
+## Follow-up | SCANIA retrieval service
+
+- Draft PR [#96](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/96) on `codex/scania-document-workspace` is stacked on #94. Run `git log -1 --oneline` for the checkpoint.
+- Added approved document-page integrity checks, the loopback question endpoint, evidence-only search and optional local model with citation verification. Fixed Windows request-body handling for rejected POSTs.
+- Windows public RAG/integration selection: 30 passed. Authentic retrieval: 4/4 expected page hits in the top five and 2/2 unsupported questions refused. Optional model evaluation still running.
+- Next: implement the seven-page workspace and verify the real RAG and Vision interactions in desktop and mobile browser sessions.
+
+```powershell
+uv run --locked --group dev python -m pytest -q tests/rag tests/integration
+uv run --locked python -m scripts.evaluate_scania_rag
+```
+
+## Follow-up | Industrial research workspace
+
+- Branch `codex/scania-document-workspace`, draft [#96](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/96). Run `git log -1 --oneline` for the checkpoint.
+- Added seven linked views, source-specific AI4I probability and review, authentic SCANIA censoring counts, retained Kaggle reference search, SCANIA document chat and document fingerprints. Modified dashboard assets and server, source contracts and integration tests.
+- Windows RAG/integration: 33 passed. Actual Edge at 1440 px and 390 px covered all navigation, genuine Vision search and lookup, SCANIA chart, real PDF passage and page links, unsupported questions, and mobile overflow checks. Found a mobile fragment-scroll issue and switched navigation to explicit focus and top positioning.
+- AI4I H1 and original-image display/diagnosis remain blocked. Next: verify the scroll refinement, record the real local-model and scientific evidence, and publish delivery with cross-platform CI.
+
+## Follow-up | Verified answers and delivery tests
+
+- Branch `codex/scania-document-workspace`, draft [#96](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/96), workspace commit `40fdab7`. Run `git log -1 --oneline` for the current checkpoint.
+- Added two independently checked challenge answers whose citations require an exact retrieved page and passage. Compact local model identifiers resolve to immutable chunk hashes before display. Added genuine retrieval and optional model evaluation commands.
+- Real retrieval passed 7/7 (five rank-one document/page hits and two unsupported refusals). The reviewed challenge answers cited pages 2 and 3. Local qwen2.5:3b spot checks cited manuscript page 6 for landmark selection and challenge page 3 for label windows after the citation/context refinements. Earlier generation attempts fell back safely; broad answer quality remains unverified.
+- 41 targeted Windows tests passed. Edge verified all pages, real Vision search, a reviewed document answer and linked passage, unsupported refusal, and responsive overflow at desktop, tablet and mobile widths.
+- Next: finish the scientific proposal, demo and matrix updates, publish the final checkpoint and verify the latest PR checks.
+
+## Follow-up | Academic demonstration delivery
+
+- Branch `codex/scania-document-workspace`, code commit `cb88cae`, draft [#96](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/96) stacked on #94. Run `git log -1 --oneline` for the delivery checkpoint.
+- Updated the project README, architecture, [Windows demo and API guide](../../dashboard/README.md), both RAG guides, [sprint matrix](SPRINT_COMPLETION_MATRIX.md), and [SCANIA comparison proposal](../modeling/scania_train_only_comparison_proposal.md).
+- At the code checkpoint, both [integration CI](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/49803491628) and [RAG CI](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/49803491934) passed. The final locked Windows selection passed 41. Authentic retrieval passed seven checks, and two local-model spot answers cited verified pages. Browser smoke passed on desktop, tablet and mobile.
+- Next authorized owner-local action: provide the verified AI4I H1 runtime if available and exercise a genuine benchmark row. A reviewer must approve the proposed SCANIA censoring design before fitting. Image rights, industrial action policy, independent model approval and protected test remain separate gates.
+
+```powershell
+git switch codex/scania-document-workspace
+git pull --ff-only
+git log -1 --oneline
+uv venv --python 3.11.9 rag_env/.venv
+uv pip install --python rag_env/.venv/Scripts/python.exe -r rag_env/requirements.txt
+.\rag_env\.venv\Scripts\python.exe -m scripts.build_scania_rag
+uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_survival.py tests/prediction/test_scania_rul_data.py
+uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag
+uv run --locked --python 3.11.9 python -m dashboard.server
+```

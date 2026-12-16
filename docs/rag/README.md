@@ -1,8 +1,8 @@
 # Multimodal RAG — local evidence pipeline
 
-**Status:** `PARTIAL — RIGHTS-GATED TEXT/OCR RAG BASELINE; AUTHENTIC CORPUS AND VISUAL RETRIEVAL BLOCKED`
+**Status:** `ACADEMIC SCANIA PDF RETRIEVAL VERIFIED; OPEN-ENDED GENERATION EXPLORATORY`
 
-This module implements a local document-ingestion and evidence-grounded retrieval baseline. It does not bundle manuals, company documents, supplier files, prices, contracts, inventory records or photographs.
+The [SCANIA document protocol](multimodal-rag-protocol.md) records the approved Version 2 PDFs, citation rules and real evaluation. The [dashboard guide](../../dashboard/README.md) provides Windows build and launch commands. The original PDFs and local index remain Git-ignored.
 
 ## Implemented
 
@@ -19,11 +19,11 @@ This module implements a local document-ingestion and evidence-grounded retrieva
 
 ## Not yet implemented / blocked
 
-- No authentic approved technical/company corpus has been supplied to this implementation. Do not create example manuals or claim real retrieval results.
+- Company manuals and other operational evidence require separately approved sources. The official SCANIA documents describe dataset methodology.
 - Dense semantic text embeddings are not enabled. TF-IDF is sparse lexical vectorization, not a semantic embedding model.
 - Visual CLIP indexing/retrieval is disabled. The current `visual-evidence-v1` output says `rag_index_allowed=false`, `transmission_allowed=false`, and `rights=UNVERIFIED`; `src.rag.visual_gate` rejects it.
-- No production LLM provider has been selected. The adapter supports an explicitly configured local OpenAI-compatible endpoint; no API key or endpoint is bundled.
-- No RAG quality benchmark can be reported without a rights-cleared corpus and expert relevance judgments.
+- The optional local Ollama client is supported for academic evaluation. Generation may abstain or fall back to passages if the model fails or citations cannot be verified.
+- The approved corpus has a small source-backed spot-check set. Broad relevance and generated-answer validation remain open.
 
 ## Source manifest
 

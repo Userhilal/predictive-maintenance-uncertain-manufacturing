@@ -11,6 +11,17 @@ CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 PHOTO_ID = re.compile(r"[0-9a-f]{64}")
 AI4I_FIELDS = ("air_temperature_K", "process_temperature_K", "rotational_speed_rpm",
                "torque_Nm", "tool_wear_min")
+SCANIA_AUDIT = {
+    "vehicles": 23550,
+    "horizons": [
+        {"step": 6, "repairs": 112, "unknown": 822},
+        {"step": 12, "repairs": 194, "unknown": 1422},
+        {"step": 24, "repairs": 346, "unknown": 2553},
+        {"step": 48, "repairs": 678, "unknown": 5007},
+    ],
+    "report_sha256": "60ac517665f0a44017423fb8f18cac89ece7f7497e2cf8e968a9ee1d5657bcdb",
+    "provenance": "docs/modeling/scania_train_only_interval_feasibility.md",
+}
 
 
 class Evidence:
@@ -32,6 +43,7 @@ class Evidence:
                 "status": "ACADEMIC_INFERENCE_AVAILABLE" if self.ai4i else "MODEL_PACKAGE_UNAVAILABLE",
                 "target": "Binary Machine failure on the publisher-synthetic AI4I benchmark",
                 "model": "ai4i-rf-sigmoid-v1.0.0",
+                "integrity_sha256": self.ai4i_integrity_sha256,
                 "five_mode_status": "NO_VERIFIED_MODE_CLASSIFIER",
                 "native_flags": ["TWF", "HDF", "PWF", "OSF", "RNF"],
                 "protected_test": "BLOCKED_PENDING_REQUIRED_APPROVAL",
@@ -45,6 +57,7 @@ class Evidence:
                 "uncertainty": "Exploratory validation only. Calibration freeze is blocked.",
                 "protected_test": "UNOPENED_FOR_MODEL_EVALUATION",
                 "provenance": "docs/modeling/scania_one_shot_release_gates.md",
+                "training_audit": SCANIA_AUDIT,
             },
             "vision": {
                 "status": "CATALOG_METADATA_ONLY",
@@ -53,7 +66,7 @@ class Evidence:
                 "image_rights": "UNVERIFIED",
             },
             "rag": {
-                "status": "BLOCKED_NO_APPROVED_CORPUS",
+                "status": "DOCUMENT_INDEX_UNAVAILABLE",
                 "target": "Retrieval from authentic approved documents",
                 "citations": [],
             },
@@ -106,3 +119,20 @@ class Evidence:
                         "provenance": PHOTO_INDEX.relative_to(ROOT).as_posix(),
                     }
         return {"source": "Kaggle", "context_id": f"vision:{image_id}", "status": "REFERENCE_NOT_FOUND"}
+
+    def find_visual_references(self, query):
+        if not isinstance(query, str) or not 2 <= len(query.strip()) <= 100:
+            raise ValueError("Enter a folder or filename of 2–100 characters")
+        term = query.strip().casefold()
+        references = []
+        with PHOTO_INDEX.open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream):
+                if (PHOTO_ID.fullmatch(row["image_id"])
+                        and term in row["canonical_original_reference"].casefold()
+                        and row["review_disposition"] == "RETAIN_FOR_EXPLORATORY_REFERENCE"):
+                    references.append({
+                        "image_id": row["image_id"],
+                        "original_reference": row["canonical_original_reference"],
+                        "reuse_rights": row["reuse_rights"],
+                    })
+        return {"references": references[:20], "total": len(references)}

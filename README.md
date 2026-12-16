@@ -2,7 +2,7 @@
 
 An academic project exploring **failure prediction, time-to-event estimation, uncertainty-aware maintenance planning, multimodal retrieval, and decision support** in industrial settings.
 
-> **Project status (2026-12-16).** The local academic dashboard displays independent source evidence, provenance and release gates. SCANIA estimates time to recorded repair in anonymized steps. Its official validation comparison found that 0 of 4 candidates met both probability-quality criteria, so the freeze and Official Test remain blocked. AI4I binary inference requires the verified H1 package. Vision serves catalog metadata and RAG awaits an authentic approved corpus. Decision support routes cases to human review.
+> **Project status (2026-12-16).** The local academic workspace serves searchable Kaggle metadata and cited evidence from the two official SCANIA Version 2 PDFs. SCANIA's 0-of-4 joint validation result keeps calibration freeze and Official Test blocked. AI4I inference requires the verified H1 package. Decision support routes academic signals to human review.
 
 See the [dashboard launch guide](dashboard/README.md) and [sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md).
 
@@ -62,7 +62,7 @@ Work on short-lived task branches, open pull requests into `main`, and request r
 
 For ML training and evaluation, only the three user-provided dataset sources are permitted: Kaggle industrial machinery fault images, SCANIA Component X Researchdata version 2, and Mendeley AI4I 2020. Keep these datasets independent; do not fabricate cross-dataset machine links or paired events.
 
-The technical/company documents shown in the approved System Functional Workflow belong to a **separate RAG evidence corpus**, not to the ML datasets. They may be indexed only after the owner supplies authentic documents and records their actual source, owner, version, license, rights evidence and confidentiality in the local manifest. No such approved corpus has yet been supplied or indexed. Do not invent manuals, company policies, prices, suppliers, contracts, maintenance histories, sensor readings, faults or image examples. Temporary strings used inside isolated software unit tests are test fixtures only; they are never project corpus, training data or evidence. AI4I itself is synthetic **in the original Mendeley publication**; that is source data, not material we generate. Never replace missing SCANIA source files with mock observations or test fixtures. If original files are unavailable, leave validation pending.
+The approved RAG corpus consists of two public SCANIA Version 2 methodology PDFs. The [source manifest](configs/scania_rag_sources.json) pins official URLs, attribution, rights and SHA-256 fingerprints. Any additional documents require their own provenance and permission record. AI4I observations come from the original publisher-synthetic benchmark. Temporary software fixtures establish test behavior only.
 
 ## Data and reproducibility policy
 
@@ -71,7 +71,7 @@ Do **not** commit large raw CSVs, ZIPs, image collections, private documents, AP
 ## Current priorities
 
 - Review the authenticated SCANIA train-only feasibility findings and submit a predeclared censor-aware design for independent review before further fitting.
-- Obtain authentic, rights-cleared technical/company documents; install and verify OCR dependencies, select a local LLM, and conduct human-reviewed retrieval evaluation before claiming RAG functionality on real evidence.
+- Expand document evaluation before adopting open-ended answers. Confirm permission and provenance before adding approved company or operational documents.
 - Preserve the verified three-source catalog, source reports and independent-dataset boundary. Do not infer same-machine links across AI4I, SCANIA and Kaggle images.
 - Obtain approved operating policies and genuine costs for production impact, action routing and repair-versus-purchase comparisons.
 - Keep the obsolete Phase 2 10,000-row splits and folder-name proxies historical; use `corrected_review_v1` for the qualified exploratory view.

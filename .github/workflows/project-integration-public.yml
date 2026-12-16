@@ -5,11 +5,13 @@ on:
     paths:
       - ".github/workflows/project-integration-public.yml"
       - "AI4I_Kaggle_corrected/ai4i_kaggle_canonical_photo_index.csv"
+      - "configs/scania_rag_sources.json"
       - "dashboard/**"
       - "src/decision_support/**"
       - "src/integration/**"
       - "src/prediction/ai4i/inference*.py"
       - "src/rag/**"
+      - "scripts/*scania_rag.py"
       - "tests/integration/**"
       - "tests/rag/**"
       - "pyproject.toml"
@@ -40,4 +42,4 @@ jobs:
       - name: Check dashboard JavaScript
         run: node --check dashboard/app.js
       - name: Run source contracts, loopback HTTP smoke tests and RAG refusal tests
-        run: uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag/test_rag_core.py
+        run: uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag

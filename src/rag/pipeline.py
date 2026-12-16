@@ -17,6 +17,8 @@ Return one JSON object with exactly these keys:
 Cite every material factual claim by including the exact supporting chunk_id
 in citation_ids. Never create or alter a chunk_id. Do not infer that separate
 documents describe the same machine unless the evidence explicitly establishes it.
+Use at most three short sentences. These are academic dataset documents.
+Refuse requests for true repair instructions, operating costs or company policy.
 """
 
 
@@ -24,7 +26,11 @@ def answer_question(question: str, chunks: list[dict], llm, *, top_k: int = 5) -
     if not isinstance(question, str) or not question.strip():
         raise ValueError("Question must be non-empty")
     index = HybridLexicalIndex(chunks)
-    evidence = index.search(question, top_k=top_k)
+    return answer_from_evidence(question, index.search(question, top_k=top_k), llm)
+
+
+def answer_from_evidence(question: str, evidence: list[dict], llm, *, compact_ids=False) -> dict:
+    """Answer from an already retrieved and policy-checked evidence set."""
     if not evidence:
         return {
             "schema": "rag-answer-v1",
@@ -44,9 +50,12 @@ def answer_question(question: str, chunks: list[dict], llm, *, top_k: int = 5) -
             raise PermissionError("Retrieved evidence is not approved for remote LLM processing")
 
     context = []
-    for row in evidence:
+    citation_map = {}
+    for position, row in enumerate(evidence, start=1):
+        citation_id = f"S{position}" if compact_ids else row["chunk_id"]
+        citation_map[citation_id] = row["chunk_id"]
         context.append({
-            "chunk_id": row["chunk_id"],
+            "chunk_id": citation_id,
             "title": row["title"],
             "source_reference": row["source_reference"],
             "page": row.get("page"),
@@ -81,8 +90,7 @@ def answer_question(question: str, chunks: list[dict], llm, *, top_k: int = 5) -
         raise ValueError("LLM answer must be non-empty text")
     if not isinstance(citation_ids, list) or any(not isinstance(x, str) for x in citation_ids):
         raise ValueError("citation_ids must be a list of strings")
-    retrieved_ids = {row["chunk_id"] for row in evidence}
-    if len(set(citation_ids)) != len(citation_ids) or not set(citation_ids).issubset(retrieved_ids):
+    if len(set(citation_ids)) != len(citation_ids) or not set(citation_ids).issubset(citation_map):
         raise ValueError("LLM cited a chunk that was not retrieved; refusing answer")
     if status == "ANSWERED" and not citation_ids:
         return {
@@ -94,7 +102,10 @@ def answer_question(question: str, chunks: list[dict], llm, *, top_k: int = 5) -
             "human_review_required": True,
             "rejection_reason": "MISSING_VERIFIABLE_CITATIONS",
         }
-    cited_ids = set(citation_ids)
+    if status == "INSUFFICIENT_EVIDENCE":
+        answer = "The available documents do not establish an answer to this question."
+        citation_ids = []
+    cited_ids = {citation_map[citation] for citation in citation_ids}
     cited = [row for row in evidence if row["chunk_id"] in cited_ids]
     return {
         "schema": "rag-answer-v1",
