@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Predictive maintenance evidence</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="wordmark" href="#">Maintenance research</a>
+      <nav aria-label="Evidence sources">
+        <a href="#ai4i">AI4I</a>
+        <a href="#scania">SCANIA</a>
+        <a href="#vision">Vision</a>
+        <a href="#rag">RAG</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Predictive maintenance evidence</h1>
+      <p>Review independent datasets, model outputs and release gates in this local academic workspace.</p>
+      <p id="connection" role="status">Checking evidence availability…</p>
+    </section>
+    <div class="layout">
+      <section id="ai4i" class="panel primary" aria-labelledby="ai4i-title">
+        <div class="panel-heading">
+          <h2 id="ai4i-title">AI4I failure prediction</h2>
+          <span class="badge" id="ai4i-state">Checking</span>
+        </div>
+        <p>Binary machine-failure inference on the publisher-synthetic benchmark. The five native failure flags have no verified classifier in this release.</p>
+        <form id="ai4i-form">
+          <fieldset id="ai4i-controls" disabled>
+            <legend>Source-specific input</legend>
+            <div class="fields">
+              <label>Context ID <input name="context" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,63}"></label>
+              <label>Product type <select name="product_type" required>
+                <option value="">Select type</option><option>H</option><option>L</option><option>M</option>
+              </select></label>
+              <label>Air temperature (K) <input name="air_temperature_K" type="number" step="any" required></label>
+              <label>Process temperature (K) <input name="process_temperature_K" type="number" step="any" required></label>
+              <label>Rotational speed (rpm) <input name="rotational_speed_rpm" type="number" step="any" required></label>
+              <label>Torque (Nm) <input name="torque_Nm" type="number" step="any" required></label>
+              <label>Tool wear (min) <input name="tool_wear_min" type="number" min="0" step="any" required></label>
+            </div>
+            <button type="submit">Run verified inference</button>
+          </fieldset>
+        </form>
+        <p id="ai4i-message" class="note" role="status">No case has been evaluated.</p>
+        <dl id="ai4i-result" class="result" hidden></dl>
+      </section>
+      <section id="scania" class="panel" aria-labelledby="scania-title">
+        <div class="panel-heading">
+          <h2 id="scania-title">SCANIA survival</h2>
+          <span class="badge" id="scania-state">Checking</span>
+        </div>
+        <p>Time to recorded Component X repair. Horizons are measured in anonymized time steps.</p>
+        <dl id="scania-result" class="result"></dl>
+      </section>
+      <section id="vision" class="panel" aria-labelledby="vision-title">
+        <div class="panel-heading">
+          <h2 id="vision-title">Vision references</h2>
+          <span class="badge" id="vision-state">Checking</span>
+        </div>
+        <p>Look up provenance from the original Kaggle catalog. Image reuse rights and fault labels are unverified.</p>
+        <form id="vision-form">
+          <fieldset id="vision-controls" disabled>
+            <legend>Catalog lookup</legend>
+            <label>Image ID (SHA-256) <input name="image_id" required maxlength="64" pattern="[0-9a-f]{64}" spellcheck="false" autocapitalize="off"></label>
+            <button type="submit">Find reference</button>
+          </fieldset>
+        </form>
+        <p id="vision-message" class="note" role="status">No reference selected.</p>
+        <dl id="vision-result" class="result" hidden></dl>
+      </section>
+      <section id="rag" class="panel" aria-labelledby="rag-title">
+        <div class="panel-heading">
+          <h2 id="rag-title">Document retrieval</h2>
+          <span class="badge" id="rag-state">Checking</span>
+        </div>
+        <p>The rights-gated OCR and lexical retrieval pipeline requires an authentic approved corpus.</p>
+      </section>
+      <section class="panel" aria-labelledby="review-title">
+        <div class="panel-heading">
+          <h2 id="review-title">Decision support</h2>
+          <span class="badge" id="review-state">Checking</span>
+        </div>
+        <p>Use model explanations and uncertainty to support human review. Production impact and repair or purchase decisions require approved operating evidence and costs.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

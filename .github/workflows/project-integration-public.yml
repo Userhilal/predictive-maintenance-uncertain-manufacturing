@@ -1,0 +1,43 @@
+name: Project integration public tests
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/project-integration-public.yml"
+      - "AI4I_Kaggle_corrected/ai4i_kaggle_canonical_photo_index.csv"
+      - "dashboard/**"
+      - "src/decision_support/**"
+      - "src/integration/**"
+      - "src/prediction/ai4i/inference*.py"
+      - "src/rag/**"
+      - "tests/integration/**"
+      - "tests/rag/**"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check dashboard JavaScript
+        run: node --check dashboard/app.js
+      - name: Run source contracts, loopback HTTP smoke tests and RAG refusal tests
+        run: uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag/test_rag_core.py

@@ -2,7 +2,9 @@
 
 An academic project exploring **failure prediction, time-to-event estimation, uncertainty-aware maintenance planning, multimodal retrieval, and decision support** in industrial settings.
 
-> **Project status (2026-12-15):** The qualified AI4I–Kaggle exploratory work, SCANIA source audits and Vision technical demo are retained with their original evidence boundaries. A SCANIA time-to-recorded-repair survival baseline (Kaplan–Meier, Cox PH and Weibull AFT) has now been trained and evaluated on the existing internal vehicle holdout; it is **not validated physical RUL**, and calibration / independent validation remain pending. A rights-gated PDF/image OCR and local lexical RAG software baseline is implemented, but **no authentic approved technical/company corpus has been supplied or indexed**, so no real RAG answer or relevance score is claimed. Dense semantic and CLIP visual retrieval remain disabled. Decision-support and dashboard capabilities are not yet implemented.
+> **Project status (2026-12-16).** The local academic dashboard displays independent source evidence, provenance and release gates. SCANIA estimates time to recorded repair in anonymized steps. Its official validation comparison found that 0 of 4 candidates met both probability-quality criteria, so the freeze and Official Test remain blocked. AI4I binary inference requires the verified H1 package. Vision serves catalog metadata and RAG awaits an authentic approved corpus. Decision support routes cases to human review.
+
+See the [dashboard launch guide](dashboard/README.md) and [sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md).
 
 ## Objectives
 
@@ -46,8 +48,9 @@ Three_Source_Integration/ # Independent-evidence catalog and verification
 src/preprocessing/      # Original-source preparation and historical utilities
 src/prediction/         # Failure and time-to-recorded-repair modeling baselines
 src/rag/                # Rights-gated OCR, lexical retrieval and answer contracts
-src/decision_support/   # Planned impact and maintenance decisions
-dashboard/              # Planned UI
+src/integration/        # Independent source contracts
+src/decision_support/   # Academic review and abstention policy
+dashboard/              # Loopback academic UI and HTTP API
 tests/                  # Test documentation
 ```
 
@@ -67,10 +70,10 @@ Do **not** commit large raw CSVs, ZIPs, image collections, private documents, AP
 
 ## Current priorities
 
-- Review the owner-local SCANIA survival report; perform calibration and bootstrap uncertainty analysis, then seek independent validation before making any physical-RUL or deployment claim.
+- Review the authenticated SCANIA train-only feasibility findings and submit a predeclared censor-aware design for independent review before further fitting.
 - Obtain authentic, rights-cleared technical/company documents; install and verify OCR dependencies, select a local LLM, and conduct human-reviewed retrieval evaluation before claiming RAG functionality on real evidence.
 - Preserve the verified three-source catalog, source reports and independent-dataset boundary. Do not infer same-machine links across AI4I, SCANIA and Kaggle images.
-- Continue requirements and architecture work for production impact, decision routing, repair-versus-purchase support and dashboard; use real evidence or explicitly stated assumptions only.
+- Obtain approved operating policies and genuine costs for production impact, action routing and repair-versus-purchase comparisons.
 - Keep the obsolete Phase 2 10,000-row splits and folder-name proxies historical; use `corrected_review_v1` for the qualified exploratory view.
 - Retain image label/rights and SCANIA target-semantics blockers. RNF cannot be evaluated on held-out AI4I splits. Protected validation/test partitions remain governed by their existing access rules.
 - See [current integration instructions](AI4I_Kaggle_corrected/README.md) before using any generated data.
