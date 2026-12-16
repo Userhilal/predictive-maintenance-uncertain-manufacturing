@@ -9,7 +9,8 @@ It does not retrain them and does not change any original source file.
 
 It produces:
 - vehicle-level percentile bootstrap intervals for Harrell's C-index and integrated IPCW Brier score;
-- IPCW calibration-in-the-large and grouped calibration diagnostics at three supported horizons;
+- paired Cox-versus-Weibull bootstrap differences using the same resampled vehicles in each replicate;
+- IPCW calibration-in-the-large and grouped calibration diagnostics at three supported horizons, with conditional bootstrap intervals for each calibration gap;
 - a cleaned horizon grid rounded to eight decimal places to remove duplicate floating-point representations.
 
 ## Exact scope
@@ -23,7 +24,7 @@ It produces:
 
 ## Interpretation
 
-The bootstrap intervals quantify **internal-holdout sampling variability conditional on the fitted models and fixed train-fit censoring distribution**. They do not quantify the uncertainty from retraining the full modeling pipeline.
+The bootstrap intervals quantify **internal-holdout sampling variability conditional on the fitted models and fixed train-fit censoring distribution**. Paired differences compare Cox PH and Weibull AFT on the same resampled vehicles. Calibration-bin intervals additionally condition on the quantile-bin assignments defined from the full internal holdout. These analyses do not quantify the uncertainty from retraining the full modeling pipeline.
 
 The calibration output is diagnostic only. It compares weighted predicted survival with IPCW-observed survival. It does not fit or apply a recalibration transform, and it does not establish calibrated individual prediction intervals.
 
@@ -56,6 +57,6 @@ The report is local and must remain outside Git because it is derived from the o
 ## Acceptance gates
 
 1. The local command completes without hash mismatch.
-2. The test suite confirms the optimized concordance implementation matches the project's reference implementation and the precomputed IPCW Brier calculation.
-3. The user reviews the resulting confidence intervals and calibration gaps.
+2. The test suite confirms the optimized concordance implementation matches the project's reference implementation, the precomputed IPCW Brier calculation, and the fixed-bin bootstrap behavior.
+3. The user reviews paired Cox-versus-Weibull differences and the bootstrap intervals for calibration-in-the-large and each fixed calibration bin.
 4. No calibrated interval, physical RUL, official test performance, or industrial readiness claim is made without further evidence.
