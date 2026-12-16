@@ -159,6 +159,32 @@ Because classes 1 and 2 are rare in the published validation distribution, an in
 
 The training endpoint is time to first recorded Component X repair or right-censoring, while the validation classes are published as windows before failure. The dataset paper says repaired/replaced components are treated as failed, but the owner must still verify the local version-2 files and the intended event semantics before treating these targets as interchangeable. Given the highly imbalanced validation classes, report class counts and uncertainty; do not imply precise calibration where the available event counts do not support it.
 
+## Read-only validation schema audit implementation
+
+A local-only, read-only schema audit is provided at `src/prediction/scania/validation_schema_audit.py`. It:
+- verifies the owner's SHA-256 values for the three validation files;
+- compares the validation operational sensor columns with the training operational header;
+- checks validation readout vehicle IDs, time ordering and class-label values;
+- requires an explicit `vehicle_id` in the labels and exact set alignment with validation readouts; it never joins by row order;
+- derives only the class-implied event-by-horizon counts at 6, 12, 24 and 48 time-step units;
+- verifies the validation specification file hash without reading its contents;
+- never opens test files and never trains or recalibrates a model.
+
+Run from the repository root with Python 3.11.9:
+
+```powershell
+uv run --locked --python 3.11.9 --group dev python -m src.prediction.scania.validation_schema_audit
+```
+
+The JSON output is written under the Git-ignored path `data/processed/scania_validation_schema_audit_v1/<UTC-run-id>/`. The audit can return `BLOCKED_NO_EXPLICIT_LABEL_VEHICLE_ID` if the label file has no explicit join key. This is intentional: matching row counts do not prove row-order alignment. A successful schema status is still pending semantic review and is not permission to fit a calibrator.
+
+Targeted software tests:
+
+```powershell
+uv run --locked --python 3.11.9 --group dev python -m py_compile src/prediction/scania/validation_schema_audit.py
+uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/prediction/test_scania_validation_schema_audit.py
+```
+
 ## Acceptance gates
 
 1. The local command completes without hash mismatch.
