@@ -7,6 +7,9 @@ from src.prediction.scania.survival import (
     kaplan_meier,
 )
 from src.prediction.scania.survival_uncertainty_audit import (
+    _calibration_bin_gaps,
+    _calibration_bin_labels,
+    _calibration_gap,
     _calibration_summary,
     _fast_concordance_index,
     _ibs_from_weights,
@@ -69,3 +72,40 @@ def test_ipcw_calibration_summary_reports_diagnostic_not_recalibration():
     assert 0.0 <= result["predicted_survival_weighted_mean"] <= 1.0
     assert 0.0 <= result["ipcw_observed_survival_weighted_mean"] <= 1.0
     assert result["bins"]
+
+
+
+def test_calibration_bin_bootstrap_keeps_fixed_bins_and_duplicate_vehicle_draws():
+    prediction = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.4])
+    weights = np.array([1.0, 1.0, 0.0, 1.0, 1.0, 1.0])
+    outcomes = np.array([1.0, 0.0, 0.0, 1.0, 0.0, 1.0])
+
+    labels = _calibration_bin_labels(prediction, weights, n_bins=2)
+
+    assert labels.tolist() == [1, 1, -1, 0, 0, 0]
+
+    # Vehicle 5 is sampled twice, and its duplicate must count twice.
+    indices = np.array([5, 5, 4, 3, 1, 0])
+    gaps = _calibration_bin_gaps(
+        prediction, weights, outcomes, labels, indices
+    )
+
+    assert gaps[1] == pytest.approx(-0.275)
+    assert gaps[2] == pytest.approx(0.35)
+
+
+def test_calibration_gap_uses_paired_resample_indices():
+    cox_prediction = np.array([0.9, 0.8, 0.7, 0.6])
+    aft_prediction = np.array([0.85, 0.82, 0.72, 0.62])
+    weights = np.array([1.0, 1.0, 1.0, 1.0])
+    outcomes = np.array([1.0, 1.0, 0.0, 0.0])
+    indices = np.array([0, 0, 2, 3])
+
+    cox_gap = _calibration_gap(
+        cox_prediction, weights, outcomes, indices
+    )
+    aft_gap = _calibration_gap(
+        aft_prediction, weights, outcomes, indices
+    )
+
+    assert (aft_gap - cox_gap) == pytest.approx(0.01)
