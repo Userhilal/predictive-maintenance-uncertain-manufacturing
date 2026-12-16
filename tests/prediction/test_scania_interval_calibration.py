@@ -120,3 +120,52 @@ def test_crossfit_returns_complete_out_of_fold_probabilities():
         assert probabilities.shape == (len(labels), 5)
         assert np.isfinite(probabilities).all()
         np.testing.assert_allclose(probabilities.sum(axis=1), 1.0, atol=1e-10)
+
+
+def test_base_hazards_match_the_frozen_survival_model_predictors():
+    from src.prediction.scania.interval_calibration import _predict_base_hazards
+    from src.prediction.scania.survival import CoxPHModel, WeibullAFTModel
+
+    rng = np.random.default_rng(17)
+    x = rng.normal(size=(8, 211))
+    horizons = np.asarray([6.0, 12.0, 24.0, 48.0])
+    cox_coefficients = rng.normal(0.0, 0.01, size=211)
+    aft_coefficients = rng.normal(0.0, 0.01, size=211)
+    baseline_times = np.asarray([1.0, 5.0, 10.0, 20.0, 40.0])
+    baseline_hazard = np.asarray([0.01, 0.04, 0.08, 0.16, 0.30])
+    shape = 1.4
+    log_scale = 3.0
+
+    params = {
+        "cox_coefficients": cox_coefficients,
+        "cox_baseline_times": baseline_times,
+        "cox_baseline_cumulative_hazard": baseline_hazard,
+        "aft_coefficients": aft_coefficients,
+        "aft_log_scale_intercept": np.asarray([log_scale]),
+        "aft_shape": np.asarray([shape]),
+    }
+    actual = _predict_base_hazards(x, params)
+
+    cox = CoxPHModel(
+        coefficients=cox_coefficients,
+        baseline_times=baseline_times,
+        baseline_cumulative_hazard=baseline_hazard,
+        l2=0.1,
+        converged=True,
+        iterations=1,
+    )
+    aft = WeibullAFTModel(
+        coefficients=aft_coefficients,
+        log_scale_intercept=log_scale,
+        shape=shape,
+        l2=0.01,
+        converged=True,
+        iterations=1,
+    )
+
+    np.testing.assert_allclose(
+        actual["cox_ph"], -np.log(cox.predict_survival(x, horizons)), rtol=1e-12, atol=1e-12
+    )
+    np.testing.assert_allclose(
+        actual["weibull_aft"], -np.log(aft.predict_survival(x, horizons)), rtol=1e-12, atol=1e-12
+    )
