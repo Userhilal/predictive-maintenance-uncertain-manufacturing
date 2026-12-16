@@ -110,11 +110,11 @@ predictions.
 
 ## 5. Owner-local evidence and scientific interpretation — 2026-12-16
 
-**Result status:** \`EMPIRICAL_PREVALENCE_SENSITIVITY_COMPLETED_PENDING_REVIEW\`.
+**Result status:** `EMPIRICAL_PREVALENCE_SENSITIVITY_COMPLETED_PENDING_REVIEW`.
 The owner ran the version-2 original-data audit on the dedicated PR #88 branch.
 The aggregate JSON remains **owner-local and Git-ignored**:
 
-\`data/processed/scania_prevalence_sensitivity_v1/20261216T105347769469Z/prevalence_sensitivity_report.json\`
+`data/processed/scania_prevalence_sensitivity_v1/20261216T105347769469Z/prevalence_sensitivity_report.json`
 
 - Targeted local tests: **8 passed**.
 - Public SCANIA profile: **123 passed on Ubuntu, 123 on Windows**.
