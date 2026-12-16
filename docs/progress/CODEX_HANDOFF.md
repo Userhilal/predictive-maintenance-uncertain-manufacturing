@@ -54,3 +54,18 @@ uv run --locked --group dev python -m pytest -q tests/integration/test_source_ev
 uv run --locked --group dev python -m pytest -q tests/integration tests/rag/test_rag_core.py
 uv run --locked python -m dashboard.server
 ```
+
+## Phase E | Academic delivery checkpoint
+
+- Branch `codex/source-evidence-integration`, dashboard implementation `c7d8f66`, draft [#94](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/94). Its parent draft [#93](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/93) at `ff58592` passed both Windows/Linux SCANIA and AI4I workflow runs.
+- Delivered the [sprint completion matrix](SPRINT_COMPLETION_MATRIX.md), Windows/Linux integration CI, the [local launch guide](../../dashboard/README.md) and architecture updates. The integration PR checks link to the current run.
+- Final locked Windows selection: 32 passed, including 25 integration/RAG checks and seven additional SCANIA survival/loader checks. JavaScript syntax and headless Edge smoke passed. Earlier locked profiles: SCANIA 168 and AI4I 79.
+- Operational release is blocked. The next feasible owner-local acceptance action is to provide the authenticated AI4I H1 package and rerun the UI with the verified integrity digest per the launch guide. Independent SCANIA scientific review, protected final test authorization, Vision rights/labels, approved RAG corpus and operational policy/costs are separate gates.
+
+```powershell
+git switch codex/source-evidence-integration
+git pull --ff-only
+git log -1 --oneline
+uv run --locked --python 3.11.9 --group dev python -m pytest -q tests/integration tests/rag/test_rag_core.py tests/prediction/test_scania_survival.py tests/prediction/test_scania_rul_data.py
+uv run --locked --python 3.11.9 python -m dashboard.server
+```
