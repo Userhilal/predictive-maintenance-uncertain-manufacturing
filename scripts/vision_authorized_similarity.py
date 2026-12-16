@@ -41,6 +41,12 @@ def manifest_rows(manifest, pin):
         yield row, read_image(path, row["sha256"])
 
 
+def batched_embeddings(encoder, images):
+    import numpy as np
+
+    return np.concatenate([encoder.images(images[start:start + 8]) for start in range(0, len(images), 8)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
@@ -65,7 +71,7 @@ def main():
         matches = []
         if len(eligible) >= 3 and min(quality["size"]) >= 96 and quality["contrast"] >= 10:
             encoder = Encoder(args.model_folder)
-            vectors = encoder.images([image, *(picture for _, picture in eligible)])
+            vectors = batched_embeddings(encoder, [image, *(picture for _, picture in eligible)])
             scores = vectors[1:] @ vectors[0]
             ordered = sorted(range(len(eligible)), key=lambda i: (-float(scores[i]), eligible[i][0]["sha256"]))
             matches = [{"sha256": eligible[i][0]["sha256"], "rights_reference": eligible[i][0]["rights_reference"],

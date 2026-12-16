@@ -40,3 +40,15 @@ def test_permissions_apply_before_vision_provider_is_called():
     vision.catalog_ids[result["provenance"]["sha256"]] = "fixture"
     with pytest.raises(PermissionError, match="Kaggle"):
         vision.upload(image, "image/png", analyze=True, consent=True)
+
+
+def test_authorized_reference_bank_respects_existing_encoder_batch_limit():
+    import numpy as np
+    from scripts.vision_authorized_similarity import batched_embeddings
+
+    class FixtureEncoder:
+        def images(self, images):
+            assert 1 <= len(images) <= 8
+            return np.asarray(images).reshape(-1, 1)
+
+    assert batched_embeddings(FixtureEncoder(), list(range(33))).ravel().tolist() == list(range(33))
