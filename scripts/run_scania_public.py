@@ -15,6 +15,7 @@ TESTS = [
     "tests/prediction/test_scania_interval_calibration.py",
     "tests/prediction/test_scania_power_calibration_validation.py",
     "tests/prediction/test_scania_calibration_fold_robustness.py",
+    "tests/prediction/test_scania_prevalence_sensitivity.py",
 ]
 
 
@@ -25,12 +26,14 @@ def verify_checkout():
     lf = ("bundle checkpoint diagnostics figures inference loader metrics recurrent "
           "report run sprint temporal train_temporal uncertainty validation_schema_audit "
           "interval_calibration power_calibration_validation calibration_fold_robustness "
+          "prevalence_sensitivity "
           "verify_sprint").split()
     expected = {f"src/preprocessing/{name}.py": "crlf" for name in crlf}
     expected.update({f"src/prediction/scania/{name}.py": "lf" for name in lf})
     expected["src/preprocessing/scania_s3.py"] = "lf"
     expected["docs/modeling/scania_s4_protocol.md"] = "lf"
     expected["docs/modeling/scania_calibration_fold_robustness.md"] = "lf"
+    expected["docs/modeling/scania_prevalence_sensitivity.md"] = "lf"
     listing = subprocess.check_output(["git", "ls-files", "--eol", "--", *expected], text=True)
     seen = set()
     for line in listing.splitlines():
@@ -80,6 +83,6 @@ if __name__ == "__main__":
     verify_checkout()
     required = Required()
     result = pytest.main(["-q", "-p", "no:cacheprovider", *TESTS], plugins=[required])
-    if required.invalid or len(required.passed) < 100:
+    if required.invalid or len(required.passed) < 123:
         raise SystemExit(f"Public profile incomplete: {len(required.passed)} passed, {required.invalid}")
     raise SystemExit(result)
