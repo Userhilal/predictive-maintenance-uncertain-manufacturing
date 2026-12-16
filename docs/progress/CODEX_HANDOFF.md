@@ -101,3 +101,11 @@ uv run --locked python -m scripts.evaluate_scania_rag
 - Added seven linked views, source-specific AI4I probability and review, authentic SCANIA censoring counts, retained Kaggle reference search, SCANIA document chat and document fingerprints. Modified dashboard assets and server, source contracts and integration tests.
 - Windows RAG/integration: 33 passed. Actual Edge at 1440 px and 390 px covered all navigation, genuine Vision search and lookup, SCANIA chart, real PDF passage and page links, unsupported questions, and mobile overflow checks. Found a mobile fragment-scroll issue and switched navigation to explicit focus and top positioning.
 - AI4I H1 and original-image display/diagnosis remain blocked. Next: verify the scroll refinement, record the real local-model and scientific evidence, and publish delivery with cross-platform CI.
+
+## Follow-up | Verified answers and delivery tests
+
+- Branch `codex/scania-document-workspace`, draft [#96](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/96), workspace commit `40fdab7`. Run `git log -1 --oneline` for the current checkpoint.
+- Added two independently checked challenge answers whose citations require an exact retrieved page and passage. Compact local model identifiers resolve to immutable chunk hashes before display. Added genuine retrieval and optional model evaluation commands.
+- Real retrieval passed 7/7 (five rank-one document/page hits and two unsupported refusals). The reviewed challenge answers cited pages 2 and 3. Local qwen2.5:3b spot checks cited manuscript page 6 for landmark selection and challenge page 3 for label windows after the citation/context refinements. Earlier generation attempts fell back safely; broad answer quality remains unverified.
+- 41 targeted Windows tests passed. Edge verified all pages, real Vision search, a reviewed document answer and linked passage, unsupported refusal, and responsive overflow at desktop, tablet and mobile widths.
+- Next: finish the scientific proposal, demo and matrix updates, publish the final checkpoint and verify the latest PR checks.

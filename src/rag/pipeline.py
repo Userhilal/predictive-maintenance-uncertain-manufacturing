@@ -29,7 +29,7 @@ def answer_question(question: str, chunks: list[dict], llm, *, top_k: int = 5) -
     return answer_from_evidence(question, index.search(question, top_k=top_k), llm)
 
 
-def answer_from_evidence(question: str, evidence: list[dict], llm) -> dict:
+def answer_from_evidence(question: str, evidence: list[dict], llm, *, compact_ids=False) -> dict:
     """Answer from an already retrieved and policy-checked evidence set."""
     if not evidence:
         return {
@@ -50,9 +50,12 @@ def answer_from_evidence(question: str, evidence: list[dict], llm) -> dict:
             raise PermissionError("Retrieved evidence is not approved for remote LLM processing")
 
     context = []
-    for row in evidence:
+    citation_map = {}
+    for position, row in enumerate(evidence, start=1):
+        citation_id = f"S{position}" if compact_ids else row["chunk_id"]
+        citation_map[citation_id] = row["chunk_id"]
         context.append({
-            "chunk_id": row["chunk_id"],
+            "chunk_id": citation_id,
             "title": row["title"],
             "source_reference": row["source_reference"],
             "page": row.get("page"),
@@ -87,8 +90,7 @@ def answer_from_evidence(question: str, evidence: list[dict], llm) -> dict:
         raise ValueError("LLM answer must be non-empty text")
     if not isinstance(citation_ids, list) or any(not isinstance(x, str) for x in citation_ids):
         raise ValueError("citation_ids must be a list of strings")
-    retrieved_ids = {row["chunk_id"] for row in evidence}
-    if len(set(citation_ids)) != len(citation_ids) or not set(citation_ids).issubset(retrieved_ids):
+    if len(set(citation_ids)) != len(citation_ids) or not set(citation_ids).issubset(citation_map):
         raise ValueError("LLM cited a chunk that was not retrieved; refusing answer")
     if status == "ANSWERED" and not citation_ids:
         return {
@@ -103,7 +105,7 @@ def answer_from_evidence(question: str, evidence: list[dict], llm) -> dict:
     if status == "INSUFFICIENT_EVIDENCE":
         answer = "The available documents do not establish an answer to this question."
         citation_ids = []
-    cited_ids = set(citation_ids)
+    cited_ids = {citation_map[citation] for citation in citation_ids}
     cited = [row for row in evidence if row["chunk_id"] in cited_ids]
     return {
         "schema": "rag-answer-v1",
