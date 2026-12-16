@@ -356,12 +356,13 @@ def _class_probabilities(cumulative_hazards, alpha=0.0, beta=1.0):
     log_values = alpha + beta * np.log(np.maximum(hazards[positive], EPS))
     transformed[positive] = np.exp(np.clip(log_values, -745.0, 700.0))
     survival = np.exp(-transformed)
+    # Stable interval differences: exp(-H_left) * (1 - exp(-delta_H)).
     # Class order: >48, 24-48, 12-24, 6-12, 0-6.
     probabilities = np.column_stack((
         survival[:, 3],
-        survival[:, 2] - survival[:, 3],
-        survival[:, 1] - survival[:, 2],
-        survival[:, 0] - survival[:, 1],
+        survival[:, 2] * (-np.expm1(-(transformed[:, 3] - transformed[:, 2]))),
+        survival[:, 1] * (-np.expm1(-(transformed[:, 2] - transformed[:, 1]))),
+        survival[:, 0] * (-np.expm1(-(transformed[:, 1] - transformed[:, 0]))),
         -np.expm1(-transformed[:, 0]),
     ))
     probabilities = np.maximum(probabilities, 0.0)
@@ -373,9 +374,16 @@ def _class_probabilities(cumulative_hazards, alpha=0.0, beta=1.0):
 
 
 def _check_class_support(hazards, labels):
-    probabilities = _class_probabilities(hazards)
+    hazards = np.asarray(hazards, dtype=np.float64)
+    structural_support = {
+        0: np.isfinite(hazards[:, 3]).any(),
+        1: np.any(hazards[:, 3] > hazards[:, 2]),
+        2: np.any(hazards[:, 2] > hazards[:, 1]),
+        3: np.any(hazards[:, 1] > hazards[:, 0]),
+        4: np.any(hazards[:, 0] > 0),
+    }
     for label in np.unique(labels):
-        if not np.any(probabilities[:, label] > 0):
+        if not structural_support[int(label)]:
             raise CalibrationSupportError(
                 f"Baseline cumulative hazard has no support for observed class {label}"
             )
