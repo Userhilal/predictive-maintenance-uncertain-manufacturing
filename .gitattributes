@@ -57,3 +57,6 @@
 /scripts/scania_release_readiness.py text eol=lf
 /tests/prediction/test_scania_release_readiness.py text eol=lf
 /docs/modeling/scania_release_readiness.md text eol=lf
+/scripts/scania_discrimination_audit.py text eol=lf
+/tests/prediction/test_scania_discrimination_audit.py text eol=lf
+/docs/modeling/scania_discrimination_audit.md text eol=lf
