@@ -5,6 +5,7 @@ passages, and guidance statements load only when their quotation is on the cited
 """
 import json
 import re
+import unicodedata
 from math import ceil
 from pathlib import Path
 
@@ -26,8 +27,38 @@ FRENCH = {
     "roulement": "bearing", "roulements": "bearings", "surcharge": "overload", "alignement": "alignment",
     "vibration": "vibration", "vibrations": "vibration", "lubrification": "lubrication",
     "refroidissement": "cooling", "ventilation": "ventilation", "tension": "voltage",
-    "thermographie": "thermography", "courroie": "belt", "maintenance": "maintenance",
+    "thermographie": "thermography", "courroie": "belt", "courroies": "belts", "maintenance": "maintenance",
+    "outils": "tools", "forets": "drill bits", "usee": "worn", "usees": "worn",
+    "emousse": "dull", "coupe": "cutting", "percage": "drilling", "broche": "spindle", "vitesse": "speed",
+    "machine": "machine", "machines": "machines", "equipement": "equipment", "equipements": "equipment",
+    "chauffe": "overheating", "chauffer": "overheating", "surchauffer": "overheating", "surchauffes": "overheating",
+    "poussiere": "dust", "poussieres": "dust", "salete": "dirt", "humidite": "moisture", "corrosion": "corrosion",
+    "defaut": "fault", "defauts": "faults", "panne": "failure", "pannes": "failures", "defaillance": "failure",
+    "defaillances": "failures", "cause": "cause", "causes": "causes", "effet": "effect", "effets": "effects",
+    "avantage": "advantage", "avantages": "advantages", "inconvenient": "disadvantage", "inconvenients": "disadvantages",
+    "preventive": "preventive", "preventif": "preventive", "predictive": "predictive", "previsionnelle": "predictive",
+    "reactive": "reactive", "corrective": "reactive", "entretien": "maintenance", "inspection": "inspection",
+    "huile": "oil", "graisse": "grease", "lubrifiant": "lubricant", "lubrifier": "lubricate", "graisser": "lubricate",
+    "analyse": "analysis", "mesure": "measurement", "mesurer": "measure", "surveiller": "monitor", "surveillance": "monitoring",
+    "detecter": "detect", "detecte": "detect", "detecteur": "detector", "ultrason": "ultrasonic", "ultrasons": "ultrasonic",
+    "bruit": "noise", "bruyant": "noisy", "bruyante": "noisy", "pompe": "pump", "pompes": "pumps",
+    "ventilateur": "fan", "ventilateurs": "fans", "compresseur": "compressor", "compresseurs": "compressors",
+    "chaudiere": "boiler", "chaudieres": "boilers", "purgeur": "steam trap", "purgeurs": "steam traps", "vapeur": "steam",
+    "fuite": "leak", "fuites": "leaks", "air": "air", "comprime": "compressed", "filtre": "filter", "filtres": "filters",
+    "arbre": "shaft", "accouplement": "coupling", "desalignement": "misalignment",
+    "desequilibre": "unbalance", "isolation": "insulation", "isolant": "insulation", "rendement": "efficiency",
+    "remplacer": "replace", "remplacement": "replacement", "rebobiner": "rewinding", "rebobinage": "rewinding",
+    "nettoyer": "clean", "nettoyage": "cleaning", "debrancher": "disconnect", "deconnecter": "disconnect", "securite": "safety",
+    "petit": "small", "petits": "small", "exces": "excess", "cavitation": "cavitation",
 }
+# Words that only shape a French sentence. The manuals are in English, so counting them would refuse most real questions.
+# A French word that is neither here nor above still counts against a match. Words written the same in English with another
+# meaning (use, joint, charge, pour, comment) are left out, or handled below, so that English questions keep their results.
+FRENCH_SENTENCE = frozenset(
+    "les des une aux dans sur sous avec sans par pas plus moins que qui quoi dont quel quelle quels quelles est sont etre "
+    "cette ces son ses leur leurs nos vos mon mes notre votre elle elles ils nous vous combien pourquoi quand "
+    "faut peut peuvent doit doivent faire fait sert servir dit dire disent indique indiquer manuel manuels "
+    "verifier controler prevoir reduire eviter avant apres lors entre tres bien aussi afin".split())
 
 
 def flat(text):
@@ -95,9 +126,14 @@ class ManufacturingDocuments:
         # A name or code that no document contains cannot be answered from them.
         unknown = [name for name in names(question)
                    if not {stem(word) for word in tokenize(normalize(name))} & self.vocabulary]
-        words = [FRENCH.get(word, word) for word in tokenize(normalize(question))]
+        # Without its accent, "usé" would become the English "use".
+        asked = tokenize(normalize(re.sub(r"\busés?\b", "usee", unicodedata.normalize("NFC", question.casefold()))))
+        if FRENCH_SENTENCE & set(asked):
+            asked = [word for word in asked if word not in ("comment", "pour")]
+        french = FRENCH | ({"tension": "tension"} if {"courroie", "courroies"} & set(asked) else {})  # Of a belt, not electrical.
+        words = [french.get(word, word) for word in asked]
         search = " ".join(words)
-        terms = {term for term in tokenize(search) if len(term) > 2} - STOP_WORDS
+        terms = {term for term in tokenize(search) if len(term) > 2} - STOP_WORDS - FRENCH_SENTENCE
         stems = {stem(term) for term in terms}
         # At least 60% of the question's words, and two of them when it has two, must be in a passage.
         needed = max(min(2, len(stems)), ceil(0.6 * len(stems)))

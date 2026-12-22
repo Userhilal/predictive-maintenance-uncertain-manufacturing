@@ -1,10 +1,12 @@
 """Measure manufacturing document retrieval and, separately, quotation correctness.
 
-The questions and their expected pages are fixed in configs/manufacturing_rag_questions.json.
+The questions and their expected pages are fixed in configs/manufacturing_rag_questions.json, and in
+configs/manufacturing_rag_questions_fr.json for full French sentences (--french).
 Every excerpt and guidance quotation is compared with the text extracted from the cited page.
 
-    python -m scripts.evaluate_manufacturing_rag
+    python -m scripts.evaluate_manufacturing_rag [--french]
 """
+import argparse
 import json
 from pathlib import Path
 
@@ -14,6 +16,7 @@ from src.rag.manufacturing import DEFAULT_INDEX, ManufacturingDocuments, flat
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = ROOT / "configs/manufacturing_rag_questions.json"
 OUTPUT = ROOT / "docs/modeling/manufacturing_rag_evaluation.json"
+FRENCH = ROOT / "configs/manufacturing_rag_questions_fr.json", ROOT / "docs/modeling/manufacturing_rag_evaluation_fr.json"
 
 
 def evaluate(documents, questions):
@@ -55,6 +58,10 @@ def evaluate(documents, questions):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--french", action="store_true")
+    if parser.parse_args().french:
+        QUESTIONS, OUTPUT = FRENCH
     documents = ManufacturingDocuments()
     sets = json.loads(QUESTIONS.read_text(encoding="utf-8"))["sets"]
     result = {

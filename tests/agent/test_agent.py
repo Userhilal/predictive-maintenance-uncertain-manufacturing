@@ -464,6 +464,18 @@ def test_real_fleet_documents(ask):
     assert ask("Quel est le prix d'un camion Scania neuf ?", papers=ScaniaDocuments())["sources"] == []
 
 
+@pytest.mark.skipif(not (registry.ROOT / "data/processed/rag/manufacturing/index").exists(), reason="the manuals index is not built locally")
+def test_real_manuals(ask):
+    from src.rag.manufacturing import ManufacturingDocuments
+
+    manuals = ManufacturingDocuments()
+    run = ask("Quelles sont les causes de surchauffe d'un moteur ?", documents=manuals)
+    assert run["status"] == "ANSWERED" and (run["sources"][0]["page"], run["sources"][0]["exact_quote"]) == (113, False)
+    assert ask("Quel est le prix d'un moteur Siemens 1LE1 ?", documents=manuals)["sources"] == []
+    found = ask("Quelles pannes ces mesures annoncent-elles ?", record=RECORD, modes=Modes(["HDF"]), documents=manuals)
+    assert found["sources"] and all(source["page"] and source["source_reference"].startswith("https://www1.eere.energy.gov/") for source in found["sources"])
+
+
 def test_rules_are_conservative_on_unclear_requests():
     for question in ("Bonjour", "Quel temps fait-il ?", "Aide-moi"):
         assert planner.rules({"question": question})["context"] is None

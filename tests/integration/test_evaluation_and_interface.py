@@ -77,6 +77,9 @@ def documents(monkeypatch, tmp_path):
 @pytest.mark.parametrize("question, status", [
     ("How do I check motor bearings for wear?", "EVIDENCE_ONLY"),
     ("surchauffe du moteur", "EVIDENCE_ONLY"),
+    ("Quelles sont les causes de la surchauffe d'un moteur ?", "EVIDENCE_ONLY"),  # Refused until French sentences were read.
+    ("Comment vérifier un roulement usé sur ce moteur ?", "EVIDENCE_ONLY"),
+    ("Quelle est la durée de garantie d'un moteur ?", "INSUFFICIENT_EVIDENCE"),
     ("What is the capital of France?", "INSUFFICIENT_EVIDENCE"),
     ("What bearing wear does the X9000 allow?", "INSUFFICIENT_EVIDENCE"),
     ("motor warranty invoice deadline", "INSUFFICIENT_EVIDENCE"),

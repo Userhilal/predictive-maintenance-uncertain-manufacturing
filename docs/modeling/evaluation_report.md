@@ -193,8 +193,12 @@ The search was first tested on 35 development questions. It answered five of ten
 | --- | ---: | ---: | ---: | ---: |
 | Development, 25 + 10 | 88% | 96% | 9 of 10 | 94 of 94 |
 | Fresh, 12 + 10 | 83% | 100% | 10 of 10 | 48 of 48 |
+| French development, 10 + 6 | 100% | 100% | 6 of 6 | 45 of 45 |
+| French fresh, 12 + 8 | 75% | 83% | 8 of 8 | 38 of 38 |
 
 All 25 guidance quotations are on their cited page, which startup checks each time. The questions were written by the developer, not by maintenance experts, and the sets are small.
+
+**French questions.** With the real manuals, nine of ten complete French sentences were refused, because words such as "quelles sont" counted as unknown terms. The French vocabulary was extended. The ranking and the refusal rule did not change, and the totals of the two first sets are the same. The French development set was used to write that vocabulary, so only the fresh one measures it: it was written before the change and read once. **Two of its twelve questions still get no answer**, on why a worn drill bit heats up and why the alignment of a motor matters. They were kept as failures, not tuned. Evidence: [first sets](manufacturing_rag_evaluation.json), [French sets](manufacturing_rag_evaluation_fr.json).
 
 ## 6. Negative results kept
 

@@ -1,0 +1,341 @@
+{
+ "schema": "manufacturing-rag-evaluation-v1",
+ "questions_sha256": "930b4f8e3f93a4bf66f475f6f733c4798407fa411d89344085fc8dc3710df565",
+ "method": "BM25 and TF-IDF with reciprocal rank fusion",
+ "language_model": null,
+ "limits": "Small set written by the developer. Expected pages were chosen by reading, not by an expert panel.",
+ "sets": {
+  "development_fr": {
+   "use": "Used to write the French vocabulary, so its scores are not an independent test",
+   "retrieval": {
+    "answerable_questions": 10,
+    "hit_at_1": 1.0,
+    "hit_at_3": 1.0,
+    "hit_at_5": 1.0,
+    "mean_reciprocal_rank_at_5": 1.0,
+    "no_passage_returned": [],
+    "unsupported_questions": 6,
+    "unsupported_correctly_refused": 6,
+    "unsupported_with_passages": []
+   },
+   "citations": {
+    "excerpts_checked": 45,
+    "excerpts_found_on_cited_page": 45,
+    "guidance_quotations": 25,
+    "guidance_quotations_found_on_cited_page": 25,
+    "guidance_check": "Loading fails if one quotation is missing from its page"
+   },
+   "questions": [
+    {
+     "id": "G01",
+     "returned": [
+      "OM_9.pdf p.118",
+      "OM_9.pdf p.68",
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.107",
+      "OM_6.pdf p.4"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G02",
+     "returned": [
+      "OM_6.pdf p.8",
+      "OM_6.pdf p.5",
+      "OM_9.pdf p.52",
+      "OM_9.pdf p.101",
+      "OM_9.pdf p.114"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G03",
+     "returned": [
+      "nbsir77-1423.pdf p.14",
+      "nbsir77-1423.pdf p.5",
+      "nbsir77-1423.pdf p.6",
+      "nbsir77-1423.pdf p.14",
+      "OM_9.pdf p.52"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G04",
+     "returned": [
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.63",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.114"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G05",
+     "returned": [
+      "OM_6.pdf p.26",
+      "OM_6.pdf p.25",
+      "OM_6.pdf p.26",
+      "OM_6.pdf p.27",
+      "nbsir77-1423.pdf p.15"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G06",
+     "returned": [
+      "OM_5.pdf p.3",
+      "OM_5.pdf p.2",
+      "OM_5.pdf p.4",
+      "OM_5.pdf p.5",
+      "OM_5.pdf p.3"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G07",
+     "returned": [
+      "OM_6.pdf p.16",
+      "OM_6.pdf p.15",
+      "OM_6.pdf p.17",
+      "OM_6.pdf p.12",
+      "OM_6.pdf p.12"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G08",
+     "returned": [
+      "OM_6.pdf p.5",
+      "OM_6.pdf p.2",
+      "OM_6.pdf p.2",
+      "OM_6.pdf p.4",
+      "OM_6.pdf p.8"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G09",
+     "returned": [
+      "OM_9.pdf p.114"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "G10",
+     "returned": [
+      "OM_9.pdf p.91",
+      "OM_9.pdf p.28",
+      "OM_9.pdf p.94",
+      "OM_9.pdf p.132"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "W01",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "W02",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "W03",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "W04",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "W05",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "W06",
+     "returned": [],
+     "first_expected_rank": null
+    }
+   ]
+  },
+  "fresh_fr": {
+   "use": "Written before the change. Read once, after it.",
+   "retrieval": {
+    "answerable_questions": 12,
+    "hit_at_1": 0.75,
+    "hit_at_3": 0.8333333333333334,
+    "hit_at_5": 0.8333333333333334,
+    "mean_reciprocal_rank_at_5": 0.7917,
+    "no_passage_returned": [
+     "H05",
+     "H12"
+    ],
+    "unsupported_questions": 8,
+    "unsupported_correctly_refused": 8,
+    "unsupported_with_passages": []
+   },
+   "citations": {
+    "excerpts_checked": 38,
+    "excerpts_found_on_cited_page": 38,
+    "guidance_quotations": 25,
+    "guidance_quotations_found_on_cited_page": 25,
+    "guidance_check": "Loading fails if one quotation is missing from its page"
+   },
+   "questions": [
+    {
+     "id": "H01",
+     "returned": [
+      "OM_5.pdf p.2",
+      "OM_5.pdf p.5",
+      "OM_5.pdf p.3",
+      "OM_5.pdf p.5",
+      "OM_9.pdf p.148"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H02",
+     "returned": [
+      "OM_5.pdf p.4",
+      "OM_5.pdf p.5",
+      "OM_5.pdf p.4",
+      "OM_5.pdf p.5",
+      "OM_5.pdf p.4"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H03",
+     "returned": [
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.113"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H04",
+     "returned": [
+      "OM_9.pdf p.128",
+      "OM_6.pdf p.19",
+      "OM_6.pdf p.21",
+      "OM_6.pdf p.19",
+      "OM_6.pdf p.20"
+     ],
+     "first_expected_rank": 2
+    },
+    {
+     "id": "H05",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "H06",
+     "returned": [
+      "OM_9.pdf p.117"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H07",
+     "returned": [
+      "OM_9.pdf p.92",
+      "OM_9.pdf p.92",
+      "OM_9.pdf p.89",
+      "OM_9.pdf p.64",
+      "OM_9.pdf p.90"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H08",
+     "returned": [
+      "OM_9.pdf p.131",
+      "OM_9.pdf p.125",
+      "OM_9.pdf p.125",
+      "OM_9.pdf p.130",
+      "OM_9.pdf p.129"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H09",
+     "returned": [
+      "OM_9.pdf p.114",
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.63",
+      "OM_9.pdf p.116"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H10",
+     "returned": [
+      "OM_9.pdf p.101",
+      "OM_9.pdf p.101"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H11",
+     "returned": [
+      "OM_9.pdf p.112"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "H12",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "X01",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "X02",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "X03",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "X04",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "X05",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "X06",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "X07",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "X08",
+     "returned": [],
+     "first_expected_rank": null
+    }
+   ]
+  }
+ }
+}
