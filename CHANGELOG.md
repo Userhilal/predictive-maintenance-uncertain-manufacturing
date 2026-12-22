@@ -2,10 +2,24 @@
 
 ## Branche `asmaa/agentic-maintenance-mlops`, 2026-12-22
 
+### Ajouté, d'après les exigences de l'encadrante
+
+- **Impact d'une panne** relié au diagnostic : production perdue, arrêt, coûts directs et indirects, criticité, propagation entre
+  machines déclarées. Aucune valeur par défaut. `src/decision_support/case.py`, `propagation.py`.
+- **Orientation** vers maintenance, réparer ou acheter, ou revue humaine, avec la raison de chaque critère.
+  `configs/decision_routing.json`.
+- **Réparer ou remplacer** sur coût, arrêt, délai, durée de service, faisabilité, budget et fournisseur. `options.py`.
+- **Planning** : priorité, date, durée, responsable, ressources, conflits, pause. Une autre personne doit approuver.
+- **Bibliothèque de documents** avec lecture de pages numérisées, droits, confidentialité et approbation. `src/rag/library.py`.
+- **Agent** : quatre outils de plus, dont l'orientation, le planning et les documents importés.
+- **Rapport industriel complet**, des mesures à la validation humaine.
+- **Audit des limites** : plafond atteignable pour chaque modèle, sans entraînement. `scripts/scientific_limits.py`.
+- **Livrables** : comparatif, planning, diagrammes de conception comparés au code par un test.
+
 ### Ajouté
 
 - **Agent de maintenance** facultatif (LangGraph) dans l'assistant, avec trois modes : modèle de langage local, règles seules
-  et dégradé. Treize outils sur les services existants, aucun pour approuver. `src/agent/`, `agent_env/`.
+  et dégradé. Dix-sept outils sur les services existants, aucun pour approuver. `src/agent/`, `agent_env/`.
 - **Suivi MLflow** local : 7 expériences, 40 exécutions reliées à leur fichier de preuve. `src/mlops/`, `mlops_env/`,
   `scripts/start_mlflow.ps1`.
 - **Suivi technique** : requêtes, erreurs, temps de réponse, abstention, modes de l'agent. `src/telemetry.py`.
@@ -16,6 +30,8 @@
 
 ### Corrigé
 
+- Un texte lu par reconnaissance de caractères était annoncé comme un doute visuel. Il a maintenant son propre type de doute.
+- Une base existante est mise à jour au démarrage, avec une copie de sauvegarde avant tout changement.
 - L'index documentaire SCANIA était refusé après une conversion de fins de ligne. Reconstruit, ancien dossier conservé.
 - Une demande de risque de panne sans mesures partait vers les manuels au lieu de demander les mesures.
 - Le modèle de langage pouvait attribuer un résultat à un modèle non installé. Il ne reçoit plus que les résultats obtenus.

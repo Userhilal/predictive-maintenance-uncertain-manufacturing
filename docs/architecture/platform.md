@@ -20,12 +20,18 @@ flowchart LR
   API --> AG["Optional agent<br/>src/agent, LangGraph"]
   AG --> M
   AG --> S
+  API --> DS["Impact, routing, planning<br/>src/decision_support"]
+  API --> LB["Imported documents<br/>src/rag/library.py"]
+  DS --> ST
+  LB --> ST
   API --> ST[("SQLite<br/>src/store.py")]
   ML[("MLflow, local<br/>src/mlops")] -. "summary.json" .-> API
   API --> RP["src/reports.py"]
   REG["configs/model_registry.json<br/>path and SHA-256"] --> M
   REG --> S
 ```
+
+Use-case, class, data, sequence and activity diagrams are in [the design diagrams](uml.md), in French.
 
 A missing package disables its feature. A package whose bytes differ from the registry stops startup.
 
@@ -44,10 +50,34 @@ flowchart TD
   O --> Q
   Q -- "Non" --> F["Evidence state"]
   Q -- "Oui" --> VI["Separate picture model"] --> F
-  F --> G["Documented guidance per predicted mode"] --> RP["Manufacturing report<br/>print, PDF or JSON"]
+  F --> G["Documented guidance per predicted mode"]
+  F --> IA["Optional: impact with the user's values,<br/>spread to declared machines"] --> RO{"Routing rules"}
+  RO --> MT["Maintenance"]
+  RO --> RB["Repair or purchase"]
+  RO --> HR["Human review"]
+  MT --> PP["Proposal with a schedule"]
+  RB --> PP
+  HR --> PP
+  PP --> DC["Decision Center"]
+  G --> RP["Manufacturing report<br/>print, PDF or JSON"]
+  DC --> RP
 ```
 
 The operator never selects a failure category. Several modes can be predicted together.
+
+### Impact, routing and options
+
+`src/decision_support/` holds pure functions. The software supplies no business value: each one comes from the user, with its source, and is marked as real or hypothetical. A missing value stays missing. Values can be ranges, and results keep the range.
+
+| Function | Rule |
+| --- | --- |
+| `case.assess` | Losses and costs per reported failure mode. With several modes, the stop ranges from the longest one to their sum |
+| `propagation.spread` | A stop reaches another machine only through a declared link, after its buffer is used up |
+| `routing.route` | [`configs/decision_routing.json`](../../configs/decision_routing.json) decides. Weak, uncertain or contradicted evidence always goes to human review. The saved case keeps the version and SHA-256 of the rules |
+| `options.compare_options` | Hard limits first (feasibility, budget, longest stop), then a weighted score. Overlapping ranges give no winner |
+| `planning.conflicts` | Reports two interventions that need the same person or resource at the same time. It moves nothing |
+
+The thresholds are an academic proposal and need the operator's validation. Fleet evaluations keep their own threshold rule.
 
 ## 3. AI4I data lineage
 
@@ -101,6 +131,8 @@ The defect type is shown only above a strict score. The sensitivity grid shows w
 
 Four public US government PDFs are indexed in their own collection, separate from the SCANIA papers. Search uses BM25 and TF-IDF and returns pages, not generated text. Guidance for each mode is a reviewed sentence stored with its quotation, document and page in `configs/manufacturing_guidance.json`. It can cover a possible cause, a check, a measurement, prevention, an action, repair or replacement, and safety. Startup fails if a quotation is not on its cited page. A question is refused when it contains a name or code no document mentions, or when no passage holds at least 60% of its words. The answer is then « Aucune recommandation vérifiée dans les documents approuvés. »
 
+**Imported documents** are separate. A signed-in user declares the title, version, rights and confidentiality, then sends a PDF, a picture or a text. The text is read locally in an isolated process, with OCR for scanned pages (Tesseract if present, otherwise Windows). Another person must approve the document before it can be found or cited. Three collections stay apart: general maintenance, company documents and fleet. Passages that look like instructions are never returned.
+
 The guidance covers drill bits and electric motors. AI4I describes a simulated milling process, so the manufacturer's manual takes precedence.
 
 ## 8. SCANIA pipeline
@@ -134,7 +166,7 @@ The AI4I package was built twice: the second run fixed the published-rule audit 
 
 The pages work without any agent: fixed code links prediction, evidence rules, guidance and proposals.
 
-An optional [maintenance agent](agent.md) (LangGraph, in French) can chain the same services for a written request. It asks for missing data, abstains, cites its sources and keeps a trace. It can submit an inspection proposal only when the user asks, and it has no tool to approve, to close a work order or to change a result. Three modes are always shown: language model, rules only, and degraded.
+An optional [maintenance agent](agent.md) (LangGraph, in French) can chain the same services for a written request. It asks for missing data, abstains, cites its sources and keeps a trace. It can submit a proposal only when the user asks, and it has no tool to approve, to close a work order or to change a result. Three modes are always shown: language model, rules only, and degraded.
 
 A language model is used in two places: the agent, local by default, and optional Groq answers over the SCANIA papers, which need an account and explicit permission.
 
@@ -154,6 +186,8 @@ sequenceDiagram
   DB-->>A: Work order, or a conflict message
 ```
 
+A manufacturing proposal is submitted by a signed-in person, never by the software, and someone else must approve it.
+
 A repeated evaluation returns the saved one. An older step never creates a proposal. A proposal made by another model package cannot be approved.
 
 ## 13. Work order lifecycle
@@ -162,23 +196,27 @@ A repeated evaluation returns the saved one. An older step never creates a propo
 stateDiagram-v2
   [*] --> OPEN: approval
   OPEN --> IN_PROGRESS
+  OPEN --> ON_HOLD
   OPEN --> CANCELLED
   IN_PROGRESS --> DONE
+  IN_PROGRESS --> ON_HOLD
   IN_PROGRESS --> CANCELLED
+  ON_HOLD --> IN_PROGRESS
+  ON_HOLD --> CANCELLED
 ```
 
-Only an approval creates a work order, and each proposal has at most one. Any signed-in user can move it forward.
+Only an approval creates a work order, and each proposal has at most one. Any signed-in user can move it forward, or change its dates and resources while it is active. Its action never changes.
 
 ## 14. Deployment
 
-One Python 3.11.9 process on `127.0.0.1`, with the locked `uv` environment. Models, data and the database stay under the Git-ignored `data/` folder. Nothing is exposed to the network. The agent and [MLflow](mlops.md) have their own locked environments, because the root lock is frozen. Launch steps are in [the dashboard guide](../../dashboard/README.md).
+One Python 3.11.9 process on `127.0.0.1`, with the locked `uv` environment. Models, data and the database stay under the Git-ignored `data/` folder. Nothing is exposed to the network. The agent and [MLflow](mlops.md) have their own locked environments, because the root lock is frozen. The first start after an update copies the database to `<name>.before-v1.sqlite3`, then adds the new columns. Launch steps are in [the dashboard guide](../../dashboard/README.md).
 
 ## 15. Security and auditability
 
 - Requests with a foreign Host or Origin are refused. The page can load only its own files.
 - Passwords are typed at a prompt and stored as salted scrypt hashes. Five failures lock a name for 15 minutes. Sessions last 8 hours in an HttpOnly, SameSite=Strict cookie.
 - Audit rows are append-only and hash-chained. The monitoring page recomputes the chain. Someone who can write to the database file could rebuild the whole chain, so this detects accidental or partial changes, not a determined owner of the computer.
-- Evaluations, diagnoses and reports do not need sign-in. Decisions and work orders do.
+- Evaluations, diagnoses, impact and reports do not need sign-in. Proposals, imports, decisions and work orders do.
 - Pictures must decode as JPEG, PNG or WebP, under 4 MiB and 20 megapixels. On 2026-12-22 the 32 locked packages were checked against the OSV database. One advisory applies to Pillow 13.0.0 (GHSA-rr9w-vmjp-9cg9, no fix published). It concerns `ImageMath` with TIFF files, and the application uses neither.
 - Technical monitoring counts requests, errors and response times per route. It never stores a question, a reading or a vehicle.
 - Traffic is plain HTTP, which is acceptable only because it never leaves the computer.

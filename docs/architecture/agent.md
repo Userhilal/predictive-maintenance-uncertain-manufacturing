@@ -80,6 +80,7 @@ graph TD;
 | `analyse` | Modèles tabulaires, photo, comparaison des preuves, véhicule | |
 | `search_documents` | Recherche dans le fonds documentaire de l'activité | |
 | `impact` | Impact et comparaison réparer ou remplacer, avec les coûts saisis | |
+| `route` | Impact et orientation d'un diagnostic enregistré : maintenance, réparer ou acheter, revue humaine | |
 | `prepare` | Proposition au Centre de décisions ou rapport, à la demande | |
 | `assess_uncertainty` | Garde chaque type de doute séparé et fixe un niveau par une règle | |
 | `respond` | Rédige, vérifie le texte, enregistre | |
@@ -103,7 +104,14 @@ raisons de validation humaine.
 | `estimate_failure_impact` | Industrie, Flotte | Calculer l'impact d'une panne avec les valeurs de l'utilisateur | Non |
 | `compare_repair_or_replacement` | Industrie, Flotte | Comparer réparer et remplacer avec les coûts de l'utilisateur | Non |
 | `prepare_maintenance_proposal` | Flotte | Enregistrer l'analyse d'un véhicule et soumettre une proposition à un approbateur | Oui, à la demande |
+| `search_imported_documents` | Industrie, Flotte | Chercher dans les documents importés et approuvés | Non |
+| `route_decision` | Industrie | Évaluer l'impact d'un diagnostic et l'orienter | Oui |
+| `read_intervention_schedule` | Industrie, Flotte | Lire les interventions prévues et les conflits de ressources | Non |
+| `prepare_intervention_proposal` | Industrie | Soumettre une intervention planifiée à un approbateur | Oui, à la demande |
 | `generate_diagnostic_report` | Industrie, Flotte | Créer le rapport d'une analyse enregistrée | Oui, à la demande |
+
+`prepare_intervention_proposal` exige un compte connecté et reprend l'action et le motif de l'utilisateur. La personne qui
+demande ne peut pas approuver elle-même. Sans évaluation d'impact, l'agent le dit et ne propose rien.
 
 `predict_binary_failure` sert seulement quand le modèle à cinq défaillances est absent. Il est nommé comme tel.
 

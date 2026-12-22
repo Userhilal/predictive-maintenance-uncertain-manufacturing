@@ -4,7 +4,7 @@
 
 It has two independent contexts:
 
-- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page.
+- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page. With the user's own values, it estimates the impact, routes the case to maintenance, repair or purchase, or human review, and prepares a planned proposal.
 - **SCANIA fleet.** Replays real truck histories, scores the risk of a recorded repair, shows survival curves, and sends inspection proposals to a human approver.
 
 ```powershell
@@ -37,6 +37,9 @@ Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so
 | See the acceptance tests | [Acceptance record](docs/acceptance/README.md) |
 | Understand the design and both workflows | [Platform architecture](docs/architecture/platform.md) |
 | Use and check the maintenance agent | [Agent](docs/architecture/agent.md), in French |
+| See the use cases, classes and sequences | [Diagrammes de conception](docs/architecture/uml.md), in French |
+| Compare with existing solutions | [Comparatif](docs/benchmark.md), in French |
+| Follow the schedule | [Planning](docs/progress/planning.md), in French |
 | Follow experiments and statuses | [MLflow and monitoring](docs/architecture/mlops.md), in French |
 | Read the scientific audit | [Audit scientifique](docs/modeling/scientific_audit.md), in French |
 | See what passes on a computer without the models | [Validation Windows](docs/acceptance/windows_validation.md), in French |
@@ -69,7 +72,7 @@ src/preprocessing/      # Original-source preparation and historical utilities
 src/prediction/         # Failure, picture and time-to-recorded-repair models
 src/rag/                # Rights-gated OCR, lexical retrieval and answer contracts
 src/integration/        # Independent source contracts
-src/decision_support/   # Academic review and abstention policy
+src/decision_support/   # Impact, routing, repair or replacement, planning
 src/manufacturing/      # AI4I failure modes and evidence rules
 src/fleet.py            # SCANIA fleet replay
 src/store.py            # Accounts, proposals, work orders and audit log

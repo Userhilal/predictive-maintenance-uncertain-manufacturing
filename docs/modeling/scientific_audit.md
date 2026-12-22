@@ -72,7 +72,8 @@ blocs temporels, donc un nouvel entraînement.
 
 ### Pourquoi TWF échoue
 
-La documentation du jeu tire au hasard le moment de la panne d'usure entre 200 et 240 minutes.
+La documentation du jeu tire au hasard le moment de la panne d'usure entre 200 et 240 minutes. Elle annonce 51 pannes TWF et
+5 pannes RNF, alors que le fichier publié en contient 46 et 19. Le projet se fie au fichier et signale l'écart.
 
 | Usure (min) | Lignes Train | Pannes TWF | Part |
 |---|---:|---:|---:|

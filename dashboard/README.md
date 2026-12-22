@@ -116,9 +116,15 @@ $trustedH1IntegritySha256 = '994e1cdd8dd0fa0bd88dc9bd7b827b0edeb0d0bc3bbea92a8f7
   -Ai4iPackage 'C:\path\to\verified\ai4i-h1' -Ai4iIntegritySha256 $trustedH1IntegritySha256
 ```
 
+## Imported documents
+
+The bibliothèque tab of **Assistant documentaire** accepts PDF, PNG, JPEG and text files up to 20 MiB. Reading a PDF or a picture needs the `rag_env` environment above. Scanned pages use Tesseract when it is installed, otherwise the recognition built into Windows. Files are kept in `data/processed/app/documents`, outside Git. Another person must approve each document before it can be cited.
+
 ## Equipment impact
 
-Use **Centre de décisions**, tab **Comparer des coûts**, to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
+Step 4 of **Diagnostic industriel** links a diagnosis to its impact, its routing and a comparison between repair and replacement. The thresholds are in `configs/decision_routing.json`. They are an academic proposal: after a change, restart the application. Saved cases keep the version and fingerprint they used.
+
+For a calculation without a diagnosis, use **Centre de décisions**, tab **Comparer des coûts**, to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
 
 ## Interface files
 
@@ -129,6 +135,9 @@ The interface uses plain JavaScript modules, with no build step and no external 
 | `index.html`, `app.css`, `logo.svg` | Structure, icons, styles and logo |
 | `core.js`, `chart.js` | Requests, labels, navigation and charts |
 | `app.js` | Start-up, account and overview |
+| `assessment.js` | Impact, routing, comparison and proposal steps of a diagnosis |
+| `planning.js` | Schedule, conflicts and changes of dates |
+| `library.js` | Import, approval and search of documents |
 | `diagnosis.js`, `fleet.js`, `decisions.js`, `costs.js`, `assistant.js`, `agent.js`, `reports.js`, `admin.js`, `research.js` | One page or tab each |
 | `report.css`, `report.js` | Printable report |
 
@@ -157,10 +166,18 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 | `POST /api/manufacturing/catalog-image` | JSON `diagnosis`, `image_id`, `component` |
 | `POST /api/manufacturing/image/remove` | JSON `diagnosis`. Removes the picture evidence, keeps the prediction and adds an audit entry |
 | `POST /api/manufacturing/documents` | JSON `question`; matching manual pages |
+| `GET /api/manufacturing/diagnosis?id=<id>` | A saved diagnosis with its impact and proposal |
+| `GET /api/decision/rules` | Routing rules in use, with version and SHA-256 |
+| `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. Impact, spread, routing and options. `values: null` removes the assessment |
+| `POST /api/manufacturing/proposal` | JSON `diagnosis`, `action`, `reason`, `plan`. Needs sign-in |
+| `GET /api/documents`, `GET /api/documents/page?id=<id>&page=<n>`, `GET /api/documents/file?id=<id>` | Imported documents the reader may see |
+| `POST /api/documents/declare`, `POST /api/documents/upload?id=<id>`, `POST /api/documents/decide` | Declaration, file, then decision by another person. Needs sign-in |
+| `POST /api/documents/search` | JSON `question`, `context`; matching passages with their page |
 | `GET /api/fleet/vehicles?q=<digits>&sort=risk&offset=<n>`, `GET /api/fleet/vehicle?id=<number>&sensor=<name>` | Vehicle list and history |
 | `POST /api/fleet/evaluate` | JSON `vehicle`, `step`. Repeating it returns the saved evaluation |
 | `GET /api/decisions`, `POST /api/decisions/decide` | Proposals; approver decision with `proposal`, `version`, `decision`, `reason` |
 | `POST /api/work-orders/advance` | JSON `work_order`, `status`. Needs sign-in |
+| `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`. Needs sign-in |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/records` | The latest 200 analyses with their newest report |
 | `GET /api/platform` | Registry, activity counts and audit state |

@@ -1,6 +1,6 @@
 # Architecture and evidence boundaries
 
-The [platform architecture](platform.md) describes the current application, with diagrams. The boundaries below still apply.
+The [platform architecture](platform.md) describes the current application, and the [design diagrams](uml.md) show its use cases, classes and sequences. The boundaries below still apply.
 
 The owner has accepted [three-source independent-evidence integration](../datasets/three-source-integration.md). The original sources are not synchronized or interchangeable.
 
@@ -11,7 +11,7 @@ The owner has accepted [three-source independent-evidence integration](../datase
 | Picture inspection | Kaggle pictures, 153 for training and 66 held out | Local use only, confirmed by the owner. Folder-name labels, unverified rights, no confirmed AI4I visual label |
 | Evidence integration | Source-specific outputs | Each output includes source, entity/context ID, task, target semantics, provenance, uncertainty and eligibility; display independently, no combined diagnosis/probability of unrelated entities |
 | Document retrieval | Two official SCANIA v2 PDFs and four US government manuals, hash-pinned. French/English lexical retrieval, optional Groq text | Page-level evidence with verified quotations. Only opted-in public excerpts are eligible for cloud transfer |
-| Impact and decisions | Human-review routing for AI4I benchmark outputs | Impact and repair/purchase require real costs and approved operating policy |
+| Impact and decisions | Impact, routing and options from the user's own values, attached to one diagnosis | Impact and repair/purchase require real costs and approved operating policy |
 | Interface | Loopback dashboard for independent source views | Show uncertainty, provenance, limitations and blocked functions |
 
 The loopback dashboard serves independent source contexts. Original training and model hashes gate SCANIA holdout predictions, using saved preprocessing and two existing survival estimators. The separate 48-step IPCW runner fails closed without independently approved and pinned configuration. AI4I uses the owner-configured H1 package and optional frozen SHAP dependencies. Vision previews are sanitized in memory and verified against the owner-local ZIP. Only separately consented eligible uploads can go to Groq Vision. A separate OpenCLIP workflow requires a locally approved normal reference bank and a consented query.
