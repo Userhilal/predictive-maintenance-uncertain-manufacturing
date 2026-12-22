@@ -24,7 +24,7 @@ D'après les schémas et la vidéo transmis par Asmaa.
 | Propagation aux autres machines | Partiel | Liens déclarés, réserve et part touchée | Mêmes preuves |
 | Orientation : maintenance, réparer ou acheter, revue humaine | Partiel | Règles versionnées, raison de chaque critère | Seuils à valider par l'exploitant |
 | Réparer ou remplacer, plusieurs critères | Partiel | Coût, arrêt, délai, durée de service, faisabilité, budget, fournisseur | Aucun coût réel fourni |
-| Recommandations documentées | Bloqué | Phrases liées à une page vérifiée | Index des quatre manuels publics absent |
+| Recommandations documentées | Partiel | 25 phrases liées à une page vérifiée des quatre manuels publics | [Provenance et droits](../rag/manufacturing_sources.md). Pannes de départ simulées, faute de modèle |
 | Planifier l'intervention | Partiel | Priorité, date, durée, responsable, ressources, conflits | `tests/integration/test_planning.py` |
 | Validation humaine | Partiel | Une autre personne, avec un motif. Journal chaîné | Refus vérifiés en réel, approbation testée sur diagnostic simulé |
 | Rapport final complet | Partiel | 17 sections, des mesures à la validation | Rapport ouvert et relu sur diagnostic simulé |
@@ -38,7 +38,7 @@ D'après les schémas et la vidéo transmis par Asmaa.
 | 3. Réparer ou remplacer | Partiel | `options.py` |
 | 4. Planning | Partiel | `planning.py`, `src/store.py`, page Planning |
 | 5. Documents et OCR dans l'application | **Vérifié** | Import, lecture d'une page numérisée, approbation par une autre personne et citation : [validation Windows](../acceptance/windows_validation.md) |
-| 6. Agent relié aux nouveaux modules | Partiel | 17 outils, 66 tests, 68 plans inchangés : [agent.md](../architecture/agent.md) |
+| 6. Agent relié aux nouveaux modules | Partiel | 17 outils, 73 tests, réponses à partir des vrais manuels, 68 plans inchangés : [agent.md](../architecture/agent.md) |
 | 7. Rapport final | Partiel | `src/reports.py` |
 | 8. Audit scientifique approfondi | **Vérifié** | [scientific_audit.md](../modeling/scientific_audit.md), [scientific_limits.json](../modeling/scientific_limits.json), sans entraînement |
 | 9. Documentation | **Vérifié** | [Comparatif](../benchmark.md), [planning](planning.md), [diagrammes](../architecture/uml.md), [guide](../guide_utilisateur.md) |
@@ -51,15 +51,16 @@ D'après les schémas et la vidéo transmis par Asmaa.
 | Sujet | État | Preuve ou manque |
 |---|---|---|
 | Inventaire des modèles et empreintes | Vérifié | [artifact_inventory.json](artifact_inventory.json) |
-| Restauration des modèles | Partiel | Testée sur des paquets d'essai, pas avec ceux de Hind |
+| Restauration des modèles | Partiel | `scripts/restore_models.ps1`, testé sur des paquets d'essai, pas avec ceux de Hind |
+| Manuels industriels | Vérifié | 4 PDF conformes, 592 passages. Questions françaises : 9 sur 12 trouvées du premier coup, 2 sans réponse |
 | Modèle binaire H1 | Vérifié | Chargé et authentifié. Mise en service bloquée (G2) |
 | Flotte SCANIA | Bloqué | `scania_c1` et `scania_survival` absents |
 | Documents SCANIA | Vérifié | 15 questions justes sur 15, dont 4 refus attendus |
 | Agent sans clé et avec modèle local | Vérifié | Mode toujours affiché |
 | Groq | Non exécuté | Aucune clé, et l'envoi externe demande un accord |
 | MLflow | Vérifié | 8 expériences, 43 exécutions, chacune reliée à sa preuve |
-| Recette officielle | Bloqué | Quatre modèles absents. Preuve de Hind inchangée |
-| CI sur GitHub | Non exécutée | Démarre à l'ouverture de la demande de fusion |
+| Recette de bout en bout | Bloqué | [Recette complète](../acceptance/README.md#complete-acceptance) prête, mais **jamais exécutée avec les vrais modèles**. Preuve de Hind inchangée |
+| CI sur GitHub | Vérifié | 13 contrôles sur 13 réussis sur `b74e0ce`. État à jour dans la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), en brouillon et non fusionnée |
 
 ## 4. Tests exécutés
 
@@ -67,13 +68,13 @@ Sur ce poste, le 2026-12-22, après le dernier changement de code.
 
 | Suite | Résultat |
 |---|---|
-| Application, documents, livrables | 230 réussis, 4 sautés : `ai4i_modes` et `scania_c1` absents |
-| Agent, dont le vrai modèle H1 | 66 réussis |
-| MLflow | 9 réussis |
+| Application, documents, livrables | 245 réussis, 4 sautés : `ai4i_modes` et `scania_c1` absents |
+| Agent, dont le vrai modèle H1 et les vrais manuels | 73 réussis |
+| MLflow | 10 réussis |
 | AI4I publique | 79 réussis |
 | SCANIA publique | 182 réussis |
 | Suite complète des modèles, avec le garde du Test | 541 réussis, 0 ouverture |
-| Validation Windows, vraies requêtes HTTP | 45 réussis, 0 échec, 9 bloqués |
+| Validation Windows, vraies requêtes HTTP | 47 réussis, 0 échec, 8 bloqués |
 | Docker, conteneur réel | Démarrage, H1 authentifié, agent, page numérisée lue par Tesseract, approbation par une autre personne, données en lecture seule : tout est correct |
 
 ## 5. Contraintes respectées
@@ -105,7 +106,6 @@ Sur ce poste, le 2026-12-22, après le dernier changement de code.
 | Blocage | Ce qu'il faut | Qui |
 |---|---|---|
 | Quatre paquets de modèles, 11 fichiers | Transfert privé, voir [artifacts.md](artifacts.md) | Hind |
-| Manuels publics et leur index | Accord pour télécharger quatre PDF | Asmaa |
 | Seuils d'orientation | Validation écrite | Exploitant ou encadrante |
 | TWF fiable, RNF | Données réelles : ce jeu ne le permet pas | — |
 | Vision qualifiée | Environ 100 images par classe, vérifiées, avec droits | Expert et ayants droit |

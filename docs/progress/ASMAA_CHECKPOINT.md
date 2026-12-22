@@ -22,12 +22,12 @@ git switch asmaa/agentic-maintenance-mlops
 | Phase | État | Preuve |
 |---|---|---|
 | 0. Audit et règles | Terminée | `CLAUDE.md`, matrice initiale ci-dessous |
-| 1. Artefacts | **Partielle** : 4 modèles et l'index des manuels absents | [artifacts.md](artifacts.md) |
-| 2. Validation Windows | **Partielle** : 45 réussis, 0 échec, 9 bloqués | [windows_validation.md](../acceptance/windows_validation.md) |
+| 1. Artefacts | **Partielle** : 4 modèles absents. Manuels indexés | [artifacts.md](artifacts.md) |
+| 2. Validation Windows | **Partielle** : 47 réussis, 0 échec, 8 bloqués | [windows_validation.md](../acceptance/windows_validation.md) |
 | 3. Audit scientifique | Terminée, sans entraînement | [scientific_audit.md](../modeling/scientific_audit.md) |
 | 4. Agent | Terminée. Parcours réel vérifié avec H1 et les documents SCANIA | [agent.md](../architecture/agent.md) |
 | 5. MLflow et suivi | Terminée | [mlops.md](../architecture/mlops.md) |
-| 6. Finalisation | Terminée, sauf la recette avec les modèles de Hind | PR de la branche |
+| 6. Finalisation | Terminée, sauf la recette avec les modèles de Hind | [Demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), en brouillon |
 | 7. Exigences de l'encadrante | Code terminé et testé : impact, orientation, réparer ou acheter, planning, documents et OCR, rapport complet. **À rejouer avec les vrais modèles** | [COMPLIANCE_MATRIX.md](COMPLIANCE_MATRIX.md) |
 | 8. Livrables | Terminés | [Comparatif](../benchmark.md), [planning](planning.md), [diagrammes](../architecture/uml.md), [Docker](../architecture/docker.md) |
 
@@ -35,13 +35,12 @@ git switch asmaa/agentic-maintenance-mlops
 
 | Ordre | Action | Qui |
 |---|---|---|
-| 1 | Ouvrir la PR vers `main` et demander la relecture de Hind | Asmaa |
+| 1 | Demander à Hind de relire la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99) | Asmaa |
 | 2 | Exporter les quatre paquets et les transmettre en privé | Hind |
-| 3 | Autoriser le téléchargement des quatre PDF publics, puis construire l'index des manuels | Asmaa |
-| 4 | Restaurer, puis lancer `scripts.run_acceptance` avec `--output` et comparer avec la preuve de Hind | Asmaa |
-| 5 | Relire et fusionner la PR | Hind |
-| 6 | Décider de l'affichage de la zone d'usure à la place d'une alerte TWF | Les deux |
-| 7 | Faire valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante |
+| 3 | Restaurer avec `scripts\restore_models.ps1`, puis lancer la [recette complète](../acceptance/README.md#complete-acceptance) | Asmaa |
+| 4 | Relire et fusionner, après la recette | Hind |
+| 5 | Décider de l'affichage de la zone d'usure à la place d'une alerte TWF | Les deux |
+| 6 | Faire valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante |
 
 ## Matrice de l'état initial
 
@@ -63,14 +62,14 @@ git switch asmaa/agentic-maintenance-mlops
 
 | Suite | Résultat |
 |---|---|
-| Intégration et documents | 230 réussis, 4 sautés : `ai4i_modes` et `scania_c1` absents |
-| Agent, dont le vrai modèle H1 | 66 réussis |
-| MLflow | 9 réussis |
+| Intégration et documents | 245 réussis, 4 sautés : `ai4i_modes` et `scania_c1` absents |
+| Agent, dont le vrai modèle H1 et les vrais manuels | 73 réussis |
+| MLflow | 10 réussis |
 | AI4I publique | 79 réussis |
 | SCANIA publique | 182 réussis |
 | Suite propriétaire, sous garde anti-ouverture du Test | 541 réussis, 0 ouverture |
 | Syntaxe JavaScript | Tous les fichiers |
-| Validation Windows | 45 réussis, 0 échec, 9 bloqués |
+| Validation Windows | 47 réussis, 0 échec, 8 bloqués |
 
 ## Choix techniques à connaître
 
