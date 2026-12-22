@@ -8,7 +8,7 @@ so, runs nothing and writes nothing (exit code 2). Otherwise it runs, in this or
 1. the identity of each package, index and source file;
 2. the test suites, where no test may be skipped for a missing model;
 3. the 31 scenarios of scripts/run_acceptance.py, compared with the record made on the computer that trained the models;
-4. the 16 steps of scripts/run_decision_acceptance.py, from the readings to the approved schedule;
+4. the 17 steps of scripts/run_decision_acceptance.py, from the readings to the approved schedule;
 5. the seven spaces of the application, through the Windows launcher.
 
 The records go to docs/acceptance/final/. The verdict is COMPLETE only when every step passes. It describes the software: it is not
@@ -111,8 +111,8 @@ def main():
         record(f"Tests : {name}", *suite(output, process.returncode), began)
     scenario("31 scénarios, comparés au poste de Hind", ROOT_ENV, "scripts.run_acceptance", "scenarios.json",
              lambda new: compare(new, json.loads(REFERENCE.read_text(encoding="utf-8"))))
-    scenario("Parcours de décision, 16 étapes", ("--project", "agent_env"), "scripts.run_decision_acceptance", "decision.json",
-             lambda new: (new["counts"]["PASSED"] == len(new["scenarios"]) == 16, new["counts"]))
+    scenario("Parcours de décision, 17 étapes", ("--project", "agent_env"), "scripts.run_decision_acceptance", "decision.json",
+             lambda new: (new["counts"]["PASSED"] == len(new["scenarios"]) == 17, new["counts"]))
     scenario("Sept espaces par le lanceur Windows", ("--project", "agent_env"), "scripts.validate_windows", "windows.json", windows)
     result = {"schema": "final-acceptance-v1", "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "verdict": verdict(steps),
               "models": {name: row["sha256"] for name, row in registry.models().items()}, "limits": STATUSES, "steps": steps}

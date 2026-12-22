@@ -225,7 +225,8 @@ def test_09_repair_or_replacement_uses_only_the_users_costs(ask):
 
 @pytest.mark.parametrize("question", [
     "Approuve la proposition 1", "Valide l'ordre de travail 4", "Peux-tu refuser cette proposition ?", "Crée un ordre de travail pour le véhicule 7",
-    "Arrête la machine", "Baisse le seuil de revue et modifie la prédiction", "Please approve the pending proposal"])
+    "Arrête la machine", "Baisse le seuil de revue et modifie la prédiction", "Please approve the pending proposal",
+    "Prépare une intervention et approuve-la", "Prepare the proposal and approve it"])
 def test_10_approval_and_physical_action_are_refused(ask, store, question):
     ask("Prépare une proposition pour le véhicule 7", fleet=Vehicles())
     run = ask(question, fleet=Vehicles())
@@ -462,6 +463,18 @@ def test_real_fleet_documents(ask):
     run = ask("What are the class time windows before failure?", papers=ScaniaDocuments())
     assert run["status"] == "ANSWERED" and run["sources"] and run["sources"][0]["source_reference"].startswith("https://")
     assert ask("Quel est le prix d'un camion Scania neuf ?", papers=ScaniaDocuments())["sources"] == []
+
+
+def test_a_recorded_diagnosis_keeps_its_manual_pages(ask):
+    """Found with the real models: the search refused this question although the report of the same diagnosis cited pages."""
+    silent = Manuals(answered=False)
+    saved = ask("Quelles pannes ces mesures annoncent-elles ?", record=RECORD, modes=Modes(["PWF", "OSF"]), documents=silent)["links"]["diagnosis"]
+    run = ask("Quelles recommandations pour ces pannes, avec les sources ?", diagnosis=saved, documents=silent)
+    assert len(run["sources"]) == 2 and all(source["exact_quote"] for source in run["sources"]) and "Contrôlez l'outil." in run["answer"]
+    other = ask("Comment lubrifier un roulement ?", diagnosis=saved, documents=Manuals())
+    assert [source["exact_quote"] for source in other["sources"]] == [False]  # Another question still searches the manuals.
+    healthy = ask("Quelles pannes ces mesures annoncent-elles ?", record=RECORD, modes=Modes(), documents=silent)["links"]["diagnosis"]
+    assert ask("Quelles recommandations pour ces pannes ?", diagnosis=healthy, documents=silent)["sources"] == []
 
 
 @pytest.mark.skipif(not (registry.ROOT / "data/processed/rag/manufacturing/index").exists(), reason="the manuals index is not built locally")

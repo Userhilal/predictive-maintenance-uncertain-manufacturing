@@ -3,8 +3,9 @@
     uv run --locked --project agent_env --python 3.11.9 python -m scripts.run_decision_acceptance --vision-archive archive.zip --output result.json
 
 It completes scripts/run_acceptance.py, which checks the models. The rows are the application's own AI4I Validation examples, and
-the picture is the first held-out one in SHA-256 order. Every choice is fixed here, before any result is seen. The amounts, delays,
-suppliers and machine links are invented for this check and declared as such. No protected Test file is opened.
+the picture is the first held-out one in SHA-256 order. Every choice was fixed before any result was seen, with one exception: E17
+and the second question of E13 were added after the first run, on 2026-12-22, because a check by hand found an agent answer to fix.
+The amounts, delays, suppliers and machine links are invented for this check and declared as such. No protected Test file is opened.
 
 The command refuses to start while one of the four registered packages is absent. PASSED describes the software, not a model.
 """
@@ -42,6 +43,20 @@ def values(detected):
                                         "supplier_status": "UNAVAILABLE"}}}
 
 
+def expect(n):
+    """The impact of n equal failures, computed apart. Together: at least the longest, at most the sum, halfway in between."""
+    stop = {"low": STOP, "base": STOP * (1 + n) / 2, "high": STOP * n}
+    cost = {key: hours * HOURLY + n * DIRECT for key, hours in stop.items()}
+    return {"stop": stop, "units": {key: hours * RATE for key, hours in stop.items()}, "cost": cost,
+            "all_machines": {key: cost[key] + (hours - 1) * 50 for key, hours in stop.items()}}
+
+
+def figures(case):
+    impact = case["impact"]
+    return {"stop": case["downtime_hours"], "units": impact["lost_production_units"], "cost": impact["additional_failure_consequence"],
+            "all_machines": impact["total_with_propagation"]}
+
+
 def journey(call, words, picture, record, digests):
     """Run every step over HTTP. `picture` is (bytes, media type) and `digests` the expected package of each model."""
     def sign(name):
@@ -74,14 +89,7 @@ def journey(call, words, picture, record, digests):
            {"visual": seen["visual"]["status"], "state": seen["fusion"]["state"]})
 
     case = call.ok("/api/manufacturing/assessment", {"diagnosis": identifier, "values": values(detected)})["assessment"]
-    n = len(detected)
-    stop = {"low": STOP, "base": STOP * (1 + n) / 2, "high": STOP * n}  # Together: at least the longest, at most the sum, halfway in between.
-    cost = {key: hours * HOURLY + n * DIRECT for key, hours in stop.items()}
-    expected = {"stop": stop, "units": {key: hours * RATE for key, hours in stop.items()}, "cost": cost,
-                "all_machines": {key: cost[key] + (hours - 1) * 50 for key, hours in stop.items()}}
-    impact = case["impact"]
-    computed = {"stop": case["downtime_hours"], "units": impact["lost_production_units"], "cost": impact["additional_failure_consequence"],
-                "all_machines": impact["total_with_propagation"]}
+    computed, expected = figures(case), expect(len(detected))
     # Pictures and readings may leave uncertain failures, which then have no figure: the total must stay unknown.
     complete = not diagnosis["prediction"].get("uncertain")
     record("E4", "Impact et effet sur la machine voisine, comparés à un calcul séparé", "Valeurs inventées, déclarées comme telles",
@@ -150,9 +158,11 @@ def journey(call, words, picture, record, digests):
            tools(run).get("predict_failure_modes") == "OK" and same == detected and refused["status"] == "REFUSED" and not run["acted_on_equipment"],
            {"tools": tools(run), "mode": run["mode"], "approval": refused["status"]})
     run = call.ok("/api/agent/ask", {"question": "Quelles sont les causes de surchauffe d'un moteur ?"})
-    record("E13", "L'agent répond à partir des manuels, avec la page", "Une question en français",
-           tools(run).get("retrieve_manufacturing_documents") == "OK" and bool(run["sources"]) and all(source["page"] for source in run["sources"]),
-           {"sources": [{"title": source["title"], "page": source["page"]} for source in run["sources"]]})
+    again = call.ok("/api/agent/ask", {"question": "Quelles recommandations pour ces pannes, avec les sources ?", "diagnosis": identifier})
+    record("E13", "L'agent répond à partir des manuels, avec la page", "Une question en français, puis les recommandations de E2",
+           tools(run).get("retrieve_manufacturing_documents") == "OK" and bool(run["sources"]) and all(source["page"] for source in run["sources"])
+           and {(source["title"], source["page"]) for source in again["sources"]} == {(entry["title"], entry["page"]) for entry in advice},
+           {"sources": [{"title": source["title"], "page": source["page"]} for source in run["sources"]], "recommendations": len(again["sources"])})
 
     # Fleet, which must stay apart
     vehicle = call.ok("/api/fleet/vehicles?sort=risk")["vehicles"][0]
@@ -167,6 +177,15 @@ def journey(call, words, picture, record, digests):
         call("/api/fleet/report", {"evaluation": identifier})[0]
     record("E15", "Diagnostic industriel et flotte restent séparés", "Le numéro de l'un est envoyé à l'autre",
            crossed == (400, 400) and digests["scania_c1"] not in page and digests["ai4i_modes"] not in fleet, {"answers": crossed})
+    several = next(((row, d) for row, d in diagnoses if len(d["prediction"]["detected"]) > 1 and not d["prediction"].get("uncertain")), None)
+    if several:
+        fresh = predict(several[0]["record"])  # A new diagnosis: an approved intervention freezes the impact of the earlier one.
+        together = fresh["prediction"]["detected"]
+        case = call.ok("/api/manufacturing/assessment", {"diagnosis": fresh["id"], "values": values(together)})["assessment"]
+        record("E17", "L'impact de plusieurs pannes prédites ensemble, comparé à un calcul séparé", "Premier exemple avec plusieurs pannes prédites",
+               figures(case) == expect(len(together)), {"predicted": together, "recorded": several[0]["recorded_modes"], "computed": figures(case)})
+    else:
+        record("E17", "L'impact de plusieurs pannes prédites ensemble, comparé à un calcul séparé", "Premier exemple avec plusieurs pannes prédites", None, {})
     audit = call.ok("/api/platform")["audit"]
     record("E16", "Le journal garde chaque étape et sa chaîne est intacte", "Fin de la recette", audit["chain_intact"], {"events": audit["events"]})
 

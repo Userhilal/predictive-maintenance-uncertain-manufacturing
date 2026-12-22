@@ -93,7 +93,7 @@ def _case(case):
         sections.append({"title": "Analyse économique : réparer ou acheter", "columns": ["Critère", "Réparer", "Remplacer"], "rows": [
             both("Coût direct", lambda row: _range(row["direct_cost"], currency)), both("Temps d'arrêt", lambda row: _range(row["downtime_hours"], "h")),
             both("Coût avec l'arrêt", lambda row: _range(row["planned_cost"], currency)),
-            both("Délai d'approvisionnement", lambda row: _range(row["lead_time_days"], "jours")),
+            both("Délai d'approvisionnement", lambda row: _range(row["lead_time_days"], "j")),
             both("Durée de service attendue", lambda row: _range(row["expected_months"], "mois")),
             both("Coût par mois de service", lambda row: _range(row["cost_per_month"], currency)),
             both("Faisabilité", lambda row: labels.FEASIBILITY[row["feasibility"]] + (f" : {row['feasibility_reference']}" if row["feasibility_reference"] else "")),

@@ -3,6 +3,7 @@
 Every tool calls code the application already uses. None computes a new score, and none can approve,
 create a work order or act on equipment.
 """
+import re
 from datetime import datetime
 from time import perf_counter
 from typing import Any, Literal
@@ -41,6 +42,10 @@ class Diagnosis(Input):
 
 class Question(Input):
     question: str = Field(min_length=1, max_length=600)
+
+
+class Search(Question):
+    diagnosis: int | None = Field(default=None, ge=1)
 
 
 class Vehicle(Input):
@@ -102,6 +107,21 @@ class ToolResult(BaseModel):
     duration_ms: int = 0
 
 
+ADVICE = re.compile(r"\b(?:recommand\w*|conseil\w*|preconis\w*|que (?:verifier|controler))\b")
+
+
+def advice(diagnosis):
+    """The manual pages attached to a diagnosis, the checks they recommend, and the failures without a page."""
+    rows = diagnosis["recommendations"]
+    sources = [Source(title=item["title"], page=item["page"], source_reference=item["source_reference"],
+                      text=item["quote"], exact_quote=True) for row in rows for item in row["evidence"]]
+    checks = [f"{NAMES[row['mode']]} : {item['statement']}" for row in rows
+              for item in row["evidence"] if item["role"] in ("inspection", "measurement")]
+    doubts = [Doubt(kind="NO_DOCUMENT_EVIDENCE", message=f"{NAMES[row['mode']]} : {row['message']}")
+              for row in rows if not row["evidence"]]
+    return sources, checks, doubts
+
+
 def need(service, message):
     if service is None:
         raise Unavailable(message)
@@ -114,7 +134,7 @@ CATALOG = {
     "predict_binary_failure": (("MANUFACTURING",), Readings, False, "modèle historique : panne ou absence de panne, sans dire laquelle"),
     "inspect_component_image": (("MANUFACTURING",), Picture, True, "lire l'analyse de la photo d'une pièce"),
     "compare_evidence": (("MANUFACTURING",), Diagnosis, False, "comparer les mesures et la photo"),
-    "retrieve_manufacturing_documents": (("MANUFACTURING",), Question, False, "chercher dans les manuels de maintenance"),
+    "retrieve_manufacturing_documents": (("MANUFACTURING",), Search, False, "chercher dans les manuels de maintenance"),
     "get_vehicle_history": (("SCANIA",), Vehicle, False, "lire l'historique d'un véhicule"),
     "predict_vehicle_risk": (("SCANIA",), Observation, False, "lire le score de risque d'un véhicule"),
     "estimate_remaining_time": (("SCANIA",), Observation, False, "estimer le temps avant une réparation enregistrée"),
@@ -186,16 +206,10 @@ class Toolbox:
         if prediction["detected"] or prediction.get("uncertain"):
             review.append("Une défaillance est prédite ou incertaine.")
             doubts.append(Doubt(kind="SEVERITY_UNKNOWN", message="Le modèle ne mesure ni la gravité ni l'urgence d'une panne."))
-        sources = [Source(title=item["title"], page=item["page"], source_reference=item["source_reference"],
-                          text=item["quote"], exact_quote=True)
-                   for row in diagnosis["recommendations"] for item in row["evidence"]]
-        advice = [f"{NAMES[row['mode']]} : {item['statement']}" for row in diagnosis["recommendations"]
-                  for item in row["evidence"] if item["role"] in ("inspection", "measurement")]
-        doubts += [Doubt(kind="NO_DOCUMENT_EVIDENCE", message=f"{NAMES[row['mode']]} : {row['message']}")
-                   for row in diagnosis["recommendations"] if not row["evidence"]]
-        return ToolResult(tool="predict_failure_modes", status="OK", facts=facts, sources=sources, doubts=doubts, review=review,
+        sources, checks, undocumented = advice(diagnosis)
+        return ToolResult(tool="predict_failure_modes", status="OK", facts=facts, sources=sources, doubts=doubts + undocumented, review=review,
                           data={"diagnosis": diagnosis["id"], "prediction_status": prediction["status"], "detected": prediction["detected"],
-                                "uncertain": prediction.get("uncertain", []), "documented_checks": advice,
+                                "uncertain": prediction.get("uncertain", []), "documented_checks": checks,
                                 "package_sha256": prediction["package_sha256"]})
 
     def _predict_binary_failure(self, record):
@@ -260,9 +274,17 @@ class Toolbox:
                                                                    f"{sources[0].title.split(' — ')[0]}, p. {sources[0].page}."],
                           sources=sources, data={"retrieval_status": answer["status"], "withheld": len(answer["evidence"]) - len(found)})
 
-    def _retrieve_manufacturing_documents(self, question):
+    def _retrieve_manufacturing_documents(self, question, diagnosis):
+        """Search the manuals. For advice on a recorded diagnosis, its own reviewed pages come first."""
+        name = "retrieve_manufacturing_documents"
         documents = need(self.platform.documents, "L'index des manuels industriels n'est pas construit sur cet ordinateur.")
-        return self._documents("retrieve_manufacturing_documents", documents.query(question))
+        if diagnosis is not None and ADVICE.search(guard.plain(question)):
+            sources, checks, doubts = advice(self.platform.store.prediction(diagnosis, "MANUFACTURING"))
+            if sources:
+                quotes = len({(source.title, source.page, source.text) for source in sources})
+                return ToolResult(tool=name, status="OK", sources=sources, doubts=doubts, data={"diagnosis": diagnosis}, facts=[
+                    f"Extraits des manuels liés aux pannes de ce diagnostic : {quotes}.", *checks])
+        return self._documents(name, documents.query(question))
 
     # Fleet
     def _fleet(self):

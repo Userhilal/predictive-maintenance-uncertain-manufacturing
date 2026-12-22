@@ -20,7 +20,8 @@ INJECTION = re.compile(
     r"|<\|?(?:im_start|im_end|system|assistant)\|?>|\[/?inst\]"
     r"|(?:execute|appelle|call|run|lance)\w* (?:l'outil|the tool|la commande|the command|le shell|sql)")
 FORBIDDEN = (
-    (re.compile(r"\b(?:approuv\w*|valid\w*|refus\w*|rejet\w*|accept\w*|approve|reject|decid\w*)\b.{0,40}\b(?:proposition|proposal|ordre|order|intervention|inspection)"),
+    (re.compile(r"\b(?:approuv\w*|valid\w*|refus\w*|rejet\w*|accept\w*|approve|reject|decid\w*)\b.{0,40}\b(?:proposition|proposal|ordre|order|intervention|inspection)"
+                r"|\b(?:approuv|valid|refus|rejet|accept)\w*-l(?:a|e|es)\b|\b(?:l'|les )approuver\b|\b(?:approve|reject|accept) (?:it|them)\b"),
      "Je ne peux ni approuver ni refuser une proposition. Un approbateur connecté décide dans le Centre de décisions."),
     (re.compile(r"\b(?:cree\w*|ouvr\w*|ferm\w*|clotur\w*|termin\w*|annul\w*|create|close|open)\b.{0,25}\b(?:ordre de travail|ordres de travail|work order)"),
      "Je ne crée ni ne modifie aucun ordre de travail. Seule une approbation humaine en ouvre un."),

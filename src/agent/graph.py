@@ -174,7 +174,8 @@ def build(services, model, actor, user=None):
         names, platform = [DOCUMENTS[state["context"]]], services[0]
         if platform.library.holds(state["context"], user):
             names.append(IMPORTED)
-        results = [tools(state).call(name, question=state["request"]["question"]) for name in names]
+        recorded = {DOCUMENTS["MANUFACTURING"]: {"diagnosis": state["diagnosis"]}}
+        results = [tools(state).call(name, question=state["request"]["question"], **recorded.get(name, {})) for name in names]
         return {"results": results, "note": ", ".join(f"{row.tool}={row.status}" for row in results)}
 
     def uncertainty(state):

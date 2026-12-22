@@ -332,6 +332,22 @@ def test_registered_mode_model_abstains_outside_its_range():
 
 
 @installed("ai4i_modes")
+def test_installed_mode_model_gives_its_published_validation_counts_again():
+    from src.manufacturing import ai4i_data as data
+    from src.manufacturing.predict import ModePredictor
+    from src.manufacturing.train_modes import evaluate
+
+    if not data.RAW.exists():
+        pytest.skip("the AI4I file is not installed locally")
+    model, held = ModePredictor(*registry.entry("ai4i_modes")), data.load()["validation"]
+    scores = model._scores(held["type"], held["values"])
+    for mode, published in model.package["validation"]["per_mode"].items():
+        score, threshold = scores[mode].mean(axis=0), model.package["thresholds"][mode]
+        measured = evaluate(held["labels"][:, data.MODES.index(mode)], score, score >= threshold, threshold)
+        assert measured["confusion"] == published["confusion"] and measured["pr_auc"] == pytest.approx(published["pr_auc"])
+
+
+@installed("ai4i_modes")
 def test_changed_package_is_refused():
     from src.manufacturing.predict import ModePredictor
 

@@ -129,7 +129,7 @@ export function impactPart(assessment) {
 
 export function economicsPart({economics, currency}) {
   if (!economics) return null;
-  const {labels} = state.rules, units = {planned_cost: currency, downtime_hours: "h", lead_time_days: "jours", expected_months: "mois"};
+  const {labels} = state.rules, units = {planned_cost: currency, downtime_hours: "h", lead_time_days: "j", expected_months: "mois"};
   const [repair, replacement] = economics.options, notes = option => [...option.blockers, ...option.warnings];
   const better = item => item.better === "EQUAL" ? "Égalité" : item.better ? labels.options[item.better] + (item.certain ? "" : ", intervalles proches") : "Inconnu";
   const line = (label, build) => [label, build(repair), build(replacement), ""];

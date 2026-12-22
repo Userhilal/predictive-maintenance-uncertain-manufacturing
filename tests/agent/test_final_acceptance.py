@@ -74,8 +74,9 @@ def replay(store, detected=("OSF", "HDF"), change=None):  # noqa: F811
 @pytest.mark.parametrize("detected", [("OSF",), ("OSF", "HDF", "PWF")])
 def test_every_step_of_the_recipe_runs_on_simulated_services(store, detected):  # noqa: F811
     rows = replay(store, detected)
-    assert list(rows) == [f"E{i}" for i in range(1, 17)]
-    assert {key: detail for key, (passed, detail) in rows.items() if not passed} == {}
+    assert sorted(rows, key=lambda key: int(key[1:])) == [f"E{i}" for i in range(1, 18)]
+    # With a single failure, the step on several failures is not observed. That is not a pass.
+    assert {key: result for key, result in rows.items() if not result[0]} == ({} if len(detected) > 1 else {"E17": (None, {})})
 
 
 def test_the_recipe_fails_when_a_model_is_not_the_registered_one(store, monkeypatch):  # noqa: F811
