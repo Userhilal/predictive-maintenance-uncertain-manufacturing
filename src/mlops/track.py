@@ -74,6 +74,15 @@ def register(client, row, run_id):
         "sha256": model["sha256"], "package_version": model["version"], "stage": row["stage"], "weights": "NOT_STORED", "production_approved": "false"})
 
 
+def mark_current(identifiers):
+    """Evidence that changed gives a new run. The older one stays, marked as no longer current."""
+    for name in history.EXPERIMENTS:
+        for run in mlflow.search_runs([mlflow.get_experiment_by_name(name).experiment_id], "tags.import_key != ''", output_format="list"):
+            state = str(run.info.run_id in identifiers).lower()
+            if run.data.tags.get("current") != state:
+                mlflow.MlflowClient().set_tag(run.info.run_id, "current", state)
+
+
 def export(rows, identifiers, storage=STORAGE):
     models = {row["model"]["name"]: {**row["model"], "stage": row["stage"], "reason": row["reason"]} for row in rows if row["model"]}
     data = {"schema": "mlflow-summary-v1", "exported": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mlflow": mlflow.__version__,
@@ -91,5 +100,6 @@ def import_all(storage=STORAGE):
     for row, (identifier, _) in zip(rows, logged, strict=True):
         if row["model"]:
             register(client, row, identifier)
+    mark_current({identifier for identifier, _ in logged})
     export(rows, [identifier for identifier, _ in logged], storage)
     return {"runs": len(rows), "added": sum(new for _, new in logged)}

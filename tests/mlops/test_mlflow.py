@@ -53,6 +53,17 @@ def test_a_second_import_adds_nothing(imported):
     assert first["added"] == first["runs"] == len(history.runs()) and second["added"] == 0
 
 
+def test_changed_evidence_keeps_the_older_run_but_no_longer_as_current(tmp_path, monkeypatch):
+    row = history.runs()[0]
+    monkeypatch.setattr(history, "runs", lambda: [row])
+    track.import_all(tmp_path)
+    monkeypatch.setattr(history, "runs", lambda: [row | {"evidence_sha256": "0" * 64}])
+    assert track.import_all(tmp_path) == {"runs": 1, "added": 1}
+    experiment = track.mlflow.get_experiment_by_name(row["experiment"]).experiment_id
+    runs = track.mlflow.search_runs([experiment], output_format="list")
+    assert {run.data.tags["evidence_sha256"]: run.data.tags["current"] for run in runs} == {row["evidence_sha256"]: "false", "0" * 64: "true"}
+
+
 def test_runs_are_tagged_as_history_and_hold_their_evidence(imported):
     client = track.connect(imported[0])
     experiment = client.get_experiment_by_name("AI4I Binary")

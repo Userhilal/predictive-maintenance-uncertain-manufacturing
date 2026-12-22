@@ -1,4 +1,5 @@
-"""Import the documented results into the local MLflow store. Safe to run again: nothing is duplicated.
+"""Import the documented results into the local MLflow store. Safe to run again: only evidence that changed adds a run,
+and the older run is then tagged current = false.
 
     uv run --locked --project mlops_env --python 3.11.9 python -m scripts.import_mlflow_history
 """
