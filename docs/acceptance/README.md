@@ -71,7 +71,10 @@ The redesigned interface was driven in Microsoft Edge on 2026-12-22, against the
 - An empty reason blocks a decision, and an operator account sees no decision control.
 - None of the 17 views scrolls sideways at 1920, 1440, 1024, 768, 390 or 375 pixels. On phones, wide tables in Administration and the cost form scroll inside their own frame.
 - Every text checked on eight views reaches a contrast ratio of 4.5. The menu works with the keyboard.
+- After the last merges, the diagnosis, assistant, fleet, decision and report workflows were replayed on the integrated version. A double click approves only once.
 - Without models, each page says so and shows no result. With the server stopped, a banner says that the service does not answer.
+
+**Known delay:** a picture analysis uses the whole processor, so another request sent at the same moment can wait about ten seconds.
 
 Not checked: other browsers, screen readers, and several people using the application at once.
 
