@@ -64,7 +64,7 @@ class Evidence:
                 "horizons": [6, 12, 24, 48],
                 "unit": "anonymized time steps",
                 "release_check": {"passing_candidates": 0, "compared_candidates": 4},
-                "uncertainty": "Exploratory validation only. Calibration freeze is blocked.",
+                "uncertainty": "Validation exploratoire uniquement. La calibration n'est pas acceptée.",
                 "protected_test": "UNOPENED_FOR_MODEL_EVALUATION",
                 "provenance": "docs/modeling/scania_one_shot_release_gates.md",
                 "training_audit": SCANIA_AUDIT,
@@ -90,13 +90,13 @@ class Evidence:
 
     def predict_ai4i(self, payload):
         if not isinstance(payload, dict) or set(payload) != {"context_id", "record"}:
-            raise ValueError("Provide exactly an AI4I context_id and record")
+            raise ValueError("Fournissez un identifiant de cas et des relevés AI4I")
         context = payload["context_id"]
         if not isinstance(context, str) or not context.startswith("ai4i:") or not CASE_ID.fullmatch(context[5:]):
-            raise ValueError("Use an ai4i: context ID with 1–64 letters, digits, dots, underscores or hyphens")
+            raise ValueError("Identifiant du cas : 1 à 64 lettres, chiffres, points, tirets ou soulignés")
         record = payload["record"]
         if not isinstance(record, dict) or set(record) != {"product_type", *AI4I_FIELDS}:
-            raise ValueError("Provide only the six physical AI4I input fields")
+            raise ValueError("Fournissez uniquement les six relevés physiques AI4I")
         if self.ai4i is None:
             return {"source": "AI4I", "context_id": context, "status": "MODEL_PACKAGE_UNAVAILABLE"}
         prediction = self.ai4i.predict(record, explain=True) if self.explain_ai4i else self.ai4i.predict(record)
@@ -111,7 +111,7 @@ class Evidence:
 
     def visual_reference(self, image_id):
         if not isinstance(image_id, str) or not PHOTO_ID.fullmatch(image_id):
-            raise ValueError("Provide the exact lowercase SHA-256 image ID from the Kaggle catalog")
+            raise ValueError("Fournissez l'empreinte SHA-256 exacte, en minuscules, d'une image du catalogue")
         with PHOTO_INDEX.open(encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 if row["image_id"] == image_id:
@@ -132,7 +132,7 @@ class Evidence:
 
     def find_visual_references(self, query):
         if not isinstance(query, str) or not 2 <= len(query.strip()) <= 100:
-            raise ValueError("Enter a folder or filename of 2–100 characters")
+            raise ValueError("Saisissez un dossier ou un nom de fichier de 2 à 100 caractères")
         term = query.strip().casefold()
         references = []
         with PHOTO_INDEX.open(encoding="utf-8-sig", newline="") as stream:

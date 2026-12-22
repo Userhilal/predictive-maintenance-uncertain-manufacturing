@@ -6,12 +6,12 @@ from urllib.parse import parse_qs
 from zipfile import ZipFile
 
 from src import registry, reports
-from src.integration.vision import MAX_IMAGE_BYTES, prepare_image
+from src.integration.vision import FORMATS, MAX_IMAGE_BYTES, prepare_image
 from src.manufacturing.fusion import aggregate
 from src.rag.manufacturing import unavailable
 from src.store import SESSION_HOURS, Conflict
 
-GET = {"/api/session", "/api/platform", "/api/manufacturing/examples", "/api/fleet/vehicles",
+GET = {"/api/evaluations", "/api/session", "/api/platform", "/api/manufacturing/examples", "/api/fleet/vehicles",
        "/api/fleet/vehicle", "/api/decisions", "/api/reports"}
 POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufacturing/image",
         "/api/manufacturing/catalog-image", "/api/manufacturing/report", "/api/manufacturing/documents",
@@ -25,7 +25,7 @@ class Unavailable(Exception):
 
 def fields(payload, required, optional=()):
     if not isinstance(payload, dict) or not set(required) <= set(payload) <= {*required, *optional}:
-        raise ValueError("The request has missing or unexpected fields.")
+        raise ValueError("La requête a des champs manquants ou inattendus.")
     return payload
 
 
@@ -33,7 +33,7 @@ def integer(value, label):
     if type(value) is str and value.isascii() and value.isdigit() and len(value) <= 15:
         value = int(value)
     if type(value) is not int or not 0 <= value < 10 ** 15:
-        raise ValueError(f"Send a valid {label} number.")
+        raise ValueError(f"Numéro de {label} invalide.")
     return value
 
 
@@ -55,7 +55,7 @@ class Platform:
 
     def actor(self, handler):
         user = self.user(handler)
-        return user["username"] if user else "local visitor"
+        return user["username"] if user else "visiteur local"
 
     def dispatch(self, handler, method, path, query):
         try:
@@ -81,16 +81,16 @@ class Platform:
     def body(handler, limit):
         length = int(handler.headers.get("Content-Length", "0"))
         if handler.headers.get("Transfer-Encoding") or not 1 <= length <= limit:
-            raise ValueError(f"Send a body of 1 to {limit} bytes.")
+            raise ValueError(f"Envoyez un contenu de 1 à {limit} octets.")
         return handler.rfile.read(length)
 
     def json_body(self, handler):
         if handler.headers.get_content_type() != "application/json":
-            raise ValueError("Send a JSON request body.")
+            raise ValueError("Envoyez un contenu JSON.")
         try:
             return json.loads(self.body(handler, 8192).decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
-            raise ValueError("The request body must be valid UTF-8 JSON.") from None
+            raise ValueError("Le contenu doit être du JSON UTF-8 valide.") from None
 
     # Reads
     def status(self):
@@ -116,15 +116,33 @@ class Platform:
             return {"models": [{"name": name, "loaded": loaded[name] is not None, **row}
                                for name, row in registry.models().items()],
                     "monitoring": self.store.monitoring(), "audit": audit}
+        if path == "/api/evaluations":
+            return self.evaluations()
         if path == "/api/decisions":
             return {"proposals": self.store.decision_center()}
         if path == "/api/reports":
-            return self.store.report(integer(args.get("id"), "report"))
-        fleet = self.need(self.fleet, "The SCANIA fleet package is not installed.")
+            return self.store.report(integer(args.get("id"), "rapport"))
+        fleet = self.need(self.fleet, "Le modèle de flotte SCANIA n'est pas installé.")
         if path == "/api/fleet/vehicles":
             return fleet.vehicles(args.get("q", "")[:12])
-        vehicle = integer(args.get("id"), "vehicle")
+        vehicle = integer(args.get("id"), "véhicule")
         return fleet.history(vehicle, args.get("sensor")) | {"events": self.store.history(vehicle)}
+
+    def evaluations(self):
+        """Measured results from docs/modeling, shown only for the packages that are loaded."""
+        def load(name):
+            path = registry.ROOT / "docs/modeling" / name
+            return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+        fleet, documents = load("scania_holdout_evaluation.json"), load("manufacturing_rag_evaluation.json")
+        if not self.fleet or not fleet or fleet["c1_package_sha256"] != self.fleet.sha256:
+            fleet = None
+        modes, comparison = self.modes and self.modes.status(), load("ai4i_modes_summary.json")
+        if modes and comparison and comparison["comparison"]["served_package_sha256"] != modes["package_sha256"]:
+            comparison = None
+        modes = modes and {"comparison": comparison, "status": modes}
+        return {"ai4i": modes, "vision": self.inspector.status().get("test") if self.inspector else None,
+                "scania": fleet, "documents": documents if self.documents else None}
 
     @staticmethod
     def need(service, message):
@@ -138,7 +156,7 @@ class Platform:
             fields(payload, ("username", "password"))
             token = self.store.login(payload["username"], payload["password"])
             if token is None:
-                raise PermissionError("Sign-in failed. Check the details, or wait 15 minutes after five attempts.")
+                raise PermissionError("Connexion refusée. Vérifiez vos identifiants, ou attendez 15 minutes après cinq essais.")
             return 200, {"user": self.store.session(token)}, {
                 "Set-Cookie": f"{COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_HOURS * 3600}"}
         if path == "/api/logout":
@@ -150,35 +168,35 @@ class Platform:
             fields(payload, ("diagnosis", "image_id", "component"))
             return 200, self.catalog(payload, self.actor(handler)), {}
         if path == "/api/manufacturing/documents":
-            documents = self.need(self.documents, "The manufacturing document index is not built.")
+            documents = self.need(self.documents, "L'index documentaire industriel n'est pas construit.")
             return 200, documents.query(fields(payload, ("question",))["question"]), {}
         if path == "/api/manufacturing/report":
-            identifier = integer(fields(payload, ("diagnosis",))["diagnosis"], "diagnosis")
+            identifier = integer(fields(payload, ("diagnosis",))["diagnosis"], "diagnostic")
             report = reports.manufacturing(self.store.prediction(identifier, "MANUFACTURING"))
             return 200, {"report": self.store.save_report("MANUFACTURING", identifier, report, self.actor(handler))}, {}
         if path == "/api/fleet/evaluate":
             fields(payload, ("vehicle", "step"))
-            fleet = self.need(self.fleet, "The SCANIA fleet package is not installed.")
+            fleet = self.need(self.fleet, "Le modèle de flotte SCANIA n'est pas installé.")
             result = fleet.evaluate(payload["vehicle"], payload["step"])
             identifier, proposal, historical = self.store.record_evaluation(result, self.actor(handler))
             return 200, result | {"id": identifier, "recorded_proposal": proposal, "older_than_latest": historical}, {}
         if path == "/api/fleet/report":
-            identifier = integer(fields(payload, ("evaluation",))["evaluation"], "evaluation")
+            identifier = integer(fields(payload, ("evaluation",))["evaluation"], "évaluation")
             evaluation = self.store.prediction(identifier, "SCANIA")
             proposal = next((row for row in self.store.decision_center() if row["prediction_id"] == identifier), None)
             report = reports.scania(evaluation, proposal, self.store.history(evaluation["vehicle"]))
             return 200, {"report": self.store.save_report("SCANIA", identifier, report, self.actor(handler))}, {}
         if path == "/api/decisions/decide":
             fields(payload, ("proposal", "version", "decision", "reason"))
-            fleet = self.need(self.fleet, "The SCANIA fleet package is not installed.")
-            return 200, self.store.decide(integer(payload["proposal"], "proposal"),
+            fleet = self.need(self.fleet, "Le modèle de flotte SCANIA n'est pas installé.")
+            return 200, self.store.decide(integer(payload["proposal"], "proposition"),
                                           integer(payload["version"], "version"), payload["decision"],
                                           payload["reason"], self.user(handler), fleet.sha256), {}
         fields(payload, ("work_order", "status"))
-        return 200, self.store.advance(integer(payload["work_order"], "work order"), payload["status"], self.user(handler)), {}
+        return 200, self.store.advance(integer(payload["work_order"], "ordre de travail"), payload["status"], self.user(handler)), {}
 
     def predict(self, record, actor):
-        modes = self.need(self.modes, "The AI4I failure-mode package is not installed.")
+        modes = self.need(self.modes, "Le modèle AI4I des modes de défaillance n'est pas installé.")
         prediction = modes.predict(record)
         relevant = prediction["detected"] + prediction.get("uncertain", [])
         diagnosis = {"record": record, "prediction": prediction, "visual": None, "fusion": aggregate(prediction),
@@ -188,11 +206,11 @@ class Platform:
     def inspect(self, identifier, component, data, media_type, origin, actor):
         from PIL import Image, ImageOps
 
-        inspector = self.need(self.inspector, "The visual inspection package is not installed.")
+        inspector = self.need(self.inspector, "Le modèle d'analyse d'images n'est pas installé.")
         diagnosis = self.store.prediction(identifier, "MANUFACTURING")
         aggregate(diagnosis["prediction"], None, component)
         _, metadata = prepare_image(data, media_type)
-        with Image.open(io.BytesIO(data)) as image:
+        with Image.open(io.BytesIO(data), formats=list(FORMATS.values())) as image:
             visual = inspector.inspect(ImageOps.exif_transpose(image))
         digest = metadata["sha256"]
         role = ("NEW_PICTURE" if self.vision is None or digest not in self.vision.catalog_ids else
@@ -206,30 +224,31 @@ class Platform:
 
     def upload(self, handler, args):
         data = self.body(handler, MAX_IMAGE_BYTES)
-        return self.inspect(integer(args.get("diagnosis"), "diagnosis"), args.get("component", ""), data,
-                            handler.headers.get_content_type(), "User upload", self.actor(handler))
+        return self.inspect(integer(args.get("diagnosis"), "diagnostic"), args.get("component", ""), data,
+                            handler.headers.get_content_type(), "Image fournie par l'utilisateur", self.actor(handler))
 
     def catalog(self, payload, actor):
         vision = self.vision
         if vision is None or vision.archive is None:
-            raise Unavailable("The original Kaggle archive is not configured.")
+            raise Unavailable("L'archive Kaggle d'origine n'est pas configurée.")
         if not isinstance(payload["image_id"], str) or payload["image_id"] not in vision.retained_ids:
-            raise ValueError("Choose a retained catalog picture.")
+            raise ValueError("Choisissez une image retenue du catalogue.")
         reference = vision.catalog_ids[payload["image_id"]]
         with ZipFile(vision.archive) as archive:
             data = archive.read(reference)
-        return self.inspect(integer(payload["diagnosis"], "diagnosis"), payload["component"], data, None, f"Kaggle {reference}", actor)
+        return self.inspect(integer(payload["diagnosis"], "diagnostic"), payload["component"], data, None, f"Kaggle {reference}", actor)
 
 
 def examples():
     """The lowest-UDI Validation row for each recorded outcome. No result decides the choice."""
     from src.manufacturing import ai4i_data as data
+    from src.manufacturing.predict import NAMES
 
     held = data.load()["validation"]
     total = held["labels"].sum(axis=1)
-    picks = [("No recorded failure", total == 0), *[
-        (f"Recorded {data.MODE_NAMES[mode].lower()} only", (total == 1) & (held["labels"][:, i] == 1))
-        for i, mode in enumerate(data.MODES)], ("Several recorded failures", total > 1)]
+    picks = [("Aucune panne enregistrée", total == 0), *[
+        (f"{NAMES[mode]}, sans autre panne ({mode})", (total == 1) & (held["labels"][:, i] == 1))
+        for i, mode in enumerate(data.MODES)], ("Plusieurs pannes enregistrées", total > 1)]
     result = []
     for label, mask in picks:
         if not mask.any():

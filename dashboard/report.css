@@ -10,3 +10,7 @@ tbody th { font-weight: 600; width: 26%; }
 ul { padding-left: 1.2rem; margin: .5rem 0; }
 footer { margin-top: 2rem; border-top: 1px solid #d6e0e9; padding-top: .6rem; color: #4f6175; font-size: .85rem; }
 section { break-inside: avoid; }
+button { font: inherit; border: 1px solid #245c87; border-radius: 4px; background: #245c87; color: #fff; padding: .35rem .7rem; cursor: pointer; }
+.export a { margin-left: .8rem; color: #1a5281; }
+@media print { .export { display: none; } body { margin: 0; max-width: none; } }
+@media (max-width: 600px) { table { font-size: .78rem; } }

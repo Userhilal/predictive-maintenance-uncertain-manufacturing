@@ -37,13 +37,13 @@ def test_default_release_states():
 
 @pytest.mark.parametrize("context", ["scania:truck-27", "vision:reference", "machine-1", "ai4i:"])
 def test_rejects_unqualified_or_foreign_context(context):
-    with pytest.raises(ValueError, match="context ID"):
+    with pytest.raises(ValueError, match="Identifiant du cas"):
         Evidence().predict_ai4i({"context_id": context, "record": RECORD})
 
 
 def test_rejects_outcome_and_cross_source_fields():
     for field in ("TWF", "machine_id", "vehicle_id"):
-        with pytest.raises(ValueError, match="physical AI4I"):
+        with pytest.raises(ValueError, match="physiques AI4I"):
             Evidence().predict_ai4i({"context_id": "ai4i:case", "record": RECORD | {field: True}})
 
 

@@ -19,7 +19,7 @@ def test_preview_strips_container_and_validates_mime():
     assert (info["width"], info["height"]) == (8, 12)
     with pytest.raises(ValueError, match="MIME"):
         prepare_image(original, "image/jpeg")
-    with pytest.raises(ValueError, match="decoded"):
+    with pytest.raises(ValueError, match="décodée"):
         prepare_image(b"untrusted bytes", "image/png")
 
 
@@ -33,7 +33,7 @@ def test_permissions_apply_before_vision_provider_is_called():
 
     image = fixture_png()
     vision = Vision(model=Model(), allow_uploads=True)
-    with pytest.raises(PermissionError, match="confirmation"):
+    with pytest.raises(PermissionError, match="votre accord"):
         vision.upload(image, "image/png", analyze=True)
     result = vision.upload(image, "image/png", analyze=True, consent=True)
     assert result["status"] == "EXPLORATORY_ANALYSIS"

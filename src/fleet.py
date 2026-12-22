@@ -10,13 +10,15 @@ from pathlib import Path
 import numpy as np
 
 from src.prediction.scania import temporal
+from src.prediction.scania.curves import survival_curves
 from src.prediction.scania.interval_calibration import _predict_base_hazards, _preprocess_from_artifact
 from src.registry import checked_bytes
 from src.rag.ingest import sha256_file
 
 HORIZONS = (6, 12, 24, 48)
+CURVE_STEPS = tuple(range(0, 151, 6))  # The holdout evaluation covers 24 to 150 steps.
 OBSERVED_FOLLOW_UP = 496.4  # Longest gap between a training landmark and its endpoint.
-UNIT = "anonymized time steps"
+UNIT = "pas de temps anonymisés"
 
 
 class Fleet:
@@ -65,7 +67,7 @@ class Fleet:
 
     def _span(self, vehicle):
         if type(vehicle) is not int or vehicle not in self.rows:
-            raise ValueError("Select a vehicle from the replay fleet.")
+            raise ValueError("Choisissez un véhicule de la flotte rejouée.")
         return self.rows[vehicle]
 
     def vehicles(self, query="", limit=50):
@@ -82,7 +84,7 @@ class Fleet:
         sensors = self.package["sensors"]
         sensor = sensor or sensors[0]
         if sensor not in sensors:
-            raise ValueError("Select a listed sensor.")
+            raise ValueError("Choisissez un capteur de la liste.")
         values = np.asarray(self.x[start:stop, sensors.index(sensor)])
         return {"vehicle": vehicle, "specifications": self.specs[str(vehicle)],
                 "steps": self.times[start:stop].tolist(), "sensor": sensor,
@@ -93,10 +95,10 @@ class Fleet:
     def evaluate(self, vehicle, step):
         start, stop = self._span(vehicle)
         if type(step) not in (int, float):
-            raise ValueError("Select a recorded observation step.")
+            raise ValueError("Choisissez un pas d'observation enregistré.")
         match = np.flatnonzero(np.isclose(self.times[start:stop], step, rtol=0, atol=1e-9))
         if len(match) != 1:
-            raise ValueError("Select a recorded observation step of this vehicle.")
+            raise ValueError("Choisissez un pas d'observation enregistré pour ce véhicule.")
         row = start + int(match[0])
         # Only this row and earlier ones are reachable through the backward links.
         score = float(self._risk(np.array([row]))[0])
@@ -112,12 +114,13 @@ class Fleet:
         readouts = row - start + 1
         warnings = []
         if readouts < self.package["window"]:
-            warnings.append(f"Only {readouts} readouts exist at this step. The model was built for four.")
+            warnings.append(f"Seulement {readouts} relevé(s) à ce pas. Le modèle en utilise quatre.")
         if missing:
-            warnings.append(f"{missing} of 105 sensor values are missing at this step.")
+            warnings.append(f"{missing} valeurs de capteur sur 105 manquent à ce pas.")
         unusual = int((np.abs(matrix[0][:106]) > 10).sum())
         if unusual:
-            warnings.append(f"{unusual} inputs lie more than 10 standard deviations from the training mean.")
+            warnings.append(f"{unusual} entrée(s) à plus de 10 écarts-types de la moyenne d'entraînement. "
+                            "Les estimations de survie extrapolent et peuvent être absurdes.")
         elevated = score >= policy["threshold"]
         return {
             "source": "SCANIA Component X, version 2", "vehicle": vehicle,
@@ -131,8 +134,12 @@ class Fleet:
             "survival": {"horizons": [{"horizon": h, "cox_ph": float(risks["cox_ph"][i]),
                                        "weibull_aft": float(risks["weibull_aft"][i])}
                                       for i, h in enumerate(HORIZONS)],
-                         "target": "First recorded Component X repair", "calibrated": False},
-            "remaining_time": {"unit": UNIT, "target": "Time to first recorded repair, not physical failure",
+                         "curve": {"steps": list(CURVE_STEPS), **{
+                             name: values[0].tolist() for name, values in
+                             survival_curves(matrix, self.params, CURVE_STEPS).items()}},
+                         "target": "Première réparation enregistrée du composant X", "calibrated": False,
+                         "extrapolated": bool(unusual)},
+            "remaining_time": {"unit": UNIT, "target": "Temps avant la première réparation enregistrée, pas avant une panne physique",
                                "model": "Weibull AFT", "calibrated": False,
                                **{name: float(value) for name, value in quantiles.items()},
                                "beyond_observed_follow_up": [name for name, value in quantiles.items()
@@ -140,7 +147,7 @@ class Fleet:
                                "observed_follow_up": OBSERVED_FOLLOW_UP},
             "warnings": warnings,
             "proposal": {"action": "INSPECT_COMPONENT_X",
-                         "reason": "The risk score reached the review threshold."} if elevated else None,
+                         "reason": "Le score de risque atteint le seuil de revue."} if elevated else None,
             "provenance": {"c1_package_sha256": self.sha256, "c1_run_id": self.package["run_id"],
                            "survival_run_id": self.survival_run,
                            "survival_parameters_sha256": self.survival_sha256,

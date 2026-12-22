@@ -173,6 +173,14 @@ th, td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
 .legend i { display: inline-block; width: 16px; height: 3px; margin-right: .4rem; vertical-align: middle; }
 .stack { display: grid; gap: .9rem; margin-top: .9rem; }
 .stack label { margin-top: .6rem; }
+.categories { margin-bottom: .9rem; }
+.category-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .9rem; }
+.category-list li { display: grid; gap: .25rem; align-content: start; justify-items: start; font-size: .85rem; }
+.category-list span:not(.badge) { color: var(--muted); }
+.service-down { margin: 1rem clamp(1rem, 3.5vw, 3rem) 0; border-color: #e6b4ae; border-left-color: #a33; background: #fdf0ee; }
+form[aria-busy="true"] button[type="submit"]::after { content: ""; display: inline-block; width: .8em; height: .8em; margin-left: .5em; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; vertical-align: -.1em; animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { form[aria-busy="true"] button[type="submit"]::after { animation: none; } }
 @media (max-width: 1030px) {
   .workspace { grid-template-columns: 192px minmax(0, 1fr); }
   .rail nav a { font-size: .81rem; }

@@ -24,6 +24,7 @@ ASSETS = {
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
     "/report.css": ("report.css", "text/css; charset=utf-8"),
+    "/report.js": ("report.js", "text/javascript; charset=utf-8"),
 }
 HERE = Path(__file__).resolve().parent
 
@@ -69,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
             None, f"http://{self.server.authority}"
         ):
             return True
-        self.json_reply(403, {"error": "Use the dashboard's loopback address."})
+        self.json_reply(403, {"error": "Utilisez l'adresse locale du tableau de bord."})
         return False
 
     def do_GET(self):
@@ -85,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 page = reports.html(self.server.platform.store.report(int(path.removeprefix("/reports/"))))
             except ValueError:
-                self.json_reply(404, {"error": "That report does not exist."})
+                self.json_reply(404, {"error": "Ce rapport n'existe pas."})
             else:
                 self.reply(200, page.encode(), "text/html; charset=utf-8")
         elif path == "/api/health":
@@ -105,14 +106,14 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/vision/preview":
             args = parse_qs(query, max_num_fields=1) if "&" not in query else {}
             if not self.server.vision or set(args) != {"image_id"}:
-                self.json_reply(404, {"error": "Select an available catalog image."})
+                self.json_reply(404, {"error": "Choisissez une image disponible du catalogue."})
                 return
             try:
                 image, _ = self.server.vision.catalog_preview(args["image_id"][0])
             except (FileNotFoundError, KeyError):
-                self.json_reply(404, {"error": "The authentic image is unavailable for local preview."})
+                self.json_reply(404, {"error": "L'image d'origine n'est pas disponible en local."})
             except (ValueError, OSError, BadZipFile):
-                self.json_reply(422, {"error": "The verified archive image could not be decoded."})
+                self.json_reply(422, {"error": "L'image de l'archive n'a pas pu être décodée."})
             else:
                 self.reply(200, image, "image/jpeg")
         elif path in ("/api/vision", "/api/vision/search"):
@@ -120,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
             search = path.endswith("/search")
             field = "q" if search else "image_id"
             if set(args) != {field}:
-                self.json_reply(400, {"error": "Supply one catalog search term or image ID."})
+                self.json_reply(400, {"error": "Fournissez un seul terme de recherche ou identifiant d'image."})
                 return
             try:
                 lookup = self.server.evidence.find_visual_references if search else self.server.evidence.visual_reference
@@ -129,11 +130,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_reply(400, {"error": str(exc)})
                 return
             except OSError:
-                self.json_reply(503, {"error": "The local catalog is unavailable."})
+                self.json_reply(503, {"error": "Le catalogue local est indisponible."})
                 return
             self.json_reply(404 if result.get("status") == "REFERENCE_NOT_FOUND" else 200, result)
         else:
-            self.json_reply(404, {"error": "Page or endpoint not found."})
+            self.json_reply(404, {"error": "Page introuvable."})
 
     def do_POST(self):
         if not self.allowed():
@@ -146,23 +147,23 @@ class Handler(BaseHTTPRequestHandler):
             self.upload_image()
             return
         if self.path not in ("/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"):
-            self.json_reply(404, {"error": "Endpoint not found."})
+            self.json_reply(404, {"error": "Adresse introuvable."})
             return
         if self.headers.get("Transfer-Encoding"):
-            self.json_reply(415, {"error": "Send a JSON request body."})
+            self.json_reply(415, {"error": "Envoyez un contenu JSON."})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 1 <= length <= 8192:
-                self.json_reply(413, {"error": "Send a JSON body of up to 8192 bytes."})
+                self.json_reply(413, {"error": "Envoyez un contenu JSON de 8192 octets maximum."})
                 return
             body = self.rfile.read(length)
             if self.headers.get_content_type() != "application/json":
-                self.json_reply(415, {"error": "Send a JSON request body."})
+                self.json_reply(415, {"error": "Envoyez un contenu JSON."})
                 return
             payload = json.loads(body.decode("utf-8"))
         except (ValueError, TimeoutError):
-            self.json_reply(400, {"error": "The request body must be valid UTF-8 JSON."})
+            self.json_reply(400, {"error": "Le contenu doit être du JSON UTF-8 valide."})
             return
         try:
             if self.path == "/api/decision/impact":
@@ -173,9 +174,9 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if self.path == "/api/scania/predict":
                 if not isinstance(payload, dict) or set(payload) != {"context_id"}:
-                    raise ValueError("Provide one SCANIA research context ID.")
+                    raise ValueError("Fournissez un seul cas de recherche SCANIA.")
                 if self.server.scania is None:
-                    self.json_reply(503, {"error": "Configure the authenticated original SCANIA training directory."})
+                    self.json_reply(503, {"error": "Configurez le dossier d'entraînement SCANIA d'origine."})
                     return
                 self.json_reply(200, self.server.scania.predict(payload["context_id"]))
                 return
@@ -187,12 +188,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def upload_image(self):
         if self.server.vision is None:
-            self.json_reply(503, {"error": "The image service is unavailable."})
+            self.json_reply(503, {"error": "Le service d'images est indisponible."})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 1 <= length <= MAX_IMAGE_BYTES or self.headers.get("Transfer-Encoding"):
-                self.json_reply(413, {"error": "Send one image of at most 4 MiB."})
+                self.json_reply(413, {"error": "Envoyez une image de 4 Mio maximum."})
                 return
             data = self.rfile.read(length)
             self.json_reply(200, self.server.vision.upload(
@@ -204,13 +205,13 @@ class Handler(BaseHTTPRequestHandler):
         except PermissionError as exc:
             self.json_reply(403, {"error": str(exc)})
         except (ValueError, TimeoutError):
-            self.json_reply(422, {"error": "Send a valid still JPEG, PNG or WebP image under 20 megapixels, or try again if the model reply was incomplete."})
+            self.json_reply(422, {"error": "Envoyez une image fixe JPEG, PNG ou WebP valide de moins de 20 mégapixels."})
 
     def query_documents(self, payload):
         if not isinstance(payload, dict) or "question" not in payload or set(payload) - {"question", "document", "page"}:
-            raise ValueError("Provide one question and optional document and page filters.")
+            raise ValueError("Fournissez une question, avec un filtre de document ou de page si besoin.")
         if not self.server.documents:
-            self.json_reply(503, {"error": "Build the approved SCANIA PDF index to enable document search."})
+            self.json_reply(503, {"error": "Construisez l'index PDF SCANIA approuvé pour activer la recherche."})
             return
         filters = {key: payload[key] for key in ("document", "page") if key in payload}
         self.json_reply(200, self.server.documents.query(payload["question"], **filters))

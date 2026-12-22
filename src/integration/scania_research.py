@@ -50,7 +50,7 @@ class ScaniaResearch:
         from src.prediction.scania.interval_calibration import _predict_base_hazards
 
         if not isinstance(context_id, str) or context_id not in self.cases:
-            raise ValueError("Select one authenticated SCANIA internal-holdout context.")
+            raise ValueError("Choisissez un cas SCANIA réservé de la liste.")
         matrix, missing = self.cases[context_id]
         hazards = _predict_base_hazards(matrix, self.params)
         risks = {name: -np.expm1(-values[0]) for name, values in hazards.items()}
@@ -68,6 +68,6 @@ class ScaniaResearch:
                  "between_model_spread": float(abs(risks["cox_ph"][i] - risks["weibull_aft"][i]))}
                 for i, horizon in enumerate(HORIZONS)
             ],
-            "uncertainty": "Between-model spread is descriptive. These risks are uncalibrated and carry no individual confidence interval.",
+            "uncertainty": "L'écart entre modèles est descriptif. Ces risques ne sont pas calibrés et n'ont pas d'intervalle individuel.",
             "provenance": self.provenance,
         }

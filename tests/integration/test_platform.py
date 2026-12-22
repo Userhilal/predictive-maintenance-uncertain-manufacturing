@@ -71,7 +71,7 @@ def test_only_an_approver_can_decide(store):
     for user in (None, OPERATOR):
         with pytest.raises(PermissionError):
             decide(store, proposal, user=user)
-    with pytest.raises(ValueError, match="reason"):
+    with pytest.raises(ValueError, match="motif"):
         decide(store, proposal, reason=" ")
     assert store.decision_center()[0]["status"] == "PENDING"
 
@@ -79,7 +79,7 @@ def test_only_an_approver_can_decide(store):
 def test_approval_opens_one_work_order_and_survives_a_restart(store):
     proposal = store.record_evaluation(evaluation(), "omar")[1]
     order = decide(store, proposal)["work_order_id"]
-    with pytest.raises(Conflict, match="already approved"):
+    with pytest.raises(Conflict, match="déjà approuvée"):
         decide(store, proposal, version=2)
     reopened = Store(store.path).decision_center()[0]
     assert (reopened["status"], reopened["work_order_id"], reopened["decided_by"]) == ("APPROVED", order, "amina")
@@ -108,11 +108,11 @@ def test_rejection_opens_no_work_order(store):
 def test_stale_proposals_cannot_be_approved(store):
     old = store.record_evaluation(evaluation(step=10.), "omar")[1]
     new = store.record_evaluation(evaluation(step=20.), "omar")[1]
-    with pytest.raises(Conflict, match="superseded"):
+    with pytest.raises(Conflict, match="déjà remplacée"):
         decide(store, old, version=2)
-    with pytest.raises(Conflict, match="different model"):
+    with pytest.raises(Conflict, match="Un autre modèle"):
         decide(store, new, package="q" * 64)
-    with pytest.raises(Conflict, match="changed"):
+    with pytest.raises(Conflict, match="a changé"):
         decide(store, new, version=9)
     _, proposal, historical = store.record_evaluation(evaluation(step=15.), "omar")
     assert proposal is None and historical
@@ -217,7 +217,7 @@ def test_reports_escape_content_and_keep_the_audit_trail(store):
     report = reports.scania(store.prediction(identifier, "SCANIA"), store.decision_center()[0], store.history(7))
     page = reports.html(store.report(store.save_report("SCANIA", identifier, report, "omar")))
     assert "<script>" not in page and "&lt;script&gt;" in page
-    assert "not a probability" in page and "Proposal approved" in page and "beyond any observed follow-up" in page
+    assert "pas une probabilité" in page and "Proposition approuvée" in page and "au-delà de tout suivi observé" in page
 
 
 # Routes

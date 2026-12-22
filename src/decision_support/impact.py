@@ -7,23 +7,28 @@ INPUTS = (
     "production_units_per_hour", "failure_downtime_hours", "downtime_cost_per_hour",
     "failure_direct_cost", "inspection_slots", "repair_hours", "replacement_hours",
 )
+ACTION_NAMES = {"inspection": "inspection", "monitoring": "surveillance", "repair": "réparation",
+                "replacement": "remplacement", "expert_escalation": "avis d'expert"}
+FIELD_NAMES = {"production_units_per_hour": "unités par heure", "failure_downtime_hours": "arrêt en cas de panne",
+               "downtime_cost_per_hour": "coût d'une heure d'arrêt", "failure_direct_cost": "coût direct de la panne",
+               "inspection_slots": "créneaux d'inspection"}
 FORMULAS = {
-    "lost_production_units": "production units/hour × downtime hours",
-    "downtime_cost": "downtime cost/hour × downtime hours",
-    "planned_cost": "action direct cost + action downtime cost",
-    "expected_total": "planned cost + residual event probability × additional failure consequence",
+    "lost_production_units": "unités par heure × heures d'arrêt",
+    "downtime_cost": "coût d'une heure d'arrêt × heures d'arrêt",
+    "planned_cost": "coût direct de l'action + coût de son arrêt",
+    "expected_total": "coût planifié + probabilité résiduelle × conséquence de la panne",
 }
 
 
 def checked_object(value, allowed, label):
     if not isinstance(value, dict) or set(value) - set(allowed):
-        raise ValueError(f"Invalid fields for {label}.")
+        raise ValueError(f"Champs invalides : {label}.")
     return value
 
 
 def text_field(value, label):
     if not isinstance(value, str) or not 1 <= len(value.strip()) <= 200 or any(ord(c) < 32 for c in value):
-        raise ValueError(f"Supply a valid {label}.")
+        raise ValueError(f"Renseignez : {label}.")
     return value.strip()
 
 
@@ -36,10 +41,10 @@ def quantity(value, label, *, maximum=1e12):
     if set(levels) != {"low", "base", "high"} or any(
         type(n) not in (int, float) or not 0 <= n <= maximum or not math.isfinite(n) for n in levels.values()
     ):
-        raise ValueError(f"{label} must be finite and within its allowed range.")
+        raise ValueError(f"Valeur hors limites : {label}.")
     numbers = tuple(levels[key] for key in ("low", "base", "high"))
     if not numbers[0] <= numbers[1] <= numbers[2]:
-        raise ValueError(f"{label} requires low ≤ base ≤ high.")
+        raise ValueError(f"{label} : respectez borne basse ≤ valeur ≤ borne haute.")
     return numbers
 
 
@@ -65,55 +70,55 @@ def multiply(left, right):
 
 def compare(payload):
     checked_object(payload, ("equipment_id", "context", "provenance", "currency", "criticality", "inputs", "actions",
-                             "policy", "probability_evidence"), "decision assessment")
-    equipment = text_field(payload.get("equipment_id"), "equipment identifier")
+                             "policy", "probability_evidence"), "comparaison")
+    equipment = text_field(payload.get("equipment_id"), "identifiant de l'équipement")
     context = payload.get("context")
     if context not in ("OWNER_OPERATING_INPUT", "USER_SCENARIO"):
-        raise ValueError("Choose owner operating inputs or user-entered scenario assumptions.")
-    reference = text_field(payload.get("provenance"), "input source or assumption reference")
+        raise ValueError("Indiquez s'il s'agit de valeurs réelles ou d'hypothèses.")
+    reference = text_field(payload.get("provenance"), "source ou référence des hypothèses")
     currency = payload.get("currency")
     if not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency):
-        raise ValueError("Supply a three-letter currency code.")
+        raise ValueError("Saisissez un code de devise à trois lettres.")
     criticality = payload.get("criticality")
     if criticality not in (None, "LOW", "MEDIUM", "HIGH", "CRITICAL"):
-        raise ValueError("Invalid equipment criticality.")
+        raise ValueError("Criticité invalide.")
 
-    supplied = checked_object(payload.get("inputs", {}), INPUTS, "operating inputs")
-    values = {key: quantity(supplied.get(key), key) for key in INPUTS}
+    supplied = checked_object(payload.get("inputs", {}), INPUTS, "valeurs de fonctionnement")
+    values = {key: quantity(supplied.get(key), FIELD_NAMES.get(key, key)) for key in INPUTS}
     slots = supplied.get("inspection_slots")
     if slots is not None and (type(slots) is not int or not 0 <= slots <= 1_000_000):
-        raise ValueError("Inspection capacity must be a nonnegative integer number of slots.")
+        raise ValueError("Le nombre de créneaux d'inspection doit être un entier positif ou nul.")
     options = checked_object(payload.get("actions", {}), ACTIONS, "interventions")
     policy = checked_object(payload.get("policy", {}), ("basis", "max_downtime_hours", "criticality_order", "reference",
                                                          "priority_probability_cutoff"),
-                            "business rule")
+                            "règle de décision")
     basis = policy.get("basis")
     if basis not in (None, "LOWEST_PLANNED_COST", "LOWEST_EXPECTED_COST"):
-        raise ValueError("Unsupported ranking basis.")
+        raise ValueError("Règle de comparaison inconnue.")
     if policy:
-        text_field(policy.get("reference"), "business rule reference")
-    limit = quantity(policy.get("max_downtime_hours"), "maximum downtime")
+        text_field(policy.get("reference"), "référence de la règle")
+    limit = quantity(policy.get("max_downtime_hours"), "arrêt maximal")
     order = policy.get("criticality_order")
     if order is not None and (not isinstance(order, list) or len(order) != 4
                               or not all(isinstance(item, str) for item in order)
                               or set(order) != {"LOW", "MEDIUM", "HIGH", "CRITICAL"}):
-        raise ValueError("Provide each criticality exactly once, highest priority first.")
+        raise ValueError("Classez chaque criticité une seule fois, de la plus haute à la plus basse.")
 
     cutoff = policy.get("priority_probability_cutoff")
     if cutoff is not None and (type(cutoff) not in (int, float) or not 0 < cutoff < 1):
-        raise ValueError("The business probability cutoff must be between 0 and 1.")
+        raise ValueError("Le seuil de probabilité doit être entre 0 et 1.")
     probability = checked_object(payload.get("probability_evidence", {}),
                                  ("kind", "equipment_id", "reference", "horizon", "baseline_probability"),
-                                 "probability evidence")
+                                 "preuve de probabilité")
     eligible_probability = False
     if probability:
         if (context != "OWNER_OPERATING_INPUT" or probability.get("kind") != "OWNER_ATTESTED_CALIBRATED"
                 or probability.get("equipment_id") != equipment):
-            raise ValueError("Expected costs require owner-attested calibrated evidence for this equipment.")
-        text_field(probability.get("reference"), "calibration evidence reference")
-        text_field(probability.get("horizon"), "common probability horizon")
+            raise ValueError("Un coût attendu exige une probabilité calibrée et attestée pour cet équipement.")
+        text_field(probability.get("reference"), "référence de la calibration")
+        text_field(probability.get("horizon"), "horizon commun des probabilités")
         eligible_probability = True
-    baseline = quantity(probability.get("baseline_probability"), "baseline probability", maximum=1)
+    baseline = quantity(probability.get("baseline_probability"), "probabilité de référence", maximum=1)
     priority = "RULE_OR_CALIBRATED_EVIDENCE_MISSING"
     if cutoff is not None and baseline is not None:
         if baseline[0] >= cutoff:
@@ -131,15 +136,15 @@ def compare(payload):
     rows = []
     for action, parameters in options.items():
         checked_object(parameters, ("direct_cost", "duration_hours", "residual_probability"), action)
-        direct = quantity(parameters.get("direct_cost"), f"{action} direct cost")
+        direct = quantity(parameters.get("direct_cost"), f"coût direct ({ACTION_NAMES[action]})")
         fixed = values.get(f"{action}_hours")
-        duration = quantity(parameters.get("duration_hours"), f"{action} hours")
+        duration = quantity(parameters.get("duration_hours"), f"durée ({ACTION_NAMES[action]})")
         if fixed is not None and duration is not None and fixed != duration:
-            raise ValueError(f"Conflicting {action} durations.")
+            raise ValueError(f"Deux durées différentes : {ACTION_NAMES[action]}.")
         duration = fixed if fixed is not None else duration
-        risk = quantity(parameters.get("residual_probability"), f"{action} residual probability", maximum=1)
+        risk = quantity(parameters.get("residual_probability"), f"probabilité résiduelle ({ACTION_NAMES[action]})", maximum=1)
         if risk is not None and not eligible_probability:
-            raise ValueError("Residual probabilities require applicable owner-attested calibration evidence.")
+            raise ValueError("Une probabilité résiduelle exige une calibration attestée et applicable.")
         downtime = multiply(duration, hourly)
         planned = add(direct, downtime)
         expected = add(planned, multiply(risk, failure_cost))

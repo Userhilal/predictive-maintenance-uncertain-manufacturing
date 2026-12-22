@@ -1,348 +1,355 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maintenance Lab — Research workspace</title>
+  <title>Maintenance Lab</title>
   <link rel="stylesheet" href="/app.css">
   <script src="/app.js" defer></script>
   <script src="/platform.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#workspace">Skip to workspace</a>
+  <a class="skip" href="#workspace">Aller au contenu</a>
   <div class="workspace">
     <aside class="rail">
-      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span><span>Maintenance Lab<small>Research workspace</small></span></a>
-      <nav aria-label="Workspace">
-        <a href="#overview">Overview</a>
-        <p class="nav-group">Manufacturing</p>
-        <a href="#diagnosis">Diagnosis</a><a href="#manuals">Maintenance manuals</a>
-        <a href="#vision">Picture catalog</a><a href="#ai4i">Binary AI4I model</a>
-        <p class="nav-group">SCANIA fleet</p>
-        <a href="#fleet">Vehicles</a><a href="#decisions">Decision Center</a>
-        <a href="#scania">Survival research</a><a href="#rag">SCANIA documents</a>
-        <p class="nav-group">Shared</p>
-        <a href="#review">Cost comparison</a><a href="#platform">Models and monitoring</a>
-        <a href="#provenance">Data provenance</a>
+      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span><span>Maintenance Lab<small>Espace de recherche</small></span></a>
+      <nav aria-label="Navigation principale">
+        <a href="#overview">Accueil</a>
+        <p class="nav-group">Équipements industriels</p>
+        <a href="#diagnosis">Diagnostic</a><a href="#manuals">Documentation technique</a>
+        <a href="#vision">Catalogue d'images</a><a href="#ai4i">Modèle AI4I binaire</a>
+        <p class="nav-group">Flotte SCANIA</p>
+        <a href="#fleet">Véhicules</a><a href="#decisions">Centre de décision</a>
+        <a href="#scania">Recherche sur la survie</a><a href="#rag">Documents SCANIA</a>
+        <p class="nav-group">Commun</p>
+        <a href="#review">Comparaison des coûts</a><a href="#evaluation-page">Évaluation scientifique</a><a href="#platform">Modèles et suivi</a>
+        <a href="#provenance">Provenance des données</a>
       </nav>
-      <p class="rail-note">Local academic environment</p>
+      <p class="rail-note">Environnement académique local</p>
     </aside>
     <div class="surface">
       <header class="toolbar">
-        <span><span id="context-name" class="context">Shared</span> <span id="location">Overview</span></span>
-        <span id="connection" class="connection" role="status">Checking local service…</span>
+        <span><span id="context-name" class="context">Commun</span> <span id="location">Accueil</span></span>
+        <span id="connection" class="connection" role="status">Vérification du service local…</span>
       </header>
+      <div id="service-down" class="notice service-down" role="alert" hidden><strong>Le service local ne répond pas</strong><p>Vérifiez que le tableau de bord est lancé, puis réessayez. Aucun résultat affiché ne doit être utilisé d'ici là.</p><button type="button" id="service-retry">Réessayer</button></div>
       <main id="workspace" tabindex="-1">
         <section id="overview" class="page" aria-labelledby="overview-title">
           <div class="page-heading">
-            <p class="eyebrow">Research overview</p>
-            <h1 id="overview-title" tabindex="-1">Predictive maintenance evidence</h1>
-            <p>Inspect model readiness, reference material and validation results across independent research sources.</p>
+            <p class="eyebrow">Vue d'ensemble</p>
+            <h1 id="overview-title" tabindex="-1">Maintenance prédictive</h1>
+            <p>Deux contextes indépendants : des équipements industriels et une flotte SCANIA. Leurs données ne sont jamais mélangées.</p>
           </div>
           <div class="context-grid">
-            <article class="panel"><h2>Manufacturing</h2><p>Enter six machine readings. The model checks every failure mode, then you can add a picture. Data: AI4I, a simulated benchmark, and a separate picture collection.</p><a class="inline-link" href="#diagnosis">Start a diagnosis</a></article>
-            <article class="panel"><h2>SCANIA fleet</h2><p>Replay a real vehicle's history, score its maintenance risk and review the proposal. No live vehicle is connected.</p><a class="inline-link" href="#fleet">Choose a vehicle</a></article>
+            <article class="panel"><h2>Équipements industriels</h2><p>Saisissez six relevés. Le modèle vérifie chaque mode de défaillance, puis vous pouvez ajouter une image. Données : AI4I, un jeu simulé, et une collection d'images distincte.</p><a class="inline-link" href="#diagnosis">Commencer un diagnostic</a></article>
+            <article class="panel"><h2>Flotte SCANIA</h2><p>Rejouez l'historique d'un véhicule réel, évaluez son risque de maintenance et examinez la proposition. Aucun véhicule n'est connecté en direct.</p><a class="inline-link" href="#fleet">Choisir un véhicule</a></article>
           </div>
-          <div class="section-heading"><h2>SCANIA research record</h2></div>
-          <div class="metric-grid" aria-label="Verified evidence summary">
-            <article class="metric"><span>SCANIA training vehicles</span><strong id="vehicle-count">—</strong><small>Authenticated train-only audit</small></article>
-            <article class="metric"><span>Calibration gate</span><strong id="gate-count">—</strong><small>SCANIA candidates passed</small></article>
-            <article class="metric"><span>Document corpus</span><strong id="document-count">—</strong><small id="document-pages">Checking official PDFs</small></article>
+          <div class="section-heading"><h2>Bilan de recherche SCANIA</h2></div>
+          <div class="metric-grid" aria-label="Résumé des résultats vérifiés">
+            <article class="metric"><span>Véhicules d'entraînement SCANIA</span><strong id="vehicle-count">—</strong><small>Audit limité aux données d'entraînement</small></article>
+            <article class="metric"><span>Contrôle de calibration</span><strong id="gate-count">—</strong><small>modèles SCANIA acceptés</small></article>
+            <article class="metric"><span>Corpus documentaire</span><strong id="document-count">—</strong><small id="document-pages">Vérification des PDF officiels</small></article>
           </div>
-          <div class="section-heading"><h2>Module readiness</h2><p>Local availability and scientific release status</p></div>
+          <div class="section-heading"><h2>État des modules</h2><p>Disponibilité locale et statut scientifique</p></div>
           <div class="module-grid">
-            <a class="module" href="#ai4i"><div><h3>AI4I Prediction</h3><p>Frozen binary classifier and uncertainty</p></div><span class="badge" id="ai4i-state">Checking</span></a>
-            <a class="module" href="#scania"><div><h3>SCANIA Survival</h3><p>Recorded-repair proxy and censoring</p></div><span class="badge" id="scania-state">Checking</span></a>
-            <a class="module" href="#vision"><div><h3>Vision Workspace</h3><p>Original Kaggle catalog references</p></div><span class="badge" id="vision-state">Checking</span></a>
-            <a class="module" href="#rag"><div><h3>Document Assistant</h3><p>Official Version 2 SCANIA methodology</p></div><span class="badge" id="rag-state">Checking</span></a>
+            <a class="module" href="#ai4i"><div><h3>Modèle AI4I binaire</h3><p>Classifieur figé avec incertitude</p></div><span class="badge" id="ai4i-state">Vérification</span></a>
+            <a class="module" href="#scania"><div><h3>Survie SCANIA</h3><p>Réparation enregistrée et censure</p></div><span class="badge" id="scania-state">Vérification</span></a>
+            <a class="module" href="#vision"><div><h3>Catalogue d'images</h3><p>Références Kaggle d'origine</p></div><span class="badge" id="vision-state">Vérification</span></a>
+            <a class="module" href="#rag"><div><h3>Assistant documentaire</h3><p>Méthodologie officielle SCANIA, version 2</p></div><span class="badge" id="rag-state">Vérification</span></a>
           </div>
-          <aside class="notice"><strong>Research scope</strong><p>Each output belongs to its own source and context. Operational action requires separately approved evidence and human confirmation.</p></aside>
+          <aside class="notice"><strong>Portée</strong><p>Chaque résultat reste lié à sa source et à son contexte. Toute action exige des preuves approuvées et la confirmation d'une personne qualifiée.</p></aside>
         </section>
         <section id="diagnosis" class="page" aria-labelledby="diagnosis-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Manufacturing</p><h1 id="diagnosis-title" tabindex="-1">Diagnosis</h1><p>Enter the readings. You don't need to know the failure type.</p></div>
+          <div class="page-heading"><p class="eyebrow">Équipements industriels</p><h1 id="diagnosis-title" tabindex="-1">Diagnostic</h1><p>Saisissez les relevés. Vous n'avez pas besoin de connaître le type de panne.</p></div>
+          <div class="panel categories"><h2>Les cinq catégories vérifiées</h2><ul id="category-list" class="category-list"></ul></div>
           <div class="columns">
             <div class="panel">
-              <div class="panel-head"><h2>Machine readings</h2><span class="badge" id="modes-state">Checking</span></div>
+              <div class="panel-head"><h2>Relevés de la machine</h2><span class="badge" id="modes-state">Vérification</span></div>
               <form id="modes-form" novalidate>
                 <fieldset id="modes-controls" disabled>
-                  <legend class="visually-hidden">Six operating parameters</legend>
-                  <label>Load a real benchmark row (optional) <select id="modes-example"><option value="">Enter my own readings</option></select></label>
+                  <legend class="visually-hidden">Six paramètres de fonctionnement</legend>
+                  <label>Charger une ligne réelle du jeu AI4I (facultatif) <select id="modes-example"><option value="">Saisir mes propres relevés</option></select></label>
                   <div class="fields spaced">
-                    <label>Product type <select name="product_type"><option value="">Select type</option><option value="L">L (low quality)</option><option value="M">M (medium)</option><option value="H">H (high)</option></select></label>
-                    <label>Air temperature (K) <input name="air_temperature_K" type="number" step="any"></label>
-                    <label>Process temperature (K) <input name="process_temperature_K" type="number" step="any"></label>
-                    <label>Rotational speed (rpm) <input name="rotational_speed_rpm" type="number" step="any"></label>
-                    <label>Torque (Nm) <input name="torque_Nm" type="number" step="any"></label>
-                    <label>Tool wear (min) <input name="tool_wear_min" type="number" min="0" step="any"></label>
+                    <label>Type de produit <select name="product_type"><option value="">Choisir</option><option value="L">L (qualité basse)</option><option value="M">M (moyenne)</option><option value="H">H (haute)</option></select></label>
+                    <label>Température de l'air (K) <input name="air_temperature_K" type="number" step="any"></label>
+                    <label>Température du procédé (K) <input name="process_temperature_K" type="number" step="any"></label>
+                    <label>Vitesse de rotation (tr/min) <input name="rotational_speed_rpm" type="number" step="any"></label>
+                    <label>Couple (Nm) <input name="torque_Nm" type="number" step="any"></label>
+                    <label>Usure de l'outil (min) <input name="tool_wear_min" type="number" min="0" step="any"></label>
                   </div>
-                  <button type="submit">Run diagnosis</button>
+                  <button type="submit">Lancer le diagnostic</button>
                 </fieldset>
               </form>
               <p class="message" id="modes-message" role="status"></p>
-              <p class="minor">Trained on AI4I, a simulated benchmark. It has not been validated on factory machines.</p>
+              <p class="minor">Modèle entraîné sur AI4I, un jeu de données simulé. Il n'a pas été validé sur des machines d'usine.</p>
             </div>
             <div class="panel" id="modes-output" aria-live="polite">
-              <h2>Failure modes</h2>
-              <p id="modes-empty">The result for each failure mode appears here.</p>
+              <h2>Modes de défaillance</h2>
+              <p id="modes-empty">Le résultat de chaque mode s'affichera ici.</p>
               <div id="modes-view" hidden></div>
             </div>
           </div>
           <div id="diagnosis-next" hidden>
             <div class="panel upload-panel">
-              <h2 lang="fr">Disposez-vous d'une image du composant ou du problème détecté ?</h2>
+              <h2>Disposez-vous d'une image du composant ou du problème détecté ?</h2>
               <div class="choice" id="image-choice">
-                <button type="button" id="image-yes" lang="fr">Oui, ajouter une image</button>
-                <button type="button" id="image-no" class="quiet" lang="fr">Non, continuer sans image</button>
+                <button type="button" id="image-yes">Oui, ajouter une image</button>
+                <button type="button" id="image-no" class="quiet">Non, continuer sans image</button>
               </div>
               <form id="inspection-form" hidden>
-                <fieldset id="inspection-controls"><legend class="visually-hidden">Picture inspection</legend>
+                <fieldset id="inspection-controls"><legend class="visually-hidden">Analyse de l'image</legend>
                   <div class="fields">
-                    <label>What does the picture show? <select name="component" required><option value="">Select</option><option value="cutting_tool">The cutting tool</option><option value="mechanical_part">Another mechanical part</option><option value="unknown">I don't know</option></select></label>
-                    <label>Picture (JPEG, PNG or WebP, up to 4 MiB) <input id="inspection-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
-                    <label id="catalog-choice" hidden>Or a picture from the Kaggle catalog <select id="inspection-catalog"><option value="">None</option></select></label>
+                    <label>Que montre l'image ? <select name="component" required><option value="">Choisir</option><option value="cutting_tool">L'outil de coupe</option><option value="mechanical_part">Une autre pièce mécanique</option><option value="unknown">Je ne sais pas</option></select></label>
+                    <label>Image (JPEG, PNG ou WebP, 4 Mio maximum) <input id="inspection-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                    <label id="catalog-choice" hidden>Ou une image du catalogue Kaggle <select id="inspection-catalog"><option value="">Aucune</option></select></label>
                   </div>
-                  <button type="submit">Inspect picture</button>
+                  <button type="submit">Analyser l'image</button>
                 </fieldset>
-                <p class="minor">The picture stays on this computer. A separate model reads it, trained on unrelated web pictures.</p>
+                <p class="minor">L'image reste sur cet ordinateur. Un modèle séparé l'analyse, entraîné sur des images du web sans lien avec cette machine.</p>
               </form>
               <p class="message" id="inspection-message" role="status"></p>
               <div id="visual-view" class="visual-view" hidden></div>
             </div>
             <div class="columns upload-panel">
-              <div class="panel"><h2>How the evidence fits together</h2><div id="fusion-view"></div></div>
-              <div class="panel"><h2>Documented guidance</h2><div id="guidance-view"></div></div>
+              <div class="panel"><h2>Mise en regard des résultats</h2><div id="fusion-view"></div></div>
+              <div class="panel"><h2>Recommandations documentées</h2><div id="guidance-view"></div></div>
             </div>
-            <div class="panel upload-panel"><h2>Report</h2><p>Saves the readings, both results, the sources and the model versions.</p>
-              <button type="button" id="diagnosis-report">Create report</button><p class="message" id="diagnosis-report-message" role="status"></p></div>
+            <div class="panel upload-panel"><h2>Rapport</h2><p>Il conserve les relevés, les résultats, les sources et les versions des modèles.</p>
+              <button type="button" id="diagnosis-report">Créer le rapport</button><p class="message" id="diagnosis-report-message" role="status"></p></div>
           </div>
         </section>
         <section id="manuals" class="page" aria-labelledby="manuals-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Manufacturing</p><h1 id="manuals-title" tabindex="-1">Maintenance manuals</h1><p>Search the approved manufacturing documents. Every result links to its page. SCANIA papers are kept separate.</p></div>
+          <div class="page-heading"><p class="eyebrow">Équipements industriels</p><h1 id="manuals-title" tabindex="-1">Documentation technique</h1><p>Recherche dans les documents industriels approuvés, rédigés en anglais. Chaque extrait renvoie à sa page. Les documents SCANIA sont séparés.</p></div>
           <div class="columns rag-columns">
-            <div class="panel"><div class="panel-head"><h2>Search</h2><span class="badge" id="manuals-state">Checking</span></div>
-              <form id="manuals-form"><fieldset id="manuals-controls" disabled><legend class="visually-hidden">Search the manuals</legend>
-                <label>Question, in English or French <input name="question" maxlength="600" required autocomplete="off"></label>
-                <button type="submit">Search manuals</button></fieldset></form>
+            <div class="panel"><div class="panel-head"><h2>Recherche</h2><span class="badge" id="manuals-state">Vérification</span></div>
+              <form id="manuals-form"><fieldset id="manuals-controls" disabled><legend class="visually-hidden">Rechercher dans la documentation</legend>
+                <label>Question, en français ou en anglais <input name="question" maxlength="600" required autocomplete="off"></label>
+                <button type="submit">Rechercher</button></fieldset></form>
               <p class="message" id="manuals-message" role="status"></p><div id="manuals-view"></div></div>
-            <div class="panel"><h2>Approved documents</h2><ul id="manuals-list" class="references"></ul></div>
+            <div class="panel"><h2>Documents approuvés</h2><ul id="manuals-list" class="references"></ul></div>
           </div>
         </section>
         <section id="fleet" class="page" aria-labelledby="fleet-title" hidden>
-          <div class="page-heading"><p class="eyebrow">SCANIA fleet</p><h1 id="fleet-title" tabindex="-1">Vehicles</h1><p>Historical replay of real vehicles that the models never saw in training. Time is in anonymized steps, not hours or days.</p></div>
+          <div class="page-heading"><p class="eyebrow">Flotte SCANIA</p><h1 id="fleet-title" tabindex="-1">Véhicules</h1><p>Relecture historique de véhicules réels jamais vus à l'entraînement. Le temps est en pas anonymisés, pas en heures ni en jours.</p></div>
           <div class="panel">
-            <div class="panel-head"><h2>Choose a vehicle</h2><span class="badge" id="fleet-state">Checking</span></div>
-            <form id="fleet-form"><fieldset id="fleet-controls" disabled><legend class="visually-hidden">Vehicle and sensor</legend>
+            <div class="panel-head"><h2>Choisir un véhicule</h2><span class="badge" id="fleet-state">Vérification</span></div>
+            <form id="fleet-form"><fieldset id="fleet-controls" disabled><legend class="visually-hidden">Véhicule et capteur</legend>
               <div class="fields three">
-                <label>Find by number <input id="fleet-query" inputmode="numeric" maxlength="12" autocomplete="off"></label>
-                <label>Vehicle <select id="fleet-vehicle" name="vehicle" required></select></label>
-                <label>Sensor to plot <select id="fleet-sensor"></select></label>
-                <label>Observation step <select id="fleet-step" name="step" required></select></label>
+                <label>Rechercher par numéro <input id="fleet-query" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+                <label>Véhicule <select id="fleet-vehicle" name="vehicle" required></select></label>
+                <label>Capteur à tracer <select id="fleet-sensor"></select></label>
+                <label>Pas d'observation <select id="fleet-step" name="step" required></select></label>
               </div>
-              <button type="submit">Evaluate this step</button>
+              <button type="submit">Évaluer ce pas</button>
             </fieldset></form>
             <p class="message" id="fleet-message" role="status"></p>
           </div>
           <div class="columns upload-panel" id="fleet-charts" hidden>
-            <div class="panel"><h2>Risk score over time</h2><p>A ranking score, not a probability. Click a point to select its step.</p><div id="risk-chart"></div></div>
-            <div class="panel"><h2>Sensor history</h2><p id="sensor-note"></p><div id="sensor-chart"></div></div>
+            <div class="panel"><h2>Score de risque dans le temps</h2><p>Un score de classement, pas une probabilité. Cliquez sur un point pour choisir son pas.</p><div id="risk-chart"></div></div>
+            <div class="panel"><h2>Historique du capteur</h2><p id="sensor-note"></p><div id="sensor-chart"></div></div>
           </div>
           <div id="evaluation" hidden>
             <div class="columns upload-panel">
-              <div class="panel"><h2 id="evaluation-title">Evaluation</h2><div id="risk-view"></div></div>
-              <div class="panel"><h2>Survival and remaining time</h2><div id="survival-view"></div></div>
+              <div class="panel"><h2 id="evaluation-title">Évaluation</h2><div id="risk-view"></div></div>
+              <div class="panel"><h2>Survie et temps restant</h2><div id="survival-view"></div></div>
             </div>
-            <div class="panel upload-panel"><h2>Proposal</h2><div id="proposal-view"></div>
-              <button type="button" id="fleet-report">Create report</button><p class="message" id="fleet-report-message" role="status"></p></div>
+            <div class="panel upload-panel"><h2>Proposition</h2><div id="proposal-view"></div>
+              <button type="button" id="fleet-report">Créer le rapport</button><p class="message" id="fleet-report-message" role="status"></p></div>
           </div>
           <div class="columns upload-panel" id="fleet-records" hidden>
-            <div class="panel"><h2>Specifications</h2><dl id="specs-result" class="result"></dl></div>
-            <div class="panel"><h2>Recorded actions</h2><div id="history-view"></div></div>
+            <div class="panel"><h2>Spécifications</h2><dl id="specs-result" class="result"></dl></div>
+            <div class="panel"><h2>Actions enregistrées</h2><div id="history-view"></div></div>
           </div>
         </section>
         <section id="decisions" class="page" aria-labelledby="decisions-title" hidden>
-          <div class="page-heading"><p class="eyebrow">SCANIA fleet</p><h1 id="decisions-title" tabindex="-1">Decision Center</h1><p>Only a signed-in approver can approve or reject. Nothing is approved automatically.</p></div>
-          <div class="panel"><h2>Your account</h2>
-            <form id="login-form"><fieldset><legend class="visually-hidden">Sign in</legend><div class="fields">
-              <label>Username <input name="username" autocomplete="username" maxlength="40" required></label>
-              <label>Password <input name="password" type="password" autocomplete="current-password" maxlength="200" required></label></div>
-              <button type="submit">Sign in</button></fieldset></form>
-            <div id="account" hidden><p id="account-name"></p><button type="button" id="logout" class="quiet">Sign out</button></div>
+          <div class="page-heading"><p class="eyebrow">Flotte SCANIA</p><h1 id="decisions-title" tabindex="-1">Centre de décision</h1><p>Seul un approbateur connecté peut approuver ou refuser. Rien n'est approuvé automatiquement.</p></div>
+          <div class="panel"><h2>Votre compte</h2>
+            <form id="login-form"><fieldset><legend class="visually-hidden">Connexion</legend><div class="fields">
+              <label>Identifiant <input name="username" autocomplete="username" maxlength="40" required></label>
+              <label>Mot de passe <input name="password" type="password" autocomplete="current-password" maxlength="200" required></label></div>
+              <button type="submit">Se connecter</button></fieldset></form>
+            <div id="account" hidden><p id="account-name"></p><button type="button" id="logout" class="quiet">Se déconnecter</button></div>
             <p class="message" id="login-message" role="status"></p></div>
           <p class="message" id="decide-message" role="status"></p>
           <div id="proposal-list" class="stack"></div>
         </section>
+        <section id="evaluation-page" class="page" aria-labelledby="evaluation-page-title" hidden>
+          <div class="page-heading"><p class="eyebrow">Commun</p><h1 id="evaluation-page-title" tabindex="-1">Évaluation scientifique</h1><p>Mesures calculées sur des données réservées, avec leurs intervalles à 95 %. Elles ne prouvent pas une performance industrielle.</p></div>
+          <p class="message" id="evaluation-page-message" role="status"></p>
+          <div id="evaluation-page-view" class="stack"></div>
+        </section>
         <section id="platform" class="page" aria-labelledby="platform-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Shared services</p><h1 id="platform-title" tabindex="-1">Models and monitoring</h1><p>Registered models, counts from this computer's records, and the audit log.</p></div>
-          <div class="panel table-wrap"><h2>Model registry</h2><div id="registry-view"></div></div>
-          <div class="columns upload-panel"><div class="panel"><h2>Activity recorded here</h2><dl id="monitoring-result" class="result"></dl></div>
-          <div class="panel"><h2>Measured quality</h2><div id="quality-view"></div></div></div>
-          <div class="panel upload-panel table-wrap"><h2>Audit log</h2><div id="audit-view"></div></div>
+          <div class="page-heading"><p class="eyebrow">Services communs</p><h1 id="platform-title" tabindex="-1">Modèles et suivi</h1><p>Modèles enregistrés, activité de cet ordinateur et journal d'audit.</p></div>
+          <div class="panel table-wrap"><h2>Registre des modèles</h2><div id="registry-view"></div></div>
+          <div class="columns upload-panel"><div class="panel"><h2>Activité enregistrée ici</h2><dl id="monitoring-result" class="result"></dl></div>
+          <div class="panel"><h2>Qualité mesurée</h2><div id="quality-view"></div></div></div>
+          <div class="panel upload-panel table-wrap"><h2>Journal d'audit</h2><div id="audit-view"></div></div>
         </section>
         <section id="ai4i" class="page" aria-labelledby="ai4i-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Predictive models</p><h1 id="ai4i-title" tabindex="-1">AI4I Prediction</h1><p>Evaluate a row from the publisher-synthetic AI4I benchmark with the verified H1 binary model.</p></div>
+          <div class="page-heading"><p class="eyebrow">Équipements industriels</p><h1 id="ai4i-title" tabindex="-1">Modèle AI4I binaire</h1><p>Évalue une ligne du jeu simulé AI4I avec le modèle binaire H1 vérifié.</p></div>
           <div class="columns">
             <div class="panel">
-              <h2>Source inputs</h2>
+              <h2>Données d'entrée</h2>
               <form id="ai4i-form">
                 <fieldset id="ai4i-controls" disabled>
-                  <legend class="visually-hidden">AI4I physical features</legend>
+                  <legend class="visually-hidden">Relevés physiques AI4I</legend>
                   <div class="fields">
-                    <label>Context ID <input name="context" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,63}" autocomplete="off"></label>
-                    <label>Product type <select name="product_type" required><option value="">Select type</option><option>H</option><option>L</option><option>M</option></select></label>
-                    <label>Air temperature (K) <input name="air_temperature_K" type="number" step="any" required></label>
-                    <label>Process temperature (K) <input name="process_temperature_K" type="number" step="any" required></label>
-                    <label>Rotational speed (rpm) <input name="rotational_speed_rpm" type="number" step="any" required></label>
-                    <label>Torque (Nm) <input name="torque_Nm" type="number" step="any" required></label>
-                    <label>Tool wear (min) <input name="tool_wear_min" type="number" min="0" step="any" required></label>
+                    <label>Identifiant du cas <input name="context" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,63}" autocomplete="off"></label>
+                    <label>Type de produit <select name="product_type" required><option value="">Choisir</option><option>H</option><option>L</option><option>M</option></select></label>
+                    <label>Température de l'air (K) <input name="air_temperature_K" type="number" step="any" required></label>
+                    <label>Température du procédé (K) <input name="process_temperature_K" type="number" step="any" required></label>
+                    <label>Vitesse de rotation (tr/min) <input name="rotational_speed_rpm" type="number" step="any" required></label>
+                    <label>Couple (Nm) <input name="torque_Nm" type="number" step="any" required></label>
+                    <label>Usure de l'outil (min) <input name="tool_wear_min" type="number" min="0" step="any" required></label>
                   </div>
-                  <button type="submit">Run verified inference</button>
+                  <button type="submit">Lancer la prédiction vérifiée</button>
                 </fieldset>
               </form>
-              <p class="message" id="ai4i-message" role="status">No case evaluated.</p>
+              <p class="message" id="ai4i-message" role="status">Aucun cas évalué.</p>
             </div>
             <div class="panel">
-              <h2>Prediction and uncertainty</h2>
-              <p id="ai4i-empty">Inference output appears here after evaluating an eligible row.</p>
-              <div id="probability" class="probability" hidden><span>Failure probability</span><strong id="probability-value"></strong><meter id="probability-meter" min="0" max="1" aria-label="Failure probability"></meter></div>
+              <h2>Prédiction et incertitude</h2>
+              <p id="ai4i-empty">Le résultat s'affichera ici après l'évaluation d'une ligne.</p>
+              <div id="probability" class="probability" hidden><span>Probabilité de panne</span><strong id="probability-value"></strong><meter id="probability-meter" min="0" max="1" aria-label="Probabilité de panne"></meter></div>
               <dl id="ai4i-result" class="result" hidden></dl>
-              <p class="minor">This model only answers failure or no failure. For each failure mode, use <a href="#diagnosis">Diagnosis</a>.</p>
+              <p class="minor">Ce modèle répond seulement panne ou absence de panne. Pour chaque mode, utilisez <a href="#diagnosis">Diagnostic</a>.</p>
             </div>
           </div>
         </section>
         <section id="scania" class="page" aria-labelledby="scania-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Predictive models</p><h1 id="scania-title" tabindex="-1">SCANIA Survival Analytics</h1><p>The endpoint is recorded Component X repair. Horizons use anonymized time steps.</p></div>
+          <div class="page-heading"><p class="eyebrow">Flotte SCANIA</p><h1 id="scania-title" tabindex="-1">Recherche sur la survie</h1><p>L'événement étudié est la réparation enregistrée du composant X. Les horizons sont en pas de temps anonymisés.</p></div>
           <div class="columns scan-columns">
             <div class="panel">
-              <h2>Train-only censoring by horizon</h2>
-              <p>Unknown outcomes are early-censored vehicles. The chart counts coverage, with no model probabilities.</p>
-              <div id="scan-chart" class="chart" aria-label="Share of training vehicles with unknown outcome"></div>
-              <div class="table-wrap"><table><caption>Authenticated training cohort</caption><thead><tr><th scope="col">Step</th><th scope="col">Repair by step</th><th scope="col">Unknown</th></tr></thead><tbody id="scan-data"></tbody></table></div>
+              <h2>Censure par horizon, données d'entraînement</h2>
+              <p>Les issues inconnues sont des véhicules dont le suivi s'est arrêté tôt. Le graphique compte la couverture, sans probabilité de modèle.</p>
+              <div id="scan-chart" class="chart" aria-label="Part des véhicules d'entraînement à l'issue inconnue"></div>
+              <div class="table-wrap"><table><caption>Cohorte d'entraînement vérifiée</caption><thead><tr><th scope="col">Pas</th><th scope="col">Réparés avant ce pas</th><th scope="col">Inconnus</th></tr></thead><tbody id="scan-data"></tbody></table></div>
             </div>
-            <div class="panel"><h2>Model readiness</h2><dl id="scania-result" class="result"></dl><aside class="notice"><strong>Release blocked</strong><p>0 of 4 candidates met both paired loss criteria. Further fitting requires independent review of censoring and interval support.</p></aside></div>
+            <div class="panel"><h2>État des modèles</h2><dl id="scania-result" class="result"></dl><aside class="notice"><strong>Mise en service bloquée</strong><p>Aucun des 4 modèles candidats n'a satisfait les deux critères de calibration. Tout nouvel ajustement exige une revue indépendante de la censure.</p></aside></div>
           </div>
           <div class="panel upload-panel">
-            <div class="panel-head"><h2>Original holdout research inference</h2><span class="badge" id="scania-inference-state">Checking</span></div>
-            <p>Score an authenticated original holdout landmark with both existing survival models using their saved training preprocessing.</p>
+            <div class="panel-head"><h2>Estimation sur un cas réservé</h2><span class="badge" id="scania-inference-state">Vérification</span></div>
+            <p>Applique les deux modèles de survie existants à une observation réservée, avec leur prétraitement d'origine.</p>
             <form id="scania-inference-form"><fieldset id="scania-inference-controls" disabled>
-              <legend class="visually-hidden">Research inference inputs</legend>
-              <label>Available research case <select id="scania-case" name="context" required><option value="">Select a case</option></select></label>
-              <button type="submit">Run research inference</button>
+              <legend class="visually-hidden">Paramètres de l'estimation</legend>
+              <label>Cas disponible <select id="scania-case" name="context" required><option value="">Choisir un cas</option></select></label>
+              <button type="submit">Lancer l'estimation</button>
             </fieldset></form>
             <p class="message" id="scania-inference-message" role="status"></p>
             <div class="table-wrap" id="scania-prediction-table" hidden>
-              <table><caption>Uncalibrated recorded-repair risk</caption><thead><tr><th scope="col">Anonymized steps</th><th scope="col">Cox PH</th><th scope="col">Weibull AFT</th><th scope="col">Model spread</th></tr></thead><tbody id="scania-prediction"></tbody></table>
+              <table><caption>Risque de réparation enregistrée, non calibré</caption><thead><tr><th scope="col">Pas anonymisés</th><th scope="col">Cox PH</th><th scope="col">Weibull AFT</th><th scope="col">Écart entre modèles</th></tr></thead><tbody id="scania-prediction"></tbody></table>
             </div>
             <dl id="scania-inference-result" class="result" hidden></dl>
           </div>
         </section>
         <section id="vision" class="page" aria-labelledby="vision-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Source evidence</p><h1 id="vision-title" tabindex="-1">Vision Workspace</h1><p>Explore original Kaggle catalog metadata and its review status.</p></div>
+          <div class="page-heading"><p class="eyebrow">Équipements industriels</p><h1 id="vision-title" tabindex="-1">Catalogue d'images</h1><p>Consultez les références du catalogue Kaggle d'origine et leur statut de revue.</p></div>
           <div class="columns">
-            <div class="panel"><h2>Reference catalog</h2><form id="vision-form">
-              <fieldset id="vision-controls" disabled><legend class="visually-hidden">Find an original reference</legend>
-                <label>Folder, filename or exact image SHA-256 <input name="image_id" required maxlength="100" spellcheck="false" autocomplete="off"></label>
-                <button type="submit">Find references</button>
+            <div class="panel"><h2>Références</h2><form id="vision-form">
+              <fieldset id="vision-controls" disabled><legend class="visually-hidden">Trouver une référence</legend>
+                <label>Dossier, nom de fichier ou SHA-256 exact <input name="image_id" required maxlength="100" spellcheck="false" autocomplete="off"></label>
+                <button type="submit">Chercher</button>
               </fieldset></form>
-              <p class="message" id="vision-message" role="status">No reference selected.</p><ul id="vision-matches" class="matches"></ul>
+              <p class="message" id="vision-message" role="status">Aucune référence choisie.</p><ul id="vision-matches" class="matches"></ul>
             </div>
-            <div class="panel"><h2>Reference details</h2><p>Authenticated archive images are available for private local review when the ZIP is configured. Folder labels are source metadata.</p>
-              <img id="vision-catalog-image" class="vision-image" alt="Selected original Kaggle archive image" hidden>
+            <div class="panel"><h2>Détails</h2><p>Les images de l'archive sont visibles en local si le ZIP est configuré. Les noms de dossiers viennent de la source, sans vérification par un expert.</p>
+              <img id="vision-catalog-image" class="vision-image" alt="Image choisie dans l'archive Kaggle" hidden>
               <dl id="vision-result" class="result" hidden></dl>
             </div>
           </div>
           <div class="panel upload-panel">
-            <div class="panel-head"><h2>Upload for exploratory analysis</h2><span class="badge" id="vision-groq">Checking</span></div>
-            <p>Preview a JPEG, PNG or WebP locally. Cloud analysis requires permission for the selected image and an available Groq Vision model.</p>
-            <form id="upload-form"><fieldset id="upload-controls" disabled><legend class="visually-hidden">Local image preview</legend>
-              <label>Image file (up to 4 MiB) <input id="vision-file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-              <button type="submit">Preview locally</button>
-              <label class="consent"><input id="vision-consent" type="checkbox"> I have permission to send this image to Groq.</label>
-              <button id="vision-analyze" type="button" disabled>Analyze with Groq</button>
+            <div class="panel-head"><h2>Aperçu d'une image personnelle</h2><span class="badge" id="vision-groq">Vérification</span></div>
+            <p>Affichez une image JPEG, PNG ou WebP en local. L'analyse Groq est facultative : elle envoie l'image à un service externe et exige votre accord.</p>
+            <form id="upload-form"><fieldset id="upload-controls" disabled><legend class="visually-hidden">Aperçu local de l'image</legend>
+              <label>Fichier image (4 Mio maximum) <input id="vision-file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+              <button type="submit">Afficher en local</button>
+              <label class="consent"><input id="vision-consent" type="checkbox"> J'ai le droit d'envoyer cette image à Groq et je l'accepte.</label>
+              <button id="vision-analyze" type="button" disabled>Analyser avec Groq</button>
             </fieldset></form>
             <p id="upload-message" class="message" role="status"></p>
-            <img id="vision-upload-image" class="vision-image" alt="Sanitized preview of selected upload" hidden>
+            <img id="vision-upload-image" class="vision-image" alt="Aperçu nettoyé de l'image choisie" hidden>
             <dl id="upload-result" class="result" hidden></dl>
           </div>
         </section>
         <section id="rag" class="page" aria-labelledby="rag-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Source evidence</p><h1 id="rag-title" tabindex="-1">Document Assistant</h1><p>Ask about dataset methods, variables, censoring and challenge labels. Review exact pages in the official files.</p></div>
+          <div class="page-heading"><p class="eyebrow">Flotte SCANIA</p><h1 id="rag-title" tabindex="-1">Documents SCANIA</h1><p>Posez vos questions sur les méthodes, les variables, la censure et les étiquettes. Vérifiez les pages exactes dans les fichiers officiels.</p></div>
           <div class="columns rag-columns">
             <div class="panel conversation">
-              <div class="panel-head"><h2>Ask the SCANIA documents</h2><span class="badge" id="rag-mode">Checking</span></div>
-              <p id="rag-empty">Start with a methodological question about the dataset.</p>
-              <div id="chat" class="chat" role="log" aria-label="Document conversation"></div>
-              <form id="rag-form"><fieldset id="rag-controls" disabled><legend class="visually-hidden">Question composer</legend>
-                <label for="question">Question</label><textarea id="question" name="question" rows="3" maxlength="600" required placeholder="How was the last validation readout selected?"></textarea>
-                <div class="composer"><span>600 characters maximum</span><button type="submit">Ask documents</button></div>
+              <div class="panel-head"><h2>Interroger les documents SCANIA</h2><span class="badge" id="rag-mode">Vérification</span></div>
+              <p id="rag-empty">Commencez par une question de méthode sur le jeu de données.</p>
+              <div id="chat" class="chat" role="log" aria-label="Conversation documentaire"></div>
+              <form id="rag-form"><fieldset id="rag-controls" disabled><legend class="visually-hidden">Saisie de la question</legend>
+                <label for="question">Question</label><textarea id="question" name="question" rows="3" maxlength="600" required placeholder="Comment le dernier relevé de validation est-il choisi ?"></textarea>
+                <div class="composer"><span>600 caractères maximum</span><button type="submit">Interroger</button></div>
               </fieldset></form>
               <p class="message" id="rag-message" role="status"></p>
             </div>
-            <div class="panel"><h2>Official corpus</h2><p id="corpus-note">Checking local index…</p><ul id="corpus" class="references"></ul></div>
+            <div class="panel"><h2>Corpus officiel</h2><p id="corpus-note">Vérification de l'index local…</p><ul id="corpus" class="references"></ul></div>
           </div>
         </section>
         <section id="review" class="page" aria-labelledby="review-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Research review</p><h1 id="review-title" tabindex="-1">Decision Support</h1><p>Trace source-specific signals and technical confirmation before considering a maintenance action.</p></div>
+          <div class="page-heading"><p class="eyebrow">Commun</p><h1 id="review-title" tabindex="-1">Comparaison des coûts</h1><p>Comparez des interventions avec vos propres valeurs. Aucun coût n'est proposé par défaut.</p></div>
           <div class="columns">
-            <div class="panel"><h2>AI4I case in this session</h2><p id="review-empty">No authenticated AI4I result has been submitted in this session.</p><dl id="review-result" class="result" hidden></dl><a class="inline-link" href="#ai4i">Open AI4I Prediction</a></div>
-            <div class="panel"><h2>Action eligibility</h2><dl class="result"><div><dt>SCANIA</dt><dd id="review-scania-note">Research only. Release blocked.</dd></div><div><dt>Vision</dt><dd id="review-vision-note">Select an image to review visual evidence.</dd></div><div><dt>Document Assistant</dt><dd id="review-rag-note">Verify cited source pages before using an answer.</dd></div><div><dt>Operational decision</dt><dd>Requires approved policy, costs and supporting measurements</dd></div></dl></div>
+            <div class="panel"><h2>Cas AI4I de cette session</h2><p id="review-empty">Aucun résultat du modèle binaire dans cette session.</p><dl id="review-result" class="result" hidden></dl><a class="inline-link" href="#ai4i">Ouvrir le modèle AI4I binaire</a></div>
+            <div class="panel"><h2>Ce que chaque source autorise</h2><dl class="result"><div><dt>SCANIA</dt><dd id="review-scania-note">Recherche uniquement. Mise en service bloquée.</dd></div><div><dt>Images</dt><dd id="review-vision-note">Choisissez une image pour l'examiner.</dd></div><div><dt>Documents</dt><dd id="review-rag-note">Vérifiez les pages citées avant d'utiliser une réponse.</dd></div><div><dt>Décision opérationnelle</dt><dd>Exige une règle approuvée, des coûts et des mesures à l'appui</dd></div></dl></div>
           </div>
           <div class="panel upload-panel">
-            <div class="panel-head"><h2>Failure impact and intervention comparison</h2><span class="badge">Human approval required</span></div>
-            <p>Enter operating inputs with a source, or label them as scenario assumptions. Blank fields stay missing.</p>
+            <div class="panel-head"><h2>Impact d'une panne et interventions</h2><span class="badge">Approbation humaine requise</span></div>
+            <p>Saisissez des valeurs avec leur source, ou déclarez-les comme hypothèses. Un champ vide reste manquant.</p>
             <form id="impact-form">
               <div class="fields">
-                <label>Equipment identifier <input name="equipment_id" maxlength="200" required></label>
-                <label>Input kind <select name="context" required><option value="">Choose</option><option value="USER_SCENARIO">User-entered scenario</option><option value="OWNER_OPERATING_INPUT">Owner operating input</option></select></label>
-                <label>Provenance or assumptions reference <input name="provenance" maxlength="200" required></label>
-                <label>Currency code <input name="currency" pattern="[A-Z]{3}" maxlength="3" required></label>
-                <label>Criticality <select name="criticality"><option value="">Unknown</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="CRITICAL">Critical</option></select></label>
-                <label>Production units per hour <input name="production_units_per_hour" type="number" min="0" step="any"></label>
-                <label>Failure downtime (hours) <input name="failure_downtime_hours" type="number" min="0" step="any"></label>
-                <label>Cost per downtime hour <input name="downtime_cost_per_hour" type="number" min="0" step="any"></label>
-                <label>Direct failure intervention cost <input name="failure_direct_cost" type="number" min="0" step="any"></label>
-                <label>Available inspection slots <input name="inspection_slots" type="number" min="0" step="1"></label>
+                <label>Identifiant de l'équipement <input name="equipment_id" maxlength="200" required></label>
+                <label>Nature des valeurs <select name="context" required><option value="">Choisir</option><option value="USER_SCENARIO">Hypothèses de scénario</option><option value="OWNER_OPERATING_INPUT">Valeurs réelles de l'exploitant</option></select></label>
+                <label>Source ou référence des hypothèses <input name="provenance" maxlength="200" required></label>
+                <label>Code de la devise (ex. MAD, EUR) <input name="currency" pattern="[A-Z]{3}" maxlength="3" required></label>
+                <label>Criticité <select name="criticality"><option value="">Inconnue</option><option value="LOW">Faible</option><option value="MEDIUM">Moyenne</option><option value="HIGH">Haute</option><option value="CRITICAL">Critique</option></select></label>
+                <label>Unités produites par heure <input name="production_units_per_hour" type="number" min="0" step="any"></label>
+                <label>Arrêt en cas de panne (heures) <input name="failure_downtime_hours" type="number" min="0" step="any"></label>
+                <label>Coût d'une heure d'arrêt <input name="downtime_cost_per_hour" type="number" min="0" step="any"></label>
+                <label>Coût direct de l'intervention après panne <input name="failure_direct_cost" type="number" min="0" step="any"></label>
+                <label>Créneaux d'inspection disponibles <input name="inspection_slots" type="number" min="0" step="1"></label>
               </div>
-              <details><summary>Bounds, business rule and additional interventions</summary>
+              <details><summary>Bornes, règle de décision et probabilités</summary>
                 <div class="fields">
-                  <label>Downtime lower bound (hours) <input name="failure_low" type="number" min="0" step="any"></label>
-                  <label>Downtime upper bound (hours) <input name="failure_high" type="number" min="0" step="any"></label>
-                  <label>Maximum action downtime (hours) <input name="max_downtime_hours" type="number" min="0" step="any"></label>
-                  <label>Comparison rule <select name="basis"><option value="">No ranking</option><option value="LOWEST_PLANNED_COST">Lowest planned cost</option><option value="LOWEST_EXPECTED_COST">Lowest expected cost</option></select></label>
-                  <label>Business rule reference <input name="policy_reference" maxlength="200"></label>
-                  <label>Criticality order (highest first) <select name="priority_order"><option value="">No priority rule</option><option value="CRITICAL,HIGH,MEDIUM,LOW">Critical → high → medium → low</option></select></label>
-                  <label>Calibrated probability evidence reference <input name="probability_reference" maxlength="200"></label>
-                  <label>Shared probability horizon <input name="probability_horizon" maxlength="200"></label>
-                  <label>Owner-attested baseline probability <input name="baseline_probability" type="number" min="0" max="1" step="any"></label>
-                  <label>Business rule probability cutoff <input name="priority_probability_cutoff" type="number" min="0" max="1" step="any"></label>
+                  <label>Arrêt, borne basse (heures) <input name="failure_low" type="number" min="0" step="any"></label>
+                  <label>Arrêt, borne haute (heures) <input name="failure_high" type="number" min="0" step="any"></label>
+                  <label>Arrêt maximal d'une action (heures) <input name="max_downtime_hours" type="number" min="0" step="any"></label>
+                  <label>Règle de comparaison <select name="basis"><option value="">Aucun classement</option><option value="LOWEST_PLANNED_COST">Coût planifié le plus bas</option><option value="LOWEST_EXPECTED_COST">Coût attendu le plus bas</option></select></label>
+                  <label>Référence de la règle <input name="policy_reference" maxlength="200"></label>
+                  <label>Ordre de criticité <select name="priority_order"><option value="">Aucune règle de priorité</option><option value="CRITICAL,HIGH,MEDIUM,LOW">Critique → haute → moyenne → faible</option></select></label>
+                  <label>Référence de la probabilité calibrée <input name="probability_reference" maxlength="200"></label>
+                  <label>Horizon commun des probabilités <input name="probability_horizon" maxlength="200"></label>
+                  <label>Probabilité de référence attestée <input name="baseline_probability" type="number" min="0" max="1" step="any"></label>
+                  <label>Seuil de probabilité de la règle <input name="priority_probability_cutoff" type="number" min="0" max="1" step="any"></label>
                 </div>
-                <label class="consent"><input type="checkbox" name="probability_attested"> I attest that these calibrated residual probabilities apply to this equipment and the same horizon.</label>
+                <label class="consent"><input type="checkbox" name="probability_attested"> J'atteste que ces probabilités calibrées concernent cet équipement et le même horizon.</label>
               </details>
               <div class="table-wrap">
-                <table><caption>Provide only available action inputs</caption><thead><tr><th scope="col">Action</th><th scope="col">Direct cost</th><th scope="col">Duration (hours)</th><th scope="col">Residual event probability (0–1)</th></tr></thead>
+                <table><caption>Ne renseignez que les valeurs disponibles</caption><thead><tr><th scope="col">Action</th><th scope="col">Coût direct</th><th scope="col">Durée (heures)</th><th scope="col">Probabilité résiduelle (0–1)</th></tr></thead>
                 <tbody id="impact-action-inputs"></tbody></table>
               </div>
-              <button type="submit">Calculate impact</button>
-              <button id="impact-export" type="button" disabled>Export assessment</button>
+              <button type="submit">Calculer l'impact</button>
+              <button id="impact-export" type="button" disabled>Exporter le résultat</button>
               <p id="impact-message" class="message" role="status"></p>
             </form>
             <dl id="impact-result" class="result" hidden></dl>
-            <div id="impact-comparison" class="table-wrap" hidden><table><caption>Alternatives by supplied evidence</caption>
-              <thead><tr><th scope="col">Action</th><th scope="col">Planned cost</th><th scope="col">Expected total</th><th scope="col">Constraints and missing inputs</th></tr></thead><tbody id="impact-comparison-rows"></tbody>
+            <div id="impact-comparison" class="table-wrap" hidden><table><caption>Interventions selon vos valeurs</caption>
+              <thead><tr><th scope="col">Action</th><th scope="col">Coût planifié</th><th scope="col">Total attendu</th><th scope="col">Contraintes et valeurs manquantes</th></tr></thead><tbody id="impact-comparison-rows"></tbody>
             </table></div>
           </div>
         </section>
         <section id="provenance" class="page" aria-labelledby="provenance-title" hidden>
-          <div class="page-heading"><p class="eyebrow">Research records</p><h1 id="provenance-title" tabindex="-1">Model &amp; Data Provenance</h1><p>Review source references, model identity, evaluation scope and integrity information.</p></div>
+          <div class="page-heading"><p class="eyebrow">Commun</p><h1 id="provenance-title" tabindex="-1">Provenance des données</h1><p>Sources, identité des modèles, portée des évaluations et empreintes.</p></div>
           <div class="panel table-wrap">
-            <h2>Evidence register</h2>
-            <table><thead><tr><th scope="col">Source</th><th scope="col">Evidence</th><th scope="col">Scope</th></tr></thead><tbody>
-              <tr><th scope="row">AI4I</th><td><a href="https://data.mendeley.com/datasets/5ww3zv87y7/1">AI4I 2020 original release</a></td><td id="prov-ai4i">Frozen binary research model</td></tr>
-              <tr><th scope="row">SCANIA</th><td><a href="https://researchdata.se/en/catalogue/dataset/2024-34/2">Researchdata.se Version 2 · DOI 10.5878/jvb5-d390</a></td><td>Vehicle-level train-only audit and owner validation</td></tr>
-              <tr><th scope="row">Vision</th><td><a href="https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset">Original Kaggle collection</a></td><td>Unverified image reuse rights and physical fault labels</td></tr>
-              <tr><th scope="row">Groq Cloud</th><td><a href="https://console.groq.com/docs/models">Provider model catalog</a></td><td id="prov-groq">Checking account configuration…</td></tr>
+            <h2>Registre des sources</h2>
+            <table><thead><tr><th scope="col">Source</th><th scope="col">Référence</th><th scope="col">Portée</th></tr></thead><tbody>
+              <tr><th scope="row">AI4I</th><td><a href="https://data.mendeley.com/datasets/5ww3zv87y7/1">AI4I 2020, version d'origine</a></td><td id="prov-ai4i">Modèle binaire figé</td></tr>
+              <tr><th scope="row">SCANIA</th><td><a href="https://researchdata.se/en/catalogue/dataset/2024-34/2">Researchdata.se Version 2 · DOI 10.5878/jvb5-d390</a></td><td>Audit par véhicule sur les données d'entraînement</td></tr>
+              <tr><th scope="row">Images</th><td><a href="https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset">Collection Kaggle d'origine</a></td><td>Droits de réutilisation et étiquettes de défaut non vérifiés</td></tr>
+              <tr><th scope="row">Groq Cloud</th><td><a href="https://console.groq.com/docs/models">Catalogue des modèles du fournisseur</a></td><td id="prov-groq">Vérification de la configuration…</td></tr>
             </tbody></table>
           </div>
-          <div class="panel document-register"><h2>Approved document identity</h2><p id="provenance-empty">Build the local SCANIA PDF index to display verified document fingerprints.</p><ul id="provenance-docs" class="references"></ul></div>
+          <div class="panel document-register"><h2>Empreintes des documents approuvés</h2><p id="provenance-empty">Construisez l'index PDF SCANIA local pour afficher les empreintes.</p><ul id="provenance-docs" class="references"></ul></div>
         </section>
       </main>
     </div>

@@ -35,7 +35,7 @@ def request(server, method, path, *, body=None, headers=None):
 def test_serves_dashboard_and_local_assets(server):
     status, headers, body = request(server, "GET", "/")
     assert status == 200
-    assert b"Predictive maintenance evidence" in body
+    assert "Maintenance prédictive".encode() in body
     assert headers["Cache-Control"] == "no-store"
     assert "frame-ancestors 'none'" in headers["Content-Security-Policy"]
     assert request(server, "GET", "/app.css")[0] == 200
@@ -85,7 +85,7 @@ def test_catalog_search_and_unconfigured_document_route(server):
     headers = {"Content-Type": "application/json"}
     status, _, body = request(server, "POST", "/api/rag", body='{"question":"What are censoring labels?"}', headers=headers)
     assert status == 503
-    assert "approved SCANIA PDF index" in json.loads(body)["error"]
+    assert "index PDF SCANIA" in json.loads(body)["error"]
 
 
 def test_document_route_accepts_question_payload_and_preserves_refusal(server):

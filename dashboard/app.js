@@ -2,36 +2,36 @@
 
 const byId = (id) => document.getElementById(id);
 const pages = {
-  overview: "Overview", ai4i: "AI4I Prediction", scania: "SCANIA Survival",
-  vision: "Vision Workspace", rag: "Document Assistant", review: "Decision Support",
-  provenance: "Model & Data Provenance", diagnosis: "Diagnosis", manuals: "Maintenance manuals",
-  fleet: "Vehicles", decisions: "Decision Center", platform: "Models and monitoring",
+  overview: "Accueil", ai4i: "Modèle AI4I binaire", scania: "Recherche sur la survie",
+  vision: "Catalogue d'images", rag: "Documents SCANIA", review: "Comparaison des coûts",
+  provenance: "Provenance des données", diagnosis: "Diagnostic", manuals: "Documentation technique",
+  fleet: "Véhicules", decisions: "Centre de décision", platform: "Modèles et suivi", "evaluation-page": "Évaluation scientifique",
 };
 const contexts = {
-  diagnosis: "Manufacturing", manuals: "Manufacturing", vision: "Manufacturing", ai4i: "Manufacturing",
-  fleet: "SCANIA fleet", decisions: "SCANIA fleet", scania: "SCANIA fleet", rag: "SCANIA fleet",
+  diagnosis: "Industrie", manuals: "Industrie", vision: "Industrie", ai4i: "Industrie",
+  fleet: "Flotte SCANIA", decisions: "Flotte SCANIA", scania: "Flotte SCANIA", rag: "Flotte SCANIA",
 };
 const onShow = {};
 const onStatus = [];
 const labels = {
-  ACADEMIC_INFERENCE_AVAILABLE: "Academic inference ready",
-  MODEL_PACKAGE_UNAVAILABLE: "Model package unavailable",
-  RELEASE_BLOCKED: "Release blocked",
-  CATALOG_METADATA_ONLY: "Metadata only",
-  DOCUMENT_INDEX_UNAVAILABLE: "Build index to enable",
-  DOCUMENT_RETRIEVAL_AVAILABLE: "Indexed PDFs",
-  DOCUMENT_ASSISTANT_AVAILABLE: "Groq text available",
-  HUMAN_REVIEW_ONLY: "Human review only",
-  UNOPENED_FOR_MODEL_EVALUATION: "Unopened for model evaluation",
-  NO_BENCHMARK_ALERT: "No benchmark alert",
-  REVIEW_REQUIRED: "Review required",
-  INSUFFICIENT_EVIDENCE: "Insufficient evidence",
-  VERIFIED_REFERENCE_ANSWER: "Reviewed reference answer",
-  EVIDENCE_ONLY: "Retrieved evidence",
-  ANSWERED: "Groq grounded answer",
+  ACADEMIC_INFERENCE_AVAILABLE: "Modèle de recherche prêt",
+  MODEL_PACKAGE_UNAVAILABLE: "Modèle non installé",
+  RELEASE_BLOCKED: "Mise en service bloquée",
+  CATALOG_METADATA_ONLY: "Références seulement",
+  DOCUMENT_INDEX_UNAVAILABLE: "Index à construire",
+  DOCUMENT_RETRIEVAL_AVAILABLE: "PDF indexés",
+  DOCUMENT_ASSISTANT_AVAILABLE: "Groq disponible",
+  HUMAN_REVIEW_ONLY: "Revue humaine uniquement",
+  UNOPENED_FOR_MODEL_EVALUATION: "Jamais ouvert pour évaluer un modèle",
+  NO_BENCHMARK_ALERT: "Aucune alerte",
+  REVIEW_REQUIRED: "Revue requise",
+  INSUFFICIENT_EVIDENCE: "Preuves insuffisantes",
+  VERIFIED_REFERENCE_ANSWER: "Réponse de référence vérifiée",
+  EVIDENCE_ONLY: "Extraits trouvés",
+  ANSWERED: "Réponse Groq citée",
 };
-const whole = new Intl.NumberFormat("en");
-const percent = new Intl.NumberFormat("en", {style: "percent", maximumFractionDigits: 2});
+const whole = new Intl.NumberFormat("fr");
+const percent = new Intl.NumberFormat("fr", {style: "percent", maximumFractionDigits: 1});
 let visionStatus = {};
 const el = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -50,7 +50,7 @@ function navigate(focus) {
     else link.removeAttribute("aria-current");
   }
   byId("location").textContent = pages[key];
-  byId("context-name").textContent = contexts[key] || "Shared";
+  byId("context-name").textContent = contexts[key] || "Commun";
   onShow[key]?.();
   document.title = pages[key] + " · Maintenance Lab";
   if (focus) {
@@ -70,6 +70,7 @@ document.addEventListener("click", (event) => {
 window.addEventListener("hashchange", () => {
   if (location.hash !== "#workspace") navigate(true);
 });
+byId("service-retry").addEventListener("click", () => window.location.reload());
 navigate(false);
 
 function badge(id, status, ready = false) {
@@ -89,11 +90,19 @@ function result(id, entries) {
 }
 
 async function request(path, options) {
-  const response = await fetch(path, options);
-  const data = await response.json();
+  let response, data;
+  try {
+    response = await fetch(path, options);
+    data = await response.json();
+  } catch {
+    byId("service-down").hidden = false;
+    byId("connection").textContent = "Service local indisponible";
+    byId("connection").classList.remove("online");
+    throw new Error("Le service local ne répond pas. Aucun résultat n'a été calculé.");
+  }
   if (!response.ok) {
-    const status = data.status === "REFERENCE_NOT_FOUND" ? "Image ID is absent from the catalog." : labels[data.status];
-    throw new Error(data.error || status || "The local request could not be completed.");
+    const status = data.status === "REFERENCE_NOT_FOUND" ? "Cette image est absente du catalogue." : labels[data.status];
+    throw new Error(data.error || status || "La demande locale a échoué.");
   }
   return data;
 }
@@ -127,9 +136,9 @@ function showScania(source) {
     const bar = el("progress");
     bar.max = audit.vehicles;
     bar.value = row.unknown;
-    bar.setAttribute("aria-label", "Step " + row.step + ": " + percent.format(ratio) + " unknown");
+    bar.setAttribute("aria-label", "Pas " + row.step + " : " + percent.format(ratio) + " inconnus");
     const line = el("div", undefined, "bar-row");
-    line.append(el("span", "Step " + row.step), bar, el("span", percent.format(ratio)));
+    line.append(el("span", "Pas " + row.step), bar, el("span", percent.format(ratio)));
     byId("scan-chart").append(line);
     const tr = el("tr");
     const heading = el("th", row.step);
@@ -138,18 +147,18 @@ function showScania(source) {
     byId("scan-data").append(tr);
   }
   result("scania", [
-    ["Supported horizons", source.horizons.join(", ") + " anonymized steps"],
-    ["Uncertainty", source.uncertainty],
-    ["Official Test", labels[source.protected_test]],
-    ["Feasibility report SHA-256", audit.report_sha256],
-    ["Evidence record", audit.provenance],
+    ["Horizons", source.horizons.join(", ") + " pas anonymisés"],
+    ["Incertitude", source.uncertainty],
+    ["Test officiel", labels[source.protected_test]],
+    ["SHA-256 du rapport de faisabilité", audit.report_sha256],
+    ["Document de référence", audit.provenance],
   ]);
   const inference = source.research_inference;
-  badge("scania-inference-state", inference ? "Research only" : "Model inputs unavailable", Boolean(inference));
+  badge("scania-inference-state", inference ? "Recherche uniquement" : "Données non configurées", Boolean(inference));
   byId("scania-inference-controls").disabled = !inference;
-  if (!inference) byId("scania-inference-message").textContent = "Start with the authorized SCANIA Version 2 training directory.";
+  if (!inference) byId("scania-inference-message").textContent = "Lancez le tableau de bord avec le dossier d'entraînement SCANIA version 2.";
   for (const context of inference?.cases || []) {
-    const option = el("option", "Internal holdout · " + context.split("-").at(-1));
+    const option = el("option", "Cas réservé · " + context.split("-").at(-1));
     option.value = context;
     byId("scania-case").append(option);
   }
@@ -161,10 +170,10 @@ function showCorpus(rag) {
   badge("rag-mode", rag.status, available);
   byId("rag-controls").disabled = !available;
   byId("document-count").textContent = available ? whole.format(rag.document_count) : "—";
-  byId("document-pages").textContent = available ? rag.page_count + " verified pages indexed" : "Local index unavailable";
+  byId("document-pages").textContent = available ? rag.page_count + " pages vérifiées et indexées" : "Index local absent";
   byId("corpus-note").textContent = available
-    ? (rag.model ? "Groq · " + rag.model : "Lexical search and page evidence are available. Groq generation is not active.")
-    : "Build the approved SCANIA PDF index to enable document search.";
+    ? (rag.model ? "Groq · " + rag.model : "Recherche lexicale et extraits de pages, sans modèle de langage.")
+    : "Construisez l'index PDF SCANIA approuvé pour activer la recherche.";
   byId("provenance-empty").hidden = available;
   for (const row of rag.documents || []) {
     const item = el("li");
@@ -177,7 +186,7 @@ function showCorpus(rag) {
   }
   if (available) {
     const samples = el("div", undefined, "samples");
-    for (const question of ["How is the last readout selected at random in validation?", "What are the class time windows before failure?"]) {
+    for (const question of ["Comment le dernier relevé est-il choisi au hasard en validation ?", "What are the class time windows before failure?"]) {
       const button = el("button", question);
       button.type = "button";
       button.addEventListener("click", () => {
@@ -197,30 +206,30 @@ async function loadStatus() {
     badge("ai4i-state", data.ai4i.status, ai4iReady);
     badge("scania-state", data.scania.status);
     visionStatus = data.vision;
-    badge("vision-state", data.vision.catalog_preview ? "Local archive ready" : data.vision.status, true);
+    badge("vision-state", data.vision.catalog_preview ? "Archive locale prête" : data.vision.status, true);
     byId("upload-controls").disabled = !data.vision.upload_preview;
-    badge("vision-groq", data.vision.groq_upload_analysis ? "Groq · " + data.vision.model : "Groq analysis unavailable",
+    badge("vision-groq", data.vision.groq_upload_analysis ? "Groq · " + data.vision.model : "Analyse Groq inactive",
       data.vision.groq_upload_analysis);
     byId("ai4i-controls").disabled = !ai4iReady;
     byId("vision-controls").disabled = false;
-    byId("connection").textContent = "Local service connected";
+    byId("connection").textContent = "Service local connecté";
     byId("connection").classList.add("online");
     byId("prov-ai4i").textContent = data.ai4i.model + " · Mendeley DOI " + data.ai4i.source_identity.doi +
-      " · CSV SHA-256 " + data.ai4i.source_identity.csv_sha256 + " · Protected G2 evaluation pending" +
-      (ai4iReady ? " · Package SHA-256 " + data.ai4i.integrity_sha256 : " · H1 package unavailable");
+      " · SHA-256 du CSV " + data.ai4i.source_identity.csv_sha256 + " · Évaluation protégée G2 en attente" +
+      (ai4iReady ? " · SHA-256 du paquet " + data.ai4i.integrity_sha256 : " · Paquet H1 absent");
     const providerStates = data.groq || {};
     byId("prov-groq").textContent = ["text", "vision"].map(kind => {
       const config = providerStates[kind];
-      return kind + ": " + (config?.model || "model unset") + " · " +
-        (config?.state || "UNAVAILABLE").replaceAll("_", " ").toLowerCase();
+      return (kind === "text" ? "texte" : "images") + " : " + (config?.model || "modèle non défini") + " · " +
+        (config?.state === "MODEL_AVAILABLE" ? "disponible" : "inactif");
     }).join(" / ");
-    if (!ai4iReady) byId("ai4i-message").textContent = "Start the dashboard with the verified AI4I H1 package to enable inference.";
+    if (!ai4iReady) byId("ai4i-message").textContent = "Le paquet vérifié AI4I H1 n'est pas installé. Utilisez la page Diagnostic.";
     showScania(data.scania);
     showCorpus(data.rag);
     for (const show of onStatus) show(data.platform);
   } catch {
-    byId("connection").textContent = "Local evidence service unavailable";
-    for (const id of ["ai4i-state", "scania-state", "vision-state", "rag-state", "rag-mode"]) badge(id, "Unavailable");
+    byId("connection").textContent = "Service local indisponible";
+    for (const id of ["ai4i-state", "scania-state", "vision-state", "rag-state", "rag-mode"]) badge(id, "Indisponible");
   }
 }
 
@@ -233,7 +242,7 @@ function bindForm(id, callback) {
     const message = byId(id + "-message");
     button.disabled = true;
     form.setAttribute("aria-busy", "true");
-    message.textContent = "Working…";
+    message.textContent = "Calcul en cours…";
     try {
       message.textContent = await callback(fields);
     } catch (error) {
@@ -264,28 +273,28 @@ bindForm("ai4i", async (form) => {
   byId("probability-value").textContent = percent.format(prediction.calibrated_failure_probability);
   byId("probability-meter").value = prediction.calibrated_failure_probability;
   const review = [
-    ["Context", data.context_id],
-    ["Review", labels[data.review.status]],
-    ["Reason", data.review.reasons.join(" ")],
-    ["Support warnings", prediction.support_warnings.join(", ") || "None reported"],
+    ["Cas", data.context_id],
+    ["Revue", labels[data.review.status]],
+    ["Motif", data.review.reasons.join(" ")],
+    ["Avertissements", prediction.support_warnings.join(", ") || "Aucun"],
   ];
   const explanation = prediction.explanation ? [
-    ["Raw score increases", prediction.explanation.increasing.join(", ") || "None"],
-    ["Raw score decreases", prediction.explanation.decreasing.join(", ") || "None"],
+    ["Augmentent le score", prediction.explanation.increasing.join(", ") || "Aucun"],
+    ["Diminuent le score", prediction.explanation.decreasing.join(", ") || "Aucun"],
   ] : [];
   result("ai4i", [
     ...review,
-    ["Model", prediction.model_version],
-    ["Alert threshold", percent.format(prediction.decision_threshold)],
-    ["Threshold distance", percent.format(prediction.distance_to_threshold)],
-    ["Model status", prediction.status],
-    ["Normalized entropy", prediction.normalized_entropy.toFixed(3)],
-    ["Tree dispersion", prediction.tree_dispersion.toFixed(3)],
+    ["Modèle", prediction.model_version],
+    ["Seuil d'alerte", percent.format(prediction.decision_threshold)],
+    ["Distance au seuil", percent.format(prediction.distance_to_threshold)],
+    ["Statut du modèle", prediction.status],
+    ["Entropie normalisée", prediction.normalized_entropy.toFixed(3)],
+    ["Dispersion des arbres", prediction.tree_dispersion.toFixed(3)],
     ...explanation,
-    ["Package integrity SHA-256", data.provenance.integrity_sha256],
+    ["SHA-256 du paquet", data.provenance.integrity_sha256],
   ]);
-  result("review", [...review, ["Action authority", "Human confirmation required"]]);
-  return "Prediction ready.";
+  result("review", [...review, ["Action", "Confirmation humaine requise"]]);
+  return "Prédiction prête.";
 });
 
 bindForm("scania-inference", async (form) => {
@@ -304,14 +313,14 @@ bindForm("scania-inference", async (form) => {
   byId("scania-prediction-table").hidden = false;
   byId("scania-prediction-table").scrollIntoView({block: "nearest"});
   result("scania-inference", [
-    ["Research context", data.context_id],
-    ["Missing sensor values", data.missing_sensor_values],
-    ["Uncertainty", data.uncertainty],
-    ["Model run", data.provenance.training_run_id],
-    ["Model SHA-256", data.provenance.survival_parameters_sha256],
+    ["Cas de recherche", data.context_id],
+    ["Valeurs de capteur manquantes", data.missing_sensor_values],
+    ["Incertitude", data.uncertainty],
+    ["Exécution du modèle", data.provenance.training_run_id],
+    ["SHA-256 du modèle", data.provenance.survival_parameters_sha256],
   ]);
-  byId("review-scania-note").textContent = data.context_id + " · Uncalibrated recorded-repair risk. Operational release blocked.";
-  return "Research estimates ready. No operational action is authorized.";
+  byId("review-scania-note").textContent = data.context_id + " · Risque non calibré. Mise en service bloquée.";
+  return "Estimations de recherche prêtes. Aucune action n'est autorisée.";
 });
 
 async function showReference(imageId) {
@@ -323,12 +332,12 @@ async function showReference(imageId) {
     preview.onerror = () => { preview.hidden = true; };
   }
   result("vision", [
-    ["Context", data.context_id],
-    ["Original reference", data.original_reference],
-    ["Kaggle folder", data.original_folder_labels],
-    ["Review disposition", data.review_disposition.replaceAll("_", " ").toLowerCase()],
-    ["Reuse rights", data.reuse_rights],
-    ["Verified failure label", data.verified_failure_label],
+    ["Cas", data.context_id],
+    ["Référence d'origine", data.original_reference],
+    ["Dossier Kaggle", data.original_folder_labels],
+    ["Statut de revue", data.review_disposition === "RETAIN_FOR_EXPLORATORY_REFERENCE" ? "Conservée pour exploration" : "Écartée"],
+    ["Droits de réutilisation", data.reuse_rights === "UNVERIFIED" ? "Non vérifiés" : data.reuse_rights],
+    ["Étiquette de panne vérifiée", data.verified_failure_label === "UNVERIFIED" ? "Non vérifiée" : data.verified_failure_label || "Aucune"],
     ["Catalog", data.provenance],
   ]);
 }
@@ -340,7 +349,7 @@ bindForm("vision", async (form) => {
   result("vision", []);
   if (/^[0-9a-f]{64}$/i.test(term)) {
     await showReference(term.toLowerCase());
-    return "Catalog reference ready.";
+    return "Référence affichée.";
   }
   const data = await request("/api/vision/search?" + new URLSearchParams({q: term}));
   byId("vision-matches").classList.toggle("gallery", Boolean(visionStatus.catalog_preview));
@@ -357,10 +366,10 @@ bindForm("vision", async (form) => {
       button.prepend(thumbnail);
     }
     button.addEventListener("click", async () => {
-      byId("vision-message").textContent = "Loading reference…";
+      byId("vision-message").textContent = "Chargement de la référence…";
       try {
         await showReference(row.image_id);
-        byId("vision-message").textContent = "Catalog reference ready.";
+        byId("vision-message").textContent = "Référence affichée.";
       } catch (error) {
         byId("vision-message").textContent = error.message;
       }
@@ -368,12 +377,12 @@ bindForm("vision", async (form) => {
     item.append(button);
     byId("vision-matches").append(item);
   }
-  if (data.references.length === 0) return "No retained catalog references matched.";
-  return "Showing " + data.references.length + " of " + data.total + " matching references.";
+  if (data.references.length === 0) return "Aucune référence ne correspond.";
+  return data.references.length + " références affichées sur " + data.total + ".";
 });
 
 async function imageUpload(file, analyze) {
-  if (!file?.size || file.size > 4 * 1024 * 1024) throw new Error("Select an image of at most 4 MiB.");
+  if (!file?.size || file.size > 4 * 1024 * 1024) throw new Error("Choisissez une image de 4 Mio maximum.");
   const path = analyze ? "/api/vision/analyze" : "/api/vision/upload";
   const data = await request(path, {
     method: "POST", body: file,
@@ -383,15 +392,15 @@ async function imageUpload(file, analyze) {
   byId("vision-upload-image").src = data.preview;
   byId("vision-upload-image").hidden = false;
   const details = [["Dimensions", data.provenance.width + " × " + data.provenance.height],
-    ["Image SHA-256", data.provenance.sha256]];
+    ["SHA-256 de l'image", data.provenance.sha256]];
   if (data.analysis) {
-    details.push(["Provider", data.provider + " · " + data.model],
-      ["Visible observations", data.analysis.visible.join(" ")],
-      ["Visual appearance", data.analysis.appearance.replaceAll("_", " ").toLowerCase()],
-      ["Tentative interpretation", data.analysis.interpretation],
-      ["Limitations", data.analysis.limitations]);
-    byId("review-vision-note").textContent = "Groq observations for image " + data.provenance.sha256.slice(0, 12) +
-      " require human review. " + data.analysis.limitations;
+    details.push(["Fournisseur", data.provider + " · " + data.model],
+      ["Observations visibles", data.analysis.visible.join(" ")],
+      ["Apparence", {NO_OBVIOUS_UNUSUAL_FEATURES: "Rien d'inhabituel", POSSIBLY_UNUSUAL: "Peut-être inhabituelle", INDETERMINATE: "Indéterminée"}[data.analysis.appearance]],
+      ["Interprétation provisoire", data.analysis.interpretation],
+      ["Limites", data.analysis.limitations]);
+    byId("review-vision-note").textContent = "Les observations de Groq pour l'image " + data.provenance.sha256.slice(0, 12) +
+      " exigent une revue humaine. " + data.analysis.limitations;
   }
   result("upload", details);
 }
@@ -405,23 +414,23 @@ byId("vision-file").addEventListener("change", () => {
   byId("vision-consent").checked = false;
   byId("vision-upload-image").hidden = true;
   byId("upload-message").textContent = "";
-  byId("review-vision-note").textContent = "Select an image to review visual evidence.";
+  byId("review-vision-note").textContent = "Choisissez une image pour l'examiner.";
   result("upload", []);
   updateVisionConsent();
 });
 bindForm("upload", async () => {
   await imageUpload(byId("vision-file").files[0], false);
-  return "Sanitized local preview ready.";
+  return "Aperçu local prêt.";
 });
 byId("vision-analyze").addEventListener("click", async () => {
   const file = byId("vision-file").files[0];
   byId("vision-analyze").disabled = true;
   byId("vision-consent").disabled = true;
   byId("vision-file").disabled = true;
-  byId("upload-message").textContent = "Waiting for Groq Vision…";
+  byId("upload-message").textContent = "En attente de Groq Vision…";
   try {
     await imageUpload(file, true);
-    byId("upload-message").textContent = "Exploratory observations ready for review.";
+    byId("upload-message").textContent = "Observations exploratoires prêtes à relire.";
   } catch (error) {
     byId("upload-message").textContent = error.message;
   } finally {
@@ -433,9 +442,9 @@ byId("vision-analyze").addEventListener("click", async () => {
 
 bindForm("rag", async (form) => {
   const question = form.get("question").trim();
-  if (!question) throw new Error("Enter a question.");
+  if (!question) throw new Error("Saisissez une question.");
   const turn = el("div", undefined, "turn");
-  const answer = el("div", "Searching approved PDF pages…", "answer");
+  const answer = el("div", "Recherche dans les pages approuvées…", "answer");
   turn.append(el("p", question, "query"), answer);
   const chat = byId("chat");
   chat.append(turn);
@@ -453,20 +462,20 @@ bindForm("rag", async (form) => {
       const quoted = data.citations.filter(citation => citation.quote);
       if (quoted.length) {
         const verification = el("details", undefined, "passages");
-        verification.append(el("summary", "Verified supporting quotations"));
+        verification.append(el("summary", "Citations vérifiées"));
         for (const citation of quoted) {
           verification.append(el("p", "p. " + citation.page + " · " + citation.quote));
         }
         answer.append(verification);
       }
-      byId("review-rag-note").textContent = "Latest answer cites " +
+      byId("review-rag-note").textContent = "La dernière réponse cite " +
         data.citations.map(citation => citation.title.split(" — ")[0] + " p. " + citation.page).join(", ") +
-        ". Check the source before acting.";
+        ". Vérifiez la source avant d'agir.";
     }
     if (data.evidence.length) {
       const passages = el("details", undefined, "passages");
       passages.open = data.status === "EVIDENCE_ONLY";
-      passages.append(el("summary", "Retrieved evidence (" + data.evidence.length + ")"));
+      passages.append(el("summary", "Extraits trouvés (" + data.evidence.length + ")"));
       for (const passage of data.evidence) {
         const para = el("p");
         para.append(sourceLink(passage, passage.title.split(" — ")[0] + " · p. " + passage.page),
@@ -484,15 +493,15 @@ bindForm("rag", async (form) => {
   }
 });
 
-const impactActions = {inspection: "Inspection", monitoring: "Monitoring", repair: "Repair",
-  replacement: "Replacement", expert_escalation: "Escalate to an expert"};
+const impactActions = {inspection: "Inspection", monitoring: "Surveillance", repair: "Réparation",
+  replacement: "Remplacement", expert_escalation: "Avis d'un expert"};
 for (const [action, title] of Object.entries(impactActions)) {
   const row = el("tr");
   const heading = el("th", title);
   heading.scope = "row";
   row.append(heading);
-  for (const [field, description] of [["direct_cost", "direct cost"], ["duration_hours", "duration in hours"],
-                                     ["residual_probability", "residual probability"]]) {
+  for (const [field, description] of [["direct_cost", "coût direct"], ["duration_hours", "durée en heures"],
+                                     ["residual_probability", "probabilité résiduelle"]]) {
     const cell = el("td");
     const input = el("input");
     input.name = action + "_" + field;
@@ -507,12 +516,24 @@ for (const [action, title] of Object.entries(impactActions)) {
   byId("impact-action-inputs").append(row);
 }
 
+const fieldNames = {
+  production_units_per_hour: "unités par heure", failure_downtime_hours: "arrêt en cas de panne",
+  downtime_cost_per_hour: "coût d'une heure d'arrêt", failure_direct_cost: "coût direct de la panne",
+  inspection_slots: "créneaux d'inspection", repair_hours: "durée de réparation", replacement_hours: "durée de remplacement",
+  duration_hours: "durée", direct_cost: "coût direct", residual_probability: "probabilité résiduelle",
+  additional_failure_consequence: "conséquence de la panne", USER_SCENARIO: "hypothèses de scénario",
+  OWNER_OPERATING_INPUT: "valeurs réelles de l'exploitant", INSPECTION_CAPACITY_UNCONFIRMED: "créneau d'inspection non confirmé",
+  NO_INSPECTION_CAPACITY: "aucun créneau d'inspection", DOWNTIME_LIMIT_UNCONFIRMED: "durée d'arrêt non confirmée",
+  DOWNTIME_LIMIT_AT_RISK: "arrêt maximal dépassé ou incertain", RULE_OR_CALIBRATED_EVIDENCE_MISSING: "règle ou probabilité calibrée absente",
+  AT_OR_ABOVE_RULE_THRESHOLD: "au-dessus du seuil de la règle", BELOW_RULE_THRESHOLD: "sous le seuil de la règle",
+  UNCERTAINTY_CROSSES_RULE_THRESHOLD: "l'incertitude recoupe le seuil",
+};
 let latestImpact;
 const numeric = (form, key) => form.get(key) === "" ? undefined : Number(form.get(key));
-const prettyField = (item) => item.toLowerCase().replaceAll("_", " ");
+const prettyField = (item) => fieldNames[item] || item.toLowerCase().replaceAll("_", " ");
 function range(value, currency = "") {
-  if (!value) return "Unavailable";
-  const format = new Intl.NumberFormat("en", {maximumFractionDigits: 3});
+  if (!value) return "Indisponible";
+  const format = new Intl.NumberFormat("fr", {maximumFractionDigits: 3});
   const suffix = currency ? " " + currency : "";
   return format.format(value.base) + suffix + (value.low === value.high ? "" :
     " (" + format.format(value.low) + "–" + format.format(value.high) + suffix + ")");
@@ -528,7 +549,7 @@ bindForm("impact", async (form) => {
   const low = numeric(form, "failure_low");
   const high = numeric(form, "failure_high");
   if (low !== undefined || high !== undefined) {
-    if ([low, high, inputs.failure_downtime_hours].includes(undefined)) throw new Error("Provide lower, base and upper downtime values.");
+    if ([low, high, inputs.failure_downtime_hours].includes(undefined)) throw new Error("Renseignez l'arrêt attendu et ses deux bornes.");
     inputs.failure_downtime_hours = {low, base: inputs.failure_downtime_hours, high};
   }
   const actions = {};
@@ -559,30 +580,30 @@ bindForm("impact", async (form) => {
   byId("impact-export").disabled = false;
   const {failure_impact: impact, currency} = assessment;
   result("impact", [
-    ["Equipment and source", assessment.equipment_id + " · " + assessment.provenance],
-    ["Context", prettyField(assessment.context)],
-    ["Production units lost", range(impact.lost_production_units)],
-    ["Downtime cost", range(impact.downtime_cost, currency)],
-    ["Failure consequence", range(impact.additional_failure_consequence, currency)],
-    ["Missing inputs", assessment.missing_inputs.map(prettyField).join(", ") || "None"],
-    ["Criticality priority", assessment.priority_band ?? "No applicable rule"],
-    ["Risk-based priority", prettyField(assessment.risk_priority)],
-    ["Comparison order", assessment.ranking.map(action => impactActions[action]).join(" → ") || "Insufficient comparable evidence"],
-    ["Range sensitivity", assessment.ranking_stable_over_ranges === null ? "Unavailable" :
-      assessment.ranking_stable_over_ranges ? "Order holds across supplied bounds" : "Supplied ranges overlap"],
-    ["Calculation", Object.values(assessment.formulas).join(" · ")],
-    ["Approval", "Technical confirmation and human approval are required."],
+    ["Équipement et source", assessment.equipment_id + " · " + assessment.provenance],
+    ["Nature des valeurs", prettyField(assessment.context)],
+    ["Unités de production perdues", range(impact.lost_production_units)],
+    ["Coût de l'arrêt", range(impact.downtime_cost, currency)],
+    ["Conséquence de la panne", range(impact.additional_failure_consequence, currency)],
+    ["Valeurs manquantes", assessment.missing_inputs.map(prettyField).join(", ") || "Aucune"],
+    ["Priorité par criticité", assessment.priority_band ?? "Aucune règle applicable"],
+    ["Priorité par risque", prettyField(assessment.risk_priority)],
+    ["Ordre de comparaison", assessment.ranking.map(action => impactActions[action]).join(" → ") || "Valeurs comparables insuffisantes"],
+    ["Sensibilité aux bornes", assessment.ranking_stable_over_ranges === null ? "Indisponible" :
+      assessment.ranking_stable_over_ranges ? "L'ordre tient sur toutes les bornes" : "Les intervalles se chevauchent"],
+    ["Calcul", Object.values(assessment.formulas).join(" · ")],
+    ["Approbation", "Une confirmation technique et une approbation humaine sont requises."],
   ]);
   byId("impact-comparison-rows").replaceChildren(...assessment.alternatives.map((item) => {
     const row = el("tr");
     const name = el("th", impactActions[item.action]);
     name.scope = "row";
     row.append(name, el("td", range(item.planned_cost, currency)), el("td", range(item.expected_total, currency)),
-      el("td", item.constraints.concat(item.missing).map(prettyField).join(", ") || "None recorded"));
+      el("td", item.constraints.concat(item.missing).map(prettyField).join(", ") || "Aucune"));
     return row;
   }));
   byId("impact-comparison").hidden = !assessment.alternatives.length;
-  return assessment.status === "COMPARISON_READY" ? "Cost comparison ready for human review." : "Partial assessment. Check the missing inputs.";
+  return assessment.status === "COMPARISON_READY" ? "Comparaison de coûts prête à relire. Ce n'est pas une recommandation." : "Résultat partiel. Vérifiez les valeurs manquantes.";
 });
 
 byId("impact-export").addEventListener("click", () => {
@@ -598,7 +619,7 @@ byId("impact-export").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(safe, null, 2)], {type: "application/json"}));
   const download = el("a");
   download.href = url;
-  download.download = "maintenance-assessment.json";
+  download.download = "comparaison-maintenance.json";
   download.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

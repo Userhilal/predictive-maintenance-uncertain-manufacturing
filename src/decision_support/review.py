@@ -4,13 +4,13 @@
 def review_ai4i(prediction):
     signal = prediction["selective_decision"]
     if prediction["support_warnings"]:
-        reasons = ["Inputs fall outside the frozen training support. Review the readings."]
+        reasons = ["Les relevés sortent de la plage d'entraînement. Vérifiez-les."]
     elif signal == "ALERT":
-        reasons = ["The frozen model raised an alert. Seek technical confirmation."]
+        reasons = ["Le modèle signale une alerte. Demandez une confirmation technique."]
     elif signal == "REVIEW":
-        reasons = ["The probability falls within the frozen model's review band."]
+        reasons = ["La probabilité tombe dans la zone de revue du modèle."]
     elif signal == "NORMAL":
-        reasons = ["The benchmark model supplied no alert for this input."]
+        reasons = ["Le modèle ne signale aucune alerte pour ces relevés."]
     else:
         raise ValueError("Unexpected AI4I review signal")
     return {

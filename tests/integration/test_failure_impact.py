@@ -41,11 +41,11 @@ def test_external_probability_must_match_equipment_and_cannot_be_research_risk()
     payload["context"] = "OWNER_OPERATING_INPUT"
     payload["actions"]["repair"]["residual_probability"] = .1
     payload["probability_evidence"] = {"kind": "SCANIA_RESEARCH", "equipment_id": "software-fixture"}
-    with pytest.raises(ValueError, match="owner-attested"):
+    with pytest.raises(ValueError, match="attestée pour cet équipement"):
         compare(payload)
     payload["probability_evidence"] = {"kind": "OWNER_ATTESTED_CALIBRATED", "equipment_id": "other",
                                        "reference": "fixture", "horizon": "fixture horizon"}
-    with pytest.raises(ValueError, match="for this equipment"):
+    with pytest.raises(ValueError, match="attestée pour cet équipement"):
         compare(payload)
     payload["probability_evidence"]["equipment_id"] = "software-fixture"
     assert compare(payload)["alternatives"][1]["expected_total"]["base"] == 350

@@ -10,6 +10,7 @@ from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parents[1] / "data/processed/app/maintenance.sqlite3"
 ROLES = ("operator", "approver")
+DONE = {"APPROVED": "approuvée", "REJECTED": "refusée", "SUPERSEDED": "remplacée"}
 TRANSITIONS = {"OPEN": ("IN_PROGRESS", "CANCELLED"), "IN_PROGRESS": ("DONE", "CANCELLED"), "DONE": (), "CANCELLED": ()}
 SESSION_HOURS = 8
 SCHEMA = """
@@ -50,7 +51,7 @@ def _digest(password, salt):
 
 def _text(value, label, maximum=500):
     if not isinstance(value, str) or not 1 <= len(value.strip()) <= maximum:
-        raise ValueError(f"Enter a {label} of 1 to {maximum} characters.")
+        raise ValueError(f"Saisissez {label} de 1 à {maximum} caractères.")
     return value.strip()
 
 
@@ -96,13 +97,13 @@ class Store:
     def add_user(self, username, password, role):
         username = _text(username, "username", 40)
         if role not in ROLES:
-            raise ValueError("Role must be operator or approver.")
+            raise ValueError("Le rôle doit être operator ou approver.")
         if not isinstance(password, str) or len(password) < 10:
-            raise ValueError("Use a password of at least 10 characters.")
+            raise ValueError("Choisissez un mot de passe d'au moins 10 caractères.")
         salt = secrets.token_bytes(16)
         with self._write() as db:
             if db.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
-                raise Conflict("That username already exists.")
+                raise Conflict("Cet identifiant existe déjà.")
             db.execute("INSERT INTO users VALUES(?,?,?,?,?)", (username, salt, _digest(password, salt), role, now()))
             self._audit(db, username, "USER_CREATED", f"user:{username}", {"role": role})
 
@@ -157,7 +158,7 @@ class Store:
             changed = db.execute("UPDATE predictions SET payload=? WHERE id=? AND context='MANUFACTURING'",
                                  (json.dumps(payload), identifier)).rowcount
             if not changed:
-                raise ValueError("Run a prediction first.")
+                raise ValueError("Lancez d'abord une prédiction.")
             self._audit(db, actor, "IMAGE_EVIDENCE_ADDED", f"prediction:{identifier}",
                         {"visual_status": payload["visual"]["status"], "image_sha256": payload["visual"]["image_sha256"]})
 
@@ -165,7 +166,7 @@ class Store:
         with self._open() as db:
             row = db.execute("SELECT * FROM predictions WHERE id=? AND context=?", (identifier, context)).fetchone()
         if row is None:
-            raise ValueError("That prediction does not exist.")
+            raise ValueError("Cette prédiction n'existe pas.")
         return json.loads(row["payload"]) | {"id": row["id"], "created": row["created"], "actor": row["actor"]}
 
     def record_evaluation(self, result, actor):
@@ -202,20 +203,20 @@ class Store:
 
     def decide(self, proposal_id, version, decision, reason, user, current_package):
         if not user or user["role"] != "approver":
-            raise PermissionError("Only a signed-in approver can decide.")
+            raise PermissionError("Seul un approbateur connecté peut décider.")
         if decision not in ("APPROVED", "REJECTED"):
-            raise ValueError("Choose approve or reject.")
-        reason = _text(reason, "reason")
+            raise ValueError("Choisissez approuver ou refuser.")
+        reason = _text(reason, "un motif")
         with self._write() as db:
             row = db.execute("SELECT * FROM proposals WHERE id=?", (proposal_id,)).fetchone()
             if row is None:
-                raise ValueError("That proposal does not exist.")
+                raise ValueError("Cette proposition n'existe pas.")
             if row["status"] != "PENDING":
-                raise Conflict(f"This proposal is already {row['status'].lower()}. Nothing was changed.")
+                raise Conflict(f"Cette proposition est déjà {DONE[row['status']]}. Rien n'a été modifié.")
             if row["version"] != version:
-                raise Conflict("This proposal changed since you opened it. Reload and review it again.")
+                raise Conflict("Cette proposition a changé depuis son ouverture. Rechargez-la et relisez-la.")
             if row["package_sha256"] != current_package:
-                raise Conflict("A different model produced this proposal. Evaluate the vehicle again.")
+                raise Conflict("Un autre modèle a produit cette proposition. Évaluez de nouveau le véhicule.")
             db.execute("UPDATE proposals SET status=?, version=version+1 WHERE id=?", (decision, proposal_id))
             db.execute("INSERT INTO decisions(proposal_id,decision,username,reason,created) VALUES(?,?,?,?,?)",
                        (proposal_id, decision, user["username"], reason, now()))
@@ -230,13 +231,13 @@ class Store:
 
     def advance(self, order_id, status, user):
         if not user:
-            raise PermissionError("Sign in to update a work order.")
+            raise PermissionError("Connectez-vous pour modifier un ordre de travail.")
         with self._write() as db:
             row = db.execute("SELECT status FROM work_orders WHERE id=?", (order_id,)).fetchone()
             if row is None:
-                raise ValueError("That work order does not exist.")
+                raise ValueError("Cet ordre de travail n'existe pas.")
             if status not in TRANSITIONS[row["status"]]:
-                raise Conflict(f"A work order cannot go from {row['status']} to {status}.")
+                raise Conflict(f"Un ordre de travail ne peut pas passer de {row['status']} à {status}.")
             db.execute("UPDATE work_orders SET status=? WHERE id=?", (status, order_id))
             self._audit(db, user["username"], "WORK_ORDER_UPDATED", f"work_order:{order_id}",
                         {"from": row["status"], "to": status})
@@ -300,7 +301,7 @@ class Store:
         with self._open() as db:
             row = db.execute("SELECT * FROM reports WHERE id=?", (identifier,)).fetchone()
         if row is None:
-            raise ValueError("That report does not exist.")
+            raise ValueError("Ce rapport n'existe pas.")
         return {"id": row["id"], "kind": row["kind"], "created": row["created"], **json.loads(row["payload"])}
 
 
@@ -314,7 +315,7 @@ def main():
     args = parser.parse_args()
     password = getpass("Password (at least 10 characters): ")
     if password != getpass("Repeat password: "):
-        raise SystemExit("The passwords differ.")
+        raise SystemExit("Les mots de passe diffèrent.")
     try:
         Store().add_user(args.username, password, args.role)
     except (ValueError, Conflict) as exc:
