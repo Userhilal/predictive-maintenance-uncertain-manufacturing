@@ -54,6 +54,7 @@ class Fleet:
         if [name.removeprefix("sensor::") for name in self.params["model_feature_names"][:105]] != \
                 self.package["sensors"]:
             raise ValueError("The survival and C1 sensor orders differ.")
+        self.last_scores = None
 
     def status(self):
         return {"status": "RESEARCH_REPLAY_AVAILABLE", "package_sha256": self.sha256,
@@ -70,11 +71,17 @@ class Fleet:
             raise ValueError("Choisissez un véhicule de la flotte rejouée.")
         return self.rows[vehicle]
 
-    def vehicles(self, query="", limit=50):
+    def vehicles(self, query="", limit=50, offset=0, by_risk=False):
+        """List vehicles by number, or by the risk score of their last readout."""
+        if self.last_scores is None:
+            last = np.array([stop - 1 for _, stop in self.rows.values()])
+            self.last_scores = dict(zip(self.rows, self._risk(last).tolist(), strict=True))
         found = [v for v in self.rows if str(v).startswith(query.strip())]
-        return {"total": len(found), "vehicles": [
-            {"vehicle": v, "readouts": self.rows[v][1] - self.rows[v][0],
-             "last_step": float(self.times[self.rows[v][1] - 1])} for v in found[:limit]]}
+        if by_risk:
+            found.sort(key=lambda v: -self.last_scores[v])
+        return {"total": len(found), "threshold": self.package["policy"]["threshold"], "vehicles": [
+            {"vehicle": v, "readouts": self.rows[v][1] - self.rows[v][0], "last_score": self.last_scores[v],
+             "last_step": float(self.times[self.rows[v][1] - 1])} for v in found[offset:offset + limit]]}
 
     def _risk(self, rows):
         return self.model.predict_proba(temporal.summary(self.x, self.times, self.previous, rows))[:, 1]

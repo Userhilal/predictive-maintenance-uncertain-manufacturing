@@ -20,7 +20,7 @@ from src.rag import manufacturing
 from src.store import Store
 
 ASSETS = server.HERE
-SCRIPTS = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "platform.js"))
+SCRIPTS = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in server.SCRIPTS)
 PAGE = (ASSETS / "index.html").read_text(encoding="utf-8")
 
 
@@ -102,6 +102,31 @@ def test_every_browser_call_and_element_exists():
     wanted = set(re.findall(r'byId\("([^"]+)"\)', SCRIPTS))
     assert wanted <= present, wanted - present
     assert set(re.findall(r'href="#([a-z0-9-]+)"', PAGE)) <= present
+    views = {f"{page}/{view}" for page, body in re.findall(r'<section id="([a-z]+)" class="page"(.*?)(?=<section id=|</main>)', PAGE, re.S)
+             for views in re.findall(r'data-view="([^"]+)"', body) for view in views.split()}
+    linked = set(re.findall(r'href="#([a-z]+/[a-z]+)"', PAGE)) | set(re.findall(r'"#((?:decisions|assistant|admin)/[a-z]+)"', SCRIPTS))
+    assert linked and linked <= views, linked - views
+
+
+def test_every_import_between_browser_modules_exists():
+    for name in server.SCRIPTS:
+        text = (ASSETS / name).read_text(encoding="utf-8")
+        for names, module in re.findall(r'import \{([^}]+)\} from "\./([a-z]+\.js)"', text):
+            exported = set(re.findall(r"export (?:async )?(?:const|function|let) (\w+)", (ASSETS / module).read_text(encoding="utf-8")))
+            assert {item.strip() for item in names.split(",")} <= exported, name
+    shared = re.findall(r"export (?:async )?(?:const|function) (\w+)", (ASSETS / "core.js").read_text(encoding="utf-8"))
+    for name in set(server.SCRIPTS) - {"core.js", "report.js"}:  # A missing import only fails when the line runs.
+        text = (ASSETS / name).read_text(encoding="utf-8")
+        for item in shared:
+            if re.search(rf"(?<![.\w]){item}[(\[]", text):
+                assert re.search(rf"(import \{{[^}}]*\b|const |function ){item}\b", text), (name, item)
+
+
+def test_dataset_names_stay_in_the_technical_area():
+    operator = PAGE.split('id="admin"')[0] + "".join(
+        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "reports.js"))
+    shown = re.sub(r'"(SCANIA|MANUFACTURING)"|/api/[a-z0-9/-]+|status\.\w+(\.\w+)*|/\*.*?\*/', "", operator, flags=re.S)
+    assert not re.search(r"AI4I|SCANIA|Kaggle|Mendeley", shown)
 
 
 def test_page_needs_nothing_the_security_policy_blocks():

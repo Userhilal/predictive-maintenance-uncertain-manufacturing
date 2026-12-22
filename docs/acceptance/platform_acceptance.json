@@ -1,6 +1,6 @@
 {
  "schema": "platform-acceptance-v1",
- "created_utc": "2026-12-22T16:52:59+00:00",
+ "created_utc": "2026-12-22T17:39:04+00:00",
  "command": "python -m scripts.run_acceptance --vision-archive archive.zip",
  "models": {
   "ai4i_modes": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
@@ -506,7 +506,7 @@
      [
       503,
       {
-       "error": "Le mod\u00e8le AI4I des modes de d\u00e9faillance n'est pas install\u00e9."
+       "error": "Le mod\u00e8le de diagnostic industriel n'est pas install\u00e9."
       }
      ],
      [

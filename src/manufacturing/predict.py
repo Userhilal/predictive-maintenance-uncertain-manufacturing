@@ -8,14 +8,13 @@ import numpy as np
 
 from src.registry import checked_bytes
 from . import ai4i_data as data
+from .fusion import NAMES
 
 UNITS = {"air_temperature_K": "K", "process_temperature_K": "K", "rotational_speed_rpm": "tr/min",
          "torque_Nm": "Nm", "tool_wear_min": "min"}
 LABELS = {"product_type": "Type de produit", "air_temperature_K": "Température de l'air",
           "process_temperature_K": "Température du procédé", "rotational_speed_rpm": "Vitesse de rotation",
           "torque_Nm": "Couple", "tool_wear_min": "Usure de l'outil"}
-NAMES = {"TWF": "Usure de l'outil", "HDF": "Défaut de dissipation thermique", "PWF": "Défaut de puissance",
-         "OSF": "Surcharge mécanique", "RNF": "Défaillance aléatoire"}
 SEMANTICS = "Score du modèle entre 0 et 1. Il n'est pas calibré : ne le lisez pas comme une probabilité."
 
 
@@ -93,15 +92,18 @@ class ModePredictor:
                 reasons.append("Chaque relevé est dans sa plage, mais cette combinaison n'existe pas à l'entraînement.")
         return reasons
 
-    def _factors(self, kind, values, mode, score):
-        """Score change when one reading is replaced by its training median."""
-        changed = np.tile(values, (len(data.FIELDS), 1))
+    def _with_medians(self, values):
+        """The readings, then the same readings with each one replaced in turn by its training median."""
+        rows = np.tile(values, (len(data.FIELDS) + 1, 1))
         for i, field in enumerate(data.FIELDS):
-            changed[i, i] = self.support["median"][field]
-        alternatives = self._scores([kind] * len(changed), changed)[mode].mean(axis=0)
+            rows[i + 1, i] = self.support["median"][field]
+        return rows
+
+    def _factors(self, values, scores):
+        """Score change when one reading is replaced by its training median."""
         effects = [{"factor": LABELS[field], "value": f"{shown(values[i])} {UNITS[field]}",
                     "median": f"{shown(self.support['median'][field])} {UNITS[field]}",
-                    "score_change": float(score - alternatives[i])}
+                    "score_change": float(scores[0] - scores[i + 1])}
                    for i, field in enumerate(data.FIELDS)]
         return sorted(effects, key=lambda item: -abs(item["score_change"]))[:3]
 
@@ -124,7 +126,8 @@ class ModePredictor:
         kind = record["product_type"]
         values = np.array([float(record[field]) for field in data.FIELDS])
         outside = self._outside(values)
-        members = self._scores([kind], values[None])
+        rows = self._with_medians(values)
+        members = self._scores([kind] * len(rows), rows)
         modes = []
         for mode in self.package["supported_modes"]:
             folds = members[mode][:, 0]
@@ -144,10 +147,10 @@ class ModePredictor:
                 "reliability": "LOW" if weak else "HIGH_ON_BENCHMARK",
                 "limitation": (
                     f"Peu fiable en validation : précision {shown(quality['precision'], '.0%')}, rappel "
-                    f"{shown(quality['recall'], '.0%')} sur {quality['positives']} cas. AI4I tire cette panne au hasard." if weak else
+                    f"{shown(quality['recall'], '.0%')} sur {quality['positives']} cas. Le jeu de données simulé tire cette panne au hasard." if weak else
                     f"Validé sur {quality['positives']} cas seulement. L'étiquette du jeu est une formule de ces "
-                    "mêmes relevés."),
-                "factors": self._factors(kind, values, mode, score) if status in ("DETECTED", "UNCERTAIN") else []})
+                    "mêmes mesures."),
+                "factors": self._factors(values, members[mode].mean(axis=0)) if status in ("DETECTED", "UNCERTAIN") else []})
         modes += unsupported
         detected = [row["mode"] for row in modes if row["status"] == "DETECTED"]
         uncertain = [row["mode"] for row in modes if row["status"] == "UNCERTAIN"]

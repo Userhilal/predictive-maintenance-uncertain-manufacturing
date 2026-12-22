@@ -220,6 +220,28 @@ def test_reports_escape_content_and_keep_the_audit_trail(store):
     assert "pas une probabilité" in page and "Proposition approuvée" in page and "au-delà de tout suivi observé" in page
 
 
+def test_records_list_each_analysis_with_its_newest_report(store):
+    assert store.records() == {"total": 0, "records": []}
+    identifier, _, _ = store.record_evaluation(evaluation(), "omar")
+    prediction = tabular("FAILURE_DETECTED", "OSF") | {"package_sha256": "p" * 64}
+    diagnosis = store.record_diagnosis({"prediction": prediction, "visual": None}, "omar")
+    for _ in range(2):
+        newest = store.save_report("SCANIA", identifier, {"title": "x"}, "omar")
+    latest, first = store.records()["records"]
+    assert (latest["id"], latest["detected"], latest["report_id"]) == (diagnosis, ["OSF"], None)
+    assert (first["id"], first["level"], first["score"], first["report_id"]) == (identifier, "REVIEW", .5, newest)
+    assert store.records(limit=1) == {"total": 2, "records": [latest]}
+
+
+def test_removing_a_picture_keeps_the_prediction_and_leaves_a_trace(store):
+    platform, prediction = Platform(store), tabular("FAILURE_DETECTED", "OSF") | {"package_sha256": "p" * 64}
+    identifier = store.record_diagnosis({"record": RECORD, "prediction": prediction, "recommendations": [], "visual": None}, "omar")
+    platform.record_visual(identifier, visual() | {"image_sha256": "i" * 64}, "mechanical_part", "omar")
+    after = platform.record_visual(identifier, None, "unknown", "omar")
+    assert after["visual"] is None and after["fusion"]["state"] == "TABULAR_ONLY" and after["prediction"] == prediction
+    assert [row["action"] for row in store.audit()["latest"]][:2] == ["IMAGE_EVIDENCE_REMOVED", "IMAGE_EVIDENCE_ADDED"]
+
+
 # Routes
 class StubFleet:
     sha256 = "p" * 64
@@ -330,3 +352,16 @@ def test_replay_does_not_use_later_readouts():
     changed[start + 6:stop] = -1
     fleet.x = changed
     assert fleet.evaluate(vehicle, step) == before
+
+
+@installed("scania_c1")
+def test_vehicle_list_pages_and_sorts_by_last_score():
+    from src.fleet import Fleet
+
+    fleet = Fleet(*registry.entry("scania_c1"), *registry.entry("scania_survival"))
+    page = fleet.vehicles(by_risk=True, limit=4)
+    scores = [row["last_score"] for row in page["vehicles"]]
+    assert scores == sorted(scores, reverse=True) and page["total"] == len(fleet.rows)
+    assert fleet.vehicles(by_risk=True, limit=2, offset=2)["vehicles"] == page["vehicles"][2:]
+    first = page["vehicles"][0]
+    assert fleet.evaluate(first["vehicle"], first["last_step"])["risk"]["score"] == pytest.approx(first["last_score"])

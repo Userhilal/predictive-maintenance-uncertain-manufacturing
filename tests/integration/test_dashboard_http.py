@@ -6,7 +6,7 @@ from threading import Thread
 
 import pytest
 
-from dashboard.server import DashboardServer
+from dashboard.server import SCRIPTS, DashboardServer
 from src.integration.evidence import AI4I_FIELDS, PHOTO_INDEX, Evidence
 
 
@@ -35,11 +35,15 @@ def request(server, method, path, *, body=None, headers=None):
 def test_serves_dashboard_and_local_assets(server):
     status, headers, body = request(server, "GET", "/")
     assert status == 200
-    assert "Maintenance prédictive".encode() in body
+    assert "Maintenance Lab".encode() in body and "Intelligence industrielle et maintenance prédictive".encode() in body
     assert headers["Cache-Control"] == "no-store"
     assert "frame-ancestors 'none'" in headers["Content-Security-Policy"]
     assert request(server, "GET", "/app.css")[0] == 200
-    assert request(server, "GET", "/app.js")[0] == 200
+    for name in SCRIPTS:
+        status, headers, _ = request(server, "GET", f"/{name}")
+        assert status == 200 and "javascript" in headers["Content-Type"]
+    assert request(server, "GET", "/logo.svg")[1]["Content-Type"].startswith("image/svg+xml")
+    assert request(server, "GET", "/platform.js")[0] == 404
     assert request(server, "GET", "/data/raw/ai4i2020.csv")[0] == 404
     assert request(server, "GET", "/../README.md")[0] == 404
 
@@ -85,7 +89,7 @@ def test_catalog_search_and_unconfigured_document_route(server):
     headers = {"Content-Type": "application/json"}
     status, _, body = request(server, "POST", "/api/rag", body='{"question":"What are censoring labels?"}', headers=headers)
     assert status == 503
-    assert "index PDF SCANIA" in json.loads(body)["error"]
+    assert "index documentaire de la flotte" in json.loads(body)["error"]
 
 
 def test_document_route_accepts_question_payload_and_preserves_refusal(server):

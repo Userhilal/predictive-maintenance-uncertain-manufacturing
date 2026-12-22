@@ -47,7 +47,7 @@ Run `.\scripts\start_dashboard.ps1` by itself for the local PDF and upload-previ
 
 ## Local models and accounts
 
-The Diagnosis and Vehicles pages need local packages. `configs/model_registry.json` lists each path and SHA-256, and the application loads only matching files. The packages are Git-ignored. To rebuild them on another computer, run these commands, then put the printed paths and hashes in the registry:
+The **Diagnostic industriel** and **Surveillance de flotte** pages need local packages. `configs/model_registry.json` lists each path and SHA-256, and the application loads only matching files. The packages are Git-ignored. To rebuild them on another computer, run these commands, then put the printed paths and hashes in the registry:
 
 ```powershell
 uv run --locked --python 3.11.9 python -m src.manufacturing.train_modes
@@ -78,7 +78,7 @@ uv run --locked --python 3.11.9 python -m src.rag.groq
 
 Use the account's active identifiers and [Groq text and vision model documentation](https://console.groq.com/docs/models) to set `GROQ_TEXT_MODEL` and `GROQ_VISION_MODEL`. Model listing verifies availability; the actual model request verifies its modality and structured response. Set `GROQ_ALLOW_PUBLIC_PDF_EXCERPTS=1` to permit selected public SCANIA excerpts and `GROQ_ALLOW_IMAGE_UPLOADS=1` to enable consented uploads. Then launch the server from that process or pass `-EnvFile .env`. Provider/model status appears in `/api/health` and the workspace. Keys, provider response bodies and uploaded bytes are excluded from application logs and Git.
 
-In **Documents SCANIA**, query in English or French. The workspace shows exact linked PDF pages and verified supporting quotations for Groq claims. With cloud generation unavailable, matching passages and the two previously reviewed questions remain accessible. In **Catalogue d'images**, search for `wear` to review local original previews, or upload a permitted JPEG, PNG or WebP. Cloud analysis requires an enabled model and confirmation for that specific upload. Original Kaggle image bytes remain local while individual rights are unresolved. Camera metadata is stripped from re-encoded previews and cloud requests.
+In **Assistant documentaire**, tab **Données de flotte**, query in English or French. The workspace shows exact linked PDF pages and verified supporting quotations for Groq claims. With cloud generation unavailable, matching passages and the two previously reviewed questions remain accessible. In **Administration**, tab **Outils de recherche**, search for `wear` to review local original previews, or upload a permitted JPEG, PNG or WebP. Cloud analysis requires an enabled model and confirmation for that specific upload. Original Kaggle image bytes remain local while individual rights are unresolved. Camera metadata is stripped from re-encoded previews and cloud requests.
 
 The earlier owner-reported spot check used `openai/gpt-oss-20b` and cited manuscript page 6 for the French landmark-selection question. Verify the account list again before broader live testing. To opt in to corpus-local LSA hybrid ranking, set `RAG_ENABLE_LOCAL_HYBRID=1` before launch. The separate page-judgment evaluation measured the same ranking for lexical and hybrid; lexical remains the default.
 
@@ -95,7 +95,21 @@ $trustedH1IntegritySha256 = '994e1cdd8dd0fa0bd88dc9bd7b827b0edeb0d0bc3bbea92a8f7
 
 ## Equipment impact
 
-Use **Comparaison des coûts** to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
+Use **Centre de décisions**, tab **Comparer des coûts**, to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
+
+## Interface files
+
+The interface uses plain JavaScript modules, with no build step and no external asset.
+
+| File | Role |
+| --- | --- |
+| `index.html`, `app.css`, `logo.svg` | Structure, icons, styles and logo |
+| `core.js`, `chart.js` | Requests, labels, navigation and charts |
+| `app.js` | Start-up, account and overview |
+| `diagnosis.js`, `fleet.js`, `decisions.js`, `costs.js`, `assistant.js`, `reports.js`, `admin.js`, `research.js` | One page or tab each |
+| `report.css`, `report.js` | Printable report |
+
+A new script must be added to `SCRIPTS` in `server.py`, which lists the files the server may send. Dataset names appear only under **Administration** and in report provenance.
 
 ## Local API
 
@@ -118,12 +132,14 @@ Use **Comparaison des coûts** to declare an equipment identifier, provenance an
 | `POST /api/manufacturing/predict` | JSON `record` with six readings. Blank readings are reported, never filled in |
 | `POST /api/manufacturing/image?diagnosis=<id>&component=<name>` | Raw picture, up to 4 MiB. Component is `cutting_tool`, `mechanical_part` or `unknown` |
 | `POST /api/manufacturing/catalog-image` | JSON `diagnosis`, `image_id`, `component` |
+| `POST /api/manufacturing/image/remove` | JSON `diagnosis`. Removes the picture evidence, keeps the prediction and adds an audit entry |
 | `POST /api/manufacturing/documents` | JSON `question`; matching manual pages |
-| `GET /api/fleet/vehicles?q=<digits>`, `GET /api/fleet/vehicle?id=<number>&sensor=<name>` | Vehicle list and history |
+| `GET /api/fleet/vehicles?q=<digits>&sort=risk&offset=<n>`, `GET /api/fleet/vehicle?id=<number>&sensor=<name>` | Vehicle list and history |
 | `POST /api/fleet/evaluate` | JSON `vehicle`, `step`. Repeating it returns the saved evaluation |
 | `GET /api/decisions`, `POST /api/decisions/decide` | Proposals; approver decision with `proposal`, `version`, `decision`, `reason` |
 | `POST /api/work-orders/advance` | JSON `work_order`, `status`. Needs sign-in |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
+| `GET /api/records` | The latest 200 analyses with their newest report |
 | `GET /api/platform` | Registry, activity counts and audit state |
 | `GET /api/evaluations` | Measured results of the installed models |
 | `GET /api/reports?id=<id>` | A saved report as JSON |

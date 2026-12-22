@@ -159,8 +159,9 @@ class Store:
                                  (json.dumps(payload), identifier)).rowcount
             if not changed:
                 raise ValueError("Lancez d'abord une prédiction.")
-            self._audit(db, actor, "IMAGE_EVIDENCE_ADDED", f"prediction:{identifier}",
-                        {"visual_status": payload["visual"]["status"], "image_sha256": payload["visual"]["image_sha256"]})
+            visual = payload["visual"]
+            self._audit(db, actor, "IMAGE_EVIDENCE_ADDED" if visual else "IMAGE_EVIDENCE_REMOVED", f"prediction:{identifier}",
+                        {"visual_status": visual["status"], "image_sha256": visual["image_sha256"]} if visual else {})
 
     def prediction(self, identifier, context):
         with self._open() as db:
@@ -249,10 +250,23 @@ class Store:
             proposals = db.execute(
                 "SELECT p.*, json_extract(r.payload,'$.risk.score') AS score, json_extract(r.payload,'$.risk.threshold') AS threshold, "
                 "d.decision, d.username AS decided_by, d.reason AS decision_reason, d.created AS decided, "
-                "w.id AS work_order_id, w.status AS work_order_status FROM proposals p "
+                "w.id AS work_order_id, w.status AS work_order_status, w.created AS work_order_created FROM proposals p "
                 "JOIN predictions r ON r.id=p.prediction_id LEFT JOIN decisions d ON d.proposal_id=p.id "
                 "LEFT JOIN work_orders w ON w.proposal_id=p.id ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100").fetchall()
         return [dict(row) | {"next_statuses": list(TRANSITIONS.get(row["work_order_status"], ()))} for row in proposals]
+
+    def records(self, limit=200):
+        """The latest diagnoses and fleet evaluations, each with its newest saved report."""
+        with self._open() as db:
+            rows = [dict(row) for row in db.execute(
+                "SELECT p.id, p.context, p.created, p.actor, p.vehicle, p.step, "
+                "json_extract(p.payload,'$.prediction.status') AS status, json_extract(p.payload,'$.prediction.detected') AS detected, "
+                "json_extract(p.payload,'$.visual.status') AS visual, json_extract(p.payload,'$.risk.level') AS level, "
+                "json_extract(p.payload,'$.risk.score') AS score, r.id AS report_id, r.created AS report_created "
+                "FROM predictions p LEFT JOIN reports r ON r.id=(SELECT MAX(id) FROM reports WHERE prediction_id=p.id) "
+                "ORDER BY p.id DESC LIMIT ?", (limit,))]
+            total = db.execute("SELECT COUNT(*) FROM predictions").fetchone()[0]
+        return {"total": total, "records": [row | {"detected": json.loads(row["detected"] or "[]")} for row in rows]}
 
     def history(self, vehicle):
         with self._open() as db:

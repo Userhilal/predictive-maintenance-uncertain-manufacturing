@@ -47,7 +47,6 @@ jobs:
           node-version: "22"
       - name: Check dashboard JavaScript
         run: |
-          node --check dashboard/app.js
-          node --check dashboard/platform.js
+          for file in dashboard/*.js; do node --check "$file"; done
       - name: Run source contracts, loopback HTTP smoke tests and RAG refusal tests
         run: uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_train_only_comparison.py

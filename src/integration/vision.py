@@ -90,7 +90,7 @@ class Vision:
         if not consent or not self.allow_uploads:
             raise PermissionError("L'analyse externe exige un envoi activé et votre accord pour cette image.")
         if metadata["sha256"] in self.catalog_ids:
-            raise PermissionError("Les droits de cette image Kaggle ne sont pas vérifiés : elle ne peut pas être envoyée.")
+            raise PermissionError("Les droits de cette image de référence ne sont pas vérifiés : elle ne peut pas être envoyée.")
         if self.model is None:
             raise PermissionError("Aucun modèle Groq Vision n'est configuré.")
         prompt = (

@@ -1,6 +1,6 @@
 {
   "schema": "manufacturing-guidance-v1",
-  "scope": "Conseils généraux sur les forets et les moteurs électriques, traduits de l'anglais. AI4I décrit un fraisage simulé : suivez d'abord la procédure du constructeur.",
+  "scope": "Conseils généraux sur les forets et les moteurs électriques, traduits de l'anglais. Le modèle a été entraîné sur un fraisage simulé : suivez d'abord la procédure du constructeur.",
   "modes": {
     "TWF": [
       {

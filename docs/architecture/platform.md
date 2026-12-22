@@ -8,7 +8,7 @@ Every diagram below describes code that exists in this repository. Measured resu
 
 ```mermaid
 flowchart LR
-  UI["Browser<br/>dashboard/index.html, app.js, platform.js"] --> API["dashboard/server.py<br/>dashboard/platform_api.py"]
+  UI["Browser<br/>dashboard/index.html, app.js, page modules"] --> API["dashboard/server.py<br/>dashboard/platform_api.py"]
   subgraph M["Manufacturing"]
     MP["ModePredictor<br/>AI4I"]; VI["DefectInspector<br/>Kaggle pictures"]; FU["fusion.aggregate"]; MD["ManufacturingDocuments<br/>4 PDFs"]
   end

@@ -12,9 +12,10 @@ from src.rag.manufacturing import unavailable
 from src.store import SESSION_HOURS, Conflict
 
 GET = {"/api/evaluations", "/api/session", "/api/platform", "/api/manufacturing/examples", "/api/fleet/vehicles",
-       "/api/fleet/vehicle", "/api/decisions", "/api/reports"}
+       "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports"}
 POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufacturing/image",
-        "/api/manufacturing/catalog-image", "/api/manufacturing/report", "/api/manufacturing/documents",
+        "/api/manufacturing/image/remove", "/api/manufacturing/catalog-image", "/api/manufacturing/report",
+        "/api/manufacturing/documents",
         "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance"}
 COOKIE = "maintenance_session"
 
@@ -120,11 +121,14 @@ class Platform:
             return self.evaluations()
         if path == "/api/decisions":
             return {"proposals": self.store.decision_center()}
+        if path == "/api/records":
+            return self.store.records()
         if path == "/api/reports":
             return self.store.report(integer(args.get("id"), "rapport"))
-        fleet = self.need(self.fleet, "Le modèle de flotte SCANIA n'est pas installé.")
+        fleet = self.need(self.fleet, "Le modèle de surveillance de flotte n'est pas installé.")
         if path == "/api/fleet/vehicles":
-            return fleet.vehicles(args.get("q", "")[:12])
+            return fleet.vehicles(args.get("q", "")[:12], offset=integer(args.get("offset", "0"), "page"),
+                                  by_risk=args.get("sort") == "risk")
         vehicle = integer(args.get("id"), "véhicule")
         return fleet.history(vehicle, args.get("sensor")) | {"events": self.store.history(vehicle)}
 
@@ -164,6 +168,9 @@ class Platform:
             return 200, {"user": None}, {"Set-Cookie": f"{COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"}
         if path == "/api/manufacturing/predict":
             return 200, self.predict(fields(payload, ("record",))["record"], self.actor(handler)), {}
+        if path == "/api/manufacturing/image/remove":
+            identifier = integer(fields(payload, ("diagnosis",))["diagnosis"], "diagnostic")
+            return 200, self.record_visual(identifier, None, "unknown", self.actor(handler)), {}
         if path == "/api/manufacturing/catalog-image":
             fields(payload, ("diagnosis", "image_id", "component"))
             return 200, self.catalog(payload, self.actor(handler)), {}
@@ -176,7 +183,7 @@ class Platform:
             return 200, {"report": self.store.save_report("MANUFACTURING", identifier, report, self.actor(handler))}, {}
         if path == "/api/fleet/evaluate":
             fields(payload, ("vehicle", "step"))
-            fleet = self.need(self.fleet, "Le modèle de flotte SCANIA n'est pas installé.")
+            fleet = self.need(self.fleet, "Le modèle de surveillance de flotte n'est pas installé.")
             result = fleet.evaluate(payload["vehicle"], payload["step"])
             identifier, proposal, historical = self.store.record_evaluation(result, self.actor(handler))
             return 200, result | {"id": identifier, "recorded_proposal": proposal, "older_than_latest": historical}, {}
@@ -188,7 +195,7 @@ class Platform:
             return 200, {"report": self.store.save_report("SCANIA", identifier, report, self.actor(handler))}, {}
         if path == "/api/decisions/decide":
             fields(payload, ("proposal", "version", "decision", "reason"))
-            fleet = self.need(self.fleet, "Le modèle de flotte SCANIA n'est pas installé.")
+            fleet = self.need(self.fleet, "Le modèle de surveillance de flotte n'est pas installé.")
             return 200, self.store.decide(integer(payload["proposal"], "proposition"),
                                           integer(payload["version"], "version"), payload["decision"],
                                           payload["reason"], self.user(handler), fleet.sha256), {}
@@ -196,7 +203,7 @@ class Platform:
         return 200, self.store.advance(integer(payload["work_order"], "ordre de travail"), payload["status"], self.user(handler)), {}
 
     def predict(self, record, actor):
-        modes = self.need(self.modes, "Le modèle AI4I des modes de défaillance n'est pas installé.")
+        modes = self.need(self.modes, "Le modèle de diagnostic industriel n'est pas installé.")
         prediction = modes.predict(record)
         relevant = prediction["detected"] + prediction.get("uncertain", [])
         diagnosis = {"record": record, "prediction": prediction, "visual": None, "fusion": aggregate(prediction),
@@ -217,6 +224,11 @@ class Platform:
                 "CATALOG_TEST_PICTURE" if digest in inspector.package["data"]["test_image_sha256"] else
                 "CATALOG_TRAINING_PICTURE")
         visual |= {"image_sha256": digest, "component": component, "origin": origin, "picture_role": role}
+        return self.record_visual(identifier, visual, component, actor)
+
+    def record_visual(self, identifier, visual, component, actor):
+        """Attach, replace or remove the picture evidence. The reading results never change."""
+        diagnosis = self.store.prediction(identifier, "MANUFACTURING")
         diagnosis = {key: diagnosis[key] for key in ("record", "prediction", "recommendations")} | {
             "visual": visual, "fusion": aggregate(diagnosis["prediction"], visual, component)}
         self.store.update_diagnosis(identifier, diagnosis, actor)
@@ -230,7 +242,7 @@ class Platform:
     def catalog(self, payload, actor):
         vision = self.vision
         if vision is None or vision.archive is None:
-            raise Unavailable("L'archive Kaggle d'origine n'est pas configurée.")
+            raise Unavailable("La bibliothèque d'images de référence n'est pas configurée.")
         if not isinstance(payload["image_id"], str) or payload["image_id"] not in vision.retained_ids:
             raise ValueError("Choisissez une image retenue du catalogue.")
         reference = vision.catalog_ids[payload["image_id"]]

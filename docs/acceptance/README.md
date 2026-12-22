@@ -63,12 +63,15 @@ The approval in S8 was given by the script with a temporary account. It proves t
 
 ## Browser check
 
-Checked by hand in the desktop application's browser on 2026-12-22:
+The redesigned interface was driven in Microsoft Edge on 2026-12-22, against the real server and models:
 
-- The diagnosis, evaluation, vehicle, decision and monitoring pages show the values the API returned.
-- An empty reason blocks a decision. A refusal, an approval and a finished work order each appear in the audit log.
-- None of the 13 pages scrolls sideways at 375 pixels. The diagnosis page was also viewed at 768 and 1280 pixels.
-- With the server stopped, a red banner says that the service does not answer, and no result is shown.
+- Diagnosis without a picture and with one, including replacing and removing it. Two failures predicted together, none predicted, 500 Nm, 25 K and a missing reading.
+- Assistant in both document sets, with a refusal for an off-topic question.
+- Vehicle search, history, analysis and proposal. Then an approval, a rejection, a finished work order and a report.
+- An empty reason blocks a decision, and an operator account sees no decision control.
+- None of the 17 views scrolls sideways at 1920, 1440, 1024, 768, 390 or 375 pixels. On phones, wide tables in Administration and the cost form scroll inside their own frame.
+- Every text checked on eight views reaches a contrast ratio of 4.5. The menu works with the keyboard.
+- Without models, each page says so and shows no result. With the server stopped, a banner says that the service does not answer.
 
 Not checked: other browsers, screen readers, and several people using the application at once.
 

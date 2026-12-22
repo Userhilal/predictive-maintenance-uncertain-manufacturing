@@ -18,13 +18,13 @@ from src.store import Store
 
 from . import platform_api
 
+SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
+           "reports.js", "admin.js", "research.js", "report.js")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
-    "/app.css": ("app.css", "text/css; charset=utf-8"),
-    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-    "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
-    "/report.css": ("report.css", "text/css; charset=utf-8"),
-    "/report.js": ("report.js", "text/javascript; charset=utf-8"),
+    "/logo.svg": ("logo.svg", "image/svg+xml"),
+    **{f"/{name}": (name, "text/css; charset=utf-8") for name in ("app.css", "report.css")},
+    **{f"/{name}": (name, "text/javascript; charset=utf-8") for name in SCRIPTS},
 }
 HERE = Path(__file__).resolve().parent
 
@@ -176,7 +176,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(payload, dict) or set(payload) != {"context_id"}:
                     raise ValueError("Fournissez un seul cas de recherche SCANIA.")
                 if self.server.scania is None:
-                    self.json_reply(503, {"error": "Configurez le dossier d'entraînement SCANIA d'origine."})
+                    self.json_reply(503, {"error": "Configurez le dossier d'entraînement d'origine de la flotte."})
                     return
                 self.json_reply(200, self.server.scania.predict(payload["context_id"]))
                 return
@@ -211,7 +211,7 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(payload, dict) or "question" not in payload or set(payload) - {"question", "document", "page"}:
             raise ValueError("Fournissez une question, avec un filtre de document ou de page si besoin.")
         if not self.server.documents:
-            self.json_reply(503, {"error": "Construisez l'index PDF SCANIA approuvé pour activer la recherche."})
+            self.json_reply(503, {"error": "Construisez l'index documentaire de la flotte pour activer la recherche."})
             return
         filters = {key: payload[key] for key in ("document", "page") if key in payload}
         self.json_reply(200, self.server.documents.query(payload["question"], **filters))

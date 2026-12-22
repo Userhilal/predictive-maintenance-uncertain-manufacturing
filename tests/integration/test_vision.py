@@ -38,7 +38,7 @@ def test_permissions_apply_before_vision_provider_is_called():
     result = vision.upload(image, "image/png", analyze=True, consent=True)
     assert result["status"] == "EXPLORATORY_ANALYSIS"
     vision.catalog_ids[result["provenance"]["sha256"]] = "fixture"
-    with pytest.raises(PermissionError, match="Kaggle"):
+    with pytest.raises(PermissionError, match="image de référence"):
         vision.upload(image, "image/png", analyze=True, consent=True)
 
 
