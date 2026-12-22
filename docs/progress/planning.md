@@ -36,12 +36,11 @@ Aucune date n'est fixée : la date de soutenance n'est pas dans le dépôt. Asma
 | Ordre | Tâche | Qui | Dépend de |
 |---:|---|---|---|
 | 1 | Transmettre en privé les quatre paquets de modèles, voir [artifacts.md](artifacts.md) | Hind | — |
-| 2 | Ouvrir la demande de fusion et demander la relecture | Asmaa | — |
-| 3 | Restaurer les paquets, puis rejouer la recette complète | Asmaa | 1 |
-| 4 | Autoriser le téléchargement des quatre manuels publics et construire leur index | Asmaa | — |
-| 5 | Valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante | — |
-| 6 | Relire et fusionner | Hind | 2, 3 |
-| 7 | Répéter la soutenance avec les vrais modèles | Les deux | 3, 6 |
+| 2 | Demander la relecture de la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), ouverte en brouillon | Asmaa | — |
+| 3 | Restaurer les paquets, puis lancer la [recette complète](../acceptance/README.md#complete-acceptance) | Asmaa | 1 |
+| 4 | Valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante | — |
+| 5 | Relire et fusionner | Hind | 2, 3 |
+| 6 | Répéter la soutenance avec les vrais modèles | Les deux | 3, 5 |
 
 ## Risques
 

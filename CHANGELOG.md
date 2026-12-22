@@ -15,6 +15,9 @@
 - **Rapport industriel complet**, des mesures à la validation humaine.
 - **Audit des limites** : plafond atteignable pour chaque modèle, sans entraînement. `scripts/scientific_limits.py`.
 - **Docker** : image sans modèle ni donnée, page limitée à cet ordinateur. `Dockerfile`, `compose.yaml`.
+- **Restauration en une commande** : `scripts/restore_models.ps1` contrôle les quatre paquets avant d'installer le premier.
+- **Recette complète** : `scripts/final_acceptance.py` et un parcours de décision en 16 étapes. Elle attend les modèles de Hind.
+- **Manuels publics** : quatre PDF indexés sur ce poste, avec une fiche de provenance et de droits. `docs/rag/manufacturing_sources.md`.
 - **Livrables** : comparatif, planning, diagrammes de conception comparés au code par un test.
 
 ### Ajouté
@@ -32,6 +35,9 @@
 ### Corrigé
 
 - Un texte lu par reconnaissance de caractères était annoncé comme un doute visuel. Il a maintenant son propre type de doute.
+- Une question française complète aux manuels était presque toujours refusée. Vocabulaire étendu, règle de refus inchangée.
+- Un paquet refusé n'empêchait pas l'installation des précédents. Tous sont maintenant contrôlés d'abord.
+- Un site qui refuse le téléchargement d'un manuel arrêtait tout. La commande donne maintenant l'adresse à ouvrir.
 - Une base existante est mise à jour au démarrage, avec une copie de sauvegarde avant tout changement.
 - L'index documentaire SCANIA était refusé après une conversion de fins de ligne. Reconstruit, ancien dossier conservé.
 - Une demande de risque de panne sans mesures partait vers les manuels au lieu de demander les mesures.

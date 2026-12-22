@@ -78,6 +78,26 @@ The redesigned interface was driven in Microsoft Edge on 2026-12-22, against the
 
 Not checked: other browsers, screen readers, and several people using the application at once.
 
+## Complete acceptance
+
+`scripts.final_acceptance` answers one question: does the whole project work on this computer with the four registered models? Restore them first with [`scripts/restore_models.ps1`](../../scripts/restore_models.ps1), then run:
+
+```powershell
+uv run --locked --python 3.11.9 --group dev --group plots python -m scripts.final_acceptance --vision-archive data\raw\industrial_fault_images.zip
+```
+
+| Step | Passes when |
+| --- | --- |
+| 1. Identity | The four packages, the two document indexes and the source files match their SHA-256 |
+| 2. Test suites | No failure, and no test skipped for a missing model |
+| 3. The 31 scenarios above | Same result for each one, and same agreement with the labels, as in [platform_acceptance.json](platform_acceptance.json) |
+| 4. Decision path, 16 steps | Diagnosis, picture, impact, other machines, routing, repair or purchase, approval by another person, schedule, conflicts, report, manuals, agent, fleet, separation of the two contexts and audit chain |
+| 5. Seven spaces | No failure through the Windows launcher, and no check left without a cover |
+
+While one package is absent, the command says `EN ATTENTE`, stops with code 2, runs nothing and writes nothing. The verdict is `COMPLETE` only when every step passes. It writes its records in `docs/acceptance/final/` and never touches the record above.
+
+**State on 2026-12-22: waiting for the four packages. This acceptance has never run with the real models.** Its own code was tested on simulated services, in `tests/agent/test_final_acceptance.py` and `tests/integration/test_final_acceptance.py`. Amounts, delays and suppliers in step 4 are invented and declared as such.
+
 ## Defense demonstration
 
 Follow [the defense scenario](../scenario_soutenance.md), in French.

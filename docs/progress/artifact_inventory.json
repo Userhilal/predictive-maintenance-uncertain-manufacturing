@@ -1,6 +1,6 @@
 {
  "schema": "artifact-inventory-v1",
- "created_utc": "2026-12-22T21:37:57+00:00",
+ "created_utc": "2026-12-22T22:56:55+00:00",
  "command": "python -m scripts.local_packages inventory",
  "artifacts": [
   {
@@ -96,8 +96,8 @@
    "expected_sha256": null,
    "expected_file": "index_manifest.json",
    "restore": "python -m scripts.build_manufacturing_rag --download",
-   "status": "MISSING",
-   "detail": "Missing: manufacturing/index"
+   "status": "VERIFIED",
+   "detail": "4 documents, 233 pages"
   },
   {
    "name": "AI4I 2020",

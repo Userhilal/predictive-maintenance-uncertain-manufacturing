@@ -31,15 +31,7 @@ seront vérifiées à la réception.
 
 | Artefact | Dossier attendu | Source | Module bloqué |
 |---|---|---|---|
-| Index des manuels industriels | `data/processed/rag/manufacturing/index` | Quatre PDF publics, téléchargement à autoriser | Recherche dans les manuels, recommandations du diagnostic |
 | Manifeste d'observations SCANIA | `data/processed/scania_training_manifest/` | Copie locale dans `data/processed/scania_s3_v1/20261215T141631775847Z/training/`, SHA-256 e4265f5f… | Option de recherche `-ScaniaTrainDir` seulement. Exige aussi `scania_survival`, dont le rapport dira si la copie convient |
-
-| PDF | Octets | SHA-256 |
-|---|---|---|
-| `nbsir77-1423.pdf` | 1 457 737 | ccf4460ec0f5b6e0dddbad270fec96b9724c4ac52187edda3f437b42b2ac1779 |
-| `OM_5.pdf` | 485 426 | 9d4c3c2675e0613b64f9774e460166c5fcf71db5634b4539d0238041e750fc68 |
-| `OM_6.pdf` | 1 368 176 | a89e14238312418f88b8c478811958e216f5181c294b7d0751f2799be0dabaf8 |
-| `OM_9.pdf` | 3 241 558 | a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc |
 
 ## Présents et authentifiés
 
@@ -48,6 +40,7 @@ seront vérifiées à la réception.
 | Modèle binaire AI4I H1, v1.0.0 | `data/external/ai4i_h1_dashboard` | `integrity.json` 994e1cdd…, 9 fichiers conformes |
 | Poids CLIP ViT-B/32 | cache Hugging Face | SHA-256 99d28a65… |
 | Index documentaire SCANIA | `data/processed/rag/scania-v2/index-groq-v1` | 2 documents, 13 pages, 43 passages |
+| Manuels industriels et leur index | `data/processed/rag/manufacturing/` | 4 PDF conformes, 592 passages, 25 citations sur 25. [Provenance et droits](../rag/manufacturing_sources.md) |
 | AI4I 2020 | `data/raw/ai4i2020.csv` | SHA-256 dc6630cd… |
 | Photos Kaggle | `data/raw/industrial_fault_images.zip` | SHA-256 d30ffdcd… |
 | SCANIA Train, relevés et réparations | `data/raw/scania/` | SHA-256 e01cb0bd… et d8c2379e… |
@@ -77,23 +70,17 @@ Le chargement compare l'empreinte au registre : installer un ancien paquet à la
 3. Sur ce poste :
 
    ```powershell
-   .venv\Scripts\python -m scripts.local_packages restore "$HOME\Downloads\maintenance-lab-packages.zip"
+   .\scripts\restore_models.ps1 "$HOME\Downloads\maintenance-lab-packages.zip"
    ```
 
-La restauration compare chaque fichier aux empreintes, refuse le paquet à la première différence et n'écrase jamais un
-dossier existant. Relancer ensuite `inventory`, puis les tests et le script d'acceptation.
+   Ajouter `-CheckOnly` pour contrôler le ZIP sans rien installer.
+4. Lancer la [recette complète](../acceptance/README.md#complete-acceptance).
+
+Le script contrôle les quatre paquets avant d'installer le premier. Une seule différence d'empreinte arrête tout. Un dossier
+existant n'est jamais écrasé.
 
 Un réentraînement local produirait d'autres empreintes. Il exige un accord écrit et une modification revue de
 `configs/model_registry.json`, et ne restaure pas les modèles évalués par Hind. Aucun n'a été lancé.
-
-## Restaurer l'index des manuels industriels
-
-La commande télécharge quatre PDF publics (6,6 Mo) depuis `nvlpubs.nist.gov` et `www1.eere.energy.gov`, puis vérifie
-leurs SHA-256 :
-
-```powershell
-rag_env\.venv\Scripts\python.exe -B -m scripts.build_manufacturing_rag --download
-```
 
 ## Incident corrigé pendant l'inventaire
 

@@ -2,7 +2,7 @@
 
 **Status:** `BILINGUAL SCANIA PDF RETRIEVAL VERIFIED; GROQ LIVE ACCEPTANCE PENDING`
 
-The [SCANIA document protocol](multimodal-rag-protocol.md) records the approved Version 2 PDFs, citation rules and real evaluation. The [dashboard guide](../../dashboard/README.md) provides Windows build and launch commands. The original PDFs and local index remain Git-ignored.
+The [SCANIA document protocol](multimodal-rag-protocol.md) records the approved Version 2 PDFs, citation rules and real evaluation. The [dashboard guide](../../dashboard/README.md) provides Windows build and launch commands. The original PDFs and local index remain Git-ignored. The four public maintenance manuals have their own [record of provenance, rights and citations](manufacturing_sources.md), in French.
 
 ## Implemented
 

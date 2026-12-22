@@ -1,6 +1,6 @@
 {
  "schema": "windows-validation-v1",
- "created_utc": "2026-12-22T22:21:46+00:00",
+ "created_utc": "2026-12-22T22:53:13+00:00",
  "system": "Windows 10 10.0.19045",
  "python": "3.11.9",
  "note": "A software check. PASSED does not measure the quality of a model.",
@@ -8,13 +8,12 @@
   "ai4i_modes",
   "vision_defects",
   "scania_c1",
-  "scania_survival",
-  "manufacturing_manuals_index"
+  "scania_survival"
  ],
  "counts": {
-  "PASSED": 45,
+  "PASSED": 47,
   "FAILED": 0,
-  "BLOCKED": 9
+  "BLOCKED": 8
  },
  "checks": [
   {
@@ -22,7 +21,7 @@
    "check": "Démarrage par le lanceur PowerShell",
    "status": "PASSED",
    "observed": {
-    "seconds": 18.3
+    "seconds": 14.5
    }
   },
   {
@@ -56,7 +55,7 @@
    "observed": {
     "manufacturing": "MODEL_PACKAGE_UNAVAILABLE",
     "inspection": "MODEL_PACKAGE_UNAVAILABLE",
-    "manufacturing_documents": "DOCUMENT_INDEX_UNAVAILABLE",
+    "manufacturing_documents": "DOCUMENT_RETRIEVAL_AVAILABLE",
     "fleet": "MODEL_PACKAGE_UNAVAILABLE"
    }
   },
@@ -242,15 +241,38 @@
    "check": "Sans index des manuels, message clair",
    "status": "PASSED",
    "observed": {
-    "status": 503,
-    "message": "L'index documentaire industriel n'est pas construit."
+    "status": 200,
+    "message": null
    }
   },
   {
    "space": "Assistant documentaire",
    "check": "Recherche dans les manuels industriels",
-   "status": "BLOCKED",
-   "observed": "Index des manuels absent"
+   "status": "PASSED",
+   "observed": {
+    "pages": [
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 68",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 107",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 118",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 68",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 100"
+    ]
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "L'agent répond en français avec les pages des manuels",
+   "status": "PASSED",
+   "observed": {
+    "answer": "ANSWERED",
+    "pages": [
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 113",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 63",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 116",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 116",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 114"
+    ]
+   }
   },
   {
    "space": "Assistant documentaire",
@@ -352,7 +374,7 @@
    "check": "Journal visible seulement après connexion",
    "status": "PASSED",
    "observed": {
-    "entries": 6
+    "entries": 7
    }
   },
   {
@@ -371,7 +393,7 @@
    "check": "Chaîne du journal intacte",
    "status": "PASSED",
    "observed": {
-    "events": 6
+    "events": 7
    }
   },
   {
@@ -388,8 +410,8 @@
    "check": "Suivi des requêtes et des erreurs",
    "status": "PASSED",
    "observed": {
-    "requests": 49,
-    "refused": 12,
+    "requests": 50,
+    "refused": 11,
     "errors": 0
    }
   },
@@ -500,8 +522,8 @@
    "check": "Journal, demandes et session conservés après redémarrage",
    "status": "PASSED",
    "observed": {
-    "agent_requests": 3,
-    "restart_seconds": 17.3
+    "agent_requests": 4,
+    "restart_seconds": 15.0
    }
   }
  ]
