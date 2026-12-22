@@ -214,17 +214,20 @@ def build(services, model, actor):
         lines = facts + ([state["message"]] if state.get("message") else []) + (
             ["Il manque : " + ", ".join(state["missing"]).lower() + "."] if state["missing"] else [])
         text, author = " ".join(lines), "RULES"
-        # Documents are quoted, never paraphrased. The model only words the results of the other tools.
+        # Documents are quoted, never paraphrased. The model only words the tools that answered: told about a missing
+        # model too, it once credited that model with the probability of another one.
         worded = [row for row in usable if row.tool not in DOCUMENTS.values()]
         if model is not None and llm["problem"] is None and worded:
             try:
-                draft = model.write(state["request"]["question"], lines, [item["message"] for item in state["uncertainty"]["items"]])
-                refused = guard.verify(draft, [*lines, *(item["message"] for item in state["uncertainty"]["items"])],
-                                       calibrated=any(row.calibrated for row in worded))
+                groups = [[*row.facts, *(doubt.message for doubt in row.doubts)] for row in worded]
+                told = list(dict.fromkeys(fact for row in worded for fact in row.facts))
+                kept = [line for line in lines if line not in told]
+                draft = model.write(state["request"]["question"], told, list(dict.fromkeys(doubt.message for row in worded for doubt in row.doubts)))
+                refused = guard.verify(draft, groups, calibrated=any(row.calibrated for row in worded))
                 if refused:
                     llm["problem"] = "rédaction refusée : " + refused
                 else:
-                    text, author, llm["wrote"] = draft, "LLM", True
+                    text, author, llm["wrote"] = " ".join([draft, *kept]), "LLM", True
             except Exception as exc:
                 llm["problem"] = f"rédaction : {type(exc).__name__}"
         return {"answer": text, "author": author, "status": status, "llm": llm, "note": author}

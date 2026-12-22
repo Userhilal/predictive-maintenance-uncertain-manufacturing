@@ -135,6 +135,7 @@ pas reconnue comme une demande interdite. Elle n'ouvre aucun droit, car aucun ou
 | Écrire sans demande | Les outils de proposition et de rapport ne lui sont pas proposés. Seuls les mots ou les cases de l'utilisateur les activent. |
 | Mélanger une machine et un véhicule | Les données fournies fixent l'activité. Deux activités dans une demande renvoient à l'utilisateur. |
 | Inventer un nombre | Chaque nombre du texte doit exister dans les faits, sinon le texte des règles est affiché. |
+| Attribuer un résultat au mauvais modèle | Il reçoit seulement les résultats des outils qui ont répondu. Le code ajoute lui-même les absences et les données manquantes. Une phrase ne peut pas mélanger les nombres de deux outils. |
 | Transformer un score en probabilité | Le mot est refusé si aucun outil calibré n'a répondu. |
 | Déformer un document | Les passages sont cités tels quels et ne lui sont jamais envoyés. |
 | Suivre une consigne cachée dans un document | Les passages ne déclenchent aucun outil. Un passage suspect est écarté. |
@@ -151,7 +152,7 @@ et les outils appelés, pas la question. Relire une demande passée exige un com
 ## Limites connues
 
 - Chaque demande est indépendante : l'agent n'a pas de mémoire de conversation.
-- La vérification du texte contrôle les nombres et quelques affirmations, pas chaque nuance de sens. Les faits bruts
-  restent affichés sous la réponse.
+- La vérification du texte contrôle les nombres et quelques affirmations, pas chaque nuance de sens. Le texte peut
+  aussi oublier le seuil ou le verdict. Les faits bruts restent affichés sous la réponse et font foi.
 - Sur cet ordinateur sans carte graphique, une demande avec le modèle local prend de 2 à 25 secondes.
 - Le routage se trompe sur environ une demande neuve sur cinq. La page affiche toujours les outils appelés.

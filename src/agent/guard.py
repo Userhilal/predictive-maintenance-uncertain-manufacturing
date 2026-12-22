@@ -88,18 +88,23 @@ PROBABILITY = re.compile(r"\b(?:probabilite|probability|chances?)\b|%")
 NUMBERS = re.compile(r"\d+(?:[.,]\d+)?")
 
 
-def verify(text, facts, *, calibrated=False):
-    """Return why a generated answer must not be shown, or None.
+def verify(text, groups, *, calibrated=False):
+    """Return why a generated answer must not be shown, or None. `groups` holds the facts of each tool.
 
-    Every number must already be in the facts. A score may not become a probability.
+    Every number must already be in the facts, and one sentence may only use the numbers of one tool.
+    A score may not become a probability.
     """
     if not isinstance(text, str) or not 20 <= len(text.strip()) <= 1200:
         return "longueur inattendue"
-    reference = " ".join(facts)
-    known = {number(value) for value in NUMBERS.findall(reference)}
+    reference = " ".join(fact for facts in groups for fact in facts)
+    sets = [{number(value) for value in NUMBERS.findall(" ".join(facts))} for facts in groups]
+    known = set().union(*sets)
     unknown = [value for value in NUMBERS.findall(text) if number(value) not in known]
     if unknown:
         return "nombre absent des résultats : " + ", ".join(unknown[:3])
+    for sentence in re.split(r"(?<=[.!?;])\s+", text):
+        if not any({number(value) for value in NUMBERS.findall(sentence)} <= values for values in sets):
+            return "nombres de deux outils dans une même phrase"
     simple, source = plain(text), plain(reference)
     if not calibrated and PROBABILITY.search(simple) and not re.search(
             r"(?:pas|ni|jamais|non)\b.{0,30}\b(?:probabilite|probability)", simple):

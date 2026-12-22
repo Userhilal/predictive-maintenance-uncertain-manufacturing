@@ -50,6 +50,7 @@ technique et expériences MLflow.
 | Anomalie | Correction | Protection |
 |---|---|---|
 | « Quel est le risque de panne de ma machine ? » partait vers les manuels au lieu de demander les mesures | Règle ajoutée dans `src/agent/planner.py` | Test `test_a_request_for_a_risk_goes_to_the_model_and_not_to_the_manuals` |
+| Le modèle de langage attribuait une probabilité à un modèle non installé | Il ne reçoit plus que les résultats obtenus. Le code annonce les absences | Tests `test_an_absent_model_is_announced_by_the_code…` et `test_one_sentence_cannot_mix…` |
 | Index documentaire refusé après une conversion de fins de ligne | Règle `.gitattributes` et reconstruction, ancien index conservé | Vérification SHA-256 au démarrage |
 | Le dialogue de connexion plaçait le curseur sur « Fermer » | Curseur sur l'identifiant | Vérifié dans le navigateur, sans test automatique |
 

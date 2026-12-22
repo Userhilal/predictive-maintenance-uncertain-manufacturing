@@ -51,12 +51,22 @@ fichier de preuve en artefact, commit de la preuve, environnement d'import et st
 
 ## Statuts
 
-| Statut | Modèles |
+| Modèle | Version | SHA-256 | Statut | Raison |
+|---|---|---|---|---|
+| `ai4i_h1` | ai4i-rf-sigmoid-v1.0.0 | 994e1cdd… | Mise en service bloquée | Jalon G2 non approuvé |
+| `ai4i_modes` | 20261222T154032Z | 6d1af42c… | Validé en développement | TWF non fiable, RNF sans modèle |
+| `vision_defects` | 20261222T154905Z | 3bde9320… | Expérimental | Vérité terrain et droits non résolus |
+| `scania_c1` | 20261222T153633Z | a2af707b… | Mise en service bloquée | Seuil non approuvé, Test officiel verrouillé |
+| `scania_survival` | 20261216T110204006015Z | b25a7e57… | Mise en service bloquée | 0 calibration acceptée sur 4 |
+
+La recherche documentaire et l'agent sont expérimentaux. Les comparaisons et références sont archivées.
+
+| Statut | Sens |
 |---|---|
-| Expérimental | `vision_defects`, recherche documentaire, agent |
-| Validé en développement | `ai4i_modes`, avec TWF non fiable et RNF sans modèle |
-| Mise en service bloquée | `ai4i_h1` (G2), `scania_c1` (seuil et Test officiel), `scania_survival` (0 calibration acceptée sur 4) |
-| Archivé | Comparaisons et références |
+| Expérimental | Mesuré, mais preuve trop faible pour s'y fier |
+| Validé en développement | Mesuré sur la Validation du jeu simulé, jamais sur le Test ni en usine |
+| Mise en service bloquée | Un jalon scientifique ou une approbation manque |
+| Archivé | Gardé pour comparaison |
 
 Aucun modèle ne reçoit d'alias de production, et rien dans le code ne peut en promouvoir un. Changer un statut demande une
 modification de `src/mlops/history.py`, donc une revue Git.

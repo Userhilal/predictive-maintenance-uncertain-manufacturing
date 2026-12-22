@@ -17,7 +17,11 @@ flowchart LR
   end
   API --> M
   API --> S
+  API --> AG["Optional agent<br/>src/agent, LangGraph"]
+  AG --> M
+  AG --> S
   API --> ST[("SQLite<br/>src/store.py")]
+  ML[("MLflow, local<br/>src/mlops")] -. "summary.json" .-> API
   API --> RP["src/reports.py"]
   REG["configs/model_registry.json<br/>path and SHA-256"] --> M
   REG --> S
@@ -128,7 +132,11 @@ The AI4I package was built twice: the second run fixed the published-rule audit 
 
 ## 11. Maintenance assistance
 
-There is no autonomous agent. Fixed code links prediction, evidence rules, guidance and proposals. A language model is used in one place only: optional Groq answers over the SCANIA papers, which needs an account and explicit permission. It cannot create or approve a proposal.
+The pages work without any agent: fixed code links prediction, evidence rules, guidance and proposals.
+
+An optional [maintenance agent](agent.md) (LangGraph, in French) can chain the same services for a written request. It asks for missing data, abstains, cites its sources and keeps a trace. It can submit an inspection proposal only when the user asks, and it has no tool to approve, to close a work order or to change a result. Three modes are always shown: language model, rules only, and degraded.
+
+A language model is used in two places: the agent, local by default, and optional Groq answers over the SCANIA papers, which need an account and explicit permission.
 
 ## 12. Decision Center
 
@@ -163,7 +171,7 @@ Only an approval creates a work order, and each proposal has at most one. Any si
 
 ## 14. Deployment
 
-One Python 3.11.9 process on `127.0.0.1`, with the locked `uv` environment. Models, data and the database stay under the Git-ignored `data/` folder. Nothing is exposed to the network. Launch steps are in [the dashboard guide](../../dashboard/README.md).
+One Python 3.11.9 process on `127.0.0.1`, with the locked `uv` environment. Models, data and the database stay under the Git-ignored `data/` folder. Nothing is exposed to the network. The agent and [MLflow](mlops.md) have their own locked environments, because the root lock is frozen. Launch steps are in [the dashboard guide](../../dashboard/README.md).
 
 ## 15. Security and auditability
 
@@ -172,6 +180,7 @@ One Python 3.11.9 process on `127.0.0.1`, with the locked `uv` environment. Mode
 - Audit rows are append-only and hash-chained. The monitoring page recomputes the chain. Someone who can write to the database file could rebuild the whole chain, so this detects accidental or partial changes, not a determined owner of the computer.
 - Evaluations, diagnoses and reports do not need sign-in. Decisions and work orders do.
 - Pictures must decode as JPEG, PNG or WebP, under 4 MiB and 20 megapixels. On 2026-12-22 the 32 locked packages were checked against the OSV database. One advisory applies to Pillow 13.0.0 (GHSA-rr9w-vmjp-9cg9, no fix published). It concerns `ImageMath` with TIFF files, and the application uses neither.
+- Technical monitoring counts requests, errors and response times per route. It never stores a question, a reading or a vehicle.
 - Traffic is plain HTTP, which is acceptable only because it never leaves the computer.
 
 ## 16. Scientific limitations

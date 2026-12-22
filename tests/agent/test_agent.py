@@ -323,6 +323,31 @@ def test_a_faithful_draft_is_shown_and_signed(ask):
     assert (run["answer"], run["author"], run["mode"]) == (draft, "LLM", "LLM_AGENT")
 
 
+class Binary:
+    """SIMULATED binary model next to an absent mode model."""
+    ai4i = object()
+
+    def predict_ai4i(self, payload):
+        return {"status": "TEST", "review": {"signals": [], "limitations": []}, "provenance": {"integrity_sha256": "b" * 64}, "prediction": {
+            "binary_prediction": 1, "calibrated_failure_probability": .856, "decision_threshold": .16, "selective_decision": "ALERT",
+            "support_warnings": [], "technical_confirmation_recommended": True, "model_version": "test"}}
+
+
+def test_an_absent_model_is_announced_by_the_code_and_never_told_to_the_language_model(ask):
+    llm = Scripted({"answer": "Le modèle binaire annonce une alerte, à confirmer par une personne qualifiée."})
+    run = ask("Quel est le risque de panne de ma machine ?", record=RECORD, evidence=Binary(), llm=llm)
+    assert [(row["tool"], row["status"]) for row in run["results"]] == [("predict_failure_modes", "UNAVAILABLE"), ("predict_binary_failure", "OK")]
+    absent = run["results"][0]["facts"][0]
+    assert absent not in json.dumps(llm.seen, ensure_ascii=False) and "install" not in json.dumps(llm.seen, ensure_ascii=False)
+    assert run["author"] == "LLM" and run["answer"].endswith(absent) and run["status"] == "PARTIAL"
+
+
+def test_one_sentence_cannot_mix_the_numbers_of_two_tools():
+    groups = [["Score de 0,900 pour un seuil de 0,500."], ["Probabilité de 12,0 %, pour un seuil de 16 %."]]
+    assert guard.verify("Le score est de 0,900. La probabilité est de 12,0 % pour un seuil de 16 %.", groups, calibrated=True) is None
+    assert "deux outils" in guard.verify("Le score de 0,900 dépasse le seuil de 16 %.", groups, calibrated=True)
+
+
 def test_out_of_range_readings_give_no_prediction(ask):
     run = ask("Diagnostic", record=RECORD | {"torque_Nm": 500.0}, modes=Modes(status="OUT_OF_DISTRIBUTION"))
     assert run["results"][0]["data"]["detected"] == [] and run["uncertainty"]["level"] == "HIGH" and "OUT_OF_DISTRIBUTION" in kinds(run)
