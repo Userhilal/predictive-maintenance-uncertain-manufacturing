@@ -14,7 +14,7 @@ let list = [];
 /* System state */
 async function showHealth() {
   const [{monitoring, operations}, agent] = await Promise.all([request("/api/platform"), request("/api/agent/status")]), groq = state.status?.groq || {};
-  const counted = values => Object.entries(values).map(([key, count]) => say(key).toLowerCase() + " : " + count).join(", ") || "Rien pour l'instant";
+  const counted = (values, labels = {}) => Object.entries(values).map(([key, count]) => (labels[key] || say(key)).toLowerCase() + " : " + count).join(", ") || "Rien pour l'instant";
   const outside = kind => groq[kind]?.state === "MODEL_AVAILABLE" ? tag("Disponible", "ok") : tag("Non configuré");
   byId("health-view").replaceChildren(table("Lu au démarrage de la page", ["Service", "État", "Rôle"], [
     ...list.map(([name, up, role]) => [name, up ? tag("Disponible", "ok") : tag("Non installé", "warn"), role]),
@@ -25,7 +25,7 @@ async function showHealth() {
     ["Observation d'image (Groq)", outside("vision"), "Facultative. Exige un accord pour chaque image."]]));
   facts(byId("activity-view"), [["Analyses", counted(monitoring.predictions)], ["Résultats des diagnostics", counted(monitoring.manufacturing_outcomes)],
     ["Résultats de la flotte", counted(monitoring.fleet_levels)], ["Propositions", counted(monitoring.proposals)], ["Décisions humaines", counted(monitoring.decisions)],
-    ["Ordres de travail", counted(monitoring.work_orders)], ["Demandes à l'agent", counted(monitoring.agent_runs)], ["Modes de l'agent", counted(monitoring.agent_modes)], ["Comptes", String(monitoring.users)]]);
+    ["Ordres de travail", counted(monitoring.work_orders)], ["Demandes à l'agent", counted(monitoring.agent_runs, {ANSWERED: "Réponse complète"})], ["Modes de l'agent", counted(monitoring.agent_modes)], ["Comptes", String(monitoring.users)]]);
   showOperations(operations);
 }
 

@@ -42,7 +42,7 @@ function show(target, run) {
   const {uncertainty, human_review: review, llm} = run, weak = !["ANSWERED"].includes(run.status);
   target.replaceChildren(el("p", [tag(STATUS[run.status] || say(run.status), weak ? "warn" : "ok"), " ", tag(say(run.mode), run.mode === "DEGRADED" ? "warn" : ""), " ",
     tag("Incertitude : " + say(uncertainty.level).toLowerCase(), uncertainty.level === "HIGH" ? "warn" : "")]), el("p", run.answer));
-  if (review.required) target.append(el("div", [el("strong", "Validation humaine nécessaire"), bullets(review.reasons)], "alert warning"));
+  if (review.required) target.append(el("div", el("div", [el("strong", "Validation humaine nécessaire"), bullets(review.reasons)]), "alert warning"));
   target.append(...follow(run.links, run.results));
   if (uncertainty.items.length) {
     target.append(el("h3", "Incertitudes et limites"), bullets(uncertainty.items.map(item => (DOUBTS[item.kind] || item.kind) + " : " + item.message)));

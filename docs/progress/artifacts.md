@@ -58,7 +58,7 @@ La commande télécharge quatre PDF publics (6,6 Mo) depuis `nvlpubs.nist.gov` e
 leurs SHA-256 :
 
 ```powershell
-uv run --locked --project rag_env --python 3.11.9 python -B -m scripts.build_manufacturing_rag --download
+rag_env\.venv\Scripts\python.exe -B -m scripts.build_manufacturing_rag --download
 ```
 
 ## Incident corrigé pendant l'inventaire
