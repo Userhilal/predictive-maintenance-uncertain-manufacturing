@@ -57,6 +57,28 @@ def test_an_export_can_be_restored(package, tmp_path, monkeypatch):
     assert artifacts.restore(archive, second) == {"scania_c1": "RESTORED"}
 
 
+@pytest.mark.parametrize("extra", [(), ("data/processed/other/secret.csv", "notes.txt")])
+def test_a_plain_zip_of_the_original_folders_is_accepted(package, tmp_path, extra):
+    archive = tmp_path / "packages.zip"
+    with ZipFile(archive, "w") as output:
+        for path in package.iterdir():
+            output.write(path, f"data/processed/fake/1/{path.name}")
+        for name in extra:
+            output.writestr(name, "x")
+    root = tmp_path / "project"
+    assert artifacts.restore(archive, root) == {"scania_c1": "RESTORED"}
+    assert {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()} == {
+        "data/processed/fake/1/model.bin", "data/processed/fake/1/package.json"}
+
+
+def test_a_plain_zip_cannot_write_outside_its_folder(package, tmp_path):
+    archive = tmp_path / "packages.zip"
+    with ZipFile(archive, "w") as output:
+        output.writestr("data/processed/fake/1/../../../outside.txt", "x")
+    with pytest.raises(ValueError, match="Unsafe"):
+        artifacts.restore(archive, tmp_path / "project")
+
+
 def test_protected_files_are_listed_without_being_opened(monkeypatch):
     opened = []
     real = artifacts.sha256_file

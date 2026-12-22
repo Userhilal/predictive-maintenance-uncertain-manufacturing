@@ -148,9 +148,11 @@ def restore(source, root=ROOT):
     with TemporaryDirectory() as folder:
         if source.is_file():
             with ZipFile(source) as archive:
+                # Either layout: <model name>/ from `export`, or the original data/processed folders.
+                known = tuple(f"{prefix}/" for name, row in registry.models().items() for prefix in (name, row["path"]))
                 for info in archive.infolist():
                     parts = PurePosixPath(info.filename).parts
-                    if info.is_dir() or len(parts) < 2 or parts[0] not in registry.models():
+                    if info.is_dir() or not info.filename.startswith(known):
                         continue
                     if ".." in parts or PurePosixPath(info.filename).is_absolute() or ":" in info.filename or "\\" in info.filename:
                         raise ValueError("Unsafe path in the transfer archive.")
@@ -161,7 +163,6 @@ def restore(source, root=ROOT):
             source = Path(folder)
         for name, row in registry.models().items():
             target = root / row["path"]
-            # A transfer folder holds <model name>/ or the original data/processed layout.
             found = next((path for path in (source / name, source / row["path"]) if (path / head(name)).is_file()), None)
             if target.exists():
                 result[name] = "ALREADY_PRESENT"
