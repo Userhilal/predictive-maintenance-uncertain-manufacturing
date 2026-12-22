@@ -27,6 +27,28 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 | « SCANIA index does not match the approved source manifest » | The index was built with other line endings. Rename `data/processed/rag/scania-v2/index-groq-v1`, then [build it again](#document-index-and-optional-assets) |
 | A page says « Non installé » | That package is missing. Build it as described below |
 
+## Maintenance agent
+
+```powershell
+.\scripts\start_dashboard.ps1 -Agent
+```
+
+The agent opens in **Assistant documentaire**, tab **Agent de maintenance**. Without a language model, fixed rules choose the tools and write the answer. To add a local model, install [Ollama](https://ollama.com/), get a model, then name it:
+
+```powershell
+.\scripts\start_dashboard.ps1 -Agent -AgentLlm 'qwen3-vl:2b-instruct'
+```
+
+Nothing leaves the computer in either case. Tools, modes, limits and measurements: [the agent document](../docs/architecture/agent.md).
+
+## MLflow
+
+```powershell
+.\scripts\start_mlflow.ps1 -Import
+```
+
+This imports the documented results, without any training, and opens MLflow at [127.0.0.1:5000](http://127.0.0.1:5000/). **Administration**, tab **Expériences**, shows the same summary. See [MLflow and monitoring](../docs/architecture/mlops.md).
+
 ## Document index and optional assets
 
 Build the approved SCANIA PDF index once from the repository root.
@@ -48,7 +70,7 @@ Run `.\scripts\start_dashboard.ps1` by itself for the local PDF and upload-previ
 
 ## Local models and accounts
 
-The **Diagnostic industriel** and **Surveillance de flotte** pages need local packages. `configs/model_registry.json` lists each path and SHA-256, and the application loads only matching files. The packages are Git-ignored. To rebuild them on another computer, run these commands, then put the printed paths and hashes in the registry:
+The **Diagnostic industriel** and **Surveillance de flotte** pages need local packages. `configs/model_registry.json` lists each path and SHA-256, and the application loads only matching files. The packages are Git-ignored. **To get the evaluated models on another computer, transfer them** with [the export and restore commands](../docs/progress/artifacts.md): the hashes stay the same. Rebuilding trains new models with new hashes, and needs the agreement of both owners. To do so, run these commands, then put the printed paths and hashes in the registry:
 
 ```powershell
 uv run --locked --python 3.11.9 python -m src.manufacturing.train_modes
@@ -107,7 +129,7 @@ The interface uses plain JavaScript modules, with no build step and no external 
 | `index.html`, `app.css`, `logo.svg` | Structure, icons, styles and logo |
 | `core.js`, `chart.js` | Requests, labels, navigation and charts |
 | `app.js` | Start-up, account and overview |
-| `diagnosis.js`, `fleet.js`, `decisions.js`, `costs.js`, `assistant.js`, `reports.js`, `admin.js`, `research.js` | One page or tab each |
+| `diagnosis.js`, `fleet.js`, `decisions.js`, `costs.js`, `assistant.js`, `agent.js`, `reports.js`, `admin.js`, `research.js` | One page or tab each |
 | `report.css`, `report.js` | Printable report |
 
 A new script must be added to `SCRIPTS` in `server.py`, which lists the files the server may send. Dataset names appear only under **Administration** and in report provenance.

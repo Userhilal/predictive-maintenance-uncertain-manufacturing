@@ -1,0 +1,84 @@
+# Checkpoint et passation
+
+Branche `asmaa/agentic-maintenance-mlops`, issue de `main` à `1874674`. Dernière mise à jour : 2026-12-22.
+Conformité détaillée : [COMPLIANCE_MATRIX.md](COMPLIANCE_MATRIX.md). Ancien journal : [CODEX_HANDOFF.md](CODEX_HANDOFF.md).
+
+## Reprendre
+
+```powershell
+git switch asmaa/agentic-maintenance-mlops
+```
+
+```powershell
+.venv\Scripts\python -m scripts.local_packages inventory
+```
+
+```powershell
+.\scripts\start_dashboard.ps1 -Agent -VisionArchive data\raw\industrial_fault_images.zip -Ai4iPackage data\external\ai4i_h1_dashboard -Ai4iIntegritySha256 994e1cdd8dd0fa0bd88dc9bd7b827b0edeb0d0bc3bbea92a8f7d228b3ba5e585
+```
+
+## Plan et avancement
+
+| Phase | État | Preuve |
+|---|---|---|
+| 0. Audit et règles | Terminée | `CLAUDE.md`, matrice initiale ci-dessous |
+| 1. Artefacts | **Partielle** : 4 modèles et l'index des manuels absents | [artifacts.md](artifacts.md) |
+| 2. Validation Windows | **Partielle** : 39 réussis, 0 échec, 8 bloqués | [windows_validation.md](../acceptance/windows_validation.md) |
+| 3. Audit scientifique | Terminée, sans entraînement | [scientific_audit.md](../modeling/scientific_audit.md) |
+| 4. Agent | Terminée. Parcours réel vérifié avec H1 et les documents SCANIA | [agent.md](../architecture/agent.md) |
+| 5. MLflow et suivi | Terminée | [mlops.md](../architecture/mlops.md) |
+| 6. Finalisation | Terminée, sauf la recette avec les modèles de Hind | PR de la branche |
+
+## Ce qu'il reste à faire
+
+| Ordre | Action | Qui |
+|---|---|---|
+| 1 | Exporter les quatre paquets et les transmettre en privé | Hind |
+| 2 | Autoriser le téléchargement des quatre PDF publics, puis construire l'index des manuels | Asmaa |
+| 3 | Restaurer, puis lancer `scripts.run_acceptance` avec `--output` et comparer avec la preuve de Hind | Asmaa |
+| 4 | Relire et fusionner la PR | Hind |
+| 5 | Décider de l'affichage de la zone d'usure à la place d'une alerte TWF | Les deux |
+
+## Matrice de l'état initial
+
+| Fonctionnalité | État réel au départ | Preuve disponible | Problème identifié | Action nécessaire | Critère d'acceptation |
+|---|---|---|---|---|---|
+| Vue d'ensemble | Fonctionnelle | Tests d'intégration | Aucun | Vérifier sous Windows | Chaque service annonce son état |
+| Diagnostic industriel | Code complet, modèle absent de ce poste | Recette de Hind | `ai4i_modes` et `vision_defects` absents | Restaurer | Empreinte conforme, M1 à M16 rejoués |
+| Modèle binaire H1 | Présent chez Asmaa, absent chez Hind | `integrity.json` | Non relié à la page principale | Relier à l'agent | Probabilité affichée avec sa limite |
+| Suivi de flotte | Code complet, modèles absents | Recette de Hind | `scania_c1` et `scania_survival` absents | Restaurer | S1 à S15 rejoués |
+| Centre de décision | Fonctionnel | Tests, recette de Hind | Aucune proposition possible sans modèle | Restaurer | Une approbation, un seul ordre de travail |
+| Assistant documentaire | Partiel | Évaluations RAG | Index SCANIA refusé, index des manuels absent | Reconstruire | Réponse citée, refus hors sujet |
+| Rapports | Fonctionnels | Tests | Aucune analyse réelle sans modèle | Restaurer | Rapport complet avec sources |
+| Administration | Fonctionnelle | Tests | Pas de suivi technique ni d'expériences | Ajouter | Mesures logicielles et statuts visibles |
+| Agent | Absent | `platform.md`, section 11 | À construire | Développer | 13 scénarios testés, aucune approbation possible |
+| MLOps | Registre SHA-256 seul | `model_registry.json` | Pas d'historique d'expériences | Ajouter MLflow | 7 expériences reliées à leurs preuves |
+| Audit scientifique | Rapport d'évaluation existant | `evaluation_report.md` | Causes de la faiblesse TWF non chiffrées | Recalculer | Rapport sans entraînement |
+
+## Tests exécutés le 2026-12-22, sur ce poste
+
+| Suite | Résultat |
+|---|---|
+| Intégration, documents, comparaison SCANIA | 142 réussis, 4 sautés : `ai4i_modes` et `scania_c1` absents |
+| Agent, dont le vrai modèle H1 | 59 réussis |
+| MLflow | 8 réussis |
+| AI4I publique | 79 réussis |
+| SCANIA publique | 182 réussis |
+| Suite propriétaire, sous garde anti-ouverture du Test | 541 réussis, 0 ouverture |
+| Syntaxe JavaScript | Tous les fichiers |
+| Validation Windows | 39 réussis, 0 échec, 8 bloqués |
+
+## Choix techniques à connaître
+
+- `pyproject.toml` et `uv.lock` de la racine sont gelés par SHA-256. LangGraph et MLflow ont donc leurs propres environnements.
+  `agent_env` fixe les mêmes versions que la racine, sinon le modèle H1 refuse de se charger. Un test le vérifie.
+- Le modèle de langage ne planifie que les demandes que les règles laissent indécises. Au premier essai, il dégradait les
+  demandes claires.
+- Il ne reçoit que les résultats obtenus. Le code annonce lui-même un modèle absent.
+- L'import MLflow s'arrête si une valeur n'est plus dans son document de preuve.
+
+## Points d'attention
+
+- Le stash `Sauvegarde avant synchronisation PFA` et `C:\PFA_BACKUPS` sont intacts. Ne pas les supprimer.
+- `data/processed/rag/scania-v2/index-groq-v1.crlf-manifest-20261216` est l'ancien index, conservé.
+- Le modèle local passe par Ollama. S'il est arrêté, l'agent continue en mode dégradé ou avec les règles.

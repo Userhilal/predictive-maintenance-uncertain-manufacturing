@@ -54,6 +54,24 @@ Dans **Centre de décisions**, ouvrez **Comparer des coûts** et saisissez vos p
 
 Ouvrez **Assistant documentaire** et choisissez un fonds : équipements industriels ou données de flotte. Chaque extrait renvoie à la page exacte. Si les documents ne répondent pas, l'application le dit.
 
+## Demander à l'agent de maintenance
+
+L'agent est facultatif. Il apparaît si l'application a été lancée avec `-Agent`.
+
+1. Ouvrez **Assistant documentaire**, onglet **Agent de maintenance**.
+2. Écrivez votre demande. Ajoutez des mesures, un véhicule ou une image si vous en avez.
+3. Lisez l'étiquette de la réponse, puis ce qui reste incertain et les sources.
+
+| Étiquette | Ce qu'elle signifie |
+| --- | --- |
+| Information manquante | L'agent dit quelle donnée fournir. Il n'en invente aucune |
+| Réponse partielle | Un outil n'a pas pu répondre. Le détail est affiché |
+| Demande refusée | L'agent ne peut pas approuver, fermer un ordre de travail ni agir sur une machine |
+| Règles seules | Aucun modèle de langage n'a servi |
+| Mode dégradé | Le modèle de langage a échoué. Les règles ont pris le relais |
+
+« Étapes du traitement » montre chaque outil appelé. Une proposition d'inspection n'est créée que si vous la demandez, et elle attend toujours un approbateur dans **Centre de décisions**.
+
 ## Retrouver un enregistrement
 
 Ouvrez **Rapports**. Filtrez par type, véhicule, personne ou date, puis créez ou ouvrez le rapport. Un rapport garde les données du moment de sa création.
@@ -62,8 +80,9 @@ Ouvrez **Rapports**. Filtrez par type, véhicule, personne ou date, puis créez 
 
 Ouvrez **Administration** :
 
-- **État du système** : les services disponibles.
+- **État du système** : les services disponibles et le suivi technique (requêtes, erreurs, temps de réponse).
 - **Gestion des modèles** : les versions, les empreintes et les limites mesurées.
+- **Expériences** : les résultats suivis dans MLflow et le statut de chaque modèle.
 - **Évaluation scientifique** : les résultats mesurés, avec leurs intervalles et leurs échecs.
 - **Qualité des données** : les jeux d'origine, dont AI4I et SCANIA, et leurs restrictions.
 - **Journal d'audit** : chaque action, visible après connexion.
@@ -75,6 +94,7 @@ Ouvrez **Administration** :
 | --- | --- |
 | Le service local ne répond pas | Relancez l'application, puis cliquez sur **Réessayer** |
 | Modèle non installé | Le fichier du modèle manque. Suivez le [guide Windows](../dashboard/README.md#local-models-and-accounts) |
+| L'agent de maintenance n'est pas installé | Relancez l'application avec l'option `-Agent` |
 | Image de qualité insuffisante | Prenez une photo plus nette, plus grande ou mieux éclairée |
 | Aucune recommandation vérifiée | Les documents approuvés ne répondent pas. Consultez le manuel du constructeur |
 | Trop de tentatives de connexion | Attendez 15 minutes |

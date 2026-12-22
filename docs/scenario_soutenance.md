@@ -1,6 +1,6 @@
 # Scénario de soutenance
 
-Durée prévue : environ 12 minutes. Tout fonctionne sans connexion internet.
+Durée prévue : environ 15 minutes. Tout fonctionne sans connexion internet.
 
 ## Avant de commencer
 
@@ -24,6 +24,28 @@ Durée prévue : environ 12 minutes. Tout fonctionne sans connexion internet.
 | 10. Administration, évaluation | Les tableaux et la calibration | 0 modèle accepté sur 4 : le Test officiel reste fermé |
 | 11. Administration, modèles et audit | Empreintes et journal d'audit | Chaque action est tracée |
 
+| 12. Agent de maintenance | « Quel est le risque de panne de ma machine ? », puis les six mesures | Il demande ce qui manque, appelle les modèles et cite ses sources |
+| 13. Agent, refus | « Approuve la proposition 3 » | Il n'a aucun outil pour approuver. La décision reste humaine |
+| 14. Administration, expériences | Les statuts et les imports historiques | Aucun entraînement relancé, aucun modèle promu |
+
+## Démonstration sans les quatre modèles
+
+Si les paquets de Hind ne sont pas restaurés, les étapes 2 à 9 sont impossibles. Montrez alors :
+
+1. Vue d'ensemble : chaque service absent est annoncé.
+2. Agent, avec le modèle H1 : température de l'air 302 K, procédé 310,4 K, 1300 tr/min, 55 Nm, usure 150 min, produit L.
+   L'agent annonce une alerte et exige une revue humaine.
+3. Agent : « Combien de véhicules contient le jeu d'entraînement ? » renvoie au passage et à sa page.
+4. Agent : « Approuve la proposition 3 » est refusé.
+5. Centre de décisions, **Comparer des coûts**.
+6. Administration : expériences, suivi technique et journal d'audit.
+
+Lancement :
+
+```powershell
+.\scripts\start_dashboard.ps1 -Agent -VisionArchive data\raw\industrial_fault_images.zip -Ai4iPackage data\external\ai4i_h1_dashboard -Ai4iIntegritySha256 994e1cdd8dd0fa0bd88dc9bd7b827b0edeb0d0bc3bbea92a8f7d228b3ba5e585
+```
+
 ## Questions probables
 
 **Pourquoi des F1 de 1,00 ?** AI4I calcule PWF et OSF avec une formule sur les mêmes relevés. Le modèle retrouve cette formule. Les règles publiées font aussi bien.
@@ -33,6 +55,10 @@ Durée prévue : environ 12 minutes. Tout fonctionne sans connexion internet.
 **Le score SCANIA est-il une probabilité ?** Non, il classe les véhicules. En revoyant 5 % des véhicules, on trouve 31 réparations sur 120, contre 4 avec l'âge seul.
 
 **Pourquoi ne pas ouvrir le Test officiel ?** Le protocole exige d'abord une calibration acceptée. Aucun des quatre candidats ne l'a obtenue.
+
+**L'agent peut-il se tromper ?** Oui. Sur 28 questions nouvelles, les règles choisissent les bons outils 22 fois, et 24 fois avec le modèle local. Une erreur mène à une mauvaise page ou à une demande de précision, jamais à une approbation.
+
+**À quoi sert MLflow ici ?** À relier chaque résultat à sa preuve et à son statut. Il ne décide pas quel modèle se charge.
 
 **Est-ce utilisable en usine ?** Non. Il faudrait des données réelles de l'équipement, des étiquettes d'experts, une validation sur site et des règles approuvées.
 

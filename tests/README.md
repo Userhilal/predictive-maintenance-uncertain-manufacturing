@@ -3,6 +3,9 @@
 | Group | Command | Needs |
 | --- | --- | --- |
 | Application, documents, integration | `uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_train_only_comparison.py` | Nothing. Some tests also use local models when they are present |
+| Maintenance agent | `uv run --locked --project agent_env --python 3.11.9 --group dev python -m pytest -q tests/agent` | Nothing. Services are simulated and labelled as such. One group uses the real H1 package when it is present |
+| MLflow import | `uv run --locked --project mlops_env --python 3.11.9 --group dev python -m pytest -q tests/mlops` | Nothing. It writes to a temporary store |
+| Seven spaces on Windows | `uv run --locked --project agent_env --python 3.11.9 python -m scripts.validate_windows --vision-archive archive.zip` | Windows. Checks without their package are reported as blocked |
 | SCANIA public suite | `uv run --locked --python 3.11.9 --group dev --group plots python -m scripts.run_scania_public` | A Git checkout |
 | AI4I public suite | `uv run --locked --python 3.11.9 --group plots python -m scripts.run_ai4i_profiles public` | Nothing |
 | All AI4I and preprocessing tests | `uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/prediction tests/preprocessing` | The original H1 archives |

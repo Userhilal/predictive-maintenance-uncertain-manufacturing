@@ -50,7 +50,7 @@ La restauration compare chaque fichier aux empreintes du registre Git, refuse le
 n'écrase jamais un dossier existant. Relancer ensuite `inventory`, puis les tests et le script d'acceptation.
 
 Un réentraînement local reste possible, mais il produirait d'autres empreintes. Il exige l'accord d'Asmaa et une
-modification revue de `src/registry.json`. Il ne restaure pas les modèles évalués par Hind.
+modification revue de `configs/model_registry.json`. Il ne restaure pas les modèles évalués par Hind.
 
 ## Restaurer l'index des manuels industriels
 

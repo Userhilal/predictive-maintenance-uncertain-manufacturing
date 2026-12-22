@@ -11,7 +11,7 @@ It has two independent contexts:
 .\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
 ```
 
-Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md).
+Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md).
 
 ## Results in short
 
@@ -36,6 +36,12 @@ Models and data are not in Git, so a fresh clone needs the [setup steps](dashboa
 | Know the limits of each model | [Model cards](docs/modeling/model_cards.md) |
 | See the acceptance tests | [Acceptance record](docs/acceptance/README.md) |
 | Understand the design and both workflows | [Platform architecture](docs/architecture/platform.md) |
+| Use and check the maintenance agent | [Agent](docs/architecture/agent.md), in French |
+| Follow experiments and statuses | [MLflow and monitoring](docs/architecture/mlops.md), in French |
+| Read the scientific audit | [Audit scientifique](docs/modeling/scientific_audit.md), in French |
+| See what passes on a computer without the models | [Validation Windows](docs/acceptance/windows_validation.md), in French |
+| Restore the private model packages | [Artefacts locaux](docs/progress/artifacts.md), in French |
+| Resume the work | [Checkpoint](docs/progress/ASMAA_CHECKPOINT.md) and [compliance matrix](docs/progress/COMPLIANCE_MATRIX.md), in French |
 | Trace each dataset | [Dataset usage matrix](docs/datasets/usage_matrix.md) |
 | Follow the earlier sprints | [Sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md) |
 
@@ -67,6 +73,9 @@ src/decision_support/   # Academic review and abstention policy
 src/manufacturing/      # AI4I failure modes and evidence rules
 src/fleet.py            # SCANIA fleet replay
 src/store.py            # Accounts, proposals, work orders and audit log
+src/agent/              # Optional LangGraph maintenance agent
+src/mlops/              # Local MLflow history and statuses
+agent_env/, mlops_env/  # Their locked environments
 dashboard/              # Loopback academic UI and HTTP API
 scripts/                # Setup, evaluation and acceptance commands
 tests/                  # Automated tests
