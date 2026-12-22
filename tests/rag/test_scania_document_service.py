@@ -1,5 +1,6 @@
 """Exercise retrieval contracts with software-only text fixtures."""
 import json
+import subprocess
 
 import pytest
 
@@ -65,3 +66,12 @@ def test_compact_model_citation_resolves_to_immutable_chunk_id():
     result = answer_from_evidence("Fixture?", [row], FixtureLLM(), compact_ids=True)
     assert result["citations"][0]["page"] == 3
     assert result["citations"][0]["chunk_id"] == "f" * 64
+
+
+@pytest.mark.parametrize("name", ["scania_rag_sources.json", "manufacturing_rag_sources.json"])
+def test_source_manifests_keep_their_line_endings(name):
+    # The local index stores the hash of this file. A Windows checkout must not change it.
+    from src.integration.evidence import ROOT
+    path = f"configs/{name}"
+    assert b"\r" not in (ROOT / path).read_bytes()
+    assert subprocess.check_output(["git", "check-attr", "eol", path], cwd=ROOT, text=True).strip().endswith("eol: lf")

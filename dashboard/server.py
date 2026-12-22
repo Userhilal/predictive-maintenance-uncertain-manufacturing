@@ -32,6 +32,8 @@ HERE = Path(__file__).resolve().parent
 class DashboardServer(ThreadingHTTPServer):
     # A page opens many connections at once. The default queue of 5 refuses some on a busy computer.
     request_queue_size = 128
+    # On Windows, address reuse would let a second server share the port while the old one keeps answering.
+    allow_reuse_address = os.name != "nt"
 
     def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None):
         super().__init__(("127.0.0.1", port), Handler)
@@ -291,7 +293,11 @@ def main():
         platform = load_platform(vision, args.database)
     except (OSError, ValueError, KeyError) as exc:
         parser.error(f"A registered model package failed verification: {exc}")
-    with DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform) as server:
+    try:
+        server = DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform)
+    except OSError as exc:
+        parser.error(f"Port {args.port} is not available. Close the other window that uses it, or choose another --port. ({exc})")
+    with server:
         print(f"Academic evidence dashboard at http://{server.authority}/", flush=True)
         try:
             server.serve_forever()
