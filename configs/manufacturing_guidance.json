@@ -1,0 +1,39 @@
+{
+  "schema": "manufacturing-guidance-v1",
+  "scope": "General guidance on drill bits and electric motors. AI4I describes a simulated milling process, so apply the equipment manufacturer's procedure first.",
+  "modes": {
+    "TWF": [
+      {"role": "possible_cause", "statement": "A dull tool needs a much higher feeding force, cuts more slowly and heats the tool and workpiece.",
+       "document": "nbsir77-1423.pdf", "page": 14, "quote": "a dull bit or cutter requires an excessively high feeding force to thrust the tool into the work"},
+      {"role": "inspection", "statement": "Look at the cutting edges for heat discoloration, which the report observed on a worn drill bit.",
+       "document": "nbsir77-1423.pdf", "page": 14, "quote": "the cutting end has experienced temperatures high enough to cause permanent discoloration of the steel"},
+      {"role": "action", "statement": "Replace or sharpen a worn cutting tool.",
+       "document": "nbsir77-1423.pdf", "page": 5, "quote": "Cutting tools wear as various machining operations proceed and must be replaced or sharpened."}
+    ],
+    "HDF": [
+      {"role": "possible_cause", "statement": "Dirt, enclosure or a hot environment can limit how well a motor cools.",
+       "document": "OM_9.pdf", "page": 116, "quote": "Limited ability for the motor to cool down, for example at high altitudes, in hot environments or when motors are enclosed or dirty"},
+      {"role": "inspection", "statement": "Use thermography to compare temperature profiles on the equipment.",
+       "document": "OM_6.pdf", "page": 5, "quote": "thermography can be used to define many temperature profiles indicative of equipment operational faults or failure"},
+      {"role": "action", "statement": "Restore ventilation and clean the cooling ducts.",
+       "document": "OM_9.pdf", "page": 117, "quote": "Provide adequate ventilation and keep motor cooling ducts clean to help dissipate heat"}
+    ],
+    "PWF": [
+      {"role": "possible_cause", "statement": "Supply problems such as voltage unbalance degrade motor performance.",
+       "document": "OM_9.pdf", "page": 116, "quote": "Voltage unbalance can be even more detrimental to motor performance"},
+      {"role": "inspection", "statement": "Check whether the motor is over or under loaded and find out why the load changed.",
+       "document": "OM_9.pdf", "page": 117, "quote": "Check load conditions to ensure that the motor is not over or under loaded."},
+      {"role": "action", "statement": "Check that motor and starter connections are clean and tight.",
+       "document": "OM_9.pdf", "page": 117, "quote": "Inspect regularly the connections at the motor and starter to be sure that they are clean and tight"}
+    ],
+    "OSF": [
+      {"role": "possible_cause", "statement": "Repeated load cycles stress the mechanics and can cause misalignment.",
+       "document": "OM_9.pdf", "page": 117, "quote": "mechanical stresses due to load cycling can lead to misalignment"},
+      {"role": "inspection", "statement": "Check the alignment of the motor and the driven equipment.",
+       "document": "OM_9.pdf", "page": 117, "quote": "Check periodically for proper alignment of the motor and the driven equipment."},
+      {"role": "action", "statement": "Inspect bearings and drive belts, then adjust, repair or replace them as needed.",
+       "document": "OM_9.pdf", "page": 118, "quote": "Inspect bearings and drive belts for wear. Adjust, repair, or replace as necessary."}
+    ],
+    "RNF": []
+  }
+}

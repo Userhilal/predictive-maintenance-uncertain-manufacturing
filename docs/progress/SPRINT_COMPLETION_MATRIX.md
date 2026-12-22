@@ -1,5 +1,19 @@
 # Sprint completion matrix
 
+## Platform update, 2026-12-22
+
+These rows replace the older classifications of the same topics below. Evidence is in [the acceptance record](../acceptance/README.md).
+
+| Block | Classification | Evidence and remaining limit |
+| --- | --- | --- |
+| AI4I failure modes | VERIFIED_REAL, academic scope | Multi-label model for TWF, HDF, PWF and OSF on Validation: macro F1 0.77. TWF is weak and RNF is unsupported. The separate H1 binary package is still missing |
+| Picture inspection | VERIFIED_REAL, exploratory | 49 of 53 held-out anomalies flagged, 10 of 13 normal pictures cleared. Type accuracy 0.44. Rights and label truth are still unverified |
+| Evidence aggregation | VERIFIED_REAL | Six states, rule-based. The relevant-picture state was not observed on held-out pictures |
+| Manufacturing manuals | VERIFIED_REAL | Four public PDFs, 12 checked quotations |
+| SCANIA C1 and fleet replay | VERIFIED_REAL, research only | The rebuilt model reproduces every recorded holdout metric. Review rule precision 0.33 and recall 0.30 |
+| Decision Center and work orders | VERIFIED_REAL | Approver role, one work order per proposal, stale proposals refused, audit chain. The review policy itself is not approved for operations |
+| SCANIA calibration and official Test | BLOCKED | Unchanged. 0 of 4 candidates passed |
+
 ## Final PR #97 acceptance
 
 The previous platform checkpoint appears below for traceability. The classifications here govern the current delivery.

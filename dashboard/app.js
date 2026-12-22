@@ -4,8 +4,15 @@ const byId = (id) => document.getElementById(id);
 const pages = {
   overview: "Overview", ai4i: "AI4I Prediction", scania: "SCANIA Survival",
   vision: "Vision Workspace", rag: "Document Assistant", review: "Decision Support",
-  provenance: "Model & Data Provenance",
+  provenance: "Model & Data Provenance", diagnosis: "Diagnosis", manuals: "Maintenance manuals",
+  fleet: "Vehicles", decisions: "Decision Center", platform: "Models and monitoring",
 };
+const contexts = {
+  diagnosis: "Manufacturing", manuals: "Manufacturing", vision: "Manufacturing", ai4i: "Manufacturing",
+  fleet: "SCANIA fleet", decisions: "SCANIA fleet", scania: "SCANIA fleet", rag: "SCANIA fleet",
+};
+const onShow = {};
+const onStatus = [];
 const labels = {
   ACADEMIC_INFERENCE_AVAILABLE: "Academic inference ready",
   MODEL_PACKAGE_UNAVAILABLE: "Model package unavailable",
@@ -43,6 +50,8 @@ function navigate(focus) {
     else link.removeAttribute("aria-current");
   }
   byId("location").textContent = pages[key];
+  byId("context-name").textContent = contexts[key] || "Shared";
+  onShow[key]?.();
   document.title = pages[key] + " · Maintenance Lab";
   if (focus) {
     byId(key + "-title").focus({preventScroll: true});
@@ -208,6 +217,7 @@ async function loadStatus() {
     if (!ai4iReady) byId("ai4i-message").textContent = "Start the dashboard with the verified AI4I H1 package to enable inference.";
     showScania(data.scania);
     showCorpus(data.rag);
+    for (const show of onStatus) show(data.platform);
   } catch {
     byId("connection").textContent = "Local evidence service unavailable";
     for (const id of ["ai4i-state", "scania-state", "vision-state", "rag-state", "rag-mode"]) badge(id, "Unavailable");
@@ -592,5 +602,3 @@ byId("impact-export").addEventListener("click", () => {
   download.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
-
-loadStatus();

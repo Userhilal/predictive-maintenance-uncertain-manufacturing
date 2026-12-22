@@ -13,23 +13,30 @@ from src.integration.scania_research import ScaniaResearch
 from src.integration.vision import MAX_IMAGE_BYTES, Vision
 from src.rag.groq import GroqError, configure_groq
 from src.rag.scania import DEFAULT_INDEX, ScaniaDocuments
+from src import registry, reports
+from src.store import Store
+
+from . import platform_api
 
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.css": ("app.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/platform.js": ("platform.js", "text/javascript; charset=utf-8"),
+    "/report.css": ("report.css", "text/css; charset=utf-8"),
 }
 HERE = Path(__file__).resolve().parent
 
 
 class DashboardServer(ThreadingHTTPServer):
-    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None):
+    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None):
         super().__init__(("127.0.0.1", port), Handler)
         self.evidence = evidence
         self.documents = documents
         self.groq_status = groq_status or {}
         self.vision = vision
         self.scania = scania
+        self.platform = platform
         self.authority = f"127.0.0.1:{self.server_port}"
 
 
@@ -39,7 +46,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         """Avoid recording academic case identifiers or caller inputs."""
 
-    def reply(self, status, body, media_type):
+    def reply(self, status, body, media_type, headers=None):
         self.send_response(status)
         self.send_header("Content-Type", media_type)
         self.send_header("Content-Length", str(len(body)))
@@ -48,11 +55,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
-    def json_reply(self, status, payload):
-        self.reply(status, json.dumps(payload, allow_nan=False).encode(), "application/json")
+    def json_reply(self, status, payload, headers=None):
+        self.reply(status, json.dumps(payload, allow_nan=False).encode(), "application/json", headers)
 
     def allowed(self):
         origin = self.headers.get("Origin")
@@ -70,6 +79,15 @@ class Handler(BaseHTTPRequestHandler):
         if path in ASSETS:
             name, kind = ASSETS[path]
             self.reply(200, (HERE / name).read_bytes(), kind)
+        elif self.server.platform and path in platform_api.GET:
+            self.server.platform.dispatch(self, "GET", path, query)
+        elif self.server.platform and path.startswith("/reports/"):
+            try:
+                page = reports.html(self.server.platform.store.report(int(path.removeprefix("/reports/"))))
+            except ValueError:
+                self.json_reply(404, {"error": "That report does not exist."})
+            else:
+                self.reply(200, page.encode(), "text/html; charset=utf-8")
         elif path == "/api/health":
             self.json_reply(200, {"status": "READY", "groq": self.server.groq_status})
         elif path == "/api/status":
@@ -81,6 +99,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.scania:
                 statuses["scania"]["research_inference"] = self.server.scania.status()
             statuses["groq"] = self.server.groq_status
+            if self.server.platform:
+                statuses["platform"] = self.server.platform.status()
             self.json_reply(200, statuses)
         elif path == "/api/vision/preview":
             args = parse_qs(query, max_num_fields=1) if "&" not in query else {}
@@ -117,6 +137,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self.allowed():
+            return
+        path, _, query = self.path.partition("?")
+        if self.server.platform and path in platform_api.POST:
+            self.server.platform.dispatch(self, "POST", path, query)
             return
         if self.path in ("/api/vision/upload", "/api/vision/analyze"):
             self.upload_image()
@@ -192,6 +216,34 @@ class Handler(BaseHTTPRequestHandler):
         self.json_reply(200, self.server.documents.query(payload["question"], **filters))
 
 
+def load_platform(vision, database=None):
+    """Load each registered local package. A missing one disables its feature, a changed one stops startup."""
+    from src.rag import manufacturing
+
+    services = {}
+    path, digest = registry.entry("ai4i_modes")
+    if path.exists():
+        from src.manufacturing.predict import ModePredictor
+        services["modes"] = ModePredictor(path, digest)
+        try:
+            services["examples"] = platform_api.examples()
+        except FileNotFoundError:
+            pass
+    from src.prediction.vision.numpy_clip import DEFAULT_WEIGHTS
+    path, digest = registry.entry("vision_defects")
+    if path.exists() and DEFAULT_WEIGHTS.exists():
+        from src.prediction.vision.defects import DefectInspector
+        services["inspector"] = DefectInspector(path, digest)
+    if manufacturing.DEFAULT_INDEX.exists():
+        services["documents"] = manufacturing.ManufacturingDocuments()
+    path, digest = registry.entry("scania_c1")
+    survival, survival_digest = registry.entry("scania_survival")
+    if path.exists() and survival.exists():
+        from src.fleet import Fleet
+        services["fleet"] = Fleet(path, digest, survival, survival_digest)
+    return platform_api.Platform(Store(database) if database else Store(), vision=vision, **services)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
@@ -200,6 +252,7 @@ def main():
     parser.add_argument("--ai4i-explain", action="store_true", help="enable frozen SHAP explanations with verified dependencies")
     parser.add_argument("--vision-archive", type=Path, help="owner-local pinned Kaggle ZIP")
     parser.add_argument("--scania-train-dir", type=Path, help="original SCANIA Version 2 training-data directory")
+    parser.add_argument("--database", type=Path, help="decision database, default data/processed/app/maintenance.sqlite3")
     args = parser.parse_args()
     if (args.ai4i_package is None) != (args.ai4i_integrity_sha256 is None) or (args.ai4i_explain and not args.ai4i_package):
         parser.error("supply both the AI4I package directory and trusted integrity SHA-256")
@@ -229,7 +282,12 @@ def main():
             scania = ScaniaResearch(args.scania_train_dir)
         except (OSError, ValueError, KeyError) as exc:
             parser.error(f"SCANIA research artifact verification failed: {exc}")
-    with DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania) as server:
+    print("Loading the registered local models...", flush=True)
+    try:
+        platform = load_platform(vision, args.database)
+    except (OSError, ValueError, KeyError) as exc:
+        parser.error(f"A registered model package failed verification: {exc}")
+    with DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform) as server:
         print(f"Academic evidence dashboard at http://{server.authority}/", flush=True)
         try:
             server.serve_forever()

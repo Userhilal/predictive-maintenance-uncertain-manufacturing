@@ -1,5 +1,7 @@
 # Architecture and evidence boundaries
 
+The [platform architecture](platform.md) describes the current application, with diagrams. The boundaries below still apply.
+
 The owner has accepted [three-source independent-evidence integration](../datasets/three-source-integration.md). The original sources are not synchronized or interchangeable.
 
 | Module | Source and purpose | Evidence boundary |

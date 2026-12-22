@@ -2,9 +2,11 @@
 
 An academic project exploring **failure prediction, time-to-event estimation, uncertainty-aware maintenance planning, multimodal retrieval, and decision support** in industrial settings.
 
-> **Project status (2026-12-16).** Maintenance Lab runs authenticated SCANIA research inference, local original Kaggle previews, safe image uploads and bilingual search over the two official SCANIA Version 2 PDFs. Groq text and Vision require account configuration and explicit transfer permission. AI4I binary inference requires the verified H1 package. The 0-of-4 SCANIA joint validation result still blocks calibration freeze and Official Test.
+> **Project status (2026-12-22).** Maintenance Lab has two independent contexts. *Manufacturing* predicts four AI4I failure modes, accepts an optional picture and cites public manuals. *SCANIA fleet* replays real vehicle histories, scores risk and sends proposals to a human approver. [21 of 22 acceptance scenarios passed on real data, and one was not observed](docs/acceptance/README.md). All of it is research use only.
+>
+> **Earlier scope (2026-12-16).** Maintenance Lab runs authenticated SCANIA research inference, local original Kaggle previews, safe image uploads and bilingual search over the two official SCANIA Version 2 PDFs. Groq text and Vision require account configuration and explicit transfer permission. AI4I binary inference requires the verified H1 package. The 0-of-4 SCANIA joint validation result still blocks calibration freeze and Official Test.
 
-See the [dashboard launch guide](dashboard/README.md) and [sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md).
+Start with the [platform architecture](docs/architecture/platform.md) and the [dataset usage matrix](docs/datasets/usage_matrix.md). See the [dashboard launch guide](dashboard/README.md) and [sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md).
 
 ## Objectives
 
@@ -50,6 +52,9 @@ src/prediction/         # Failure and time-to-recorded-repair modeling baselines
 src/rag/                # Rights-gated OCR, lexical retrieval and answer contracts
 src/integration/        # Independent source contracts
 src/decision_support/   # Academic review and abstention policy
+src/manufacturing/      # AI4I failure modes and evidence rules
+src/fleet.py            # SCANIA fleet replay
+src/store.py            # Accounts, proposals, work orders and audit log
 dashboard/              # Loopback academic UI and HTTP API
 tests/                  # Test documentation
 ```

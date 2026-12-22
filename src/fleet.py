@@ -1,0 +1,148 @@
+"""SCANIA fleet replay: C1 risk score, survival models and the documented review policy.
+
+Vehicles come from the original training file but were held out of every fit and of the
+policy threshold. This replays recorded history. No live vehicle is connected.
+"""
+import json
+from io import BytesIO
+from pathlib import Path
+
+import numpy as np
+
+from src.prediction.scania import temporal
+from src.prediction.scania.interval_calibration import _predict_base_hazards, _preprocess_from_artifact
+from src.registry import checked_bytes
+from src.rag.ingest import sha256_file
+
+HORIZONS = (6, 12, 24, 48)
+OBSERVED_FOLLOW_UP = 496.4  # Longest gap between a training landmark and its endpoint.
+UNIT = "anonymized time steps"
+
+
+class Fleet:
+    def __init__(self, folder, package_sha256, survival, survival_report_sha256):
+        import joblib
+
+        folder, survival = Path(folder), Path(survival)
+        self.package = json.loads(checked_bytes(folder / "package.json", package_sha256))
+        if self.package["schema"] != "scania-c1-package-v1":
+            raise ValueError("Unexpected SCANIA package.")
+        self.sha256, files = package_sha256, self.package["files"]
+        self.model = joblib.load(BytesIO(checked_bytes(folder / "c1.joblib", files["c1.joblib"])))
+        if sha256_file(folder / "fleet_sensors.npy") != files["fleet_sensors.npy"]:
+            raise ValueError("SHA-256 mismatch: fleet_sensors.npy")
+        self.x = np.load(folder / "fleet_sensors.npy", mmap_mode="r")
+        with np.load(BytesIO(checked_bytes(folder / "fleet_index.npz", files["fleet_index.npz"]))) as index:
+            vehicles, self.times = index["vehicle"], index["time_step"]
+        self.specs = json.loads(checked_bytes(folder / "fleet_specifications.json",
+                                              files["fleet_specifications.json"]))
+        starts = np.flatnonzero(np.r_[True, vehicles[1:] != vehicles[:-1]])
+        self.rows = {int(vehicles[a]): (int(a), int(b))
+                     for a, b in zip(starts, [*starts[1:], len(vehicles)], strict=True)}
+        self.previous = np.arange(len(vehicles)) - 1
+        self.previous[starts] = -1
+
+        report = json.loads(checked_bytes(survival / "survival_report.json", survival_report_sha256))
+        self.survival_run = report["created_utc"]
+        self.survival_sha256 = report["artifacts"]["survival_parameters.npz"]
+        self.survival_quality = {name: {key: values[key] for key in ("harrell_c_index", "integrated_brier_score")}
+                                 for name, values in report["evaluation"]["metrics"].items()}
+        with np.load(BytesIO(checked_bytes(survival / "survival_parameters.npz", self.survival_sha256))) as archive:
+            self.params = {name: archive[name] for name in archive.files}
+        if [name.removeprefix("sensor::") for name in self.params["model_feature_names"][:105]] != \
+                self.package["sensors"]:
+            raise ValueError("The survival and C1 sensor orders differ.")
+
+    def status(self):
+        return {"status": "RESEARCH_REPLAY_AVAILABLE", "package_sha256": self.sha256,
+                "run_id": self.package["run_id"], "origin": self.package["origin"],
+                "fleet": self.package["fleet"], "holdout": self.package["holdout"],
+                "policy": self.package["policy"], "unit": UNIT, "sensors": self.package["sensors"],
+                "score_semantics": self.package["score_semantics"],
+                "survival": {"run_id": self.survival_run, "parameters_sha256": self.survival_sha256,
+                             "holdout_quality": self.survival_quality},
+                "mode": "HISTORICAL_REPLAY_NOT_LIVE"}
+
+    def _span(self, vehicle):
+        if type(vehicle) is not int or vehicle not in self.rows:
+            raise ValueError("Select a vehicle from the replay fleet.")
+        return self.rows[vehicle]
+
+    def vehicles(self, query="", limit=50):
+        found = [v for v in self.rows if str(v).startswith(query.strip())]
+        return {"total": len(found), "vehicles": [
+            {"vehicle": v, "readouts": self.rows[v][1] - self.rows[v][0],
+             "last_step": float(self.times[self.rows[v][1] - 1])} for v in found[:limit]]}
+
+    def _risk(self, rows):
+        return self.model.predict_proba(temporal.summary(self.x, self.times, self.previous, rows))[:, 1]
+
+    def history(self, vehicle, sensor=None):
+        start, stop = self._span(vehicle)
+        sensors = self.package["sensors"]
+        sensor = sensor or sensors[0]
+        if sensor not in sensors:
+            raise ValueError("Select a listed sensor.")
+        values = np.asarray(self.x[start:stop, sensors.index(sensor)])
+        return {"vehicle": vehicle, "specifications": self.specs[str(vehicle)],
+                "steps": self.times[start:stop].tolist(), "sensor": sensor,
+                "values": [None if np.isnan(value) else float(value) for value in values],
+                "risk_scores": self._risk(np.arange(start, stop)).tolist(),
+                "threshold": self.package["policy"]["threshold"], "unit": UNIT}
+
+    def evaluate(self, vehicle, step):
+        start, stop = self._span(vehicle)
+        if type(step) not in (int, float):
+            raise ValueError("Select a recorded observation step.")
+        match = np.flatnonzero(np.isclose(self.times[start:stop], step, rtol=0, atol=1e-9))
+        if len(match) != 1:
+            raise ValueError("Select a recorded observation step of this vehicle.")
+        row = start + int(match[0])
+        # Only this row and earlier ones are reachable through the backward links.
+        score = float(self._risk(np.array([row]))[0])
+        matrix, _ = _preprocess_from_artifact(np.asarray(self.x[row:row + 1]), self.times[row:row + 1], self.params)
+        risks = {name: -np.expm1(-hazard[0]) for name, hazard in _predict_base_hazards(matrix, self.params).items()}
+        shape = float(self.params["aft_shape"][0])
+        scale = float(np.exp(np.clip(self.params["aft_log_scale_intercept"][0]
+                                     + matrix[0] @ self.params["aft_coefficients"], -50, 50)))
+        quantiles = {name: scale * (-np.log1p(-q)) ** (1 / shape)
+                     for name, q in (("q10", .1), ("median", .5), ("q90", .9))}
+        policy = self.package["policy"]
+        missing = int(np.isnan(self.x[row]).sum())
+        readouts = row - start + 1
+        warnings = []
+        if readouts < self.package["window"]:
+            warnings.append(f"Only {readouts} readouts exist at this step. The model was built for four.")
+        if missing:
+            warnings.append(f"{missing} of 105 sensor values are missing at this step.")
+        unusual = int((np.abs(matrix[0][:106]) > 10).sum())
+        if unusual:
+            warnings.append(f"{unusual} inputs lie more than 10 standard deviations from the training mean.")
+        elevated = score >= policy["threshold"]
+        return {
+            "source": "SCANIA Component X, version 2", "vehicle": vehicle,
+            "observation_step": float(self.times[row]), "readouts_used": min(readouts, 4),
+            "readouts_available": readouts, "missing_sensor_values": missing,
+            "specifications": self.specs[str(vehicle)], "mode": "HISTORICAL_REPLAY_NOT_LIVE",
+            "risk": {"score": score, "semantics": self.package["score_semantics"], "horizon": 48, "unit": UNIT,
+                     "threshold": policy["threshold"], "level": "REVIEW" if elevated else "ROUTINE",
+                     "policy": policy["rule"], "policy_approval": policy["approval"],
+                     "policy_evaluation": policy["evaluation"]},
+            "survival": {"horizons": [{"horizon": h, "cox_ph": float(risks["cox_ph"][i]),
+                                       "weibull_aft": float(risks["weibull_aft"][i])}
+                                      for i, h in enumerate(HORIZONS)],
+                         "target": "First recorded Component X repair", "calibrated": False},
+            "remaining_time": {"unit": UNIT, "target": "Time to first recorded repair, not physical failure",
+                               "model": "Weibull AFT", "calibrated": False,
+                               **{name: float(value) for name, value in quantiles.items()},
+                               "beyond_observed_follow_up": [name for name, value in quantiles.items()
+                                                             if value > OBSERVED_FOLLOW_UP],
+                               "observed_follow_up": OBSERVED_FOLLOW_UP},
+            "warnings": warnings,
+            "proposal": {"action": "INSPECT_COMPONENT_X",
+                         "reason": "The risk score reached the review threshold."} if elevated else None,
+            "provenance": {"c1_package_sha256": self.sha256, "c1_run_id": self.package["run_id"],
+                           "survival_run_id": self.survival_run,
+                           "survival_parameters_sha256": self.survival_sha256,
+                           "source_sha256": self.package["source_sha256"]},
+        }

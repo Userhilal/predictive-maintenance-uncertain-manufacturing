@@ -21,6 +21,28 @@ Launch the dashboard on [127.0.0.1:8765](http://127.0.0.1:8765/). The optional a
 
 Run `.\scripts\start_dashboard.ps1` by itself for the local PDF and upload-preview workflows without those assets.
 
+## Local models and accounts
+
+The Diagnosis and Vehicles pages need local packages. `configs/model_registry.json` lists each path and SHA-256, and the application loads only matching files. The packages are Git-ignored. To rebuild them on another computer, run these commands, then put the printed paths and hashes in the registry:
+
+```powershell
+uv run --locked --python 3.11.9 python -m src.manufacturing.train_modes
+uv run --locked --python 3.11.9 --group plots python -m src.prediction.vision.train_defects --archive "$HOME\Downloads\archive.zip"
+uv run --locked --python 3.11.9 python -m src.prediction.scania.c1_rebuild
+```
+
+The C1 rebuild needs the original SCANIA training files, and the picture model needs the CLIP weights in the local Hugging Face cache. The manuals index is built with `scripts/build_manufacturing_rag.py` in the `rag_env` environment.
+
+Approving a proposal needs an account. The password is typed at the prompt:
+
+```powershell
+uv run --locked --python 3.11.9 python -m src.store YOUR_NAME --role approver
+```
+
+Use `--role operator` for someone who may update work orders but not approve. Records are stored in `data/processed/app/maintenance.sqlite3`. Back up that file to keep the audit history.
+
+Follow [the demonstration steps](../docs/acceptance/README.md#defense-demonstration) for a guided tour.
+
 ## Groq Cloud
 
 Supply the API key in the process environment or in a local, Git-ignored `.env` based on [.env.example](../.env.example). Enter credentials in your own PowerShell session or secret manager.
@@ -63,6 +85,22 @@ Use **Decision Support** to declare an equipment identifier, provenance and curr
 | `POST /api/vision/upload`, `POST /api/vision/analyze` | Raw still image with matching MIME type, up to 4 MiB. Cloud analysis also needs `X-Image-Cloud-Consent: yes` |
 | `POST /api/rag` | JSON `question`, optional approved `document` filename and physical `page`; grounded answer or refusal and cited evidence |
 | `POST /api/decision/impact` | Equipment/context/provenance, currency, optional inputs, action costs/durations and business rule. Returns partial impact, constraints, calculation trace and review status |
+
+### Platform routes
+
+| Request | Contract |
+| --- | --- |
+| `POST /api/login`, `POST /api/logout`, `GET /api/session` | Local account session |
+| `POST /api/manufacturing/predict` | JSON `record` with six readings. Blank readings are reported, never filled in |
+| `POST /api/manufacturing/image?diagnosis=<id>&component=<name>` | Raw picture, up to 4 MiB. Component is `cutting_tool`, `mechanical_part` or `unknown` |
+| `POST /api/manufacturing/catalog-image` | JSON `diagnosis`, `image_id`, `component` |
+| `POST /api/manufacturing/documents` | JSON `question`; matching manual pages |
+| `GET /api/fleet/vehicles?q=<digits>`, `GET /api/fleet/vehicle?id=<number>&sensor=<name>` | Vehicle list and history |
+| `POST /api/fleet/evaluate` | JSON `vehicle`, `step`. Repeating it returns the saved evaluation |
+| `GET /api/decisions`, `POST /api/decisions/decide` | Proposals; approver decision with `proposal`, `version`, `decision`, `reason` |
+| `POST /api/work-orders/advance` | JSON `work_order`, `status`. Needs sign-in |
+| `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
+| `GET /api/platform` | Registry, activity counts and audit state |
 
 ## Acceptance commands
 
