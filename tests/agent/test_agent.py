@@ -442,3 +442,13 @@ def test_real_fleet_documents(ask):
 def test_rules_are_conservative_on_unclear_requests():
     for question in ("Bonjour", "Quel temps fait-il ?", "Aide-moi"):
         assert planner.rules({"question": question})["context"] is None
+
+
+@pytest.mark.parametrize("question, context, tool", [
+    ("Quel est le risque de panne de ma machine ?", "MANUFACTURING", "predict_failure_modes"),
+    ("Quelle est la probabilité d'une défaillance de cette machine ?", "MANUFACTURING", "predict_failure_modes"),
+    ("What is the risk of failure of this truck?", "SCANIA", "predict_vehicle_risk"),
+    ("Comment réduire l'usure de cette machine ?", "MANUFACTURING", "retrieve_manufacturing_documents")])
+def test_a_request_for_a_risk_goes_to_the_model_and_not_to_the_manuals(question, context, tool):
+    plan = planner.rules({"question": question})
+    assert plan["context"] == context and plan["tools"] == [tool]

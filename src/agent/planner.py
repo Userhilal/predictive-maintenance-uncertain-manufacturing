@@ -13,6 +13,8 @@ WORDS = {
                                 r"nm|rpm|tr/min)\b"),
 }
 PREDICT = re.compile(r"\b(?:pannes?|defaillances?|diagnosti\w*|predi\w*|risque|failure|que se passe)\b")
+# "What is the failure risk of..." asks for a result, although it starts like a question for the manuals.
+CHANCE = re.compile(r"\b(?:risques?|probabilites?|chances?|risk|probability)\W+(?:de |d.|of )?(?:une? |a )?(?:pannes?|defaillances?|failure)\b")
 PICTURE = re.compile(r"\b(?:photos?|images?|picture)\b")
 HOW = re.compile(r"\b(?:comment|pourquoi|procedure|verifi\w*|controler|frequence|quand faut|how|what|why|when|quel\w*|recommand\w*|entreten\w*|"
                  r"lubri\w*|document\w*|manuel\w*)\b")
@@ -43,20 +45,21 @@ def rules(request):
     if mixed or (context == "SCANIA" and machine) or (context == "MANUFACTURING" and vehicle is not None):
         mixed, context, fixed = True, None, True
     tools = []
+    how = bool(HOW.search(text)) and not CHANCE.search(text)
     if context == "MANUFACTURING":
         # A question on method or upkeep, without any reading, goes to the manuals only.
-        if record or (PREDICT.search(text) and not HOW.search(text) and not request.get("diagnosis")):
+        if record or (PREDICT.search(text) and not how and not request.get("diagnosis")):
             tools.append("predict_failure_modes")
-        if request.get("diagnosis") or request.get("image_id") or (PICTURE.search(text) and not HOW.search(text)):
+        if request.get("diagnosis") or request.get("image_id") or (PICTURE.search(text) and not how):
             tools += ["inspect_component_image", "compare_evidence"]
-        if HOW.search(text) and not (record and PREDICT.search(text)):
+        if how and not (record and PREDICT.search(text)):
             tools.append("retrieve_manufacturing_documents")
         if not tools:  # Without data or a prediction request, the manuals are the only useful source.
             tools.append("retrieve_manufacturing_documents")
     elif context == "SCANIA":
         if vehicle is not None:
             tools += ["get_vehicle_history", "predict_vehicle_risk"] + (["estimate_remaining_time"] if TIME.search(text) else [])
-        elif HOW.search(text) or not PREDICT.search(text):
+        elif how or not PREDICT.search(text):
             tools.append("retrieve_scania_documents")
         else:
             tools.append("predict_vehicle_risk")

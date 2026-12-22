@@ -1,0 +1,65 @@
+# Validation Windows, 2026-12-22
+
+Poste d'Asmaa, Windows 10, Python 3.11.9. Preuve brute : [windows_validation.json](windows_validation.json).
+Résultat : **39 contrôles réussis, 0 échec, 8 bloqués**.
+
+```powershell
+uv run --locked --project agent_env --python 3.11.9 python -m scripts.validate_windows --vision-archive data\raw\industrial_fault_images.zip
+```
+
+Le script lance deux fois le vrai lanceur PowerShell sur une base temporaire, envoie de vraies requêtes HTTP, puis vérifie que
+tout survit au redémarrage. **« Réussi » décrit le logiciel, pas la qualité d'un modèle.** Un contrôle qui a besoin d'un paquet
+absent est « bloqué », jamais « réussi ».
+
+## Résultat par espace
+
+| Espace | Réussis | Bloqués | Ce qui bloque |
+|---|---:|---:|---|
+| Vue d'ensemble | 3 | 0 | |
+| Diagnostic industriel | 8 | 2 | Paquets `ai4i_modes` et `vision_defects` |
+| Suivi de flotte | 1 | 2 | Paquets `scania_c1` et `scania_survival` |
+| Centre de décision | 3 | 2 | Une proposition réelle demande le modèle de flotte |
+| Assistant documentaire | 7 | 1 | Index des manuels industriels |
+| Rapports | 2 | 1 | Aucune analyse réelle possible sans modèle |
+| Administration | 7 | 0 | |
+| Infrastructure | 8 | 0 | |
+
+**Le parcours complet Manufacturing et le parcours complet SCANIA Fleet ne sont donc pas validés sur ce poste.** Les paquets ont
+été entraînés sur l'ordinateur de Hind. Pour les restaurer : [artifacts.md](../progress/artifacts.md).
+
+## Comparaison avec la recette de Hind
+
+| | Poste de Hind | Ce poste |
+|---|---|---|
+| Script | `scripts.run_acceptance`, 31 scénarios | `scripts.validate_windows`, 47 contrôles |
+| Modèles enregistrés | Quatre présents | Quatre absents |
+| Résultat | 30 réussis, 0 échec, 1 non observé | 39 réussis, 0 échec, 8 bloqués |
+| Modèle H1 d'origine | Absent | **Présent et vérifié** |
+
+La recette de Hind n'a pas été rejouée ici et son fichier de preuve n'a pas été modifié. Les règles de décision, d'approbation
+et de rapport restent couvertes par `tests/integration`, avec des données simulées signalées comme telles.
+
+## Vérification dans le navigateur
+
+Les sept pages ont été ouvertes avec le modèle H1, les documents SCANIA et le modèle de langage local : aucune erreur de
+console, aucun débordement à 375 pixels sur dix vues. Ont été exercés : connexion, journal d'audit, demande à l'agent, suivi
+technique et expériences MLflow.
+
+## Anomalies trouvées et corrigées
+
+| Anomalie | Correction | Protection |
+|---|---|---|
+| « Quel est le risque de panne de ma machine ? » partait vers les manuels au lieu de demander les mesures | Règle ajoutée dans `src/agent/planner.py` | Test `test_a_request_for_a_risk_goes_to_the_model_and_not_to_the_manuals` |
+| Index documentaire refusé après une conversion de fins de ligne | Règle `.gitattributes` et reconstruction, ancien index conservé | Vérification SHA-256 au démarrage |
+| Le dialogue de connexion plaçait le curseur sur « Fermer » | Curseur sur l'identifiant | Vérifié dans le navigateur, sans test automatique |
+
+La nouvelle règle de l'agent ne change aucun des 68 plans du jeu de mesure, comparés un par un. La mesure publiée reste valable.
+
+## Après la restauration des paquets
+
+```powershell
+uv run --locked --python 3.11.9 --group plots python -m scripts.run_acceptance --vision-archive data\raw\industrial_fault_images.zip --output data\processed\acceptance_asmaa.json
+```
+
+Comparer ensuite ce fichier avec [platform_acceptance.json](platform_acceptance.json). Les huit contrôles bloqués doivent alors
+passer par cette recette.
