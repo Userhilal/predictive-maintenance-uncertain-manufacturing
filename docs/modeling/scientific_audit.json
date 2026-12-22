@@ -1,0 +1,374 @@
+{
+ "schema": "scientific-audit-v1",
+ "created_utc": "2026-12-22T20:48:40+00:00",
+ "models_trained": 0,
+ "protected_test_opened": false,
+ "command": "python -m scripts.scientific_audit --archive <archive.zip>",
+ "ai4i": {
+  "leakage": {
+   "shared_identifiers": 0,
+   "validation_rows_with_identical_readings_in_train": 0,
+   "validation_rows_with_a_direct_neighbour_in_train": {
+    "count": 1364,
+    "of": 1497,
+    "share": 0.9112,
+    "wilson_95ci": [
+     0.8957,
+     0.9245
+    ]
+   },
+   "reading": "The source is a simulated sequence and the split is random by row. Neighbours share the same tool and close temperatures, so Validation measures interpolation inside one simulated run, not a new machine or a later period.",
+   "correlation_between_consecutive_train_rows": {
+    "air_temperature_K": 0.999,
+    "process_temperature_K": 0.998,
+    "rotational_speed_rpm": 0.01,
+    "torque_Nm": -0.001,
+    "tool_wear_min": 0.902
+   }
+  },
+  "documented_scores_from_counts": {
+   "counts": {
+    "TWF": [
+     2,
+     18,
+     4
+    ],
+    "HDF": [
+     23,
+     3,
+     0
+    ],
+    "PWF": [
+     11,
+     0,
+     0
+    ],
+    "OSF": [
+     15,
+     0,
+     0
+    ]
+   },
+   "f1": {
+    "TWF": 0.154,
+    "HDF": 0.939,
+    "PWF": 1.0,
+    "OSF": 1.0
+   },
+   "macro_f1": 0.773,
+   "micro_f1": 0.803,
+   "hamming_loss": 0.0042,
+   "precision_TWF": {
+    "count": 2,
+    "of": 20,
+    "share": 0.1,
+    "wilson_95ci": [
+     0.0279,
+     0.301
+    ]
+   },
+   "recall_TWF": {
+    "count": 2,
+    "of": 6,
+    "share": 0.3333,
+    "wilson_95ci": [
+     0.0968,
+     0.7
+    ]
+   }
+  },
+  "published_rules": {
+   "train": {
+    "HDF": 1.0,
+    "PWF": 1.0,
+    "OSF": 1.0
+   },
+   "validation": {
+    "HDF": 1.0,
+    "PWF": 1.0,
+    "OSF": 1.0
+   }
+  },
+  "positives": {
+   "train": {
+    "TWF": 32,
+    "HDF": 75,
+    "PWF": 75,
+    "OSF": 68,
+    "RNF": 1
+   },
+   "validation": {
+    "TWF": 6,
+    "HDF": 23,
+    "PWF": 11,
+    "OSF": 15,
+    "RNF": 0
+   }
+  },
+  "rows_with_several_modes": {
+   "train": 19,
+   "validation": 5
+  },
+  "tool_wear_failure": {
+   "train_wear_of_failures": {
+    "minimum": 198.0,
+    "maximum": 253.0
+   },
+   "train_rate_by_wear": [
+    {
+     "wear_from": 0,
+     "wear_below": 100,
+     "rows": 3233,
+     "tool_wear_failures": 0,
+     "share": 0.0
+    },
+    {
+     "wear_from": 100,
+     "wear_below": 180,
+     "rows": 2548,
+     "tool_wear_failures": 0,
+     "share": 0.0
+    },
+    {
+     "wear_from": 180,
+     "wear_below": 200,
+     "rows": 646,
+     "tool_wear_failures": 1,
+     "share": 0.0015
+    },
+    {
+     "wear_from": 200,
+     "wear_below": 210,
+     "rows": 283,
+     "tool_wear_failures": 14,
+     "share": 0.0495
+    },
+    {
+     "wear_from": 210,
+     "wear_below": 220,
+     "rows": 179,
+     "tool_wear_failures": 6,
+     "share": 0.0335
+    },
+    {
+     "wear_from": 220,
+     "wear_below": 230,
+     "rows": 64,
+     "tool_wear_failures": 5,
+     "share": 0.0781
+    },
+    {
+     "wear_from": 230,
+     "wear_below": 240,
+     "rows": 16,
+     "tool_wear_failures": 4,
+     "share": 0.25
+    },
+    {
+     "wear_from": 240,
+     "wear_below": 260,
+     "rows": 12,
+     "tool_wear_failures": 2,
+     "share": 0.1667
+    }
+   ],
+   "train_f1_of_alert_from_wear": {
+    "195": 0.0856,
+    "200": 0.1058,
+    "205": 0.1256,
+    "210": 0.1122,
+    "215": 0.1493,
+    "220": 0.1774,
+    "225": 0.2273,
+    "230": 0.2,
+    "235": 0.1224,
+    "240": 0.0909,
+    "245": 0.1081
+   },
+   "best_wear_only_rule_on_train": {
+    "wear_from": 225,
+    "train_f1": 0.2273,
+    "validation_f1_read_once": 0.1818
+   },
+   "standardized_gap_of_other_readings_among_worn_tools": {
+    "air_temperature_K": 0.16,
+    "process_temperature_K": 0.04,
+    "rotational_speed_rpm": 0.04,
+    "torque_Nm": -0.14
+   },
+   "failures_among_worn_tools": {
+    "count": 31,
+    "of": 554,
+    "share": 0.056,
+    "wilson_95ci": [
+     0.0397,
+     0.0783
+    ]
+   },
+   "reading": "Among tools worn 200 minutes or more, most rows do not fail and the label is a random draw. No model can reach a high F1 on this label."
+  }
+ },
+ "pictures": {
+  "files": 234,
+  "distinct": 225,
+  "unreadable_here": 0,
+  "identical_file_in_two_folders": 2,
+  "near_duplicate_pairs": 0,
+  "near_duplicate_pairs_across_folders": 0,
+  "near_duplicate_rule": "64-bit difference hash, at most 6 different bits",
+  "folders": {
+   "Crack": {
+    "files": 47,
+    "distinct": 46,
+    "median_width": 275,
+    "median_kilobytes": 7.9,
+    "formats": {
+     "JPEG": 46
+    }
+   },
+   "Misalignment": {
+    "files": 53,
+    "distinct": 46,
+    "median_width": 273,
+    "median_kilobytes": 7.8,
+    "formats": {
+     "JPEG": 43,
+     "WEBP": 1,
+     "PNG": 2
+    }
+   },
+   "Normal condition": {
+    "files": 48,
+    "distinct": 48,
+    "median_width": 275,
+    "median_kilobytes": 6.7,
+    "formats": {
+     "JPEG": 48
+    }
+   },
+   "Surface defects": {
+    "files": 43,
+    "distinct": 42,
+    "median_width": 285,
+    "median_kilobytes": 8.2,
+    "formats": {
+     "JPEG": 42
+    }
+   },
+   "Wear": {
+    "files": 43,
+    "distinct": 43,
+    "median_width": 276,
+    "median_kilobytes": 7.9,
+    "formats": {
+     "JPEG": 40,
+     "PNG": 3
+    }
+   }
+  },
+  "reading": "Folder names are the only labels. Median width and weight are close between folders. This check looks at pixels only: the six groups in docs/modeling/vision_defects.md come from CLIP similarity, which also links different pictures of one scene."
+ },
+ "scania": {
+  "vehicles": 23550,
+  "recorded_repairs": {
+   "count": 2272,
+   "of": 23550,
+   "share": 0.0965,
+   "wilson_95ci": [
+    0.0928,
+    0.1003
+   ]
+  },
+  "right_censored": {
+   "count": 21278,
+   "of": 23550,
+   "share": 0.9035,
+   "wilson_95ci": [
+    0.8997,
+    0.9072
+   ]
+  },
+  "longest_follow_up": 510.0,
+  "unknown_at": {
+   "48": {
+    "count": 0,
+    "of": 23550,
+    "share": 0.0,
+    "wilson_95ci": [
+     0.0,
+     0.0002
+    ]
+   },
+   "96": {
+    "count": 0,
+    "of": 23550,
+    "share": 0.0,
+    "wilson_95ci": [
+     0.0,
+     0.0002
+    ]
+   },
+   "150": {
+    "count": 4082,
+    "of": 23550,
+    "share": 0.1733,
+    "wilson_95ci": [
+     0.1686,
+     0.1782
+    ]
+   },
+   "300": {
+    "count": 15059,
+    "of": 23550,
+    "share": 0.6394,
+    "wilson_95ci": [
+     0.6333,
+     0.6456
+    ]
+   }
+  },
+  "cox_calibration_from_evidence": [
+   {
+    "horizon": 24.0,
+    "mean_predicted": 0.016,
+    "observed": 0.0147,
+    "highest_risk_group": {
+     "vehicles": 936,
+     "predicted": 0.0352,
+     "observed": 0.0557
+    }
+   },
+   {
+    "horizon": 48.0,
+    "mean_predicted": 0.0336,
+    "observed": 0.0313,
+    "highest_risk_group": {
+     "vehicles": 936,
+     "predicted": 0.0724,
+     "observed": 0.1032
+    }
+   },
+   {
+    "horizon": 96.0,
+    "mean_predicted": 0.0742,
+    "observed": 0.0588,
+    "highest_risk_group": {
+     "vehicles": 936,
+     "predicted": 0.1542,
+     "observed": 0.1753
+    }
+   },
+   {
+    "horizon": 150.0,
+    "mean_predicted": 0.1278,
+    "observed": 0.1044,
+    "highest_risk_group": {
+     "vehicles": 936,
+     "predicted": 0.2548,
+     "observed": 0.2645
+    }
+   }
+  ],
+  "reading": "The outcome is a recorded repair of an anonymized component. A censored vehicle is not a healthy vehicle, and a repair date is not a failure date."
+ }
+}

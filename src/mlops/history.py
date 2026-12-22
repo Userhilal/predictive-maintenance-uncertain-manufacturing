@@ -4,11 +4,11 @@ HISTORICAL_IMPORT: the result was measured earlier and is copied from its eviden
 trained or evaluated again. MEASURED_HERE: the evaluation ran on this computer for this branch.
 A value copied from a document is written here as it appears there, and reading fails if it is absent.
 """
+import hashlib
 import json
 import re
 
 from src import registry
-from src.rag.ingest import sha256_file
 
 ROOT = registry.ROOT
 DOCS = "docs/modeling/"
@@ -24,6 +24,11 @@ def load(path):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
+def digest(path):
+    """SHA-256 of the evidence as Git stores it, so Windows line endings do not change it."""
+    return hashlib.sha256((ROOT / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def quoted(path, **values):
     """Numbers copied from a document. Each must still be written there."""
     text = (ROOT / path).read_text(encoding="utf-8")
@@ -34,7 +39,7 @@ def quoted(path, **values):
 
 
 def run(experiment, name, evidence, metrics, *, stage, reason, protocol, dataset=None, params=None, model=None, origin="HISTORICAL_IMPORT"):
-    return {"experiment": experiment, "name": name, "evidence": evidence, "evidence_sha256": sha256_file(ROOT / evidence),
+    return {"experiment": experiment, "name": name, "evidence": evidence, "evidence_sha256": digest(evidence),
             "metrics": {key: float(value) for key, value in metrics.items() if value is not None}, "stage": stage, "reason": reason,
             "protocol": protocol, "dataset": dataset, "params": params or {}, "model": model, "origin": origin}
 
