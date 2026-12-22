@@ -45,8 +45,8 @@ class DashboardServer(ThreadingHTTPServer):
     # On Windows, address reuse would let a second server share the port while the old one keeps answering.
     allow_reuse_address = os.name != "nt"
 
-    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None):
-        super().__init__(("127.0.0.1", port), Handler)
+    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None, address="127.0.0.1"):
+        super().__init__((address, port), Handler)
         self.evidence = evidence
         self.documents = documents
         self.groq_status = groq_status or {}
@@ -297,6 +297,8 @@ def main():
     parser.add_argument("--vision-archive", type=Path, help="owner-local pinned Kaggle ZIP")
     parser.add_argument("--scania-train-dir", type=Path, help="original SCANIA Version 2 training-data directory")
     parser.add_argument("--database", type=Path, help="decision database, default data/processed/app/maintenance.sqlite3")
+    parser.add_argument("--container", action="store_true",
+                        help="listen inside a container. Publish the port on 127.0.0.1 only, as compose.yaml does")
     args = parser.parse_args()
     if (args.ai4i_package is None) != (args.ai4i_integrity_sha256 is None) or (args.ai4i_explain and not args.ai4i_package):
         parser.error("supply both the AI4I package directory and trusted integrity SHA-256")
@@ -338,7 +340,8 @@ def main():
     if platform.agent:
         print(f"Maintenance agent: {platform.agent.status()['mode']}", flush=True)
     try:
-        server = DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform)
+        server = DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform,
+                                 address="0.0.0.0" if args.container else "127.0.0.1")
     except OSError as exc:
         parser.error(f"Port {args.port} is not available. Close the other window that uses it, or choose another --port. ({exc})")
     with server:

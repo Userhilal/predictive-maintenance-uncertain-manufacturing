@@ -4,10 +4,16 @@ on:
   pull_request:
     paths:
       - ".github/workflows/agent-mlops-public.yml"
+      - ".dockerignore"
+      - "Dockerfile"
+      - "compose.yaml"
       - "agent_env/**"
       - "mlops_env/**"
+      - "rag_env/requirements.txt"
+      - "configs/decision_routing.json"
       - "configs/model_registry.json"
       - "dashboard/*.py"
+      - "src/decision_support/**"
       - "docs/architecture/agent.md"
       - "docs/modeling/**"
       - "freezes/ai4i/**"
@@ -47,6 +53,24 @@ jobs:
           version: "0.9.18"
       - name: Run the agent tests (simulated services, no language model, no key)
         run: uv run --locked --project agent_env --python 3.11.9 --group dev python -m pytest -q tests/agent
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, start without any model, and ask for the page
+        run: |
+          mkdir -p data
+          docker compose up --build --detach --wait --wait-timeout 180
+          curl --fail --silent http://127.0.0.1:8765/api/health
+          curl --fail --silent http://127.0.0.1:8765/ | grep --quiet "Maintenance Lab"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'Host: example.com' http://127.0.0.1:8765/)" = 403
+      - name: Show the log when something failed
+        if: failure()
+        run: docker compose logs
 
   mlops:
     strategy:

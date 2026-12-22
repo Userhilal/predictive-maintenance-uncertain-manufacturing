@@ -1,0 +1,12 @@
+# Only what the application needs. Data, models, environments, secrets and history never enter the image.
+*
+!agent_env/pyproject.toml
+!agent_env/uv.lock
+!configs
+!dashboard
+!docs/modeling
+!freezes
+!rag_env/requirements.txt
+!src
+**/__pycache__
+**/*.pyc

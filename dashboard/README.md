@@ -27,6 +27,8 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 | « SCANIA index does not match the approved source manifest » | The index was built with other line endings. Rename `data/processed/rag/scania-v2/index-groq-v1`, then [build it again](#document-index-and-optional-assets) |
 | A page says « Non installé » | That package is missing. Build it as described below |
 
+**With Docker instead:** `docker compose up --build`. See [the Docker guide](../docs/architecture/docker.md), in French.
+
 ## Maintenance agent
 
 ```powershell
@@ -171,7 +173,7 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 | `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. Impact, spread, routing and options. `values: null` removes the assessment |
 | `POST /api/manufacturing/proposal` | JSON `diagnosis`, `action`, `reason`, `plan`. Needs sign-in |
 | `GET /api/documents`, `GET /api/documents/page?id=<id>&page=<n>`, `GET /api/documents/file?id=<id>` | Imported documents the reader may see |
-| `POST /api/documents/declare`, `POST /api/documents/upload?id=<id>`, `POST /api/documents/decide` | Declaration, file, then decision by another person. Needs sign-in |
+| `POST /api/documents/declare`, `POST /api/documents/upload?document=<id>`, `POST /api/documents/decide` | Declaration, file, then decision by another person. Needs sign-in |
 | `POST /api/documents/search` | JSON `question`, `context`; matching passages with their page |
 | `GET /api/fleet/vehicles?q=<digits>&sort=risk&offset=<n>`, `GET /api/fleet/vehicle?id=<number>&sensor=<name>` | Vehicle list and history |
 | `POST /api/fleet/evaluate` | JSON `vehicle`, `step`. Repeating it returns the saved evaluation |

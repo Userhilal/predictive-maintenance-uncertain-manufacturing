@@ -16,7 +16,7 @@ AI4I = {"name": "AI4I 2020", "sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1e
 PICTURES = {"name": "Kaggle industrial fault images", "sha256": "d30ffdcdcda1258ac95d89dd90539fe7ffd7b398e693ada652b4f63c073c9b28"}
 FLEET = {"name": "SCANIA Component X, original training file", "sha256": "e01cb0bd87dfab4c9dbad215d51d81282fc0d413be96d6f819ea872fb7a3c715"}
 STAGES = ("EXPERIMENTAL", "VALIDATED_IN_DEVELOPMENT", "RELEASE_BLOCKED", "ARCHIVED")
-EXPERIMENTS = ("AI4I Binary", "AI4I Multilabel", "SCANIA C1", "SCANIA Survival", "Computer Vision", "RAG Evaluation", "Agent Evaluation")
+EXPERIMENTS = ("AI4I Binary", "AI4I Multilabel", "SCANIA C1", "SCANIA Survival", "Computer Vision", "RAG Evaluation", "Agent Evaluation", "Decision Rules")
 H1_FREEZE = "freezes/ai4i/ai4i-rf-sigmoid-v1.0.0.json"
 
 
@@ -161,5 +161,33 @@ def agent():
                 params={"language_model": data[key].get("model", "none"), "questions_sha256": data["questions_sha256"]})
 
 
+def limits():
+    path = DOCS + "scientific_limits.json"
+    data = load(path)
+    shared = {"stage": "ARCHIVED", "protocol": "No training, no recalibration, protected Test never opened", "origin": "MEASURED_HERE"}
+    wear, fleet = data["tool_wear_failure"], data["scania"]
+    yield run("AI4I Multilabel", "Tool wear, ceiling of a perfect model (simulated)", path,
+              {"oracle_average_precision": wear["oracle_average_precision"], "oracle_best_f1": wear["oracle_best_f1"],
+               "share_of_tool_changes_with_failure": wear["changes_with_failure"]["share"]},
+              reason="Plafond simulé, pas un modèle.", dataset=AI4I, params={"simulated_rows": wear["published_mechanism"]["simulated_rows"], "seed": 42}, **shared)
+    alert = fleet["alert_on_5_percent_of_readouts"]
+    yield run("SCANIA C1", "Stored scores, age groups and alerts per vehicle", path,
+              {"roc_auc": fleet["all"]["roc_auc"], "roc_auc_oldest_third": fleet["by_age_third"][-1]["roc_auc"],
+               "repaired_vehicles_flagged": alert["repaired_vehicles_flagged_in_their_last_48_steps"]["share"],
+               "other_vehicles_flagged_once": alert["vehicles_without_a_known_repair_but_flagged_once"]["share"]},
+              reason="Lecture de scores déjà enregistrés.", dataset=FLEET, params={"bootstrap_draws": fleet["bootstrap_draws"]}, **shared)
+
+
+def decision_rules():
+    """The routing thresholds are a written proposal, so they are parameters. Only the comparison weights are plotted."""
+    path = "configs/decision_routing.json"
+    data = load(path)
+    impact = {f"{criterion}_{level}": value for criterion, levels in data["impact"].items() for level, value in levels.items()}
+    yield run("Decision Rules", f"Routing rules {data['version']}", path, {f"weight_{key}": value for key, value in data["option_weights"].items()},
+              stage="EXPERIMENTAL", reason="Proposition académique. L'exploitant n'a validé aucun seuil.", origin="MEASURED_HERE",
+              protocol="Written rules, not learned from data", params={"status": data["status"], "minimum_known_criteria": data["minimum_known_criteria"],
+                                                                     "repair_or_purchase_from": data["repair_or_purchase_from"], **impact})
+
+
 def runs():
-    return [row for source in (ai4i_binary, ai4i_multilabel, scania_c1, scania_survival, vision, rag, agent) for row in source()]
+    return [row for source in (ai4i_binary, ai4i_multilabel, scania_c1, scania_survival, vision, rag, agent, limits, decision_rules) for row in source()]

@@ -232,6 +232,61 @@ def administration(app, record, words):
            {key: state["operations"][key] for key in ("requests", "refused", "errors")})
 
 
+def printed(words):
+    """A page as a scanner gives it: a picture of printed text, without any text layer."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    image = Image.new("RGB", (1600, 500), "white")
+    ImageDraw.Draw(image).multiline_text((60, 60), words, fill="black", font=ImageFont.truetype("arial.ttf", 44), spacing=24)
+    stream = io.BytesIO()
+    image.save(stream, "PNG")
+    return stream.getvalue()
+
+
+def decision_support(app, record, words, missing):
+    """The planned interventions and the imported documents, with the two accounts."""
+    approver, blocked = app.cookie, "Paquet ai4i_modes absent" if "ai4i_modes" in missing else None
+    code, rules = app("/api/decision/rules")
+    record("Centre de décision", "Règles d'orientation lues, avec version et empreinte", code == 200 and rules["status"] == "ACADEMIC_PROPOSAL" and len(rules["sha256"]) == 64,
+           {"version": rules.get("version"), "status": rules.get("status")})
+    code, body = app("/api/manufacturing/assessment", {"diagnosis": 1, "values": {}})
+    record("Diagnostic industriel", "Impact refusé sans diagnostic enregistré" if blocked else "Demande d'impact vide refusée", code == 400, {"status": code, "message": body.get("error")})
+    record("Diagnostic industriel", "Impact, orientation et comparaison sur un diagnostic réel", blocked or NOT_HERE, {})
+    code, body = app("/api/work-orders/plan", {"work_order": 1, "version": 1, "plan": {"priority": "HIGH"}})
+    record("Centre de décision", "Planification refusée sans ordre de travail approuvé", code == 400, {"status": code, "message": body.get("error")})
+
+    # A written page and a printed picture, imported by one person and approved by another.
+    app("/api/login", {"username": "validation_operator", "password": words["validation_operator"]})
+    operator = app.headers.get("Set-Cookie", "").split(";")[0]
+    declared = {"collection": "COMPANY", "owner": "Contrôle logiciel", "version": "1", "rights": "Document de contrôle écrit pour ce test", "confidentiality": "PUBLIC"}
+    app.cookie = operator
+    code, body = app("/api/documents/declare", declared | {"title": "Droits inconnus", "rights": "inconnu"})
+    record("Assistant documentaire", "Document sans droits connus refusé", code == 403, {"status": code, "message": body.get("error")})
+    note = "Contrôle de la courroie du convoyeur : vérifier la tension toutes les 200 heures.".encode()
+    scan = printed("Remplacer le filtre du ventilateur\ntous les trois mois.\nNoter la date dans le registre.")
+    for title, data, media, question, expected in (
+            ("Consigne courroie", note, "text/plain", "tension de la courroie du convoyeur", None),
+            ("Consigne ventilateur", scan, "image/png", "remplacer le filtre du ventilateur", "WINDOWS_OCR")):
+        app.cookie = operator
+        identifier = app("/api/documents/declare", declared | {"title": title})[1]["document"]
+        code, read = app(f"/api/documents/upload?document={identifier}", raw=data, media=media)
+        if expected and code == 503:
+            record("Assistant documentaire", "Page numérisée lue sur ce poste", "Environnement rag_env absent", {"status": code, "message": read.get("error")})
+            continue
+        before = app("/api/documents/search", {"question": question, "context": "MANUFACTURING"})[1]
+        refused = app("/api/documents/decide", {"document": identifier, "decision": "APPROVED", "reason": "Contrôle"})[0]
+        app.cookie = approver
+        approved = app("/api/documents/decide", {"document": identifier, "decision": "APPROVED", "reason": "Contrôle"})[0]
+        after = app("/api/documents/search", {"question": question, "context": "MANUFACTURING"})[1]
+        fleet = app("/api/documents/search", {"question": question, "context": "SCANIA"})[1]
+        found = [row for row in after.get("evidence", []) if row["title"] == title]
+        record("Assistant documentaire", "Page numérisée lue, approuvée puis citée à la page" if expected else "Document approuvé par une autre personne, puis cité à la page",
+               code == 200 and (read.get("engine") == expected) and not before.get("evidence") and (refused, approved) == (403, 200)
+               and bool(found) and found[0]["page"] == 1 and not fleet.get("evidence"),
+               {"engine": read.get("engine"), "own_approval": refused, "other_approval": approved, "passages": len(found), "seen_in_fleet": len(fleet.get("evidence", []))})
+    app.cookie = approver
+
+
 def protections(app, record):
     foreign = {"Host": app("/api/health", Host="example.com")[0], "Origin": app("/api/decision/impact", COSTS, Origin="https://example.com")[0]}
     record("Infrastructure", "Adresse ou origine étrangère refusée", set(foreign.values()) == {403}, foreign)
@@ -264,6 +319,7 @@ def main():
             pages(app, record)
             spaces(app, record, archive, missing)
             administration(app, record, words)
+            decision_support(app, record, words, missing)
             protections(app, record)
             code = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "scripts/start_dashboard.ps1"), "-Port", str(app.port),
                                    "-Database", str(Path(folder) / "second.sqlite3")], cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=120, check=False)

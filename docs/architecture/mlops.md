@@ -35,12 +35,13 @@ sur cet ordinateur, et les statistiques d'usage de MLflow sont désactivées.
 | Expérience | Exécutions | Origine |
 |---|---:|---|
 | AI4I Binary | 4 | Import historique |
-| AI4I Multilabel | 17, dont 16 réglages comparés | Import historique |
-| SCANIA C1 | 6 : HGB, LSTM, sigmoïde, âge seul, C1 | Import historique |
+| AI4I Multilabel | 18, dont 16 réglages comparés | Import historique, plus le plafond TWF simulé sur ce poste |
+| SCANIA C1 | 7 : HGB, LSTM, sigmoïde, âge seul, C1, lecture par âge | Import historique, plus une lecture de scores déjà enregistrés |
 | SCANIA Survival | 3 : Cox, Weibull, Kaplan-Meier | Import historique |
 | Computer Vision | 4 | Import historique |
 | RAG Evaluation | 4 | 2 historiques, 2 mesurées sur ce poste |
 | Agent Evaluation | 2 | Mesurées sur ce poste |
+| Decision Rules | 1 : version, seuils et poids de `configs/decision_routing.json` | Règles écrites, rien n'est appris |
 
 **Aucun entraînement n'a été relancé.** Une exécution historique porte l'étiquette `origin = HISTORICAL_IMPORT` et
 `trained_by_this_import = false`. Sa date dans MLflow est celle de l'import, pas celle du calcul d'origine. Le commit et

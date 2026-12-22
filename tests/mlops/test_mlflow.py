@@ -1,4 +1,6 @@
 """MLflow import on a temporary store. Run with mlops_env/.venv/Scripts/python.exe -m pytest tests/mlops"""
+import json
+
 import pytest
 
 pytest.importorskip("mlflow", reason="needs mlops_env: uv sync --locked --project mlops_env --group dev")
@@ -20,7 +22,17 @@ def test_every_run_names_its_evidence_origin_and_status():
     for row in rows:
         assert (registry.ROOT / row["evidence"]).is_file() and row["stage"] in history.STAGES and row["reason"] and row["protocol"]
     assert not [row for row in rows if "PRODUCTION" in row["stage"].upper()]
-    assert {row["experiment"] for row in rows if row["origin"] == "MEASURED_HERE"} <= {"RAG Evaluation", "Agent Evaluation"}
+    # Nothing is trained on this computer, so a model result is always a historical import.
+    assert not [row["name"] for row in rows if row["origin"] == "MEASURED_HERE" and row["model"]]
+    ours = {row["name"]: row["stage"] for row in rows if row["origin"] == "MEASURED_HERE" and row["experiment"] not in ("RAG Evaluation", "Agent Evaluation")}
+    assert sorted(ours.values()) == ["ARCHIVED", "ARCHIVED", "EXPERIMENTAL"]
+
+
+def test_the_routing_rules_are_traced_with_their_values():
+    row, = (row for row in history.runs() if row["experiment"] == "Decision Rules")
+    rules = json.loads((registry.ROOT / "configs/decision_routing.json").read_text(encoding="utf-8"))
+    assert row["params"]["downtime_hours_HIGH"] == rules["impact"]["downtime_hours"]["HIGH"] and rules["version"] in row["name"]
+    assert row["evidence_sha256"] == history.digest("configs/decision_routing.json") and row["params"]["status"] == "ACADEMIC_PROPOSAL"
 
 
 def test_blocked_scientific_statuses_are_kept():

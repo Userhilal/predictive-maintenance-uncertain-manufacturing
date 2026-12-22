@@ -504,12 +504,13 @@ def main():
     parser = argparse.ArgumentParser(description="Create a local account. The password is typed, never passed as an argument.")
     parser.add_argument("username")
     parser.add_argument("--role", choices=ROLES, required=True)
+    parser.add_argument("--database", type=Path, default=DEFAULT)
     args = parser.parse_args()
     password = getpass("Password (at least 10 characters): ")
     if password != getpass("Repeat password: "):
         raise SystemExit("Les mots de passe diffèrent.")
     try:
-        Store().add_user(args.username, password, args.role)
+        Store(args.database).add_user(args.username, password, args.role)
     except (ValueError, Conflict) as exc:
         raise SystemExit(str(exc)) from None
     print(f"Created {args.role} {args.username}.")

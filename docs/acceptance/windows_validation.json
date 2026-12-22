@@ -1,6 +1,6 @@
 {
  "schema": "windows-validation-v1",
- "created_utc": "2026-12-22T21:00:00+00:00",
+ "created_utc": "2026-12-22T22:21:46+00:00",
  "system": "Windows 10 10.0.19045",
  "python": "3.11.9",
  "note": "A software check. PASSED does not measure the quality of a model.",
@@ -12,9 +12,9 @@
   "manufacturing_manuals_index"
  ],
  "counts": {
-  "PASSED": 39,
+  "PASSED": 45,
   "FAILED": 0,
-  "BLOCKED": 8
+  "BLOCKED": 9
  },
  "checks": [
   {
@@ -22,7 +22,7 @@
    "check": "Démarrage par le lanceur PowerShell",
    "status": "PASSED",
    "observed": {
-    "seconds": 10.4
+    "seconds": 18.3
    }
   },
   {
@@ -38,7 +38,7 @@
    "check": "Tous les fichiers de l'interface sont servis",
    "status": "PASSED",
    "observed": {
-    "files": 17
+    "files": 20
    }
   },
   {
@@ -388,9 +388,75 @@
    "check": "Suivi des requêtes et des erreurs",
    "status": "PASSED",
    "observed": {
-    "requests": 46,
+    "requests": 49,
     "refused": 12,
     "errors": 0
+   }
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Règles d'orientation lues, avec version et empreinte",
+   "status": "PASSED",
+   "observed": {
+    "version": "1.0.0",
+    "status": "ACADEMIC_PROPOSAL"
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Impact refusé sans diagnostic enregistré",
+   "status": "PASSED",
+   "observed": {
+    "status": 400,
+    "message": "Cette prédiction n'existe pas."
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Impact, orientation et comparaison sur un diagnostic réel",
+   "status": "BLOCKED",
+   "observed": "Paquet ai4i_modes absent"
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Planification refusée sans ordre de travail approuvé",
+   "status": "PASSED",
+   "observed": {
+    "status": 400,
+    "message": "Cet ordre de travail n'existe pas."
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Document sans droits connus refusé",
+   "status": "PASSED",
+   "observed": {
+    "status": 403,
+    "message": "Les droits d'utilisation doivent être établis avant l'import."
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Document approuvé par une autre personne, puis cité à la page",
+   "status": "PASSED",
+   "observed": {
+    "engine": null,
+    "own_approval": 403,
+    "other_approval": 200,
+    "passages": 1,
+    "seen_in_fleet": 0
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Page numérisée lue, approuvée puis citée à la page",
+   "status": "PASSED",
+   "observed": {
+    "engine": "WINDOWS_OCR",
+    "own_approval": 403,
+    "other_approval": 200,
+    "passages": 1,
+    "seen_in_fleet": 0
    }
   },
   {
@@ -435,7 +501,7 @@
    "status": "PASSED",
    "observed": {
     "agent_requests": 3,
-    "restart_seconds": 12.7
+    "restart_seconds": 17.3
    }
   }
  ]
