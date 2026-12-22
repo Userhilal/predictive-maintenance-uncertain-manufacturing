@@ -142,9 +142,14 @@ def export(archive):
     return written
 
 
-def restore(source, root=ROOT):
-    """Install packages from a transfer ZIP or folder. Return what happened to each registered model."""
-    source, root, result = Path(source), Path(root), {}
+def restore(source, root=ROOT, *, install=True):
+    """Install packages from a transfer ZIP or folder. Return what happened to each registered model.
+
+    Every package is checked before the first one is installed. With install=False, nothing is written.
+    """
+    source, root, result, ready = Path(source), Path(root), {}, {}
+    if not source.exists():
+        raise ValueError(f"{source} does not exist.")
     with TemporaryDirectory() as folder:
         if source.is_file():
             with ZipFile(source) as archive:
@@ -169,13 +174,16 @@ def restore(source, root=ROOT):
             elif found is None:
                 result[name] = "NOT_IN_TRANSFER"
             else:
-                files = verify(name, found, row["sha256"])
-                staging = target.with_name(target.name + ".partial")
-                staging.mkdir(parents=True)
+                ready[name] = found, target, verify(name, found, row["sha256"]), row["sha256"]
+                result[name] = "AUTHENTIC"
+        for name, (found, target, files, digest) in (ready.items() if install else ()):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=target.parent, prefix=".partial-") as partial:
+                staging = Path(partial) / "package"
                 for file in files:
                     (staging / file).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(found / file, staging / file)
-                verify(name, staging, row["sha256"])
+                verify(name, staging, digest)
                 staging.rename(target)
-                result[name] = "RESTORED"
+            result[name] = "RESTORED"
     return result

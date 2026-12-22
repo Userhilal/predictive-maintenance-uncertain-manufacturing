@@ -2,10 +2,12 @@
 
     python -m scripts.local_packages inventory [--output docs/progress/artifact_inventory.json]
     python -m scripts.local_packages export C:/transfer/maintenance-lab-packages.zip
+    python -m scripts.local_packages check C:/transfer/maintenance-lab-packages.zip
     python -m scripts.local_packages restore C:/transfer/maintenance-lab-packages.zip
 
 Export runs on the computer that trained the models. The ZIP holds private packages: send it
-through a trusted private channel, never through Git or a public link.
+through a trusted private channel, never through Git or a public link. Check reads the transfer and
+installs nothing. On Windows, scripts/restore_models.ps1 does the whole sequence.
 """
 import argparse
 import json
@@ -19,7 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("inventory").add_argument("--output", type=Path)
-    for name in ("export", "restore"):
+    for name in ("export", "check", "restore"):
         commands.add_parser(name).add_argument("path", type=Path)
     args = parser.parse_args()
     if args.command == "inventory":
@@ -33,9 +35,9 @@ def main():
                 encoding="utf-8", newline="\n")
         return
     try:
-        result = getattr(artifacts, args.command)(args.path)
+        result = artifacts.export(args.path) if args.command == "export" else artifacts.restore(args.path, install=args.command == "restore")
     except (OSError, ValueError, KeyError) as exc:
-        raise SystemExit(f"Stopped, nothing was replaced: {exc}") from None
+        raise SystemExit(f"Stopped, no existing package was replaced: {exc}") from None
     print(json.dumps(result, indent=2))
 
 

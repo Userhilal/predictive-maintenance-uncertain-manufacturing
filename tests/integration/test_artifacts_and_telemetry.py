@@ -40,6 +40,20 @@ def test_a_changed_file_stops_the_restore(package, tmp_path, file):
     assert not (tmp_path / "project/data/processed/fake/1").exists()
 
 
+def test_a_check_installs_nothing_and_one_bad_package_stops_the_others(package, tmp_path, monkeypatch):
+    root, good = tmp_path / "project", registry.models()["scania_c1"]
+    assert artifacts.restore(package.parent, root, install=False) == {"scania_c1": "AUTHENTIC"} and not root.exists()
+    bad = package.with_name("vision_defects")
+    bad.mkdir()
+    (bad / "package.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(registry, "models", lambda: {"scania_c1": good, "vision_defects": good | {"path": "data/processed/fake/2", "sha256": "x" * 64}})
+    with pytest.raises(ValueError, match="vision_defects"):
+        artifacts.restore(package.parent, root)
+    assert not root.exists()  # The authentic one waits too.
+    with pytest.raises(ValueError, match="does not exist"):
+        artifacts.restore(tmp_path / "nowhere.zip", root)
+
+
 def test_an_archive_cannot_write_outside_its_folder(package, tmp_path):
     archive = tmp_path / "transfer.zip"
     with ZipFile(archive, "w") as output:
