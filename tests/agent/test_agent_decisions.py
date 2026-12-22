@@ -57,6 +57,8 @@ def test_a_saved_assessment_is_read_again_and_a_missing_one_is_said(ask, platfor
     diagnosis = platform.predict(RECORD, "omar", OPERATOR)["id"]
     run = ask("Quelle orientation pour ce diagnostic ?", diagnosis=diagnosis)
     assert result(run, "route_decision")["status"] == "NO_EVIDENCE" and "Impact et décision" in run["answer"]
+    fresh = ask("Quelle orientation pour cette machine ?", record=RECORD)
+    assert called(fresh) == ["predict_failure_modes", "route_decision"] and result(fresh, "route_decision")["status"] == "NO_EVIDENCE"
     platform.assess(diagnosis, VALUES, "omar")
     again = ask("Quelle orientation pour ce diagnostic ?", diagnosis=diagnosis)
     assert result(again, "route_decision")["status"] == "OK" and {"ASSUMED_VALUES", "MISSING_DATA"} <= kinds(again)

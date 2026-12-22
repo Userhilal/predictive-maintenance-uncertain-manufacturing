@@ -20,7 +20,7 @@ from src.store import Store
 from . import platform_api
 
 SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
-           "agent.js", "reports.js", "admin.js", "research.js", "report.js")
+           "agent.js", "assessment.js", "planning.js", "library.js", "reports.js", "admin.js", "research.js", "report.js")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/logo.svg": ("logo.svg", "image/svg+xml"),

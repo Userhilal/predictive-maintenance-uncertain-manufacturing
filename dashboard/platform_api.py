@@ -130,7 +130,8 @@ class Platform:
             return {"examples": self.examples}
         if path == "/api/manufacturing/diagnosis":
             identifier = integer(args.get("id"), "analyse")
-            return self.store.prediction(identifier, "MANUFACTURING") | {"events": self.store.history(prediction=identifier)}
+            return self.store.prediction(identifier, "MANUFACTURING") | {
+                "events": self.store.history(prediction=identifier), "proposal": next(iter(self.store.decision_center(identifier)), None)}
         if path == "/api/documents":
             return self.library.list(self.user(handler))
         if path == "/api/documents/page":

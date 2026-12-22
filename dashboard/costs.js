@@ -1,5 +1,5 @@
 /* Cost comparison of interventions from the user's own values. Nothing is prefilled. */
-import {bindForm, byId, el, facts, post, table} from "./core.js";
+import {bindForm, byId, el, facts, post, range, table} from "./core.js";
 import {attach} from "./agent.js";
 
 const ACTIONS = {inspection: "Inspection", monitoring: "Surveillance", repair: "Réparation", replacement: "Remplacement", expert_escalation: "Avis d'un expert"};
@@ -27,11 +27,6 @@ byId("impact-action-inputs").append(...Object.entries(ACTIONS).map(([action, tit
 let latest = null, sent = null;
 const numeric = (form, key) => form.get(key) === "" ? undefined : Number(form.get(key));
 const words = (item) => WORDS[item] || item.toLowerCase().replaceAll("_", " ");
-function range(value, currency = "") {
-  if (!value) return "Indisponible";
-  const {format} = new Intl.NumberFormat("fr", {maximumFractionDigits: 3}), suffix = currency ? " " + currency : "";
-  return format(value.base) + suffix + (value.low === value.high ? "" : " (de " + format(value.low) + " à " + format(value.high) + suffix + ")");
-}
 
 bindForm("impact", async (form) => {
   latest = null;

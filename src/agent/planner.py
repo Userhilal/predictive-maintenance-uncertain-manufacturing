@@ -67,9 +67,10 @@ def rules(request):
             tools.append("predict_vehicle_risk")
         if PROPOSE.search(text) or request.get("propose"):
             tools.append("prepare_maintenance_proposal")
-    # The impact of a recorded diagnosis has its own rules. The general comparison needs a full cost form.
+    # The direction of a diagnosis has its own rules, and says so when its impact was never assessed. The general comparison needs a full cost form.
     case = context == "MANUFACTURING" and (request.get("assessment") or (
-        request.get("diagnosis") and not request.get("costs") and (ROUTE.search(text) or COST.search(text))))
+        machine and not request.get("costs") and ROUTE.search(text)) or (
+        request.get("diagnosis") and not request.get("costs") and COST.search(text)))
     if case:
         tools = [name for name in tools if not name.startswith("retrieve_")] + ["route_decision"]
     if context == "MANUFACTURING" and (request.get("propose") or (request.get("diagnosis") and PROPOSE.search(text))):

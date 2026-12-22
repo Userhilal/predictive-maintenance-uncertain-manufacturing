@@ -3,6 +3,7 @@
 Every tool calls code the application already uses. None computes a new score, and none can approve,
 create a work order or act on equipment.
 """
+from datetime import datetime
 from time import perf_counter
 from typing import Any, Literal
 
@@ -84,7 +85,7 @@ class Source(BaseModel):
 class Doubt(BaseModel):
     """One reason to be careful. The kinds stay separate: they do not mean the same thing."""
     kind: Literal["SCORE_NOT_PROBABILITY", "NOT_CALIBRATED", "CALIBRATED_ON_BENCHMARK_ONLY", "MODEL_DISAGREEMENT",
-                  "WEAK_MODEL", "MISSING_DATA", "OUT_OF_DISTRIBUTION", "NO_DOCUMENT_EVIDENCE", "VISUAL_AMBIGUITY",
+                  "WEAK_MODEL", "MISSING_DATA", "OUT_OF_DISTRIBUTION", "NO_DOCUMENT_EVIDENCE", "VISUAL_AMBIGUITY", "RECOGNISED_TEXT",
                   "SOURCES_DISAGREE", "SEVERITY_UNKNOWN", "SERVICE_UNAVAILABLE", "ASSUMED_VALUES"]
     message: str
 
@@ -333,7 +334,7 @@ class Toolbox:
         count = "1 passage trouvé" if len(sources) == 1 else f"{len(sources)} passages trouvés"
         recognised = [row for row in answer["evidence"] if row["recognised_text"]]
         return ToolResult(tool="search_imported_documents", status="OK", sources=sources, facts=[f"{count} dans vos documents importés."],
-                          doubts=[Doubt(kind="VISUAL_AMBIGUITY", message="Un passage vient d'une page numérisée. Comparez-le à l'original.")]
+                          doubts=[Doubt(kind="RECOGNISED_TEXT", message="Un passage vient d'une page numérisée. Comparez-le à l'original.")]
                           if recognised else [], data={"documents": sorted({row["document_id"] for row in answer["evidence"]})})
 
     # Decision case of a diagnosis
@@ -371,7 +372,7 @@ class Toolbox:
         active = [row for row in rows if row["work_order_status"] in ("OPEN", "IN_PROGRESS", "ON_HOLD")]
         dated = sorted((row["work_order_plan"]["start"], row) for row in active if (row["work_order_plan"] or {}).get("start"))
         facts = [f"Propositions en attente : {len(waiting)}. Ordres de travail actifs : {len(active)}, dont {len(dated)} avec une date."]
-        facts += [f"Ordre nº {row['work_order_id']}, {row['equipment']} : {start.replace('T', ' à ')}." for start, row in dated[:5]]
+        facts += [f"Ordre nº {row['work_order_id']}, {row['equipment']} : le {datetime.fromisoformat(start):%d/%m/%Y à %H:%M}." for start, row in dated[:5]]
         clashes = sorted({row["work_order_id"] or row["id"] for row in [*waiting, *active] if row["conflicts"]})
         return ToolResult(tool="read_intervention_schedule", status="OK" if rows else "NO_EVIDENCE",
                           facts=facts if rows else ["Aucune intervention n'est enregistrée."],

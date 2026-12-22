@@ -87,8 +87,8 @@ def _case(case):
         def both(label, show):
             return [label, show(repair), show(replacement)]
 
-        def limits(codes):
-            return ". ".join(labels.LIMITS[code] for code in codes) or "Aucune"
+        def limits(codes, none="Aucune"):
+            return ". ".join(labels.LIMITS[code] for code in codes) or none
         names = {"repair": "Réparer", "replacement": "Remplacer", "EQUAL": "Égalité", None: "Non comparable"}
         sections.append({"title": "Analyse économique : réparer ou acheter", "columns": ["Critère", "Réparer", "Remplacer"], "rows": [
             both("Coût direct", lambda row: _range(row["direct_cost"], currency)), both("Temps d'arrêt", lambda row: _range(row["downtime_hours"], "h")),
@@ -98,7 +98,7 @@ def _case(case):
             both("Coût par mois de service", lambda row: _range(row["cost_per_month"], currency)),
             both("Faisabilité", lambda row: labels.FEASIBILITY[row["feasibility"]] + (f" : {row['feasibility_reference']}" if row["feasibility_reference"] else "")),
             both("Fournisseur", lambda row: labels.SUPPLIERS[row["supplier_status"]] + (f" : {row['supplier']}" if row["supplier"] else "")),
-            both("Contraintes bloquantes", lambda row: limits(row["blockers"])), both("Points à vérifier", lambda row: limits(row["warnings"])),
+            both("Contraintes bloquantes", lambda row: limits(row["blockers"])), both("Points à vérifier", lambda row: limits(row["warnings"], "Aucun")),
             both("Valeurs manquantes", lambda row: ", ".join(labels.OPTION_FIELDS[name] for name in row["missing"]) or "Aucune")],
             "notes": [labels.VERDICTS[economics["verdict"]] + (f" Option préférable : {labels.OPTION_NAMES[economics['preferred']].lower()}." if economics["preferred"] else ""),
                       f"Budget déclaré : {_range(case['budget'], currency)}.",
@@ -197,7 +197,7 @@ def manufacturing(diagnosis, proposal=None, history=()):
              or ["Aucune défaillance prédite, donc aucune documentation recherchée."]},
             {"title": "Documents importés", "columns": ["Sujet", "Passage", "Source"], "rows": imported,
              "notes": ["Passages trouvés par mots-clés dans les documents approuvés. Une personne doit vérifier qu'ils s'appliquent."] if imported
-             else ["Aucun document importé et approuvé ne mentionne ces pannes."]},
+             else ["Au moment du diagnostic, aucun document importé et approuvé ne mentionnait ces pannes."]},
             {"title": "Avis sur l'inspection", "rows": [
                 ["Inspection humaine", "Recommandée" if fusion["human_inspection_recommended"] else "Surveillance habituelle"]]},
             *_planned(proposal),

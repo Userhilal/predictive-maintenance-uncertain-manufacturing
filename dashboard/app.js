@@ -7,6 +7,7 @@ import {startAssistant} from "./assistant.js";
 import {startAgent} from "./agent.js";
 import "./reports.js";
 import "./costs.js";
+import "./library.js";
 import {startAdmin} from "./admin.js";
 import {startResearch} from "./research.js";
 
@@ -94,10 +95,11 @@ onShow.overview = guarded(async () => {
     ["Ordres de travail approuvés", approved, "#decisions/approved"],
     ["Interventions terminées", orders.DONE || 0, "#decisions/approved"],
   ].map(([label, value, href]) => link([el("span", label), el("strong", typeof value === "number" ? whole.format(value) : value)], href)));
-  const pending = proposals.filter(row => row.status === "PENDING").sort((a, b) => b.score - a.score).slice(0, 5);
+  const waiting = proposals.filter(row => row.status === "PENDING"), pending = [...waiting.filter(row => row.context === "MANUFACTURING"),
+    ...waiting.filter(row => row.context !== "MANUFACTURING").sort((a, b) => b.score - a.score)].slice(0, 5);
   byId("overview-pending").replaceChildren(pending.length ? el("ul", pending.map(row => el("li", [
-    link("Véhicule " + row.vehicle, "#decisions/pending"), el("span", "Proposée le " + moment(row.created))])), "rows")
-    : empty("Aucune proposition en attente. Une proposition apparaît quand un véhicule analysé atteint le seuil de revue."));
+    link(row.context === "MANUFACTURING" ? row.equipment : "Véhicule " + row.vehicle, "#decisions/pending"), el("span", "Proposée le " + moment(row.created))])), "rows")
+    : empty("Aucune proposition en attente. Une proposition vient d'un diagnostic évalué ou d'un véhicule qui atteint le seuil de revue."));
   byId("overview-recent").replaceChildren(records.length ? el("ul", records.slice(0, 5).map(row => el("li", [
     el("span", row.context === "MANUFACTURING" ? "Diagnostic nº " + row.id + " : " + (row.detected.map(code => FAILURES[code][0]).join(", ") || say(row.status)).toLowerCase()
       : "Véhicule " + row.vehicle + " : " + say(row.level).toLowerCase()), el("span", moment(row.created))])), "rows")
@@ -121,7 +123,7 @@ export function services(status) {
 async function start() {
   navigate(false);
   try {
-    [state.status, {user: state.account}] = await Promise.all([request("/api/status"), request("/api/session")]);
+    [state.status, {user: state.account}, state.rules] = await Promise.all([request("/api/status"), request("/api/session"), request("/api/decision/rules")]);
   } catch {
     return;
   }
