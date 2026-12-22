@@ -1,38 +1,189 @@
 {
   "schema": "manufacturing-guidance-v1",
-  "scope": "General guidance on drill bits and electric motors. AI4I describes a simulated milling process, so apply the equipment manufacturer's procedure first.",
+  "scope": "Conseils généraux sur les forets et les moteurs électriques, traduits de l'anglais. AI4I décrit un fraisage simulé : suivez d'abord la procédure du constructeur.",
   "modes": {
     "TWF": [
-      {"role": "possible_cause", "statement": "A dull tool needs a much higher feeding force, cuts more slowly and heats the tool and workpiece.",
-       "document": "nbsir77-1423.pdf", "page": 14, "quote": "a dull bit or cutter requires an excessively high feeding force to thrust the tool into the work"},
-      {"role": "inspection", "statement": "Look at the cutting edges for heat discoloration, which the report observed on a worn drill bit.",
-       "document": "nbsir77-1423.pdf", "page": 14, "quote": "the cutting end has experienced temperatures high enough to cause permanent discoloration of the steel"},
-      {"role": "action", "statement": "Replace or sharpen a worn cutting tool.",
-       "document": "nbsir77-1423.pdf", "page": 5, "quote": "Cutting tools wear as various machining operations proceed and must be replaced or sharpened."}
+      {
+        "role": "possible_cause",
+        "statement": "Un outil émoussé demande un effort d'avance bien plus élevé, coupe plus lentement et chauffe l'outil et la pièce.",
+        "document": "nbsir77-1423.pdf",
+        "page": 14,
+        "quote": "a dull bit or cutter requires an excessively high feeding force to thrust the tool into the work"
+      },
+      {
+        "role": "inspection",
+        "statement": "Cherchez une décoloration due à la chaleur sur les arêtes de coupe, comme celle observée sur le foret usé de l'essai.",
+        "document": "nbsir77-1423.pdf",
+        "page": 14,
+        "quote": "the cutting end has experienced temperatures high enough to cause permanent discoloration of the steel"
+      },
+      {
+        "role": "measurement",
+        "statement": "Relevez la vitesse de broche, l'effort, le couple et le temps d'usinage. Dans cet essai, ils n'ont varié que d'environ 10 %.",
+        "document": "nbsir77-1423.pdf",
+        "page": 5,
+        "quote": "The parameters measured are spindle speed, vertical spindle displacement, vertical spindle load, drilling torque, and drilling time."
+      },
+      {
+        "role": "prevention",
+        "statement": "Choisissez une vitesse qui ne surchauffe pas les arêtes de l'outil.",
+        "document": "nbsir77-1423.pdf",
+        "page": 6,
+        "quote": "the need not to overheat the cutting edges of the tool"
+      },
+      {
+        "role": "repair_or_replace",
+        "statement": "Remplacez ou réaffûtez un outil de coupe usé.",
+        "document": "nbsir77-1423.pdf",
+        "page": 5,
+        "quote": "Cutting tools wear as various machining operations proceed and must be replaced or sharpened."
+      }
     ],
     "HDF": [
-      {"role": "possible_cause", "statement": "Dirt, enclosure or a hot environment can limit how well a motor cools.",
-       "document": "OM_9.pdf", "page": 116, "quote": "Limited ability for the motor to cool down, for example at high altitudes, in hot environments or when motors are enclosed or dirty"},
-      {"role": "inspection", "statement": "Use thermography to compare temperature profiles on the equipment.",
-       "document": "OM_6.pdf", "page": 5, "quote": "thermography can be used to define many temperature profiles indicative of equipment operational faults or failure"},
-      {"role": "action", "statement": "Restore ventilation and clean the cooling ducts.",
-       "document": "OM_9.pdf", "page": 117, "quote": "Provide adequate ventilation and keep motor cooling ducts clean to help dissipate heat"}
+      {
+        "role": "possible_cause",
+        "statement": "La saleté, un capotage ou un environnement chaud limitent le refroidissement d'un moteur.",
+        "document": "OM_9.pdf",
+        "page": 116,
+        "quote": "Limited ability for the motor to cool down, for example at high altitudes, in hot environments or when motors are enclosed or dirty"
+      },
+      {
+        "role": "inspection",
+        "statement": "Comparez les profils de température de l'équipement par thermographie.",
+        "document": "OM_6.pdf",
+        "page": 5,
+        "quote": "thermography can be used to define many temperature profiles indicative of equipment operational faults or failure"
+      },
+      {
+        "role": "measurement",
+        "statement": "Mesurez la température sans contact, avec un thermomètre ou une caméra infrarouge.",
+        "document": "OM_9.pdf",
+        "page": 114,
+        "quote": "An infrared thermometer or camera allows for an accurate, non-contact assessment of temperature"
+      },
+      {
+        "role": "prevention",
+        "statement": "Nettoyez régulièrement les surfaces du moteur et ses ouvertures de ventilation.",
+        "document": "OM_9.pdf",
+        "page": 114,
+        "quote": "Clean motor surfaces and ventilation openings periodically"
+      },
+      {
+        "role": "action",
+        "statement": "Rétablissez la ventilation et nettoyez les conduits de refroidissement.",
+        "document": "OM_9.pdf",
+        "page": 117,
+        "quote": "Provide adequate ventilation and keep motor cooling ducts clean to help dissipate heat"
+      },
+      {
+        "role": "repair_or_replace",
+        "statement": "Un moteur dont un composant n'est plus réparable à un coût raisonnable est en fin de vie économique.",
+        "document": "OM_9.pdf",
+        "page": 113,
+        "quote": "When any components are degraded beyond the point of economical repair"
+      },
+      {
+        "role": "safety",
+        "statement": "Coupez l'alimentation du moteur et des accessoires avant toute intervention.",
+        "document": "OM_9.pdf",
+        "page": 114,
+        "quote": "disconnect the power supply from motors and accessories"
+      }
     ],
     "PWF": [
-      {"role": "possible_cause", "statement": "Supply problems such as voltage unbalance degrade motor performance.",
-       "document": "OM_9.pdf", "page": 116, "quote": "Voltage unbalance can be even more detrimental to motor performance"},
-      {"role": "inspection", "statement": "Check whether the motor is over or under loaded and find out why the load changed.",
-       "document": "OM_9.pdf", "page": 117, "quote": "Check load conditions to ensure that the motor is not over or under loaded."},
-      {"role": "action", "statement": "Check that motor and starter connections are clean and tight.",
-       "document": "OM_9.pdf", "page": 117, "quote": "Inspect regularly the connections at the motor and starter to be sure that they are clean and tight"}
+      {
+        "role": "possible_cause",
+        "statement": "Un défaut d'alimentation, comme un déséquilibre de tension, dégrade les performances du moteur.",
+        "document": "OM_9.pdf",
+        "page": 116,
+        "quote": "Voltage unbalance can be even more detrimental to motor performance"
+      },
+      {
+        "role": "inspection",
+        "statement": "Vérifiez si le moteur est en surcharge ou en sous-charge, et cherchez pourquoi la charge a changé.",
+        "document": "OM_9.pdf",
+        "page": 117,
+        "quote": "Check load conditions to ensure that the motor is not over or under loaded."
+      },
+      {
+        "role": "measurement",
+        "statement": "Contrôlez l'équilibre des trois phases.",
+        "document": "OM_9.pdf",
+        "page": 118,
+        "quote": "Check for balanced three-phase power"
+      },
+      {
+        "role": "prevention",
+        "statement": "Gardez l'équilibre des phases à 1 % près.",
+        "document": "OM_9.pdf",
+        "page": 116,
+        "quote": "Phase balance should be within 1% to avoid de-rating of the motor"
+      },
+      {
+        "role": "action",
+        "statement": "Vérifiez que les connexions du moteur et du démarreur sont propres et serrées.",
+        "document": "OM_9.pdf",
+        "page": 117,
+        "quote": "Inspect regularly the connections at the motor and starter to be sure that they are clean and tight"
+      },
+      {
+        "role": "repair_or_replace",
+        "statement": "Pour un petit moteur, envisagez un remplacement plutôt qu'un rebobinage.",
+        "document": "OM_9.pdf",
+        "page": 112,
+        "quote": "Instead of rewinding small motors, consider replacement with an energy-efficient version"
+      },
+      {
+        "role": "safety",
+        "statement": "Coupez l'alimentation du moteur et des accessoires avant toute intervention.",
+        "document": "OM_9.pdf",
+        "page": 114,
+        "quote": "disconnect the power supply from motors and accessories"
+      }
     ],
     "OSF": [
-      {"role": "possible_cause", "statement": "Repeated load cycles stress the mechanics and can cause misalignment.",
-       "document": "OM_9.pdf", "page": 117, "quote": "mechanical stresses due to load cycling can lead to misalignment"},
-      {"role": "inspection", "statement": "Check the alignment of the motor and the driven equipment.",
-       "document": "OM_9.pdf", "page": 117, "quote": "Check periodically for proper alignment of the motor and the driven equipment."},
-      {"role": "action", "statement": "Inspect bearings and drive belts, then adjust, repair or replace them as needed.",
-       "document": "OM_9.pdf", "page": 118, "quote": "Inspect bearings and drive belts for wear. Adjust, repair, or replace as necessary."}
+      {
+        "role": "possible_cause",
+        "statement": "Les cycles de charge répétés sollicitent la mécanique et peuvent causer un désalignement.",
+        "document": "OM_9.pdf",
+        "page": 117,
+        "quote": "mechanical stresses due to load cycling can lead to misalignment"
+      },
+      {
+        "role": "inspection",
+        "statement": "Contrôlez l'alignement du moteur et de l'équipement entraîné.",
+        "document": "OM_9.pdf",
+        "page": 117,
+        "quote": "Check periodically for proper alignment of the motor and the driven equipment."
+      },
+      {
+        "role": "measurement",
+        "statement": "Mesurez la température ou les vibrations du moteur et comparez-les aux valeurs de référence.",
+        "document": "OM_9.pdf",
+        "page": 118,
+        "quote": "Check the condition of the motor through temperature or vibration analysis and compare to baseline values"
+      },
+      {
+        "role": "prevention",
+        "statement": "Contrôlez et serrez toutes les fixations du moteur.",
+        "document": "OM_9.pdf",
+        "page": 118,
+        "quote": "Check and secure all motor mountings"
+      },
+      {
+        "role": "repair_or_replace",
+        "statement": "Inspectez les roulements et les courroies, puis réglez, réparez ou remplacez selon leur état.",
+        "document": "OM_9.pdf",
+        "page": 118,
+        "quote": "Inspect bearings and drive belts for wear. Adjust, repair, or replace as necessary."
+      },
+      {
+        "role": "safety",
+        "statement": "Coupez l'alimentation du moteur et des accessoires avant toute intervention.",
+        "document": "OM_9.pdf",
+        "page": 114,
+        "quote": "disconnect the power supply from motors and accessories"
+      }
     ],
     "RNF": []
   }

@@ -1,0 +1,523 @@
+{
+ "schema": "manufacturing-rag-evaluation-v1",
+ "questions_sha256": "a00f032ad40e95005e581b54a759ecf28e762d8ea68dfbafa7d4fdcf51c5cb16",
+ "method": "BM25 and TF-IDF with reciprocal rank fusion",
+ "language_model": null,
+ "limits": "Small set written by the developer. Expected pages were chosen by reading, not by an expert panel.",
+ "sets": {
+  "development": {
+   "use": "Used to adjust the refusal rule once, so its scores are not an independent test",
+   "retrieval": {
+    "answerable_questions": 25,
+    "hit_at_1": 0.88,
+    "hit_at_3": 0.96,
+    "hit_at_5": 0.96,
+    "mean_reciprocal_rank_at_5": 0.92,
+    "no_passage_returned": [
+     "A01"
+    ],
+    "unsupported_questions": 10,
+    "unsupported_correctly_refused": 9,
+    "unsupported_with_passages": [
+     "U06"
+    ]
+   },
+   "citations": {
+    "excerpts_checked": 94,
+    "excerpts_found_on_cited_page": 94,
+    "guidance_quotations": 25,
+    "guidance_quotations_found_on_cited_page": 25,
+    "guidance_check": "Loading fails if one quotation is missing from its page"
+   },
+   "questions": [
+    {
+     "id": "A01",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "A02",
+     "returned": [
+      "nbsir77-1423.pdf p.14"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A03",
+     "returned": [
+      "nbsir77-1423.pdf p.28",
+      "nbsir77-1423.pdf p.6",
+      "nbsir77-1423.pdf p.5",
+      "nbsir77-1423.pdf p.7",
+      "nbsir77-1423.pdf p.13"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A04",
+     "returned": [
+      "nbsir77-1423.pdf p.5",
+      "nbsir77-1423.pdf p.15"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A05",
+     "returned": [
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.113"
+     ],
+     "first_expected_rank": 2
+    },
+    {
+     "id": "A06",
+     "returned": [
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.118",
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.105"
+     ],
+     "first_expected_rank": 2
+    },
+    {
+     "id": "A07",
+     "returned": [
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.118",
+      "OM_9.pdf p.110",
+      "OM_9.pdf p.113"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A08",
+     "returned": [
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.118",
+      "OM_9.pdf p.107",
+      "OM_9.pdf p.68",
+      "OM_9.pdf p.109"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A09",
+     "returned": [
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.113"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A10",
+     "returned": [
+      "OM_9.pdf p.112"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A11",
+     "returned": [
+      "OM_9.pdf p.114",
+      "OM_9.pdf p.63"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A12",
+     "returned": [
+      "OM_9.pdf p.114",
+      "OM_6.pdf p.21"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A13",
+     "returned": [
+      "OM_6.pdf p.5",
+      "OM_6.pdf p.21"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A14",
+     "returned": [
+      "OM_6.pdf p.12",
+      "OM_6.pdf p.15",
+      "OM_6.pdf p.12",
+      "OM_6.pdf p.16",
+      "OM_6.pdf p.16"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A15",
+     "returned": [
+      "OM_6.pdf p.30",
+      "OM_6.pdf p.30",
+      "OM_6.pdf p.31",
+      "OM_9.pdf p.114"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A16",
+     "returned": [
+      "OM_6.pdf p.30",
+      "OM_6.pdf p.30"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A17",
+     "returned": [
+      "OM_5.pdf p.3",
+      "OM_5.pdf p.6",
+      "OM_5.pdf p.3",
+      "OM_5.pdf p.4",
+      "OM_5.pdf p.4"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A18",
+     "returned": [
+      "OM_5.pdf p.4",
+      "OM_6.pdf p.30",
+      "OM_5.pdf p.6",
+      "OM_5.pdf p.2",
+      "OM_5.pdf p.5"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A19",
+     "returned": [
+      "OM_5.pdf p.2",
+      "OM_5.pdf p.3",
+      "OM_5.pdf p.5",
+      "OM_5.pdf p.5",
+      "OM_5.pdf p.2"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "A20",
+     "returned": [
+      "OM_9.pdf p.64",
+      "OM_9.pdf p.10",
+      "OM_9.pdf p.10",
+      "OM_9.pdf p.65",
+      "OM_9.pdf p.66"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "F01",
+     "returned": [
+      "nbsir77-1423.pdf p.5",
+      "nbsir77-1423.pdf p.6",
+      "nbsir77-1423.pdf p.14",
+      "nbsir77-1423.pdf p.14",
+      "nbsir77-1423.pdf p.6"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "F02",
+     "returned": [
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.63",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.114",
+      "OM_9.pdf p.116"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "F03",
+     "returned": [
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.118",
+      "OM_9.pdf p.68",
+      "OM_9.pdf p.63",
+      "OM_9.pdf p.107"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "F04",
+     "returned": [
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.68",
+      "OM_9.pdf p.118",
+      "OM_9.pdf p.107",
+      "OM_9.pdf p.68"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "F05",
+     "returned": [
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.112",
+      "OM_9.pdf p.63",
+      "OM_9.pdf p.114"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "U01",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U02",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U03",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U04",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U05",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U06",
+     "returned": [
+      "OM_9.pdf p.44"
+     ],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U07",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U08",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U09",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "U10",
+     "returned": [],
+     "first_expected_rank": null
+    }
+   ]
+  },
+  "fresh": {
+   "use": "Written before the adjusted rule was run. Read once.",
+   "retrieval": {
+    "answerable_questions": 12,
+    "hit_at_1": 0.8333333333333334,
+    "hit_at_3": 1.0,
+    "hit_at_5": 1.0,
+    "mean_reciprocal_rank_at_5": 0.9167,
+    "no_passage_returned": [],
+    "unsupported_questions": 10,
+    "unsupported_correctly_refused": 10,
+    "unsupported_with_passages": []
+   },
+   "citations": {
+    "excerpts_checked": 48,
+    "excerpts_found_on_cited_page": 48,
+    "guidance_quotations": 25,
+    "guidance_quotations_found_on_cited_page": 25,
+    "guidance_check": "Loading fails if one quotation is missing from its page"
+   },
+   "questions": [
+    {
+     "id": "B01",
+     "returned": [
+      "OM_9.pdf p.117",
+      "OM_9.pdf p.5",
+      "nbsir77-1423.pdf p.14",
+      "OM_9.pdf p.40"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B02",
+     "returned": [
+      "OM_5.pdf p.6",
+      "OM_5.pdf p.5",
+      "OM_5.pdf p.7",
+      "OM_5.pdf p.9",
+      "OM_5.pdf p.2"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B03",
+     "returned": [
+      "OM_6.pdf p.15",
+      "OM_6.pdf p.14",
+      "OM_6.pdf p.12",
+      "OM_6.pdf p.15",
+      "OM_6.pdf p.16"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B04",
+     "returned": [
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.149",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.113"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B05",
+     "returned": [
+      "OM_9.pdf p.112",
+      "OM_9.pdf p.115",
+      "OM_9.pdf p.115",
+      "OM_9.pdf p.92",
+      "OM_9.pdf p.124"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B06",
+     "returned": [
+      "OM_9.pdf p.101",
+      "OM_9.pdf p.101"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B07",
+     "returned": [
+      "OM_9.pdf p.40",
+      "OM_9.pdf p.42",
+      "OM_9.pdf p.42",
+      "OM_9.pdf p.46"
+     ],
+     "first_expected_rank": 2
+    },
+    {
+     "id": "B08",
+     "returned": [
+      "OM_9.pdf p.114",
+      "OM_9.pdf p.128",
+      "OM_9.pdf p.64"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B09",
+     "returned": [
+      "OM_9.pdf p.113"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B10",
+     "returned": [
+      "nbsir77-1423.pdf p.5",
+      "nbsir77-1423.pdf p.6",
+      "nbsir77-1423.pdf p.28",
+      "nbsir77-1423.pdf p.7"
+     ],
+     "first_expected_rank": 2
+    },
+    {
+     "id": "B11",
+     "returned": [
+      "OM_9.pdf p.114",
+      "OM_6.pdf p.28",
+      "OM_9.pdf p.114",
+      "OM_9.pdf p.118",
+      "OM_9.pdf p.113"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "B12",
+     "returned": [
+      "OM_9.pdf p.118",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.116",
+      "OM_9.pdf p.113",
+      "OM_9.pdf p.113"
+     ],
+     "first_expected_rank": 1
+    },
+    {
+     "id": "V01",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V02",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V03",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V04",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V05",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V06",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V07",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V08",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V09",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "V10",
+     "returned": [],
+     "first_expected_rank": null
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,764 @@
+{
+ "schema": "scania-holdout-evaluation-v1",
+ "status": "INTERNAL_RESEARCH_ONLY",
+ "partition": "internal_holdout of the original training file",
+ "unit": "anonymized time steps",
+ "c1_package_sha256": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37",
+ "survival_report_sha256": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669",
+ "official_validation_opened": false,
+ "official_test_opened": false,
+ "bootstrap": {
+  "unit": "vehicle",
+  "replicates": 300,
+  "seed": 42
+ },
+ "c1": {
+  "vehicles": 4681,
+  "readouts": 222165,
+  "readouts_with_known_outcome": 182063,
+  "ranking": {
+   "c1": {
+    "vehicle_ap": {
+     "value": 0.1569,
+     "95ci": [
+      0.132,
+      0.1898
+     ]
+    },
+    "vehicle_roc_auc": {
+     "value": 0.8455,
+     "95ci": [
+      0.8223,
+      0.8679
+     ]
+    }
+   },
+   "age_only": {
+    "vehicle_ap": {
+     "value": 0.0578,
+     "95ci": [
+      0.0517,
+      0.0648
+     ]
+    },
+    "vehicle_roc_auc": {
+     "value": 0.756,
+     "95ci": [
+      0.7348,
+      0.7769
+     ]
+    }
+   },
+   "c1_minus_age_only_ap_95ci": [
+    0.077,
+    0.1297
+   ],
+   "no_feature_ap": 0.0257
+  },
+  "precision_recall_curve": {
+   "weighting": "each vehicle counts once",
+   "recall": [
+    0.0,
+    0.02,
+    0.04,
+    0.06,
+    0.08,
+    0.1,
+    0.12,
+    0.14,
+    0.16,
+    0.18,
+    0.2,
+    0.22,
+    0.24,
+    0.26,
+    0.28,
+    0.3,
+    0.32,
+    0.34,
+    0.36,
+    0.38,
+    0.4,
+    0.42,
+    0.44,
+    0.46,
+    0.48,
+    0.5,
+    0.52,
+    0.54,
+    0.56,
+    0.58,
+    0.6,
+    0.62,
+    0.64,
+    0.66,
+    0.68,
+    0.7,
+    0.72,
+    0.74,
+    0.76,
+    0.78,
+    0.8,
+    0.82,
+    0.84,
+    0.86,
+    0.88,
+    0.9,
+    0.92,
+    0.94,
+    0.96,
+    0.98,
+    1.0
+   ],
+   "precision": [
+    0.0,
+    0.4536,
+    0.3723,
+    0.3144,
+    0.3001,
+    0.2842,
+    0.2732,
+    0.2571,
+    0.2423,
+    0.2325,
+    0.2208,
+    0.2127,
+    0.2018,
+    0.198,
+    0.1944,
+    0.19,
+    0.1876,
+    0.1814,
+    0.1739,
+    0.1677,
+    0.1644,
+    0.1582,
+    0.1534,
+    0.149,
+    0.1425,
+    0.1402,
+    0.1356,
+    0.1273,
+    0.1205,
+    0.1126,
+    0.1093,
+    0.1046,
+    0.1017,
+    0.098,
+    0.0937,
+    0.0892,
+    0.0847,
+    0.0807,
+    0.0779,
+    0.0744,
+    0.0705,
+    0.0686,
+    0.0656,
+    0.0629,
+    0.0596,
+    0.0547,
+    0.0502,
+    0.047,
+    0.0437,
+    0.0362,
+    0.0257
+   ]
+  },
+  "review_capacity": {
+   "design": "One hash-selected readout per held-out vehicle",
+   "vehicles": 4681,
+   "outcome_unknown": 905,
+   "c1": [
+    {
+     "reviewed_share": 0.01,
+     "vehicles_reviewed": 47,
+     "outcome_unknown": 21,
+     "repairs_found": 14,
+     "repairs_total": 120,
+     "capture": 0.1167,
+     "capture_95ci": [
+      0.0708,
+      0.1863
+     ],
+     "precision_known": 0.5385,
+     "precision_95ci": [
+      0.3546,
+      0.7124
+     ],
+     "reviews_per_repair_found": 3.4,
+     "lift": 16.94
+    },
+    {
+     "reviewed_share": 0.02,
+     "vehicles_reviewed": 94,
+     "outcome_unknown": 42,
+     "repairs_found": 21,
+     "repairs_total": 120,
+     "capture": 0.175,
+     "capture_95ci": [
+      0.1174,
+      0.2528
+     ],
+     "precision_known": 0.4038,
+     "precision_95ci": [
+      0.2816,
+      0.5393
+     ],
+     "reviews_per_repair_found": 4.5,
+     "lift": 12.71
+    },
+    {
+     "reviewed_share": 0.05,
+     "vehicles_reviewed": 235,
+     "outcome_unknown": 107,
+     "repairs_found": 31,
+     "repairs_total": 120,
+     "capture": 0.2583,
+     "capture_95ci": [
+      0.1884,
+      0.3433
+     ],
+     "precision_known": 0.2422,
+     "precision_95ci": [
+      0.1762,
+      0.3232
+     ],
+     "reviews_per_repair_found": 7.6,
+     "lift": 7.62
+    },
+    {
+     "reviewed_share": 0.1,
+     "vehicles_reviewed": 469,
+     "outcome_unknown": 201,
+     "repairs_found": 47,
+     "repairs_total": 120,
+     "capture": 0.3917,
+     "capture_95ci": [
+      0.309,
+      0.4811
+     ],
+     "precision_known": 0.1754,
+     "precision_95ci": [
+      0.1345,
+      0.2254
+     ],
+     "reviews_per_repair_found": 10.0,
+     "lift": 5.52
+    },
+    {
+     "reviewed_share": 0.2,
+     "vehicles_reviewed": 937,
+     "outcome_unknown": 352,
+     "repairs_found": 71,
+     "repairs_total": 120,
+     "capture": 0.5917,
+     "capture_95ci": [
+      0.5022,
+      0.6754
+     ],
+     "precision_known": 0.1214,
+     "precision_95ci": [
+      0.0973,
+      0.1503
+     ],
+     "reviews_per_repair_found": 13.2,
+     "lift": 3.82
+    }
+   ],
+   "age_only": [
+    {
+     "reviewed_share": 0.01,
+     "vehicles_reviewed": 47,
+     "outcome_unknown": 19,
+     "repairs_found": 1,
+     "repairs_total": 120,
+     "capture": 0.0083,
+     "capture_95ci": [
+      0.0015,
+      0.0457
+     ],
+     "precision_known": 0.0357,
+     "precision_95ci": [
+      0.0063,
+      0.1771
+     ],
+     "reviews_per_repair_found": 47.0,
+     "lift": 1.12
+    },
+    {
+     "reviewed_share": 0.02,
+     "vehicles_reviewed": 94,
+     "outcome_unknown": 40,
+     "repairs_found": 1,
+     "repairs_total": 120,
+     "capture": 0.0083,
+     "capture_95ci": [
+      0.0015,
+      0.0457
+     ],
+     "precision_known": 0.0185,
+     "precision_95ci": [
+      0.0033,
+      0.0977
+     ],
+     "reviews_per_repair_found": 94.0,
+     "lift": 0.58
+    },
+    {
+     "reviewed_share": 0.05,
+     "vehicles_reviewed": 235,
+     "outcome_unknown": 128,
+     "repairs_found": 4,
+     "repairs_total": 120,
+     "capture": 0.0333,
+     "capture_95ci": [
+      0.013,
+      0.0826
+     ],
+     "precision_known": 0.0374,
+     "precision_95ci": [
+      0.0146,
+      0.0922
+     ],
+     "reviews_per_repair_found": 58.8,
+     "lift": 1.18
+    },
+    {
+     "reviewed_share": 0.1,
+     "vehicles_reviewed": 469,
+     "outcome_unknown": 193,
+     "repairs_found": 18,
+     "repairs_total": 120,
+     "capture": 0.15,
+     "capture_95ci": [
+      0.097,
+      0.2247
+     ],
+     "precision_known": 0.0652,
+     "precision_95ci": [
+      0.0416,
+      0.1007
+     ],
+     "reviews_per_repair_found": 26.1,
+     "lift": 2.05
+    },
+    {
+     "reviewed_share": 0.2,
+     "vehicles_reviewed": 937,
+     "outcome_unknown": 344,
+     "repairs_found": 41,
+     "repairs_total": 120,
+     "capture": 0.3417,
+     "capture_95ci": [
+      0.2629,
+      0.4303
+     ],
+     "precision_known": 0.0691,
+     "precision_95ci": [
+      0.0514,
+      0.0925
+     ],
+     "reviews_per_repair_found": 22.9,
+     "lift": 2.18
+    }
+   ]
+  },
+  "censoring": "Readouts whose follow-up ended before 48 steps have no known outcome. They are left out of precision and capture, and counted in the review workload."
+ },
+ "survival": {
+  "vehicles": 4681,
+  "events": 441,
+  "horizons": [
+   24.0,
+   48.0,
+   96.0,
+   150.0
+  ],
+  "models": {
+   "cox_ph": {
+    "c_index": {
+     "value": 0.7466,
+     "95ci": [
+      0.7227,
+      0.7712
+     ]
+    },
+    "integrated_brier_score": 0.05884,
+    "grouped_nll": 0.45094,
+    "grouped_nll_gain_over_kaplan_meier_95ci": [
+     -0.0021,
+     0.0227
+    ],
+    "by_horizon": [
+     {
+      "horizon": 24.0,
+      "brier": 0.01448,
+      "mean_predicted": 0.016,
+      "observed": 0.0147,
+      "dynamic_auc": 0.8363,
+      "dynamic_auc_95ci": [
+       0.7782,
+       0.8864
+      ],
+      "risk_groups": [
+       {
+        "vehicles": 937,
+        "predicted": 0.0077,
+        "observed": 0.0034
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0097,
+        "observed": 0.0011
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0118,
+        "observed": 0.0044
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0155,
+        "observed": 0.0115
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0352,
+        "observed": 0.0557
+       }
+      ]
+     },
+     {
+      "horizon": 48.0,
+      "brier": 0.02986,
+      "mean_predicted": 0.0336,
+      "observed": 0.0313,
+      "dynamic_auc": 0.8083,
+      "dynamic_auc_95ci": [
+       0.7668,
+       0.8474
+      ],
+      "risk_groups": [
+       {
+        "vehicles": 937,
+        "predicted": 0.0165,
+        "observed": 0.0084
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0208,
+        "observed": 0.0034
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0252,
+        "observed": 0.0154
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0333,
+        "observed": 0.0372
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0724,
+        "observed": 0.1032
+       }
+      ]
+     },
+     {
+      "horizon": 96.0,
+      "brier": 0.05273,
+      "mean_predicted": 0.0742,
+      "observed": 0.0588,
+      "dynamic_auc": 0.7928,
+      "dynamic_auc_95ci": [
+       0.7627,
+       0.8292
+      ],
+      "risk_groups": [
+       {
+        "vehicles": 937,
+        "predicted": 0.0376,
+        "observed": 0.0145
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0472,
+        "observed": 0.0193
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0572,
+        "observed": 0.0422
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.075,
+        "observed": 0.0735
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.1542,
+        "observed": 0.1753
+       }
+      ]
+     },
+     {
+      "horizon": 150.0,
+      "brier": 0.08794,
+      "mean_predicted": 0.1278,
+      "observed": 0.1044,
+      "dynamic_auc": 0.7519,
+      "dynamic_auc_95ci": [
+       0.7187,
+       0.7809
+      ],
+      "risk_groups": [
+       {
+        "vehicles": 937,
+        "predicted": 0.0672,
+        "observed": 0.0304
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.084,
+        "observed": 0.0573
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.1013,
+        "observed": 0.1034
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.1319,
+        "observed": 0.1311
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.2548,
+        "observed": 0.2645
+       }
+      ]
+     }
+    ]
+   },
+   "weibull_aft": {
+    "c_index": {
+     "value": 0.7483,
+     "95ci": [
+      0.725,
+      0.7731
+     ]
+    },
+    "integrated_brier_score": 0.05876,
+    "grouped_nll": 0.45126,
+    "grouped_nll_gain_over_kaplan_meier_95ci": [
+     -0.002,
+     0.0229
+    ],
+    "by_horizon": [
+     {
+      "horizon": 24.0,
+      "brier": 0.01449,
+      "mean_predicted": 0.0151,
+      "observed": 0.0147,
+      "dynamic_auc": 0.8337,
+      "dynamic_auc_95ci": [
+       0.7731,
+       0.8862
+      ],
+      "risk_groups": [
+       {
+        "vehicles": 937,
+        "predicted": 0.0071,
+        "observed": 0.0034
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0091,
+        "observed": 0.0022
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.011,
+        "observed": 0.0033
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0146,
+        "observed": 0.0115
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0336,
+        "observed": 0.0555
+       }
+      ]
+     },
+     {
+      "horizon": 48.0,
+      "brier": 0.02985,
+      "mean_predicted": 0.0348,
+      "observed": 0.0313,
+      "dynamic_auc": 0.8079,
+      "dynamic_auc_95ci": [
+       0.7669,
+       0.8475
+      ],
+      "risk_groups": [
+       {
+        "vehicles": 937,
+        "predicted": 0.0167,
+        "observed": 0.0085
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0215,
+        "observed": 0.0045
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.026,
+        "observed": 0.013
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0344,
+        "observed": 0.0386
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0755,
+        "observed": 0.1027
+       }
+      ]
+     },
+     {
+      "horizon": 96.0,
+      "brier": 0.0527,
+      "mean_predicted": 0.0788,
+      "observed": 0.0588,
+      "dynamic_auc": 0.7923,
+      "dynamic_auc_95ci": [
+       0.7616,
+       0.8295
+      ],
+      "risk_groups": [
+       {
+        "vehicles": 937,
+        "predicted": 0.0392,
+        "observed": 0.0149
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0502,
+        "observed": 0.0174
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0606,
+        "observed": 0.0427
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.0798,
+        "observed": 0.0733
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.1643,
+        "observed": 0.1762
+       }
+      ]
+     },
+     {
+      "horizon": 150.0,
+      "brier": 0.08776,
+      "mean_predicted": 0.1307,
+      "observed": 0.1044,
+      "dynamic_auc": 0.7536,
+      "dynamic_auc_95ci": [
+       0.72,
+       0.7835
+      ],
+      "risk_groups": [
+       {
+        "vehicles": 937,
+        "predicted": 0.0673,
+        "observed": 0.0301
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.086,
+        "observed": 0.051
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.1034,
+        "observed": 0.107
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.135,
+        "observed": 0.1253
+       },
+       {
+        "vehicles": 936,
+        "predicted": 0.2616,
+        "observed": 0.2781
+       }
+      ]
+     }
+    ]
+   },
+   "kaplan_meier": {
+    "c_index": {
+     "value": 0.5,
+     "95ci": null
+    },
+    "integrated_brier_score": 0.06274,
+    "grouped_nll": 0.46429,
+    "grouped_nll_gain_over_kaplan_meier_95ci": null,
+    "by_horizon": [
+     {
+      "horizon": 24.0,
+      "brier": 0.01449,
+      "mean_predicted": 0.0158,
+      "observed": 0.0147
+     },
+     {
+      "horizon": 48.0,
+      "brier": 0.03034,
+      "mean_predicted": 0.0326,
+      "observed": 0.0313
+     },
+     {
+      "horizon": 96.0,
+      "brier": 0.05557,
+      "mean_predicted": 0.069,
+      "observed": 0.0588
+     },
+     {
+      "horizon": 150.0,
+      "brier": 0.09477,
+      "mean_predicted": 0.1151,
+      "observed": 0.1044
+     }
+    ]
+   }
+  },
+  "weibull_exact_nll": {
+   "all_vehicles": 2.2399947016334456e+26,
+   "vehicles_with_an_input_beyond_10_sd": 125,
+   "within_10_sd": 0.74778,
+   "vehicles_with_loss_above_100": 1,
+   "of_which_beyond_10_sd": 1,
+   "reading": "Linear extrapolation breaks down on extreme sensor values. The application warns on them."
+  },
+  "grouped_nll_floor": "Likelihood is floored at 1e-12, which caps the penalty of such a vehicle at 27.6",
+  "grouped_nll_edges": "The 25 horizons of the recorded survival report",
+  "observed_curve": "Kaplan-Meier on the held-out vehicles"
+ }
+}

@@ -4,6 +4,8 @@ A separate collection from the SCANIA papers. Nothing here generates text: searc
 passages, and guidance statements load only when their quotation is on the cited page.
 """
 import json
+import re
+from math import ceil
 from pathlib import Path
 
 from .index import HybridLexicalIndex, tokenize
@@ -15,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ROOT / "configs/manufacturing_rag_sources.json"
 GUIDANCE = ROOT / "configs/manufacturing_guidance.json"
 DEFAULT_INDEX = ROOT / "data/processed/rag/manufacturing/index"
-ROLES = ("possible_cause", "inspection", "action")
-NO_RECOMMENDATION = "No verified recommendation is available in the approved documents."
+ROLES = ("possible_cause", "inspection", "measurement", "prevention", "action", "repair_or_replace", "safety")
+NO_RECOMMENDATION = "Aucune recommandation vérifiée dans les documents approuvés."
 # Common French maintenance terms, so an operator can search the English corpus.
 FRENCH = {
     "usure": "wear", "outil": "tool", "foret": "drill bit", "couple": "torque", "surchauffe": "overheating",
@@ -30,6 +32,17 @@ FRENCH = {
 
 def flat(text):
     return " ".join(text.split())
+
+
+def stem(word):
+    """Fold regular plurals, so that "bearings" also matches "bearing"."""
+    return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith("ss") else word
+
+
+def names(question):
+    """Proper names and codes: a capital after the first word, or a digit."""
+    words = re.findall(r"[^\W_]+", question)
+    return [w for i, w in enumerate(words) if any(map(str.isdigit, w)) or (i and w[0].isupper() and len(w) > 2)]
 
 
 class ManufacturingDocuments:
@@ -47,6 +60,7 @@ class ManufacturingDocuments:
                 raise ValueError("The manufacturing index holds an unapproved passage.")
             pages.setdefault((source["path"], row["page"]), []).append(flat(row["text"]))
         self.index = HybridLexicalIndex(chunks)
+        self.vocabulary = {stem(word) for row in chunks for word in tokenize(row["text"])}
         guidance = json.loads(GUIDANCE.read_text(encoding="utf-8"))
         self.scope = guidance["scope"]
         by_path = {row["path"]: row for row in self.sources}
@@ -77,16 +91,23 @@ class ManufacturingDocuments:
 
     def query(self, question):
         if not isinstance(question, str) or not 1 <= len(question.strip()) <= 600:
-            raise ValueError("Enter a question of 1–600 characters")
+            raise ValueError("Saisissez une question de 1 à 600 caractères.")
+        # A name or code that no document contains cannot be answered from them.
+        unknown = [name for name in names(question)
+                   if not {stem(word) for word in tokenize(normalize(name))} & self.vocabulary]
         words = [FRENCH.get(word, word) for word in tokenize(normalize(question))]
         search = " ".join(words)
         terms = {term for term in tokenize(search) if len(term) > 2} - STOP_WORDS
-        needed = max(1, (len(terms) + 1) // 2)
-        matches = [row for row in self.index.search(search, top_k=12)
-                   if terms and len(terms.intersection(tokenize(row["text"]))) >= needed][:5]
+        stems = {stem(term) for term in terms}
+        # At least 60% of the question's words, and two of them when it has two, must be in a passage.
+        needed = max(min(2, len(stems)), ceil(0.6 * len(stems)))
+        matches = [] if unknown or not stems else [
+            row for row in self.index.search(search, top_k=12)
+            if len(stems & {stem(word) for word in tokenize(row["text"])}) >= needed][:5]
         if not matches:
-            return {"status": "INSUFFICIENT_EVIDENCE", "answer": NO_RECOMMENDATION, "citations": [], "evidence": []}
-        return {"status": "EVIDENCE_ONLY", "answer": "Review the matching pages below.", "citations": [],
+            return {"status": "INSUFFICIENT_EVIDENCE", "answer": NO_RECOMMENDATION, "citations": [], "evidence": [],
+                    "unknown_names": unknown}
+        return {"status": "EVIDENCE_ONLY", "answer": "Consultez les pages correspondantes ci-dessous.", "citations": [],
                 "evidence": [{field: row[field] for field in
                               ("chunk_id", "title", "source_reference", "page", "license")}
                              | {"snippet": snippet(row["text"], terms)} for row in matches]}
@@ -94,5 +115,5 @@ class ManufacturingDocuments:
 
 def unavailable(modes):
     return [{"mode": mode, "status": "NO_VERIFIED_RECOMMENDATION", "evidence": [],
-             "message": "The manufacturing document index is not built, so no recommendation can be verified."}
+             "message": "L'index documentaire n'est pas construit : aucune recommandation ne peut être vérifiée."}
             for mode in modes]
