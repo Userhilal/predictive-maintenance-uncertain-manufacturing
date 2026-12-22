@@ -30,6 +30,9 @@ HERE = Path(__file__).resolve().parent
 
 
 class DashboardServer(ThreadingHTTPServer):
+    # A page opens many connections at once. The default queue of 5 refuses some on a busy computer.
+    request_queue_size = 128
+
     def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None):
         super().__init__(("127.0.0.1", port), Handler)
         self.evidence = evidence

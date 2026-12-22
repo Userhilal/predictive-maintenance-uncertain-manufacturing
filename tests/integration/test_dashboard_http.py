@@ -2,6 +2,7 @@
 import csv
 import http.client
 import json
+import socket
 from threading import Thread
 
 import pytest
@@ -123,3 +124,16 @@ def test_scania_route_preserves_case_namespace_and_availability(server):
     assert status == 200
     assert json.loads(body)["status"] == "RESEARCH_ONLY_RELEASE_BLOCKED"
     assert request(server, "POST", path, body='{"context_id":"ai4i:fixture"}', headers=headers)[0] == 400
+
+
+def test_a_burst_of_connections_is_queued():
+    # The server accepts nothing here, so every connection has to wait in its queue.
+    server, clients = DashboardServer(0, None), []
+    try:
+        for _ in range(40):
+            clients.append(socket.create_connection(server.server_address, timeout=5))
+    finally:
+        for client in clients:
+            client.close()
+        server.server_close()
+    assert len(clients) == 40
