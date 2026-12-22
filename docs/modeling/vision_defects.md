@@ -10,7 +10,7 @@ Package `vision_defects_v1/20261222T154905Z`, SHA-256 `3bde93202cbcfb7e52527dcb1
 
 - 234 files, 225 distinct, 219 used. Pictures found in contradictory folders are excluded.
 - 153 development and 66 held-out pictures. Six near-duplicate groups each stay in one part.
-- Pretrained CLIP ViT-B/32 image tower run in NumPy, then logistic regression. On six pictures the NumPy tower matched PyTorch with a largest difference of 1.24e-6.
+- Pretrained CLIP ViT-B/32 image tower run in NumPy, then logistic regression. On six pictures the NumPy tower matched PyTorch with a largest difference of 1.24e-6. A later speed change moved embeddings by at most 4e-7 on 12 pictures, and all 66 held-out results stayed the same.
 - Two cuts on the anomaly score, set on development folds: at most 10% of normal pictures flagged and 10% of anomalies cleared. Between them the result is inconclusive.
 
 ## Results on the 66 held-out pictures
@@ -23,7 +23,7 @@ Package `vision_defects_v1/20261222T154905Z`, SHA-256 `3bde93202cbcfb7e52527dcb1
 | Normal pictures cleared | 10 of 13 (95% CI 42% to 87%) | |
 | Defect type shown | 4 of 66, 3 of them right | |
 
-These rows measure the classifier before the quality gate. In the full application, three of the 66 pictures are refused for poor quality and 3 receive a type. The exact counts by folder are in [the acceptance record](../acceptance/platform_acceptance.json).
+These rows measure the classifier before the quality gate. In the full application, three of the 66 pictures are refused for poor quality, one is inconclusive and 62 get an answer, of which 56 are right. A type is shown for 3, and 2 match the folder. Per-class results are in [the evaluation report](evaluation_report.md#2-pictures). The exact counts by folder are in [the acceptance record](../acceptance/platform_acceptance.json).
 
 ## Limits
 

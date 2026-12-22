@@ -1,6 +1,6 @@
 {
  "schema": "platform-acceptance-v1",
- "created_utc": "2026-12-22T16:00:26+00:00",
+ "created_utc": "2026-12-22T16:52:59+00:00",
  "command": "python -m scripts.run_acceptance --vision-archive archive.zip",
  "models": {
   "ai4i_modes": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
@@ -9,6 +9,25 @@
   "scania_survival": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669"
  },
  "data": "Real AI4I Validation rows, held-out Kaggle pictures and held-out SCANIA training vehicles. No protected Test file was opened.",
+ "agreement_with_labels": {
+  "single_failure_rows": {
+   "rows": 4,
+   "exact": 3,
+   "missed": [
+    "TWF"
+   ]
+  },
+  "multiple_failure_rows": {
+   "rows": 5,
+   "exact": 3
+  },
+  "pictures_with_a_named_defect": {
+   "pictures": 3,
+   "of": 66,
+   "matches_folder": 2
+  },
+  "note": "AI4I labels are simulated and Kaggle folder names were not checked by an expert."
+ },
  "pictures": {
   "held_out_pictures": 66,
   "by_folder": {
@@ -347,10 +366,10 @@
    "status": "PASSED",
    "result": {
     "out_of_range": [
-     "Torque 500 Nm is outside the training range 3.8\u201376.6."
+     "Couple : 500 Nm, hors de la plage d'entra\u00eenement 3,8\u201376,6."
     ],
     "blank": "INSUFFICIENT_INFORMATION",
-    "invalid": "Air temperature must be in kelvin. 25 looks like degrees Celsius."
+    "invalid": "Temp\u00e9rature de l'air : saisissez des kelvins. 25 ressemble \u00e0 des degr\u00e9s Celsius."
    }
   },
   {
@@ -360,7 +379,7 @@
    "status": "PASSED",
    "result": {
     "status": "UNSUPPORTED",
-    "reason": "No model. The training set holds 1 positive example."
+    "reason": "Aucun mod\u00e8le : 1 seul exemple \u00e0 l'entra\u00eenement."
    }
   },
   {
@@ -385,9 +404,137 @@
      {
       "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
       "page": 118,
-      "role": "action",
+      "role": "measurement",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 118,
+      "role": "prevention",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 118,
+      "role": "repair_or_replace",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 114,
+      "role": "safety",
       "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
      }
+    ]
+   }
+  },
+  {
+   "id": "M11",
+   "scenario": "Low-confidence prediction",
+   "selection": "First Validation row in UDI order whose result is Uncertain",
+   "status": "PASSED",
+   "result": {
+    "rows_available": 1497,
+    "status": "UNCERTAIN",
+    "modes": {
+     "TWF": {
+      "status": "UNCERTAIN",
+      "score": 0.055774603174603164
+     },
+     "HDF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0
+     },
+     "PWF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0
+     },
+     "OSF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0024888888888888886
+     },
+     "RNF": {
+      "status": "UNSUPPORTED",
+      "score": null
+     }
+    }
+   }
+  },
+  {
+   "id": "M12",
+   "scenario": "Poor-quality image",
+   "selection": "First held-out picture in SHA-256 order, blurred on purpose. A software check, not evidence",
+   "status": "PASSED",
+   "result": {
+    "visual_status": "POOR_QUALITY",
+    "message": "L'image est floue ou presque sans d\u00e9tail.",
+    "anomaly_score": null,
+    "state": "TABULAR_WITH_INCONCLUSIVE_VISUAL",
+    "tabular_result_unchanged": true
+   }
+  },
+  {
+   "id": "M13",
+   "scenario": "Unrelated image",
+   "selection": "A chart drawn by this script from the Validation torque values, not a photograph",
+   "status": "PASSED",
+   "result": {
+    "visual_status": "UNSUPPORTED_IMAGE",
+    "message": "Cette image ne ressemble pas aux pi\u00e8ces industrielles vues \u00e0 l'entra\u00eenement.",
+    "anomaly_score": null,
+    "state": "UNSUPPORTED_MODALITY",
+    "tabular_result_unchanged": true
+   }
+  },
+  {
+   "id": "M14",
+   "scenario": "Question the documents cannot answer",
+   "selection": "First unsupported question of the fresh document set",
+   "status": "PASSED",
+   "result": {
+    "question": "Which torque wrench setting fits an M12 bolt?",
+    "status": "INSUFFICIENT_EVIDENCE"
+   }
+  },
+  {
+   "id": "M15",
+   "scenario": "Models not installed",
+   "selection": "The same server with the Manufacturing services removed",
+   "status": "PASSED",
+   "result": {
+    "answers": [
+     [
+      503,
+      {
+       "error": "Le mod\u00e8le AI4I des modes de d\u00e9faillance n'est pas install\u00e9."
+      }
+     ],
+     [
+      503,
+      {
+       "error": "L'index documentaire industriel n'est pas construit."
+      }
+     ],
+     [
+      503,
+      {
+       "error": "Le mod\u00e8le d'analyse d'images n'est pas install\u00e9."
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "M16",
+   "scenario": "Measured results shown in the application",
+   "selection": "Evaluation route compared with the registered packages",
+   "status": "PASSED",
+   "result": {
+    "sections": [
+     "ai4i",
+     "vision",
+     "scania",
+     "documents"
     ]
    }
   },
@@ -464,8 +611,8 @@
     "q10": 14.24904329713446,
     "median": 64.44425756517674,
     "q90": 168.5999756200897,
-    "unit": "anonymized time steps",
-    "target": "Time to first recorded repair, not physical failure",
+    "unit": "pas de temps anonymis\u00e9s",
+    "target": "Temps avant la premi\u00e8re r\u00e9paration enregistr\u00e9e, pas avant une panne physique",
     "beyond_observed_follow_up": [],
     "calibrated": false
    }
@@ -539,7 +686,7 @@
    "status": "PASSED",
    "result": {
     "second_approval": 409,
-    "message": "This proposal is already approved. Nothing was changed.",
+    "message": "Cette proposition est d\u00e9j\u00e0 approuv\u00e9e. Rien n'a \u00e9t\u00e9 modifi\u00e9.",
     "work_orders": {
      "IN_PROGRESS": 1
     }
@@ -553,8 +700,43 @@
    "result": {
     "proposals": 2,
     "rejected_opened_work_order": false,
-    "audit_events": 32,
+    "audit_events": 37,
     "chain_intact": true
+   }
+  },
+  {
+   "id": "S13",
+   "scenario": "Vehicle search",
+   "selection": "First two digits of the vehicle of S1, then a prefix no vehicle has",
+   "status": "PASSED",
+   "result": {
+    "matching": 79,
+    "unknown_prefix": 0
+   }
+  },
+  {
+   "id": "S14",
+   "scenario": "Survival curves",
+   "selection": "Same step as S3, compared with the horizon table of S4",
+   "status": "PASSED",
+   "result": {
+    "steps": [
+     0,
+     150
+    ],
+    "never_rises": true,
+    "agrees_with_horizons": true
+   }
+  },
+  {
+   "id": "S15",
+   "scenario": "Human rejection",
+   "selection": "Proposal of the second flagged vehicle, refused, then approved again on purpose",
+   "status": "PASSED",
+   "result": {
+    "decision": "REJECTED",
+    "work_order": null,
+    "approval_after_rejection": 409
    }
   },
   {

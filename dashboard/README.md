@@ -1,8 +1,32 @@
-# Maintenance Lab
+# Maintenance Lab on Windows
 
-The academic dashboard listens on IPv4 loopback. The three source contexts remain independent and operational action requires separate approval.
+The application runs on this computer only, at `127.0.0.1`. Its interface is in French. The [user guide](../docs/guide_utilisateur.md) explains the pages.
 
-## Windows setup
+## Quick start
+
+You need Windows 10 or 11, [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). uv installs Python 3.11.9 and the locked packages on first launch. From the repository root:
+
+```powershell
+.\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
+```
+
+Open [127.0.0.1:8765](http://127.0.0.1:8765/) when the terminal prints the address. Press Ctrl+C to stop. Without `-VisionArchive`, everything works except the picture catalog.
+
+If PowerShell refuses to run the script, start the server directly:
+
+```powershell
+uv run --locked --python 3.11.9 --group plots python -m dashboard.server --vision-archive "$HOME\Downloads\archive.zip"
+```
+
+A fresh clone holds no model and no data, because they are Git-ignored. The application then starts and says which models are not installed. See [local models and accounts](#local-models-and-accounts).
+
+| Problem | Solution |
+| --- | --- |
+| The port is already used | Add `-Port 8790` and open that address |
+| « SHA-256 mismatch » at startup | A model file changed. Restore the original, do not edit the registry |
+| A page says « Non installé » | That package is missing. Build it as described below |
+
+## Document index and optional assets
 
 Build the approved SCANIA PDF index once from the repository root.
 
@@ -12,7 +36,7 @@ uv pip install --python rag_env/.venv/Scripts/python.exe -r rag_env/requirements
 .\rag_env\.venv\Scripts\python.exe -m scripts.build_scania_rag
 ```
 
-Launch the dashboard on [127.0.0.1:8765](http://127.0.0.1:8765/). The optional asset arguments enable the authenticated original Kaggle previews and SCANIA research cases. The SCANIA source verification can take a few minutes on first startup.
+The optional asset arguments enable the authenticated original Kaggle previews and SCANIA research cases. The SCANIA source verification can take a few minutes on first startup.
 
 ```powershell
 .\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip" `
@@ -41,7 +65,7 @@ uv run --locked --python 3.11.9 python -m src.store YOUR_NAME --role approver
 
 Use `--role operator` for someone who may update work orders but not approve. Records are stored in `data/processed/app/maintenance.sqlite3`. Back up that file to keep the audit history.
 
-Follow [the demonstration steps](../docs/acceptance/README.md#defense-demonstration) for a guided tour.
+Follow [the defense scenario](../docs/scenario_soutenance.md) for a guided tour, in French.
 
 ## Groq Cloud
 
@@ -54,7 +78,7 @@ uv run --locked --python 3.11.9 python -m src.rag.groq
 
 Use the account's active identifiers and [Groq text and vision model documentation](https://console.groq.com/docs/models) to set `GROQ_TEXT_MODEL` and `GROQ_VISION_MODEL`. Model listing verifies availability; the actual model request verifies its modality and structured response. Set `GROQ_ALLOW_PUBLIC_PDF_EXCERPTS=1` to permit selected public SCANIA excerpts and `GROQ_ALLOW_IMAGE_UPLOADS=1` to enable consented uploads. Then launch the server from that process or pass `-EnvFile .env`. Provider/model status appears in `/api/health` and the workspace. Keys, provider response bodies and uploaded bytes are excluded from application logs and Git.
 
-In **Document Assistant**, query in English or French. The workspace shows exact linked PDF pages and verified supporting quotations for Groq claims. With cloud generation unavailable, matching passages and the two previously reviewed questions remain accessible. In **Vision Workspace**, search for `wear` to review local original previews, or upload a permitted JPEG, PNG or WebP. Cloud analysis requires an enabled model and confirmation for that specific upload. Original Kaggle image bytes remain local while individual rights are unresolved. Camera metadata is stripped from re-encoded previews and cloud requests.
+In **Documents SCANIA**, query in English or French. The workspace shows exact linked PDF pages and verified supporting quotations for Groq claims. With cloud generation unavailable, matching passages and the two previously reviewed questions remain accessible. In **Catalogue d'images**, search for `wear` to review local original previews, or upload a permitted JPEG, PNG or WebP. Cloud analysis requires an enabled model and confirmation for that specific upload. Original Kaggle image bytes remain local while individual rights are unresolved. Camera metadata is stripped from re-encoded previews and cloud requests.
 
 The earlier owner-reported spot check used `openai/gpt-oss-20b` and cited manuscript page 6 for the French landmark-selection question. Verify the account list again before broader live testing. To opt in to corpus-local LSA hybrid ranking, set `RAG_ENABLE_LOCAL_HYBRID=1` before launch. The separate page-judgment evaluation measured the same ranking for lexical and hybrid; lexical remains the default.
 
@@ -71,7 +95,7 @@ $trustedH1IntegritySha256 = '994e1cdd8dd0fa0bd88dc9bd7b827b0edeb0d0bc3bbea92a8f7
 
 ## Equipment impact
 
-Use **Decision Support** to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
+Use **Comparaison des coûts** to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
 
 ## Local API
 
@@ -101,6 +125,8 @@ Use **Decision Support** to declare an equipment identifier, provenance and curr
 | `POST /api/work-orders/advance` | JSON `work_order`, `status`. Needs sign-in |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/platform` | Registry, activity counts and audit state |
+| `GET /api/evaluations` | Measured results of the installed models |
+| `GET /api/reports?id=<id>` | A saved report as JSON |
 
 ## Acceptance commands
 

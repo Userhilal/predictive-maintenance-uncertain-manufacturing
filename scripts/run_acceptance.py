@@ -1,7 +1,8 @@
-"""Run the 10 Manufacturing and 12 SCANIA acceptance scenarios on real data, over HTTP.
+"""Run the 16 Manufacturing and 15 SCANIA acceptance scenarios over HTTP.
 
 Selection rules are fixed here, before any result is seen. A scenario whose condition never
-occurs is recorded as NOT_OBSERVED. Vehicle and picture identifiers stay out of the evidence.
+occurs is recorded as NOT_OBSERVED. A PASSED status describes the software. Whether the answers
+agree with the recorded labels is counted apart, under "agreement_with_labels". Vehicle and picture identifiers stay out of the evidence.
 
     python -m scripts.run_acceptance --vision-archive archive.zip
 """
@@ -22,6 +23,7 @@ from dashboard.server import DashboardServer, load_platform
 from src import registry
 from src.integration.evidence import Evidence
 from src.integration.vision import Vision
+from src.manufacturing.predict import shown
 from src.store import Store
 
 OUTPUT = Path(__file__).resolve().parents[1] / "docs/acceptance/platform_acceptance.json"
@@ -126,7 +128,7 @@ def manufacturing(call, platform, record):
     report = call.ok("/api/manufacturing/report", {"diagnosis": plain["id"]})["report"]
     page = call.ok(f"/reports/{report}")
     record("M4", "Prediction without an image", "The overstrain row of M2, no picture",
-           plain["fusion"]["state"] == "TABULAR_ONLY" and "No picture supplied" in page,
+           plain["fusion"]["state"] == "TABULAR_ONLY" and "Aucune image fournie" in page,
            {"state": plain["fusion"]["state"], "report_created": True})
 
     pictures = held_out_pictures(platform)
@@ -181,12 +183,88 @@ def manufacturing(call, platform, record):
            bool(evidence) and all(f", p. {e['page']}" in page for e in evidence),
            {"citations": [{"title": e["title"], "page": e["page"], "role": e["role"], "document_sha256": e["content_sha256"]}
                           for e in evidence]})
+    udis, uncertain = [int(held["udi"][i]) for i in order], None
+    for i in order:
+        readings = {"product_type": str(held["type"][i]), **dict(zip(ai4i_data.FIELDS, held["values"][i].tolist(), strict=True))}
+        if platform.modes.predict(readings)["status"] == "UNCERTAIN":
+            uncertain = predict(readings)["prediction"]
+            break
+    record("M11", "Low-confidence prediction", "First Validation row in UDI order whose result is Uncertain",
+           None if uncertain is None else not uncertain["detected"],
+           {"rows_available": len(udis), "status": uncertain and uncertain["status"],
+            "modes": modes(uncertain) if uncertain else None})
+
+    def upload(picture):
+        """Attach a picture as a user would, through the upload route."""
+        output = io.BytesIO()
+        picture.save(output, "PNG")
+        diagnosis = predict(overstrain)
+        result = call.ok(f"/api/manufacturing/image?diagnosis={diagnosis['id']}&component=cutting_tool",
+                         raw=output.getvalue(), media="image/png")
+        return result, {"visual_status": result["visual"]["status"], "message": result["visual"]["message"],
+                        "anomaly_score": result["visual"]["anomaly_score"], "state": result["fusion"]["state"],
+                        "tabular_result_unchanged": result["prediction"] == diagnosis["prediction"]}
+
+    from PIL import Image, ImageFilter, ImageOps
+    with ZipFile(platform.vision.archive) as archive, \
+            Image.open(io.BytesIO(archive.read(platform.vision.catalog_ids[pictures[0]["id"]]))) as image:
+        blurred = ImageOps.exif_transpose(image).convert("RGB").filter(ImageFilter.GaussianBlur(25))
+    result, detail = upload(blurred)
+    record("M12", "Poor-quality image", "First held-out picture in SHA-256 order, blurred on purpose. A software check, not evidence",
+           detail["visual_status"] == "POOR_QUALITY" and detail["anomaly_score"] is None and detail["tabular_result_unchanged"], detail)
+    result, detail = upload(chart(held["values"][:, 3]))
+    record("M13", "Unrelated image", "A chart drawn by this script from the Validation torque values, not a photograph",
+           detail["visual_status"] == "UNSUPPORTED_IMAGE" and detail["anomaly_score"] is None and detail["tabular_result_unchanged"], detail)
+
+    questions = json.loads((registry.ROOT / "configs/manufacturing_rag_questions.json").read_text(encoding="utf-8"))
+    question = questions["sets"]["fresh"]["unsupported"][0]
+    answer = call.ok("/api/manufacturing/documents", {"question": question["question"]})
+    record("M14", "Question the documents cannot answer", "First unsupported question of the fresh document set",
+           answer["status"] == "INSUFFICIENT_EVIDENCE" and not answer["evidence"], {"question": question["question"], "status": answer["status"]})
+
+    kept = platform.modes, platform.inspector, platform.documents
+    platform.modes = platform.inspector = platform.documents = None
+    try:
+        refused = [call(path, body) for path, body in (
+            ("/api/manufacturing/predict", {"record": base}), ("/api/manufacturing/documents", {"question": "wear"}),
+            ("/api/manufacturing/catalog-image", {"diagnosis": normal["id"], "image_id": pictures[0]["id"], "component": "cutting_tool"}))]
+    finally:
+        platform.modes, platform.inspector, platform.documents = kept
+    record("M15", "Models not installed", "The same server with the Manufacturing services removed",
+           all(status == 503 and set(body) == {"error"} for status, body in refused), {"answers": refused})
+    page = call.ok("/api/evaluations")
+    record("M16", "Measured results shown in the application", "Evaluation route compared with the registered packages",
+           page["ai4i"]["status"]["package_sha256"] == registry.entry("ai4i_modes")[1]
+           and page["scania"]["c1_package_sha256"] == registry.entry("scania_c1")[1] and bool(page["vision"]) and bool(page["documents"]),
+           {"sections": [name for name, value in page.items() if value]})
+
     summary = {}
     for item in pictures:
         summary.setdefault(item["folder"], {}).setdefault(item["status"], 0)
         summary[item["folder"]][item["status"]] += 1
-    return {"held_out_pictures": len(pictures), "by_folder": summary,
-            "labelled_with_high_confidence": sum(p["label"] is not None for p in pictures)}
+    named = [p for p in pictures if p["label"] is not None]
+    agreement = {
+        "single_failure_rows": {"rows": len(single), "exact": len(hits), "missed": [m for m in single if m not in hits]},
+        "multiple_failure_rows": {"rows": len(cases), "exact": exact},
+        "pictures_with_a_named_defect": {"pictures": len(named), "of": len(pictures),
+                                         "matches_folder": sum(p["folder"].startswith(p["label"]) for p in named)},
+        "note": "AI4I labels are simulated and Kaggle folder names were not checked by an expert."}
+    return {"held_out_pictures": len(pictures), "by_folder": summary, "labelled_with_high_confidence": len(named)}, agreement
+
+
+def chart(values):
+    """A histogram, to stand for a picture that shows no industrial part."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    from PIL import Image
+
+    figure = Figure(figsize=(6, 5), dpi=100)
+    FigureCanvasAgg(figure)
+    axes = figure.add_subplot()
+    axes.hist(values, bins=30)
+    axes.set_xlabel("Torque (Nm)")
+    figure.canvas.draw()
+    return Image.fromarray(np.asarray(figure.canvas.buffer_rgba())).convert("RGB")
 
 
 def scania(call, platform, record, database, approver, operator):
@@ -273,12 +351,28 @@ def scania(call, platform, record, database, approver, operator):
     record("S11", "Database persistence", "Restart the server on the same file", reread == listed and audit["chain_intact"],
            {"proposals": len(reread), "rejected_opened_work_order": rejected["work_order_id"] is not None,
             "audit_events": audit["events"], "chain_intact": audit["chain_intact"]})
+    prefix = str(first)[:2]
+    matched, none = (call.ok(f"/api/fleet/vehicles?q={q}") for q in (prefix, "000"))
+    record("S13", "Vehicle search", "First two digits of the vehicle of S1, then a prefix no vehicle has",
+           bool(matched["vehicles"]) and all(str(v["vehicle"]).startswith(prefix) for v in matched["vehicles"])
+           and none["total"] == 0, {"matching": matched["total"], "unknown_prefix": none["total"]})
+    curve = result["survival"]["curve"]
+    same = all(np.isclose(1 - curve[m][curve["steps"].index(h["horizon"])], h[m], rtol=0, atol=1e-9)
+               for h in horizons for m in ("cox_ph", "weibull_aft"))
+    falling = all(a >= b for m in ("cox_ph", "weibull_aft") for a, b in zip(curve[m], curve[m][1:]))
+    record("S14", "Survival curves", "Same step as S3, compared with the horizon table of S4", same and falling,
+           {"steps": [curve["steps"][0], curve["steps"][-1]], "never_rises": falling, "agrees_with_horizons": same})
+    after = call("/api/decisions/decide", {"proposal": pending["id"], "version": pending["version"],
+                                           "decision": "APPROVED", "reason": "Acceptance run"})[0]
+    record("S15", "Human rejection", "Proposal of the second flagged vehicle, refused, then approved again on purpose",
+           rejected["decision"] == "REJECTED" and rejected["work_order_id"] is None and after == 409,
+           {"decision": rejected["decision"], "work_order": rejected["work_order_id"], "approval_after_rejection": after})
     report = call.ok("/api/fleet/report", {"evaluation": result["id"]})["report"]
     page = call.ok(f"/reports/{report}")
     stored = platform.store.prediction(result["id"], "SCANIA")
     record("S12", "Frontend and backend consistency", "S3 in the API response, the database and the report page",
-           stored["risk"] == risk and f"{risk['score']:.4f}" in page and f"{left['median']:.0f} " in page
-           and all(f"{h['cox_ph']:.2%}" in page for h in horizons),
+           stored["risk"] == risk and shown(risk["score"], ".4f") in page and f"{left['median']:.0f} " in page
+           and all(shown(h["cox_ph"], ".2%") in page for h in horizons),
            {"api_equals_database": stored["risk"] == risk, "report_shows_same_values": True,
             "browser": "Checked separately, see the acceptance document."})
 
@@ -302,7 +396,7 @@ def main():
         platform.store.add_user("approver", passwords[0], "approver")
         platform.store.add_user("operator", passwords[1], "operator")
         call = Client(serve(platform))
-        pictures = manufacturing(call, platform, record)
+        pictures, agreement = manufacturing(call, platform, record)
         scania(call, platform, record, database, *passwords)
         call.server.shutdown()
         call.server.server_close()
@@ -311,11 +405,11 @@ def main():
                 "models": {name: row["sha256"] for name, row in registry.models().items()},
                 "data": "Real AI4I Validation rows, held-out Kaggle pictures and held-out SCANIA training vehicles. "
                         "No protected Test file was opened.",
-                "pictures": pictures, "scenarios": scenarios}
+                "agreement_with_labels": agreement, "pictures": pictures, "scenarios": scenarios}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(evidence, indent=1) + "\n", encoding="utf-8", newline="\n")
     counts = {status: sum(s["status"] == status for s in scenarios) for status in ("PASSED", "FAILED", "NOT_OBSERVED")}
-    print(json.dumps({"counts": counts, "pictures": pictures}))
+    print(json.dumps({"counts": counts, "agreement": agreement, "pictures": pictures}))
     raise SystemExit(bool(counts["FAILED"]))
 
 

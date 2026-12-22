@@ -2,7 +2,7 @@
 
 One local application with two independent contexts, Manufacturing and SCANIA fleet. They share accounts, storage, audit, reports and the model registry. They share no training table, no model input and no score.
 
-Every diagram below describes code that exists in this repository. Measured results are in [the acceptance record](../acceptance/README.md), and data roles are in [the dataset usage matrix](../datasets/usage_matrix.md).
+Every diagram below describes code that exists in this repository. Measured results are in [the evaluation report](../modeling/evaluation_report.md) and [the acceptance record](../acceptance/README.md), and data roles are in [the dataset usage matrix](../datasets/usage_matrix.md).
 
 ## 1. Overall architecture
 
@@ -29,7 +29,7 @@ A missing package disables its feature. A package whose bytes differ from the re
 
 ```mermaid
 flowchart TD
-  A["Six readings"] --> V{"Valid and complete?"}
+  Z["The five failure categories<br/>with the reliability of each model"] --> A["Six readings"] --> V{"Valid and complete?"}
   V -- "invalid" --> E["Error message"]
   V -- "blank field" --> I["Not enough information"]
   V -- "yes" --> R{"Inside the training range?"}
@@ -40,7 +40,7 @@ flowchart TD
   O --> Q
   Q -- "Non" --> F["Evidence state"]
   Q -- "Oui" --> VI["Separate picture model"] --> F
-  F --> G["Documented guidance per predicted mode"] --> RP["Manufacturing report"]
+  F --> G["Documented guidance per predicted mode"] --> RP["Manufacturing report<br/>print, PDF or JSON"]
 ```
 
 The operator never selects a failure category. Several modes can be predicted together.
@@ -95,7 +95,7 @@ The defect type is shown only above a strict score. The sensitivity grid shows w
 
 ## 7. Manufacturing document retrieval
 
-Four public US government PDFs are indexed in their own collection, separate from the SCANIA papers. Search uses BM25 and TF-IDF and returns pages, not generated text. Guidance for each mode is a reviewed sentence stored with its quotation, document and page in `configs/manufacturing_guidance.json`. Startup fails if a quotation is not on its cited page. Without evidence, the answer is "No verified recommendation is available in the approved documents."
+Four public US government PDFs are indexed in their own collection, separate from the SCANIA papers. Search uses BM25 and TF-IDF and returns pages, not generated text. Guidance for each mode is a reviewed sentence stored with its quotation, document and page in `configs/manufacturing_guidance.json`. It can cover a possible cause, a check, a measurement, prevention, an action, repair or replacement, and safety. Startup fails if a quotation is not on its cited page. A question is refused when it contains a name or code no document mentions, or when no passage holds at least 60% of its words. The answer is then « Aucune recommandation vérifiée dans les documents approuvés. »
 
 The guidance covers drill bits and electric motors. AI4I describes a simulated milling process, so the manufacturer's manual takes precedence.
 
@@ -104,7 +104,7 @@ The guidance covers drill bits and electric motors. AI4I describes a simulated m
 ```mermaid
 flowchart LR
   R["Original readouts"] --> W["Current and three previous readouts"] --> C1["C1 boosting model"] --> K["Risk score"] --> PO{"Score ≥ 0.1140?"}
-  R --> SV["Cox PH and Weibull AFT"] --> H["6, 12, 24, 48 steps and remaining time"]
+  R --> SV["Cox PH and Weibull AFT"] --> H["Survival curves to 150 steps,<br/>6, 12, 24, 48-step estimates<br/>and remaining time"]
   PO -- "yes" --> PR["Proposal: inspect Component X"]
   PO -- "no" --> NO["No proposal"]
 ```
@@ -119,7 +119,7 @@ The nine files and their roles are in [the dataset usage matrix](../datasets/usa
 
 | Model | Selection | Evaluation | Command |
 | --- | --- | --- | --- |
-| AI4I modes | Six candidates, 5-fold PR-AUC on Train. Thresholds from the same folds | Validation, once per run | `python -m src.manufacturing.train_modes` |
+| AI4I modes | Six candidates, then [sixteen in a later check](../modeling/evaluation_report.md#model-comparison), 5-fold PR-AUC on Train. Thresholds from the same folds | Validation, once per run | `python -m src.manufacturing.train_modes` |
 | Pictures | Regularization by 5-fold macro F1 on 153 development pictures | 66 held-out pictures | `python -m src.prediction.vision.train_defects --archive archive.zip` |
 | C1 | None. Existing documented recipe | Must reproduce every recorded holdout metric or it stops | `python -m src.prediction.scania.c1_rebuild` |
 | Survival | None. Existing pinned run | Existing holdout report | Not retrained |
@@ -171,6 +171,7 @@ One Python 3.11.9 process on `127.0.0.1`, with the locked `uv` environment. Mode
 - Passwords are typed at a prompt and stored as salted scrypt hashes. Five failures lock a name for 15 minutes. Sessions last 8 hours in an HttpOnly, SameSite=Strict cookie.
 - Audit rows are append-only and hash-chained. The monitoring page recomputes the chain. Someone who can write to the database file could rebuild the whole chain, so this detects accidental or partial changes, not a determined owner of the computer.
 - Evaluations, diagnoses and reports do not need sign-in. Decisions and work orders do.
+- Pictures must decode as JPEG, PNG or WebP, under 4 MiB and 20 megapixels. On 2026-12-22 the 32 locked packages were checked against the OSV database. One advisory applies to Pillow 13.0.0 (GHSA-rr9w-vmjp-9cg9, no fix published). It concerns `ImageMath` with TIFF files, and the application uses neither.
 - Traffic is plain HTTP, which is acceptable only because it never leaves the computer.
 
 ## 16. Scientific limitations
@@ -178,9 +179,9 @@ One Python 3.11.9 process on `127.0.0.1`, with the locked `uv` environment. Mode
 - AI4I is simulated. HDF, PWF and OSF labels are formulas of the same readings, so their high scores show formula recovery. TWF is weak (F1 0.15) and RNF cannot be modelled.
 - The picture model learned from 153 web pictures labelled by folder name. Type accuracy is 44% on held-out pictures. Its two-step anomaly rule was adopted after a first look at those pictures.
 - C1 finds 18 of 61 recorded repairs at the review threshold, and one flag in three is right. The threshold is an academic proposal.
-- Survival estimates are not calibrated. The earlier calibration study passed 0 of 4 candidates, so the official SCANIA Test release stays blocked.
+- Survival estimates are not calibrated, and they become meaningless for extreme sensor values. The application warns when it extrapolates. The earlier calibration study passed 0 of 4 candidates, so the official SCANIA Test release stays blocked.
 - A recorded repair is not a physical failure.
 
 ## 17. Defense demonstration
 
-The steps are in [the acceptance record](../acceptance/README.md#defense-demonstration).
+The steps are in [the defense scenario](../scenario_soutenance.md), in French.
