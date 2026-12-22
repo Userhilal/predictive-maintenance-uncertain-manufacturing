@@ -83,6 +83,20 @@ function visionPanel(test) {
     el("p", "Droits et étiquettes de ces images non vérifiés par un expert.", "minor"));
 }
 
+const EDITS = {mirrored: "Image retournée", jpeg_quality_60: "Compression JPEG 60", three_quarter_size: "Taille réduite à 75 %",
+  "15_percent_darker": "15 % plus sombre", "15_percent_brighter": "15 % plus claire", "5_percent_border_cropped": "Bords rognés de 5 %"};
+
+function visionValidationPanel(data) {
+  const {procedure, file_properties_only: files, stability_of_served_package: stability} = data;
+  const cell = row => rate(row.mean) + " (" + between(row["95ci"]) + ")";
+  return panel("Analyse d'image : validation répétée", table(data.pictures + " images, " + data.repeats + " répétitions de " + data.outer_folds + " parties",
+    ["Mesure (IC 95 %)", "Modèle", "Propriétés du fichier seules"], [["Exactitude à cinq classes", "accuracy"], ["Anomalies signalées", "anomaly_flagged"],
+      ["Images normales confirmées", "normal_cleared"], ["Type juste quand il est affiché", "type_right_when_shown"]].map(([label, key]) => [label, cell(procedure[key]), cell(files[key])])),
+    el("p", "Cette mesure porte sur la méthode d'entraînement, pas sur le modèle installé. La colonne de droite vérifie si le format, la taille ou la netteté suffisent à deviner la classe.", "message"),
+    table("Même réponse après une modification légère, " + stability.pictures + " images réservées", ["Modification", "Même réponse", "Anomalie inversée", "Même type"],
+      Object.entries(stability.edits).map(([name, row]) => [EDITS[name] || name, String(row.same_answer), String(row.anomaly_reversed), String(row.same_type)])));
+}
+
 function fleetPanels({c1, survival}) {
   const curve = el("div"), ranking = c1.ranking;
   const nodes = [panel("Flotte : score de risque à 48 pas (SCANIA)", table(whole.format(c1.vehicles) + " véhicules réservés", ["Modèle", "AP (IC 95 %)", "ROC-AUC (IC 95 %)"],
@@ -124,6 +138,7 @@ async function showEvaluation() {
   const data = await request("/api/evaluations"), nodes = [];
   if (data.ai4i) nodes.push(...ai4iPanels(data.ai4i));
   if (data.vision) nodes.push(visionPanel(data.vision));
+  if (data.vision_validation) nodes.push(visionValidationPanel(data.vision_validation));
   if (data.scania) nodes.push(...fleetPanels(data.scania));
   if (data.documents) nodes.push(documentPanel(data.documents));
   byId("evaluation-view").replaceChildren(...(nodes.length ? nodes : [empty("Aucun modèle évalué n'est installé sur cet ordinateur.")]));

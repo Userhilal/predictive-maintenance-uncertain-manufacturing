@@ -120,7 +120,17 @@ Rows are the folder, columns the prediction:
 | Right among those answers | 56 of 62 (90%): 47 anomalies and 9 normal parts |
 | Defect type shown | 3 of 66, 2 matching the folder |
 
-Most of these pictures show damage, so 90% must be read with the 3 false alarms on 12 normal parts. The refusal of unrelated pictures was checked on one landscape photo and one chart only. Its real error rate is unknown.
+Most of these pictures show damage, so 90% must be read with the 3 false alarms on 12 normal parts.
+
+### Repeated validation
+
+The training procedure was repeated on all 219 pictures, ten times five parts, with near-duplicates kept together. Five-class accuracy is 0.457 (0.399 to 0.514). Anomalies are flagged in 87% of cases (81% to 91%) and normal parts cleared in 81% (70% to 90%).
+
+- **File properties alone reach 0.326**, so part of the signal comes from how the collection was built. The model adds 0.13 (0.07 to 0.19).
+- **Unrelated pictures are not always refused.** Six of 53 got an answer, all of them desktop wallpapers. 31 of the 47 refusals were for poor quality only.
+- **Mild edits rarely reverse an answer**: at most 2 of 66 pictures for each edit.
+
+Method and full table: [the picture model record](vision_defects.md#repeated-validation).
 
 ## 3. SCANIA risk score, C1
 

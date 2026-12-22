@@ -8,9 +8,9 @@ The owner has accepted [three-source independent-evidence integration](../datase
 |---|---|---|
 | Tabular mechanism analysis | AI4I eligible internal benchmark | Publisher-synthetic; five native failure flags, with RNF held-out evaluation unsupported |
 | Temporal analysis | Original SCANIA histories and native repair/censor outcomes | Separate source/entity and task, preserve as-of cutoff; do not infer five AI4I mechanisms |
-| Visual references | Original Kaggle strict photo view | Exploratory associations; no confirmed AI4I visual labels, no permission-dependent use without verified rights |
+| Picture inspection | Kaggle pictures, 153 for training and 66 held out | Local use only, confirmed by the owner. Folder-name labels, unverified rights, no confirmed AI4I visual label |
 | Evidence integration | Source-specific outputs | Each output includes source, entity/context ID, task, target semantics, provenance, uncertainty and eligibility; display independently, no combined diagnosis/probability of unrelated entities |
-| Document retrieval | Two hash-pinned official SCANIA v2 PDFs, French/English lexical retrieval, optional Groq text | Page-level evidence with verified quotations. Only opted-in public excerpts are eligible for cloud transfer |
+| Document retrieval | Two official SCANIA v2 PDFs and four US government manuals, hash-pinned. French/English lexical retrieval, optional Groq text | Page-level evidence with verified quotations. Only opted-in public excerpts are eligible for cloud transfer |
 | Impact and decisions | Human-review routing for AI4I benchmark outputs | Impact and repair/purchase require real costs and approved operating policy |
 | Interface | Loopback dashboard for independent source views | Show uncertainty, provenance, limitations and blocked functions |
 

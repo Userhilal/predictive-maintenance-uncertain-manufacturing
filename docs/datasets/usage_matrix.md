@@ -27,6 +27,8 @@ The 2,298 vehicles shown in the application are the ones used to measure the rev
 
 ## SCANIA nine files
 
+**Checked against the publisher on 2026-12-22.** The [dataset page](https://researchdata.se/en/catalogue/dataset/2024-34/2) now lists a SHA-256 for each file. All nine local CSV files and both PDFs have the published value. Earlier notes that call the publisher's checksums unverified are superseded by this check.
+
 All nine files are present in the owner's local copy. The project specification lists `test_tte.csv`. The published version 2 delivery holds `test_labels.csv` instead.
 
 "In this release" means the fleet replay, C1 and survival models. Label files marked "hashed only" were not read during this work.

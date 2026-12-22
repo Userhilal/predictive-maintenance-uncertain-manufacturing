@@ -145,7 +145,10 @@ class Platform:
         if modes and comparison and comparison["comparison"]["served_package_sha256"] != modes["package_sha256"]:
             comparison = None
         modes = modes and {"comparison": comparison, "status": modes}
-        return {"ai4i": modes, "vision": self.inspector.status().get("test") if self.inspector else None,
+        pictures, repeated = self.inspector and self.inspector.status(), load("vision_validation.json")
+        if not pictures or not repeated or repeated["served_package_sha256"] != pictures["package_sha256"]:
+            repeated = None
+        return {"ai4i": modes, "vision": pictures.get("test") if pictures else None, "vision_validation": repeated,
                 "scania": fleet, "documents": documents if self.documents else None}
 
     @staticmethod

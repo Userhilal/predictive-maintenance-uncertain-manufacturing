@@ -76,6 +76,32 @@ def anomaly_cuts(anomaly_score, is_anomaly):
     return (low, high) if low < high else ((low + high) / 2,) * 2
 
 
+def choose(x, y, group, normal, jobs=1):
+    """Pick the regularization, the type cut and the two anomaly cuts from grouped folds of the given pictures."""
+    # One BLAS thread per small fit. Letting each fit use every core is far slower.
+    with threadpool_limits(1):
+        crossed = dict(zip(GRID, Parallel(jobs, prefer="threads")(
+            delayed(cross_scores)(x, y, group, c) for c in GRID), strict=True))
+    search = {c: float(f1_score(y, scores.argmax(axis=1), average="macro")) for c, scores in crossed.items()}
+    best = max(search, key=search.get)
+    scores = crossed[best]
+    top, right = scores.max(axis=1), scores.argmax(axis=1) == y
+    enough = [c for c in np.sort(top) if right[top >= c].mean() >= TARGET_SELECTIVE_ACCURACY]
+    return {"C": best, "search": search, "scores": scores, "cut": float(min(enough)) if enough else 1.0,
+            "cuts": anomaly_cuts(1 - scores[:, normal], y != normal)}
+
+
+def load(archive):
+    """List the retained pictures and which of them are photographs."""
+    if sha256_file(archive) != ARCHIVE_SHA256:
+        raise ValueError("The Kaggle ZIP does not match the pinned original archive.")
+    with CANDIDATES.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    with MEDIA.open(encoding="utf-8-sig", newline="") as stream:
+        media = {row["image_id"]: row["media_review"] for row in csv.DictReader(stream)}
+    return rows, np.array([media[row["original_image_sha256"]] == "PHOTO_APPEARANCE" for row in rows])
+
+
 def summary(classes, y, scores, cut, cuts):
     predicted, best = scores.argmax(axis=1), scores.max(axis=1)
     normal = classes.index("Normal condition")
@@ -112,12 +138,7 @@ def summary(classes, y, scores, cut, cuts):
 
 
 def train(archive, output=OUTPUT):
-    if sha256_file(archive) != ARCHIVE_SHA256:
-        raise ValueError("The Kaggle ZIP does not match the pinned original archive.")
-    with CANDIDATES.open(encoding="utf-8-sig", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    with MEDIA.open(encoding="utf-8-sig", newline="") as stream:
-        media = {row["image_id"]: row["media_review"] for row in csv.DictReader(stream)}
+    rows, is_photo = load(archive)
     encoder, batch, quality = ImageEncoder(), [], []
     with ZipFile(archive) as source:
         for row in rows:
@@ -133,22 +154,13 @@ def train(archive, output=OUTPUT):
     folds = list(StratifiedGroupKFold(10, shuffle=True, random_state=SEED).split(x, y, group))
     test = np.sort(np.concatenate([rest for _, rest in folds[:3]]))
     dev = np.setdiff1d(np.arange(len(y)), test)
-    # One BLAS thread per small fit. Letting each fit use every core is far slower.
-    with threadpool_limits(1):
-        crossed = dict(zip(GRID, Parallel(4, prefer="threads")(
-            delayed(cross_scores)(x[dev], y[dev], group[dev], c) for c in GRID), strict=True))
-    search = {c: float(f1_score(y[dev], scores.argmax(axis=1), average="macro")) for c, scores in crossed.items()}
-    best_c = max(search, key=search.get)
-    oof = crossed[best_c]
-    top, right = oof.max(axis=1), oof.argmax(axis=1) == y[dev]
-    cuts = [c for c in np.sort(top) if right[top >= c].mean() >= TARGET_SELECTIVE_ACCURACY]
-    cut = float(min(cuts)) if cuts else 1.0
     normal = classes.index("Normal condition")
-    pair = anomaly_cuts(1 - oof[:, normal], y[dev] != normal)
+    chosen = choose(x[dev], y[dev], group[dev], normal, jobs=4)
+    best_c, search, oof, cut, pair = (chosen[key] for key in ("C", "search", "scores", "cut", "cuts"))
+    top = oof.max(axis=1)
     with threadpool_limits(1):
         fitted = model(best_c).fit(x[dev], y[dev])
     held = fitted.predict_proba(x[test])
-    is_photo = np.array([media[row["original_image_sha256"]] == "PHOTO_APPEARANCE" for row in rows])
     photo = is_photo[test]
     measures = {name: np.array([q[name] for q in quality])[dev] for name in quality[0]}
 

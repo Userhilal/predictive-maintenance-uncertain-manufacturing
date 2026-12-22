@@ -24,7 +24,7 @@ Four local packages. `configs/model_registry.json` pins each SHA-256, and the ap
 | Output | Visible anomaly, no visible anomaly, inconclusive, poor quality or unrelated |
 | Use | Optional visual hint beside the readings |
 | Do not use for | Locating a defect, judging severity, or confirming a predicted failure mode |
-| Limits | Picture rights and labels are unverified. Type accuracy is 44%. Only 13 normal pictures in the evaluation. See [the model record](vision_defects.md) |
+| Limits | Picture rights and labels are unverified. Type accuracy is 44% to 46%. Part of the signal comes from how the collection was built, and some unrelated pictures get an answer. See [the model record](vision_defects.md) |
 
 ## SCANIA C1 risk score
 

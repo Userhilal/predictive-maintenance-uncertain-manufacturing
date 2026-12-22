@@ -1,0 +1,390 @@
+{
+ "schema": "vision-validation-v1",
+ "created_utc": "2026-12-22T17:55:54+00:00",
+ "served_package_sha256": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e",
+ "protocol": "Protocol, fixed before the first run:\n1. Repeat the whole training procedure (regularization, anomaly cuts, type cut) in nested, grouped\n   cross-validation on all 219 pictures: 10 repeats of 5 outer folds. Every picture is scored by models\n   that never saw it or its near-duplicates. This measures the procedure, not the served package.\n2. Run the same procedure on file properties alone (size, shape, format, sharpness, light). If it does as well\n   as the model, the model may be reading how the collection was built.\n3. Apply six mild edits to the 66 held-out pictures and count changed answers of the served package.\n4. Show the served package local pictures that are not industrial parts, and count refusals.\nNo result is used to choose a model, a threshold or a picture. Only totals leave this computer.\n",
+ "pictures": 219,
+ "groups": 213,
+ "normal_pictures": 47,
+ "majority_class_share": 0.2146,
+ "repeats": 10,
+ "outer_folds": 5,
+ "procedure": {
+  "accuracy": {
+   "mean": 0.4571,
+   "95ci": [
+    0.3986,
+    0.5136
+   ],
+   "repeats_min_max": [
+    0.4201,
+    0.4749
+   ]
+  },
+  "anomaly_flagged": {
+   "mean": 0.8651,
+   "95ci": [
+    0.8103,
+    0.9132
+   ],
+   "repeats_min_max": [
+    0.8488,
+    0.8895
+   ]
+  },
+  "normal_cleared": {
+   "mean": 0.8106,
+   "95ci": [
+    0.7022,
+    0.904
+   ],
+   "repeats_min_max": [
+    0.7447,
+    0.8936
+   ]
+  },
+  "inconclusive": {
+   "mean": 0.0388,
+   "95ci": [
+    0.0257,
+    0.0532
+   ],
+   "repeats_min_max": [
+    0.0228,
+    0.0502
+   ]
+  },
+  "type_shown": {
+   "mean": 0.0717,
+   "95ci": [
+    0.0507,
+    0.095
+   ],
+   "repeats_min_max": [
+    0.0274,
+    0.1233
+   ]
+  },
+  "type_right_when_shown": {
+   "mean": 0.707,
+   "95ci": [
+    0.5523,
+    0.8313
+   ],
+   "repeats_min_max": [
+    0.5833,
+    1.0
+   ]
+  },
+  "macro_f1": 0.4414,
+  "recall_by_class": {
+   "Crack": {
+    "mean": 0.3533,
+    "95ci": [
+     0.2437,
+     0.4636
+    ],
+    "repeats_min_max": [
+     0.3111,
+     0.4
+    ]
+   },
+   "Misalignment": {
+    "mean": 0.44,
+    "95ci": [
+     0.3073,
+     0.5813
+    ],
+    "repeats_min_max": [
+     0.3778,
+     0.5111
+    ]
+   },
+   "Normal condition": {
+    "mean": 0.8149,
+    "95ci": [
+     0.7073,
+     0.9026
+    ],
+    "repeats_min_max": [
+     0.766,
+     0.8511
+    ]
+   },
+   "Surface defects": {
+    "mean": 0.3905,
+    "95ci": [
+     0.2675,
+     0.5114
+    ],
+    "repeats_min_max": [
+     0.3095,
+     0.4524
+    ]
+   },
+   "Wear": {
+    "mean": 0.2425,
+    "95ci": [
+     0.1447,
+     0.3541
+    ],
+    "repeats_min_max": [
+     0.175,
+     0.35
+    ]
+   }
+  },
+  "brier": {
+   "anomaly_score": 0.0863,
+   "constant_share_of_anomalies": 0.1686
+  },
+  "chosen_C_counts": {
+   "0.3": 3,
+   "1.0": 6,
+   "3.0": 7,
+   "10.0": 10,
+   "30.0": 24
+  },
+  "photographs_only": {
+   "pictures": 133,
+   "accuracy": {
+    "mean": 0.4376,
+    "95ci": [
+     0.3679,
+     0.5083
+    ],
+    "repeats_min_max": [
+     0.3985,
+     0.4586
+    ]
+   },
+   "anomaly_flagged": {
+    "mean": 0.9342,
+    "95ci": [
+     0.8855,
+     0.9737
+    ],
+    "repeats_min_max": [
+     0.9035,
+     0.9649
+    ]
+   },
+   "normal_cleared": {
+    "mean": 0.7263,
+    "95ci": [
+     0.54,
+     0.8941
+    ],
+    "repeats_min_max": [
+     0.6842,
+     0.7895
+    ]
+   }
+  }
+ },
+ "file_properties_only": {
+  "accuracy": {
+   "mean": 0.3256,
+   "95ci": [
+    0.27,
+    0.3812
+   ],
+   "repeats_min_max": [
+    0.3105,
+    0.3425
+   ]
+  },
+  "anomaly_flagged": {
+   "mean": 0.5733,
+   "95ci": [
+    0.5058,
+    0.6424
+   ],
+   "repeats_min_max": [
+    0.5174,
+    0.6337
+   ]
+  },
+  "normal_cleared": {
+   "mean": 0.5702,
+   "95ci": [
+    0.4295,
+    0.7097
+   ],
+   "repeats_min_max": [
+    0.5319,
+    0.5957
+   ]
+  },
+  "inconclusive": {
+   "mean": 0.3237,
+   "95ci": [
+    0.2705,
+    0.3787
+   ],
+   "repeats_min_max": [
+    0.2831,
+    0.3744
+   ]
+  },
+  "type_shown": {
+   "mean": 0.0068,
+   "95ci": [
+    0.0014,
+    0.014
+   ],
+   "repeats_min_max": [
+    0.0,
+    0.0137
+   ]
+  },
+  "type_right_when_shown": {
+   "mean": 0.2667,
+   "95ci": [
+    0.0,
+    1.0
+   ],
+   "repeats_min_max": [
+    0.0,
+    0.5
+   ]
+  },
+  "macro_f1": 0.3114,
+  "recall_by_class": {
+   "Crack": {
+    "mean": 0.2067,
+    "95ci": [
+     0.1152,
+     0.3119
+    ],
+    "repeats_min_max": [
+     0.1333,
+     0.2667
+    ]
+   },
+   "Misalignment": {
+    "mean": 0.2089,
+    "95ci": [
+     0.114,
+     0.3114
+    ],
+    "repeats_min_max": [
+     0.1556,
+     0.2667
+    ]
+   },
+   "Normal condition": {
+    "mean": 0.6468,
+    "95ci": [
+     0.516,
+     0.7732
+    ],
+    "repeats_min_max": [
+     0.617,
+     0.6809
+    ]
+   },
+   "Surface defects": {
+    "mean": 0.3143,
+    "95ci": [
+     0.186,
+     0.4424
+    ],
+    "repeats_min_max": [
+     0.2619,
+     0.3571
+    ]
+   },
+   "Wear": {
+    "mean": 0.225,
+    "95ci": [
+     0.1217,
+     0.3333
+    ],
+    "repeats_min_max": [
+     0.175,
+     0.3
+    ]
+   }
+  },
+  "brier": {
+   "anomaly_score": 0.1227,
+   "constant_share_of_anomalies": 0.1686
+  },
+  "chosen_C_counts": {
+   "0.1": 24,
+   "0.3": 11,
+   "1.0": 7,
+   "3.0": 4,
+   "10.0": 3,
+   "30.0": 1
+  }
+ },
+ "accuracy_gain_over_file_properties": {
+  "mean": 0.1315,
+  "95ci": [
+   0.0727,
+   0.1918
+  ],
+  "repeats_min_max": [
+   0.0959,
+   0.1598
+  ]
+ },
+ "stability_of_served_package": {
+  "pictures": 66,
+  "edits": {
+   "mirrored": {
+    "same_answer": 61,
+    "anomaly_reversed": 1,
+    "same_type": 65
+   },
+   "jpeg_quality_60": {
+    "same_answer": 59,
+    "anomaly_reversed": 1,
+    "same_type": 63
+   },
+   "three_quarter_size": {
+    "same_answer": 60,
+    "anomaly_reversed": 1,
+    "same_type": 64
+   },
+   "15_percent_darker": {
+    "same_answer": 60,
+    "anomaly_reversed": 2,
+    "same_type": 65
+   },
+   "15_percent_brighter": {
+    "same_answer": 63,
+    "anomaly_reversed": 0,
+    "same_type": 64
+   },
+   "5_percent_border_cropped": {
+    "same_answer": 60,
+    "anomaly_reversed": 1,
+    "same_type": 59
+   }
+  }
+ },
+ "pictures_that_are_not_parts": {
+  "windows_wallpapers": {
+   "pictures": 37,
+   "answers": {
+    "NO_VISIBLE_ANOMALY": 4,
+    "POOR_QUALITY": 26,
+    "UNSUPPORTED_IMAGE": 5,
+    "VISIBLE_ANOMALY": 1,
+    "INCONCLUSIVE": 1
+   }
+  },
+  "application_screenshots": {
+   "pictures": 16,
+   "answers": {
+    "UNSUPPORTED_IMAGE": 11,
+    "POOR_QUALITY": 5
+   }
+  }
+ },
+ "labels": "Publisher folder names. No expert verified any label.",
+ "rights": "Individual picture rights are unverified. Pictures and embeddings stay local."
+}

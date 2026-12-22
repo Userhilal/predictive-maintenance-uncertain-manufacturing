@@ -18,7 +18,7 @@ Models and data are not in Git, so a fresh clone needs the [setup steps](dashboa
 | Part | What works | What does not |
 | --- | --- | --- |
 | Failure modes | F1 0.94 to 1.00 on three modes | These modes are formulas in a simulated dataset. Tool wear F1 is 0.15, and random failures have no model |
-| Pictures | Flags 49 of 53 damaged parts | Defect type accuracy is 44%. Labels and image rights are unverified |
+| Pictures | Flags 49 of 53 damaged parts held out, and 87% in repeated validation | Defect type accuracy is 44%. Some unrelated pictures get an answer. Labels and image rights are unverified |
 | SCANIA risk | Reviewing 5% of vehicles finds 31 of 120 repairs, against 4 by age alone | Two flags in three are false at the review threshold |
 | SCANIA survival | C-index 0.75 | Not calibrated: 0 of 4 candidates passed, so the official Test stays closed |
 | Documents | All 25 quotations are on their cited page. 10 of 10 unrelated questions refused on a fresh set | Small question sets, written by the developer |
@@ -44,8 +44,8 @@ Models and data are not in Git, so a fresh clone needs the [setup steps](dashboa
 | Dataset | Intended contribution | Limitation |
 |---|---|---|
 | [AI4I 2020 (user-supplied Mendeley data)](https://data.mendeley.com/datasets/5ww3zv87y7/1) | Synthetic manufacturing-style failure classification | Not a longitudinal per-machine RUL dataset |
-| [SCANIA Component X](https://researchdata.se/en/catalogue/dataset/2024-34/2) | Real operational histories and repair/time-to-event data | Collected from trucks; owner-local original file and Stage 7 integrity checks passed; supervised target compatibility unresolved |
-| [Industrial Machinery Fault Images](https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset/data) | Experimental visual fault classification | Small and mixed-quality image set; labeling and reuse require review |
+| [SCANIA Component X](https://researchdata.se/en/catalogue/dataset/2024-34/2) | Real operational histories and repair/time-to-event data | Collected from trucks; files match the publisher's checksums; the target is a recorded repair, not a verified failure |
+| [Industrial Machinery Fault Images](https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset/data) | Optional picture inspection | Small and mixed-quality set; labels and individual rights unverified |
 
 **These datasets are independent.** No shared machine identifiers link the images, AI4I observations, and SCANIA time series. Do not represent outputs from separate models as synchronized observations of one machine.
 
@@ -57,11 +57,10 @@ See [dataset notes](docs/datasets/README.md) for audit status and data handling 
 data/                   # Data download instructions (raw data not committed)
 docs/datasets/          # Data provenance and quality notes
 docs/architecture/      # System design and evidence boundaries
-notebooks/             # Exploratory work once the data phase is approved
 AI4I_Kaggle_corrected/  # Authoritative AI4I–Kaggle exploratory view
 Three_Source_Integration/ # Independent-evidence catalog and verification
 src/preprocessing/      # Original-source preparation and historical utilities
-src/prediction/         # Failure and time-to-recorded-repair modeling baselines
+src/prediction/         # Failure, picture and time-to-recorded-repair models
 src/rag/                # Rights-gated OCR, lexical retrieval and answer contracts
 src/integration/        # Independent source contracts
 src/decision_support/   # Academic review and abstention policy
@@ -69,7 +68,8 @@ src/manufacturing/      # AI4I failure modes and evidence rules
 src/fleet.py            # SCANIA fleet replay
 src/store.py            # Accounts, proposals, work orders and audit log
 dashboard/              # Loopback academic UI and HTTP API
-tests/                  # Test documentation
+scripts/                # Setup, evaluation and acceptance commands
+tests/                  # Automated tests
 ```
 
 ## Collaboration
@@ -88,7 +88,8 @@ Do **not** commit large raw CSVs, ZIPs, image collections, private documents, AP
 
 ## Open points
 
-- The owner must confirm the local use of the Kaggle pictures, whose labels and individual rights are unverified.
+- The Kaggle pictures stay local. The owner confirmed their use for this project, but their labels and individual rights are unverified ([#43](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/issues/43)).
+- `vision_env` is an older, separate experiment. Its pinned Pillow, torch and transformers versions have known vulnerabilities, so use it only with trusted files. The application does not use it.
 - A calibrated SCANIA model needs a new design, written and approved before any fitting. Until then the official Test stays closed.
 - Real costs and operating rules must come from an equipment owner. The application invents none.
 - The first Phase 2 splits of 10,000 AI4I rows are historical. Use the [corrected view](AI4I_Kaggle_corrected/README.md).
