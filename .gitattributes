@@ -72,7 +72,8 @@
 /src/prediction/scania/train_only_interval_feasibility.py text eol=lf
 /tests/prediction/test_scania_train_only_interval_feasibility.py text eol=lf
 /docs/modeling/scania_train_only_interval_feasibility.md text eol=lf
-# Hashed by the local document index, so line endings must not change.
+# Hashed by the local document indexes, so line endings must not change.
+configs/scania_rag_sources.json text eol=lf
 configs/manufacturing_rag_sources.json text eol=lf
 # Hashed by its evaluation report.
 configs/manufacturing_rag_questions.json text eol=lf

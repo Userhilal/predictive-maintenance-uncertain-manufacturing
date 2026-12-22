@@ -137,3 +137,8 @@ def test_a_burst_of_connections_is_queued():
             client.close()
         server.server_close()
     assert len(clients) == 40
+
+
+def test_a_second_server_cannot_take_the_same_port():
+    with DashboardServer(0, None) as first, pytest.raises(OSError):
+        DashboardServer(first.server_address[1], None)

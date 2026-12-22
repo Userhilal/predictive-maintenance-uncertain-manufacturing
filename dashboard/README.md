@@ -24,6 +24,7 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 | --- | --- |
 | The port is already used | Add `-Port 8790` and open that address |
 | « SHA-256 mismatch » at startup | A model file changed. Restore the original, do not edit the registry |
+| « SCANIA index does not match the approved source manifest » | The index was built with other line endings. Rename `data/processed/rag/scania-v2/index-groq-v1`, then [build it again](#document-index-and-optional-assets) |
 | A page says « Non installé » | That package is missing. Build it as described below |
 
 ## Document index and optional assets
