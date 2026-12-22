@@ -1,0 +1,211 @@
+"""Submission, approval by another person, schedule and database upgrade. The model output is written by hand."""
+import json
+import sqlite3
+from datetime import datetime, timedelta
+
+import pytest
+
+from dashboard.platform_api import Platform
+from src.decision_support import planning
+from src.manufacturing.fusion import aggregate
+from src.store import Conflict, Store
+
+PASSWORD = "only-for-unit-tests"
+APPROVER, OPERATOR = {"username": "amina", "role": "approver"}, {"username": "omar", "role": "operator"}
+MODEL = "m" * 64
+DAY = (datetime.now() + timedelta(days=3)).strftime("%Y-%m-%d")
+VALUES = {"equipment_id": "Tour 1", "context": "USER_SCENARIO", "provenance": "hypothèse de test", "currency": "MAD",
+          "criticality": "LOW", "failures": {"OSF": {"downtime_hours": 2, "direct_cost": 100}}, "downtime_cost_per_hour": 50, "budget": 10000}
+
+
+def plan(**changes):
+    return {"priority": "MEDIUM", "start": f"{DAY}T08:00", "hours": 4, "resources": ["Équipe A"], "assignee": None, "note": None} | changes
+
+
+class StubModes:
+    sha256 = MODEL
+
+
+@pytest.fixture
+def platform(tmp_path):
+    store = Store(tmp_path / "plan.sqlite3")
+    for user in (APPROVER, OPERATOR, {"username": "salma", "role": "approver"}):
+        store.add_user(user["username"], PASSWORD, user["role"])
+    return Platform(store, modes=StubModes())
+
+
+def diagnosis(platform, values=VALUES, detected=("OSF",)):
+    prediction = {"status": "FAILURE_DETECTED", "detected": list(detected), "uncertain": [], "package_sha256": MODEL,
+                  "modes": [{"mode": mode, "reliability": "HIGH_ON_BENCHMARK"} for mode in detected]}
+    identifier = platform.store.record_diagnosis({"record": {}, "prediction": prediction, "recommendations": [], "visual": None,
+                                                  "fusion": aggregate(prediction), "assessment": None}, "omar")
+    if values:
+        platform.assess(identifier, values, "omar")
+    return identifier
+
+
+def submit(platform, identifier, user=OPERATOR, action="MAINTAIN", **changes):
+    return platform.store.submit(identifier, action, "Usure visible", plan(**changes), user)["proposal_id"]
+
+
+def approve(platform, proposal, user=APPROVER, decision="APPROVED"):
+    return platform.store.decide(proposal, 1, decision, "Vérifié", user, MODEL)["work_order_id"]
+
+
+def test_a_diagnosis_goes_through_submission_approval_and_planning(platform):
+    identifier = diagnosis(platform)
+    order = approve(platform, submit(platform, identifier))
+    row, = platform.store.decision_center()
+    assert (row["context"], row["equipment"], row["submitted_by"], row["decided_by"]) == ("MANUFACTURING", "Tour 1", "omar", "amina")
+    assert row["plan"]["route"] == "MAINTENANCE" and row["plan"]["outside_route"] is False and row["work_order_plan"] == row["plan"]
+    platform.store.plan(order, 1, plan(start=f"{DAY}T14:00", assignee="Karim"), OPERATOR)
+    with pytest.raises(Conflict, match="a changé"):
+        platform.store.plan(order, 1, plan(), OPERATOR)
+    planned, = platform.store.decision_center()
+    assert planned["work_order_plan"]["assignee"] == "Karim" and planned["plan"]["assignee"] is None  # The approved plan stays readable.
+    assert [row["action"] for row in platform.store.history(prediction=identifier)] == [
+        "DIAGNOSIS_RECORDED", "IMPACT_ASSESSED", "PROPOSAL_CREATED", "PROPOSAL_APPROVED", "WORK_ORDER_CREATED", "WORK_ORDER_PLANNED"]
+
+
+def test_nobody_validates_their_own_proposal(platform):
+    proposal = submit(platform, diagnosis(platform), user=APPROVER)
+    with pytest.raises(PermissionError, match="autre personne"):
+        approve(platform, proposal)
+    assert approve(platform, proposal, user={"username": "salma", "role": "approver"})
+
+
+def test_a_proposal_needs_a_signed_in_person_and_an_assessment(platform):
+    with pytest.raises(PermissionError):
+        submit(platform, diagnosis(platform), user=None)
+    with pytest.raises(ValueError, match="impact"):
+        submit(platform, diagnosis(platform, values=None))
+    with pytest.raises(ValueError, match="intervention"):
+        submit(platform, diagnosis(platform), action="STOP_MACHINE")
+    assert platform.store.decision_center() == []
+
+
+def test_an_action_outside_the_route_is_marked_for_the_approver(platform):
+    submit(platform, diagnosis(platform), action="REPLACE")
+    assert platform.store.decision_center()[0]["plan"]["outside_route"] is True
+
+
+def test_one_active_proposal_per_analysis_and_a_new_one_after_a_refusal(platform):
+    identifier = diagnosis(platform)
+    first = submit(platform, identifier)
+    with pytest.raises(Conflict, match="déjà"):
+        submit(platform, identifier)
+    assert approve(platform, first, decision="REJECTED") is None
+    assert submit(platform, identifier) != first
+
+
+def test_new_evidence_withdraws_a_waiting_proposal_and_cannot_change_an_approved_one(platform):
+    identifier = diagnosis(platform)
+    submit(platform, identifier)
+    platform.record_visual(identifier, {"status": "NO_VISIBLE_ANOMALY", "label": None, "image_sha256": "i" * 64}, "cutting_tool", "omar")
+    assert platform.store.decision_center()[0]["status"] == "SUPERSEDED"
+    # The picture contradicts the readings, so the saved assessment now goes to a person.
+    assert platform.store.prediction(identifier, "MANUFACTURING")["assessment"]["routing"]["route"] == "HUMAN_REVIEW"
+    approve(platform, submit(platform, identifier, action="INSPECT"))
+    for change in (lambda: platform.assess(identifier, None, "omar"), lambda: platform.record_visual(identifier, None, "unknown", "omar")):
+        with pytest.raises(Conflict, match="déjà approuvée"):
+            change()
+
+
+def test_another_model_cannot_approve(platform):
+    proposal = submit(platform, diagnosis(platform))
+    with pytest.raises(Conflict, match="la machine"):
+        platform.store.decide(proposal, 1, "APPROVED", "Vérifié", APPROVER, "x" * 64)
+
+
+def test_overlapping_interventions_on_one_resource_are_reported(platform):
+    for start in ("08:00", "10:00", "12:00"):
+        submit(platform, diagnosis(platform), start=f"{DAY}T{start}", resources=["équipe a" if start == "10:00" else "Équipe A"])
+    third, second, first = platform.store.decision_center()
+    assert [row["with"] for row in first["conflicts"]] == ["proposal:2"]  # 12:00 starts exactly when 08:00 ends.
+    assert [row["with"] for row in second["conflicts"]] == ["proposal:1", "proposal:3"] and third["conflicts"][0]["resources"]
+
+
+def test_a_paused_order_can_resume_and_a_closed_one_keeps_its_plan(platform):
+    order = approve(platform, submit(platform, diagnosis(platform)))
+    for status in ("ON_HOLD", "IN_PROGRESS", "DONE"):
+        platform.store.advance(order, status, OPERATOR)
+    with pytest.raises(Conflict, match="fermé"):
+        platform.store.plan(order, 4, plan(), OPERATOR)
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"priority": "TOP"}, "priorité"), ({"hours": None}, "ensemble"), ({"start": None}, "ensemble"), ({"start": "demain"}, "valides"),
+    ({"start": "2020-01-01T08:00"}, "passée"), ({"hours": 0}, "durée"), ({"resources": ["a"] * 11}, "10 ressources"),
+    ({"resources": [3]}, "ressource"), ({"approved": True}, "planification")])
+def test_an_invalid_plan_is_refused(change, message):
+    with pytest.raises(ValueError, match=message):
+        planning.check(plan(**change))
+
+
+def test_a_plan_may_wait_for_its_date():
+    assert planning.check(plan(start=None, hours=None))["start"] is None
+
+
+# Database upgrade
+OLD = """
+CREATE TABLE users(username TEXT PRIMARY KEY, salt BLOB NOT NULL, hash BLOB NOT NULL, role TEXT NOT NULL, created TEXT NOT NULL);
+CREATE TABLE predictions(id INTEGER PRIMARY KEY, context TEXT NOT NULL, key TEXT UNIQUE, vehicle INTEGER, step REAL, payload TEXT NOT NULL,
+  created TEXT NOT NULL, actor TEXT NOT NULL);
+CREATE TABLE proposals(id INTEGER PRIMARY KEY, prediction_id INTEGER NOT NULL UNIQUE REFERENCES predictions,
+  vehicle INTEGER NOT NULL, step REAL NOT NULL, action TEXT NOT NULL, reason TEXT NOT NULL, package_sha256 TEXT NOT NULL,
+  status TEXT NOT NULL, version INTEGER NOT NULL, created TEXT NOT NULL);
+CREATE TABLE decisions(id INTEGER PRIMARY KEY, proposal_id INTEGER NOT NULL UNIQUE REFERENCES proposals, decision TEXT NOT NULL,
+  username TEXT NOT NULL REFERENCES users, reason TEXT NOT NULL, created TEXT NOT NULL);
+CREATE TABLE work_orders(id INTEGER PRIMARY KEY, proposal_id INTEGER NOT NULL UNIQUE REFERENCES proposals, vehicle INTEGER NOT NULL,
+  action TEXT NOT NULL, status TEXT NOT NULL, created TEXT NOT NULL, created_by TEXT NOT NULL REFERENCES users);
+INSERT INTO users VALUES('amina', x'00', x'00', 'approver', 't');
+INSERT INTO predictions VALUES(4, 'SCANIA', 'k', 7, 10.0, '{"risk": {"score": 0.5}}', 't', 'omar');
+INSERT INTO proposals VALUES(3, 4, 7, 10.0, 'INSPECT_COMPONENT_X', 'Seuil', 'p', 'APPROVED', 2, 't');
+INSERT INTO decisions VALUES(5, 3, 'APPROVED', 'amina', 'Vu', 't');
+INSERT INTO work_orders VALUES(9, 3, 7, 'INSPECT_COMPONENT_X', 'IN_PROGRESS', 't', 'amina');
+"""
+
+
+def test_an_older_database_is_upgraded_without_losing_a_row(tmp_path):
+    path = tmp_path / "old.sqlite3"
+    db = sqlite3.connect(path)
+    db.executescript(OLD)
+    db.close()
+    for _ in range(2):  # A second start changes nothing.
+        row, = Store(path).decision_center()
+        assert (row["id"], row["equipment"], row["submitted_by"], row["decided_by"], row["work_order_id"], row["work_order_status"]) == (
+            3, "Véhicule 7", "omar", "amina", 9, "IN_PROGRESS")
+    copy = sqlite3.connect(tmp_path / "old.before-v1.sqlite3")
+    assert "context" not in {row[1] for row in copy.execute("PRAGMA table_info(proposals)")}
+    assert copy.execute("SELECT COUNT(*) FROM work_orders").fetchone() == (1,)
+    copy.close()
+    Store(path).advance(9, "DONE", OPERATOR)
+
+
+def test_a_broken_older_database_is_left_as_it_was(tmp_path):
+    path = tmp_path / "old.sqlite3"
+    db = sqlite3.connect(path)
+    db.executescript(OLD + "INSERT INTO proposals VALUES(8, 99, 7, 10.0, 'X', 'Y', 'p', 'PENDING', 1, 't');")
+    db.close()
+    with pytest.raises(ValueError, match="Rien n'a été modifié"):
+        Store(path)
+    db = sqlite3.connect(path)
+    assert db.execute("SELECT COUNT(*) FROM proposals").fetchone() == (2,)
+    db.close()
+
+
+def test_a_database_from_a_newer_version_is_refused(tmp_path):
+    path = tmp_path / "new.sqlite3"
+    db = sqlite3.connect(path)
+    db.execute("PRAGMA user_version=99")
+    db.close()
+    with pytest.raises(ValueError, match="plus récente"):
+        Store(path)
+
+
+def test_the_assessment_is_stored_with_its_inputs(platform):
+    identifier = diagnosis(platform)
+    stored = platform.store.prediction(identifier, "MANUFACTURING")["assessment"]
+    assert stored["inputs"] == VALUES and json.dumps(stored)
+    assert platform.store.records()["records"][0]["equipment"] == "Tour 1"
+    assert platform.store.monitoring()["routes"] == {"MAINTENANCE": 1}

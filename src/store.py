@@ -4,30 +4,41 @@ import hmac
 import json
 import secrets
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from src.decision_support import planning
+
 DEFAULT = Path(__file__).resolve().parents[1] / "data/processed/app/maintenance.sqlite3"
 ROLES = ("operator", "approver")
+ACTIONS = {"INSPECT": "Inspecter", "MONITOR": "Surveiller", "MAINTAIN": "Entretenir", "REPAIR": "Réparer", "REPLACE": "Remplacer",
+           "EXPERT_REVIEW": "Demander un avis d'expert"}
 DONE = {"APPROVED": "approuvée", "REJECTED": "refusée", "SUPERSEDED": "remplacée"}
-TRANSITIONS = {"OPEN": ("IN_PROGRESS", "CANCELLED"), "IN_PROGRESS": ("DONE", "CANCELLED"), "DONE": (), "CANCELLED": ()}
+TRANSITIONS = {"OPEN": ("IN_PROGRESS", "ON_HOLD", "CANCELLED"), "IN_PROGRESS": ("DONE", "ON_HOLD", "CANCELLED"),
+               "ON_HOLD": ("IN_PROGRESS", "CANCELLED"), "DONE": (), "CANCELLED": ()}
 SESSION_HOURS = 8
-SCHEMA = """
+VERSION = 1
+PROPOSALS = """(id INTEGER PRIMARY KEY, prediction_id INTEGER NOT NULL REFERENCES predictions,
+  context TEXT NOT NULL CHECK(context IN ('SCANIA','MANUFACTURING')), equipment TEXT NOT NULL, vehicle INTEGER, step REAL,
+  action TEXT NOT NULL, reason TEXT NOT NULL, package_sha256 TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('PENDING','APPROVED','REJECTED','SUPERSEDED')), version INTEGER NOT NULL,
+  created TEXT NOT NULL, submitted_by TEXT NOT NULL, plan TEXT)"""
+WORK_ORDERS = """(id INTEGER PRIMARY KEY, proposal_id INTEGER NOT NULL UNIQUE REFERENCES proposals, equipment TEXT NOT NULL,
+  vehicle INTEGER, action TEXT NOT NULL, status TEXT NOT NULL, version INTEGER NOT NULL, created TEXT NOT NULL,
+  created_by TEXT NOT NULL REFERENCES users, plan TEXT)"""
+SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY, salt BLOB NOT NULL, hash BLOB NOT NULL,
   role TEXT NOT NULL CHECK(role IN ('operator','approver')), created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES users, expires TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS login_failures(username TEXT NOT NULL, created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS predictions(id INTEGER PRIMARY KEY, context TEXT NOT NULL, key TEXT UNIQUE,
   vehicle INTEGER, step REAL, payload TEXT NOT NULL, created TEXT NOT NULL, actor TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS proposals(id INTEGER PRIMARY KEY, prediction_id INTEGER NOT NULL UNIQUE REFERENCES predictions,
-  vehicle INTEGER NOT NULL, step REAL NOT NULL, action TEXT NOT NULL, reason TEXT NOT NULL, package_sha256 TEXT NOT NULL,
-  status TEXT NOT NULL CHECK(status IN ('PENDING','APPROVED','REJECTED','SUPERSEDED')), version INTEGER NOT NULL, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS proposals{PROPOSALS};
 CREATE TABLE IF NOT EXISTS decisions(id INTEGER PRIMARY KEY, proposal_id INTEGER NOT NULL UNIQUE REFERENCES proposals,
   decision TEXT NOT NULL CHECK(decision IN ('APPROVED','REJECTED')), username TEXT NOT NULL REFERENCES users,
   reason TEXT NOT NULL, created TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS work_orders(id INTEGER PRIMARY KEY, proposal_id INTEGER NOT NULL UNIQUE REFERENCES proposals,
-  vehicle INTEGER NOT NULL, action TEXT NOT NULL, status TEXT NOT NULL, created TEXT NOT NULL, created_by TEXT NOT NULL REFERENCES users);
+CREATE TABLE IF NOT EXISTS work_orders{WORK_ORDERS};
 CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, prediction_id INTEGER NOT NULL REFERENCES predictions,
   payload TEXT NOT NULL, created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY, created TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
@@ -64,7 +75,44 @@ class Store:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._open() as db:
+            if db.execute("PRAGMA user_version").fetchone()[0] > VERSION:
+                raise ValueError("Cette base vient d'une version plus récente de l'application. Mettez le projet à jour.")
             db.executescript(SCHEMA)
+            if "context" not in {row["name"] for row in db.execute("PRAGMA table_info(proposals)")}:
+                self._upgrade(db)
+            # One proposal at a time for an analysis. A refused or replaced one allows a new submission.
+            db.executescript("CREATE UNIQUE INDEX IF NOT EXISTS one_active_proposal ON proposals(prediction_id) "
+                             f"WHERE status IN ('PENDING','APPROVED'); PRAGMA user_version={VERSION};")
+
+    def _upgrade(self, db):
+        """Rebuild two tables of an older database, after a full copy beside it. Every row is kept."""
+        copy = self.path.with_name(f"{self.path.stem}.before-v{VERSION}{self.path.suffix}")
+        if not copy.exists():
+            with closing(sqlite3.connect(copy)) as target:
+                db.backup(target)
+        db.execute("PRAGMA foreign_keys=OFF")
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            if "context" not in {row["name"] for row in db.execute("PRAGMA table_info(proposals)")}:
+                for table, columns, query in (
+                    ("proposals", PROPOSALS, "SELECT p.id, p.prediction_id, 'SCANIA', 'Véhicule '||p.vehicle, p.vehicle, p.step, p.action, "
+                     "p.reason, p.package_sha256, p.status, p.version, p.created, r.actor, NULL FROM proposals p "
+                     "JOIN predictions r ON r.id=p.prediction_id"),
+                    ("work_orders", WORK_ORDERS, "SELECT id, proposal_id, 'Véhicule '||vehicle, vehicle, action, status, 1, created, "
+                     "created_by, NULL FROM work_orders")):
+                    before = db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                    db.execute(f"CREATE TABLE upgraded_{table}{columns}")
+                    if db.execute(f"INSERT INTO upgraded_{table} {query}").rowcount != before:
+                        raise ValueError("La mise à jour de la base aurait perdu des lignes. Rien n'a été modifié.")
+                    db.execute(f"DROP TABLE {table}")
+                    db.execute(f"ALTER TABLE upgraded_{table} RENAME TO {table}")
+                if db.execute("PRAGMA foreign_key_check").fetchone():
+                    raise ValueError("La mise à jour de la base casserait un lien. Rien n'a été modifié.")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        db.execute("COMMIT")
+        db.execute("PRAGMA foreign_keys=ON")
 
     @contextmanager
     def _open(self):
@@ -157,15 +205,30 @@ class Store:
                         {"status": payload["prediction"]["status"], "package": payload["prediction"]["package_sha256"]})
         return identifier
 
-    def update_diagnosis(self, identifier, payload, actor):
+    def update_diagnosis(self, identifier, payload, actor, *, assessment=False):
+        """Save a new picture or a new impact assessment. An approved analysis is closed, a waiting proposal is withdrawn."""
         with self._write() as db:
+            active = db.execute("SELECT id, status FROM proposals WHERE prediction_id=? AND status IN ('PENDING','APPROVED')",
+                                (identifier,)).fetchone()
+            if active and active["status"] == "APPROVED":
+                raise Conflict("Une intervention est déjà approuvée pour cette analyse. Lancez une nouvelle analyse.")
             changed = db.execute("UPDATE predictions SET payload=? WHERE id=? AND context='MANUFACTURING'",
                                  (json.dumps(payload), identifier)).rowcount
             if not changed:
                 raise ValueError("Lancez d'abord une prédiction.")
-            visual = payload["visual"]
-            self._audit(db, actor, "IMAGE_EVIDENCE_ADDED" if visual else "IMAGE_EVIDENCE_REMOVED", f"prediction:{identifier}",
-                        {"visual_status": visual["status"], "image_sha256": visual["image_sha256"]} if visual else {})
+            visual, case = payload["visual"], payload.get("assessment")
+            if assessment:
+                self._audit(db, actor, "IMPACT_ASSESSED" if case else "IMPACT_REMOVED", f"prediction:{identifier}",
+                            {"route": case["routing"]["route"], "rules": case["routing"]["rules"]["sha256"]} if case else {})
+            else:
+                self._audit(db, actor, "IMAGE_EVIDENCE_ADDED" if visual else "IMAGE_EVIDENCE_REMOVED", f"prediction:{identifier}",
+                            {"visual_status": visual["status"], "image_sha256": visual["image_sha256"]} if visual else {})
+            if active:
+                self._supersede(db, actor, active["id"], identifier)
+
+    def _supersede(self, db, actor, proposal, prediction):
+        db.execute("UPDATE proposals SET status='SUPERSEDED', version=version+1 WHERE id=?", (proposal,))
+        self._audit(db, actor, "PROPOSAL_SUPERSEDED", f"proposal:{proposal}", {"by_prediction": prediction})
 
     def prediction(self, identifier, context):
         with self._open() as db:
@@ -194,17 +257,50 @@ class Store:
                 stale = db.execute("SELECT id FROM proposals WHERE vehicle=? AND status='PENDING' AND prediction_id<>?",
                                    (vehicle, identifier)).fetchall()
                 for row in stale:
-                    db.execute("UPDATE proposals SET status='SUPERSEDED', version=version+1 WHERE id=?", (row["id"],))
-                    self._audit(db, actor, "PROPOSAL_SUPERSEDED", f"proposal:{row['id']}", {"by_prediction": identifier})
+                    self._supersede(db, actor, row["id"], identifier)
                 if result["proposal"] and not existing:
                     proposal = db.execute(
-                        "INSERT INTO proposals(prediction_id,vehicle,step,action,reason,package_sha256,status,version,created) "
-                        "VALUES(?,?,?,?,?,?,'PENDING',1,?)",
-                        (identifier, vehicle, step, result["proposal"]["action"], result["proposal"]["reason"],
-                         package, now())).lastrowid
+                        "INSERT INTO proposals(prediction_id,context,equipment,vehicle,step,action,reason,package_sha256,status,"
+                        "version,created,submitted_by) VALUES(?,'SCANIA',?,?,?,?,?,?,'PENDING',1,?,?)",
+                        (identifier, f"Véhicule {vehicle}", vehicle, step, result["proposal"]["action"], result["proposal"]["reason"],
+                         package, now(), actor)).lastrowid
                     self._audit(db, actor, "PROPOSAL_CREATED", f"proposal:{proposal}", {"prediction": identifier})
             row = db.execute("SELECT id,status,version FROM proposals WHERE prediction_id=?", (identifier,)).fetchone()
         return identifier, dict(row) if row else None, newest is not None and step < newest
+
+    def submit(self, prediction_id, action, reason, plan, user):
+        """Propose an intervention for a diagnosis. The software never submits one by itself."""
+        if not user:
+            raise PermissionError("Connectez-vous pour proposer une intervention.")
+        reason, plan = _text(reason, "un motif"), planning.check(plan)
+        with self._write() as db:
+            row = db.execute("SELECT payload FROM predictions WHERE id=? AND context='MANUFACTURING'", (prediction_id,)).fetchone()
+            if row is None:
+                raise ValueError("Cette analyse n'existe pas.")
+            diagnosis = json.loads(row["payload"])
+            case = diagnosis.get("assessment")
+            if not case:
+                raise ValueError("Évaluez d'abord l'impact. L'orientation dépend de cette évaluation.")
+            if action not in ACTIONS:
+                raise ValueError("Choisissez une intervention de la liste.")
+            if db.execute("SELECT 1 FROM proposals WHERE prediction_id=? AND status IN ('PENDING','APPROVED')", (prediction_id,)).fetchone():
+                raise Conflict("Une proposition existe déjà pour cette analyse.")
+            route = case["routing"]
+            plan |= {"route": route["route"], "outside_route": action not in route["actions"],
+                     "suggested_priority": route["suggested_priority"]}
+            proposal = db.execute(
+                "INSERT INTO proposals(prediction_id,context,equipment,action,reason,package_sha256,status,version,created,submitted_by,plan) "
+                "VALUES(?,'MANUFACTURING',?,?,?,?,'PENDING',1,?,?,?)",
+                (prediction_id, case["equipment_id"], action, reason, diagnosis["prediction"]["package_sha256"], now(),
+                 user["username"], json.dumps(plan))).lastrowid
+            self._audit(db, user["username"], "PROPOSAL_CREATED", f"proposal:{proposal}",
+                        {"prediction": prediction_id, "action": action, "route": route["route"], "outside_route": plan["outside_route"]})
+        return {"proposal_id": proposal, "status": "PENDING", "version": 1}
+
+    def proposal_context(self, proposal_id):
+        with self._open() as db:
+            row = db.execute("SELECT context FROM proposals WHERE id=?", (proposal_id,)).fetchone()
+        return row["context"] if row else None
 
     def decide(self, proposal_id, version, decision, reason, user, current_package):
         if not user or user["role"] != "approver":
@@ -221,16 +317,19 @@ class Store:
             if row["version"] != version:
                 raise Conflict("Cette proposition a changé depuis son ouverture. Rechargez-la et relisez-la.")
             if row["package_sha256"] != current_package:
-                raise Conflict("Un autre modèle a produit cette proposition. Évaluez de nouveau le véhicule.")
+                raise Conflict("Un autre modèle a produit cette proposition. Évaluez de nouveau "
+                               + ("le véhicule." if row["context"] == "SCANIA" else "la machine."))
+            if row["context"] == "MANUFACTURING" and row["submitted_by"] == user["username"]:
+                raise PermissionError("Une autre personne doit valider votre proposition.")
             db.execute("UPDATE proposals SET status=?, version=version+1 WHERE id=?", (decision, proposal_id))
             db.execute("INSERT INTO decisions(proposal_id,decision,username,reason,created) VALUES(?,?,?,?,?)",
                        (proposal_id, decision, user["username"], reason, now()))
             self._audit(db, user["username"], f"PROPOSAL_{decision}", f"proposal:{proposal_id}", {"reason": reason})
             order = None
             if decision == "APPROVED":
-                order = db.execute("INSERT INTO work_orders(proposal_id,vehicle,action,status,created,created_by) "
-                                   "VALUES(?,?,?,'OPEN',?,?)",
-                                   (proposal_id, row["vehicle"], row["action"], now(), user["username"])).lastrowid
+                order = db.execute("INSERT INTO work_orders(proposal_id,equipment,vehicle,action,status,version,created,created_by,plan) "
+                                   "VALUES(?,?,?,?,'OPEN',1,?,?,?)",
+                                   (proposal_id, row["equipment"], row["vehicle"], row["action"], now(), user["username"], row["plan"])).lastrowid
                 self._audit(db, user["username"], "WORK_ORDER_CREATED", f"work_order:{order}", {"proposal": proposal_id})
         return {"proposal_id": proposal_id, "decision": decision, "work_order_id": order}
 
@@ -243,21 +342,54 @@ class Store:
                 raise ValueError("Cet ordre de travail n'existe pas.")
             if status not in TRANSITIONS[row["status"]]:
                 raise Conflict(f"Un ordre de travail ne peut pas passer de {row['status']} à {status}.")
-            db.execute("UPDATE work_orders SET status=? WHERE id=?", (status, order_id))
+            db.execute("UPDATE work_orders SET status=?, version=version+1 WHERE id=?", (status, order_id))
             self._audit(db, user["username"], "WORK_ORDER_UPDATED", f"work_order:{order_id}",
                         {"from": row["status"], "to": status})
         return {"work_order_id": order_id, "status": status}
+
+    def plan(self, order_id, version, plan, user):
+        """Set the priority, dates and resources of an approved intervention. Its action never changes."""
+        if not user:
+            raise PermissionError("Connectez-vous pour planifier un ordre de travail.")
+        plan = planning.check(plan)
+        with self._write() as db:
+            row = db.execute("SELECT status, version, plan FROM work_orders WHERE id=?", (order_id,)).fetchone()
+            if row is None:
+                raise ValueError("Cet ordre de travail n'existe pas.")
+            if row["status"] not in planning.ACTIVE:
+                raise Conflict("Cet ordre de travail est fermé. Son planning ne change plus.")
+            if row["version"] != version:
+                raise Conflict("Cet ordre de travail a changé depuis son ouverture. Rechargez-le et relisez-le.")
+            before = json.loads(row["plan"] or "{}")
+            plan = {key: before[key] for key in ("route", "outside_route", "suggested_priority") if key in before} | plan
+            db.execute("UPDATE work_orders SET plan=?, version=version+1 WHERE id=?", (json.dumps(plan), order_id))
+            self._audit(db, user["username"], "WORK_ORDER_PLANNED", f"work_order:{order_id}",
+                        {key: plan[key] for key in ("priority", "start", "hours", "resources", "assignee")})
+        return {"work_order_id": order_id, "version": version + 1}
 
     # Views
     def decision_center(self):
         with self._open() as db:
             proposals = db.execute(
                 "SELECT p.*, json_extract(r.payload,'$.risk.score') AS score, json_extract(r.payload,'$.risk.threshold') AS threshold, "
+                "json_extract(r.payload,'$.prediction.detected') AS detected, json_extract(r.payload,'$.assessment.routing.label') AS route, "
+                "json_extract(r.payload,'$.assessment.routing.impact_range') AS impact, "
                 "d.decision, d.username AS decided_by, d.reason AS decision_reason, d.created AS decided, "
-                "w.id AS work_order_id, w.status AS work_order_status, w.created AS work_order_created FROM proposals p "
+                "w.id AS work_order_id, w.status AS work_order_status, w.created AS work_order_created, "
+                "w.version AS work_order_version, w.plan AS work_order_plan FROM proposals p "
                 "JOIN predictions r ON r.id=p.prediction_id LEFT JOIN decisions d ON d.proposal_id=p.id "
                 "LEFT JOIN work_orders w ON w.proposal_id=p.id ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100").fetchall()
-        return [dict(row) | {"next_statuses": list(TRANSITIONS.get(row["work_order_status"], ()))} for row in proposals]
+            busy = db.execute("SELECT 'work_order:'||id, plan FROM work_orders WHERE status IN ('OPEN','IN_PROGRESS','ON_HOLD') "
+                              "UNION ALL SELECT 'proposal:'||id, plan FROM proposals WHERE status='PENDING'").fetchall()
+        overlaps = planning.conflicts([(key, json.loads(plan)) for key, plan in busy if plan])
+        rows = []
+        for row in map(dict, proposals):
+            for key in ("plan", "work_order_plan", "detected", "impact"):
+                row[key] = json.loads(row[key]) if row[key] else None
+            subject = f"work_order:{row['work_order_id']}" if row["work_order_id"] else f"proposal:{row['id']}"
+            rows.append(row | {"next_statuses": list(TRANSITIONS.get(row["work_order_status"], ())),
+                               "conflicts": overlaps.get(subject, [])})
+        return rows
 
     def records(self, limit=200):
         """The latest diagnoses and fleet evaluations, each with its newest saved report."""
@@ -266,17 +398,21 @@ class Store:
                 "SELECT p.id, p.context, p.created, p.actor, p.vehicle, p.step, "
                 "json_extract(p.payload,'$.prediction.status') AS status, json_extract(p.payload,'$.prediction.detected') AS detected, "
                 "json_extract(p.payload,'$.visual.status') AS visual, json_extract(p.payload,'$.risk.level') AS level, "
+                "json_extract(p.payload,'$.assessment.equipment_id') AS equipment, json_extract(p.payload,'$.assessment.routing.label') AS route, "
                 "json_extract(p.payload,'$.risk.score') AS score, r.id AS report_id, r.created AS report_created "
                 "FROM predictions p LEFT JOIN reports r ON r.id=(SELECT MAX(id) FROM reports WHERE prediction_id=p.id) "
                 "ORDER BY p.id DESC LIMIT ?", (limit,))]
             total = db.execute("SELECT COUNT(*) FROM predictions").fetchone()[0]
         return {"total": total, "records": [row | {"detected": json.loads(row["detected"] or "[]")} for row in rows]}
 
-    def history(self, vehicle):
+    def history(self, vehicle=None, *, prediction=None):
+        """Audit events of a vehicle, or of one analysis when `prediction` is given."""
+        column, value = ("p.vehicle", vehicle) if prediction is None else ("p.id", prediction)
         with self._open() as db:
-            objects = [f"prediction:{r[0]}" for r in db.execute("SELECT id FROM predictions WHERE vehicle=?", (vehicle,))]
-            objects += [f"proposal:{r[0]}" for r in db.execute("SELECT id FROM proposals WHERE vehicle=?", (vehicle,))]
-            objects += [f"work_order:{r[0]}" for r in db.execute("SELECT id FROM work_orders WHERE vehicle=?", (vehicle,))]
+            objects = [f"prediction:{r[0]}" for r in db.execute(f"SELECT p.id FROM predictions p WHERE {column}=?", (value,))]
+            proposals = f"SELECT q.id FROM proposals q JOIN predictions p ON p.id=q.prediction_id WHERE {column}=?"
+            objects += [f"proposal:{r[0]}" for r in db.execute(proposals, (value,))]
+            objects += [f"work_order:{r[0]}" for r in db.execute(f"SELECT id FROM work_orders WHERE proposal_id IN ({proposals})", (value,))]
             marks = ",".join("?" * len(objects))
             rows = db.execute(f"SELECT created,actor,action,object,detail FROM audit WHERE object IN ({marks}) ORDER BY seq",
                               objects).fetchall()
@@ -293,6 +429,8 @@ class Store:
                 "fleet_levels": grouped("SELECT json_extract(payload,'$.risk.level'),COUNT(*) "
                                         "FROM predictions WHERE context='SCANIA' GROUP BY 1"),
                 "proposals": grouped("SELECT status,COUNT(*) FROM proposals GROUP BY status"),
+                "routes": grouped("SELECT json_extract(payload,'$.assessment.routing.route'),COUNT(*) FROM predictions "
+                                  "WHERE json_extract(payload,'$.assessment.routing.route') IS NOT NULL GROUP BY 1"),
                 "work_orders": grouped("SELECT status,COUNT(*) FROM work_orders GROUP BY status"),
                 "agent_runs": grouped("SELECT status,COUNT(*) FROM agent_runs GROUP BY status"),
                 "agent_modes": grouped("SELECT mode,COUNT(*) FROM agent_runs GROUP BY mode"),
