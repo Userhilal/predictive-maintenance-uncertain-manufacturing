@@ -1,5 +1,6 @@
 # Start: docker compose up --build        Guide: docs/architecture/docker.md
 # The page is reachable from this computer only. Models and data are mounted read-only.
+name: maintenance-lab
 services:
   maintenance-lab:
     build: .

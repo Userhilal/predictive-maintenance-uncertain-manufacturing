@@ -14,13 +14,14 @@
 - **Agent** : quatre outils de plus, dont l'orientation, le planning et les documents importés.
 - **Rapport industriel complet**, des mesures à la validation humaine.
 - **Audit des limites** : plafond atteignable pour chaque modèle, sans entraînement. `scripts/scientific_limits.py`.
+- **Docker** : image sans modèle ni donnée, page limitée à cet ordinateur. `Dockerfile`, `compose.yaml`.
 - **Livrables** : comparatif, planning, diagrammes de conception comparés au code par un test.
 
 ### Ajouté
 
 - **Agent de maintenance** facultatif (LangGraph) dans l'assistant, avec trois modes : modèle de langage local, règles seules
   et dégradé. Dix-sept outils sur les services existants, aucun pour approuver. `src/agent/`, `agent_env/`.
-- **Suivi MLflow** local : 7 expériences, 40 exécutions reliées à leur fichier de preuve. `src/mlops/`, `mlops_env/`,
+- **Suivi MLflow** local : 8 expériences, 43 exécutions reliées à leur fichier de preuve. `src/mlops/`, `mlops_env/`,
   `scripts/start_mlflow.ps1`.
 - **Suivi technique** : requêtes, erreurs, temps de réponse, abstention, modes de l'agent. `src/telemetry.py`.
 - **Transfert des modèles privés** : inventaire, export et restauration contrôlés par SHA-256. `scripts/local_packages.py`.

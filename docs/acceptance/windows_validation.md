@@ -1,7 +1,7 @@
 # Validation Windows, 2026-12-22
 
 Poste d'Asmaa, Windows 10, Python 3.11.9. Preuve brute : [windows_validation.json](windows_validation.json).
-Résultat : **39 contrôles réussis, 0 échec, 8 bloqués**.
+Résultat : **45 contrôles réussis, 0 échec, 9 bloqués**.
 
 ```powershell
 uv run --locked --project agent_env --python 3.11.9 python -m scripts.validate_windows --vision-archive data\raw\industrial_fault_images.zip
@@ -16,10 +16,10 @@ absent est « bloqué », jamais « réussi ».
 | Espace | Réussis | Bloqués | Ce qui bloque |
 |---|---:|---:|---|
 | Vue d'ensemble | 3 | 0 | |
-| Diagnostic industriel | 8 | 2 | Paquets `ai4i_modes` et `vision_defects` |
+| Diagnostic industriel | 9 | 3 | Paquets `ai4i_modes` et `vision_defects`. Impact et orientation demandent un diagnostic réel |
 | Suivi de flotte | 1 | 2 | Paquets `scania_c1` et `scania_survival` |
-| Centre de décision | 3 | 2 | Une proposition réelle demande le modèle de flotte |
-| Assistant documentaire | 7 | 1 | Index des manuels industriels |
+| Centre de décision | 5 | 2 | Une proposition réelle demande un modèle |
+| Assistant documentaire | 10 | 1 | Index des manuels industriels |
 | Rapports | 2 | 1 | Aucune analyse réelle possible sans modèle |
 | Administration | 7 | 0 | |
 | Infrastructure | 8 | 0 | |
@@ -27,13 +27,17 @@ absent est « bloqué », jamais « réussi ».
 **Le parcours complet Manufacturing et le parcours complet SCANIA Fleet ne sont donc pas validés sur ce poste.** Les paquets ont
 été entraînés sur l'ordinateur de Hind. Pour les restaurer : [artifacts.md](../progress/artifacts.md).
 
+Ont été exécutés pour de vrai : l'import d'un texte et d'une page numérisée, la lecture de cette page par Windows, le refus
+d'approuver son propre document, l'approbation par un second compte, puis la citation à la page. Les documents industriels ne
+sont pas visibles depuis la flotte.
+
 ## Comparaison avec la recette de Hind
 
 | | Poste de Hind | Ce poste |
 |---|---|---|
-| Script | `scripts.run_acceptance`, 31 scénarios | `scripts.validate_windows`, 47 contrôles |
+| Script | `scripts.run_acceptance`, 31 scénarios | `scripts.validate_windows`, 54 contrôles |
 | Modèles enregistrés | Quatre présents | Quatre absents |
-| Résultat | 30 réussis, 0 échec, 1 non observé | 39 réussis, 0 échec, 8 bloqués |
+| Résultat | 30 réussis, 0 échec, 1 non observé | 45 réussis, 0 échec, 9 bloqués |
 | Modèle H1 d'origine | Absent | **Présent et vérifié** |
 
 La recette de Hind n'a pas été rejouée ici et son fichier de preuve n'a pas été modifié. Les règles de décision, d'approbation
@@ -62,5 +66,5 @@ La nouvelle règle de l'agent ne change aucun des 68 plans du jeu de mesure, com
 uv run --locked --python 3.11.9 --group plots python -m scripts.run_acceptance --vision-archive data\raw\industrial_fault_images.zip --output data\processed\acceptance_asmaa.json
 ```
 
-Comparer ensuite ce fichier avec [platform_acceptance.json](platform_acceptance.json). Les huit contrôles bloqués doivent alors
+Comparer ensuite ce fichier avec [platform_acceptance.json](platform_acceptance.json). Les neuf contrôles bloqués doivent alors
 passer par cette recette.

@@ -8,7 +8,7 @@ def test_only_listed_folders_enter_the_image():
     rules = [line for line in (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
     assert rules[0] == "*"
     allowed = {line[1:] for line in rules if line.startswith("!")}
-    assert allowed == {"agent_env/pyproject.toml", "agent_env/uv.lock", "configs", "dashboard", "docs/modeling", "freezes", "rag_env/requirements.txt", "src"}
+    assert allowed == {"AI4I_Kaggle_corrected/*.csv", "agent_env/pyproject.toml", "agent_env/uv.lock", "configs", "dashboard", "docs/modeling", "freezes", "rag_env/requirements.txt", "src"}
 
 
 def test_the_page_stays_on_this_computer_and_the_data_read_only():
