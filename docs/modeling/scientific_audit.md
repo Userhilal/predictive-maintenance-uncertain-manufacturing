@@ -9,13 +9,22 @@ calibration n'a été modifié. Aucun fichier Test protégé n'a été ouvert.
 
 Résultats bruts : [scientific_audit.json](scientific_audit.json). Résultats antérieurs : [evaluation_report.md](evaluation_report.md).
 
+Un second script mesure les limites que chaque modèle ne peut pas dépasser, toujours sans entraînement :
+
+```powershell
+.venv\Scripts\python -m scripts.scientific_limits --archive data\raw\industrial_fault_images.zip
+```
+
+Résultats bruts : [scientific_limits.json](scientific_limits.json).
+
 ## Conclusions
 
 1. **Les chiffres publiés sont cohérents.** Les comptes de Validation redonnent F1 macro 0,773, F1 micro 0,803 et perte de
    Hamming 0,0042, avec les mêmes intervalles.
 2. **HDF, PWF et OSF ne prouvent pas une compétence industrielle.** Trois formules publiées par les auteurs du jeu atteignent
    F1 = 1 sur Train et sur Validation. Le modèle retrouve ces formules.
-3. **TWF est limité par les données, pas par le réglage.** Une simple règle d'usure fait aussi bien que le modèle.
+3. **TWF est limité par les données, pas par le réglage.** Un modèle parfait, qui connaîtrait la règle exacte du jeu,
+   n'atteindrait qu'une AP de 0,147 et un F1 de 0,215 en simulation. Avec six cas, le modèle installé (F1 de 0,15) ne s'en distingue pas.
 4. **La Validation AI4I est optimiste pour un usage réel.** 91 % de ses lignes ont une ligne voisine dans Train.
 5. **Vision reste expérimentale** : étiquettes et droits non vérifiés, 13 pièces normales réservées seulement.
 6. **SCANIA classe les véhicules mais n'annonce aucune probabilité utilisable** : 0 calibration acceptée sur 4.
@@ -80,6 +89,22 @@ La documentation du jeu tire au hasard le moment de la panne d'usure entre 200 e
   installé atteint 0,15. Avec 6 cas, cette différence ne prouve rien, mais le modèle n'apporte pas de gain visible.
 - Les 16 réglages comparés donnent une AP de 0,045 à 0,150.
 
+**Le plafond est calculable.** Dans les lignes Train et Validation, 93 changements d'outil sont visibles. Les pannes TWF tombent
+toutes sur la dernière ligne d'un outil : 36 fois sur 93 (39 %, IC 29 à 49 %), et jamais sur les 7 121 lignes intermédiaires. La
+documentation du jeu l'explique : l'outil est changé à une usure tirée au hasard entre 200 et 240 minutes, et la panne est tirée
+au sort (51 fois sur 120). Une simulation de cette règle sur 2 millions de lignes donne le score du meilleur modèle possible :
+
+| | AP | F1 |
+|---|---:|---:|
+| Oracle qui connaît l'usure, l'usure précédente et la règle (simulation) | 0,147 | 0,215 |
+| Meilleure règle d'usure, Train puis Validation | — | 0,23 puis 0,18 |
+| Modèle installé, Validation | — | 0,15 |
+| 16 réglages comparés | 0,045 à 0,150 | — |
+
+Trois pannes sur 38 sortent de l'intervalle documenté (198, 246 et 253 minutes) : la simulation est donc proche des données, pas
+identique. Sur un échantillon de la taille de la Validation, l'AP de cet oracle varie de 0,05 à 0,50. La Validation ne peut donc pas
+départager deux modèles TWF. **Aucun réentraînement sur ce jeu ne rendra TWF fiable.**
+
 Un F1 élevé sur TWF serait donc suspect : il indiquerait plutôt une fuite, par exemple la remise à zéro de l'usure à la ligne
 suivante.
 
@@ -87,6 +112,15 @@ suivante.
 
 Un seul cas dans Train, aucun dans Validation, et une cause indépendante des mesures par construction. Aucun modèle n'est
 possible. L'interface et l'agent affichent « non pris en charge ».
+
+- **Pourquoi un seul cas.** Le fichier publié contient 19 cas RNF. Pour 18 d'entre eux, l'indicateur général de panne vaut 0, ce
+  qui contredit l'étiquette. Le projet les a mis en quarantaine avec 9 autres lignes incohérentes. Ils n'appartiennent à aucune partition.
+- **Les réintégrer ne servirait à rien.** Comparées aux lignes sans RNF, les mesures des 19 cas ne s'écartent pas plus que le
+  hasard : écart maximal de 0,51 écart-type, p = 0,11. Avec 19 cas, ce test ne détecterait qu'un effet fort.
+- **Le plafond est le hasard.** La règle publiée est une chance de 0,1 % par pièce, sans lien avec les mesures. Un modèle parfait
+  aurait donc une AP d'environ 0,001. Réunir 30 cas demanderait environ 30 000 lignes, sans créer de signal.
+- **Ce qui aurait un sens** : des arrêts réels, avec leur cause écrite par un technicien. « Aléatoire » veut dire ici « tiré au
+  sort par la simulation ». En usine, une panne sans cause connue demande une enquête, pas une classe.
 
 ### Abstention et stabilité
 
@@ -129,6 +163,11 @@ Le résultat attendu est négatif, car l'étiquette est un tirage au hasard.
 - **Doublons** : 234 fichiers, 225 distincts. Deux images identiques sont rangées dans deux dossiers différents, ce qui montre que les
   étiquettes contiennent des erreurs. Aucun quasi-doublon au niveau des pixels. Les six groupes déjà exclus par Hind viennent
   de la similarité CLIP, un critère différent et plus large.
+- **Précision par classe** : le rappel des fissures est compris entre 24 et 46 %, celui de l'usure entre 14 et 35 %. Avec 40 à 47
+  images par classe, ces intervalles ne peuvent pas se resserrer. Une marge de 10 points demande environ 97 images vérifiées par
+  classe, une marge de 5 points environ 385.
+- **Origine** : les 234 fichiers portent un simple numéro. Trois ont encore des métadonnées d'origine, dont une cite une agence
+  d'images. L'absence de marque sur les autres ne prouve aucun droit.
 - **Droits** : la page Kaggle déclare CC0, sur la seule foi de l'auteur du dépôt. Une image au moins porte une marque d'agence.
 
 L'image reste une observation facultative. Une similarité visuelle ne prouve pas la cause d'une panne.
@@ -147,6 +186,13 @@ L'image reste une observation facultative. Une similarité visuelle ne prouve pa
 - **C1 n'est pas une probabilité.** Le HGB S4 a même un Brier moins bon que la prédiction constante, malgré une ROC-AUC de 0,84.
   Classer et chiffrer un risque sont deux compétences différentes.
 - **Le LSTM n'est pas inférieur en général.** Il a été entraîné une seule époque sur ce poste. La comparaison vaut pour ce budget.
+- **Une partie du score vient de l'âge.** La ROC-AUC est de 0,845 en général, mais de 0,747 (0,720 à 0,776) dans le tiers des relevés
+  les plus âgés. L'âge seul donne 0,756. Le classement est stable entre les deux catégories de véhicules les plus fréquentes : 0,845 et 0,851.
+- **Le score sous-estime les cas les plus à risque.** Dans le dixième le plus élevé, il vaut 0,123 en moyenne pour 0,151 (0,133 à
+  0,172) réparations observées. Les relevés au devenir inconnu sont exclus, ce qui augmente la part observée. C'est un constat, pas une recalibration.
+- **Une alerte rare par relevé devient fréquente par véhicule.** Un seuil qui signale 5 % des relevés touche au moins une fois 20 %
+  des véhicules sans réparation connue. Il signale 53 % (48 à 58 %) des véhicules réparés dans leurs 48 derniers pas, avec une première
+  alerte utile 42 pas avant la réparation en médiane. Pour 32 % des véhicules réparés, une alerte était aussi apparue plus tôt.
 - **Censure** : 90,4 % des 23 550 véhicules n'ont aucune réparation enregistrée. Ils ne sont pas sains, leur suivi s'arrête.
   Les ignorer ou les compter comme négatifs fausserait les résultats. Les scripts les traitent à part.
 - **Cox PH et Weibull AFT** : indice C de 0,747 et 0,748. Le gain de vraisemblance sur Kaplan-Meier a un intervalle qui contient zéro.
@@ -184,5 +230,5 @@ moyenne. Aucune probabilité combinée n'existe, car les trois jeux de données 
 | 1 | Restaurer les quatre paquets de Hind et rejouer l'acceptation | Transfert privé par Hind |
 | 2 | Afficher la zone d'usure de 200 minutes à la place d'une « panne prédite » TWF | Asmaa et Hind |
 | 3 | Mesurer AI4I avec une séparation par blocs de temps | Nouvel entraînement |
-| 4 | Faire vérifier 50 à 100 images par une personne du métier, avec des droits clairs | Expert et ayants droit |
+| 4 | Faire vérifier environ 100 images par classe (marge de 10 points) par une personne du métier, avec des droits clairs | Expert et ayants droit |
 | 5 | Protocole SCANIA unique, tenant compte de la censure, sur Train seulement | Revue indépendante |
