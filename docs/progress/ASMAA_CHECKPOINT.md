@@ -33,11 +33,12 @@ git switch asmaa/agentic-maintenance-mlops
 
 | Ordre | Action | Qui |
 |---|---|---|
-| 1 | Exporter les quatre paquets et les transmettre en privé | Hind |
-| 2 | Autoriser le téléchargement des quatre PDF publics, puis construire l'index des manuels | Asmaa |
-| 3 | Restaurer, puis lancer `scripts.run_acceptance` avec `--output` et comparer avec la preuve de Hind | Asmaa |
-| 4 | Relire et fusionner la PR | Hind |
-| 5 | Décider de l'affichage de la zone d'usure à la place d'une alerte TWF | Les deux |
+| 1 | Ouvrir la PR vers `main` et demander la relecture de Hind | Asmaa |
+| 2 | Exporter les quatre paquets et les transmettre en privé | Hind |
+| 3 | Autoriser le téléchargement des quatre PDF publics, puis construire l'index des manuels | Asmaa |
+| 4 | Restaurer, puis lancer `scripts.run_acceptance` avec `--output` et comparer avec la preuve de Hind | Asmaa |
+| 5 | Relire et fusionner la PR | Hind |
+| 6 | Décider de l'affichage de la zone d'usure à la place d'une alerte TWF | Les deux |
 
 ## Matrice de l'état initial
 
