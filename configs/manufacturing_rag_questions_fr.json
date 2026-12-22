@@ -1,0 +1,56 @@
+{
+ "schema": "manufacturing-rag-questions-v1",
+ "note": "Full French sentences, as an operator writes them. Expected pages were fixed by reading the manuals before the French vocabulary was changed.",
+ "sets": {
+  "development_fr": {
+   "use": "Used to write the French vocabulary, so its scores are not an independent test",
+   "answerable": [
+    {"id": "G01", "question": "Comment vérifier les roulements d'un moteur ?", "pages": {"OM_9.pdf": [113, 114, 117, 118]}},
+    {"id": "G02", "question": "Que disent les manuels sur la thermographie ?", "pages": {"OM_6.pdf": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "OM_9.pdf": [114]}},
+    {"id": "G03", "question": "Comment réduire l'usure de l'outil ?", "pages": {"nbsir77-1423.pdf": [5, 6, 14]}},
+    {"id": "G04", "question": "Quelles sont les causes de surchauffe d'un moteur ?", "pages": {"OM_9.pdf": [113, 114, 116]}},
+    {"id": "G05", "question": "Pourquoi faut-il surveiller les vibrations d'une machine ?", "pages": {"OM_6.pdf": [25, 26, 27, 28]}},
+    {"id": "G06", "question": "Quels sont les avantages de la maintenance préventive ?", "pages": {"OM_5.pdf": [3, 4]}},
+    {"id": "G07", "question": "À quoi sert l'analyse d'huile ?", "pages": {"OM_6.pdf": [12, 13, 14, 15, 16, 17]}},
+    {"id": "G08", "question": "Quels défauts la thermographie peut-elle détecter ?", "pages": {"OM_6.pdf": [3, 4, 5]}},
+    {"id": "G09", "question": "Que faut-il débrancher avant d'intervenir sur un moteur ?", "pages": {"OM_9.pdf": [114]}},
+    {"id": "G10", "question": "Comment contrôler la tension des courroies ?", "pages": {"OM_9.pdf": [28, 76, 91, 94]}}
+   ],
+   "unsupported": [
+    {"id": "W01", "question": "Quel couple de serrage pour une vis M12 ?"},
+    {"id": "W02", "question": "Comment programmer un automate Siemens S7 ?"},
+    {"id": "W03", "question": "Comment préparer un gâteau au chocolat ?"},
+    {"id": "W04", "question": "Qui a gagné la Coupe du monde 2022 ?"},
+    {"id": "W05", "question": "Quelle pression pour les pneus d'un camion ?"},
+    {"id": "W06", "question": "Quel est le prix d'une plaquette de coupe ?"}
+   ]
+  },
+  "fresh_fr": {
+   "use": "Written before the change. Read once, after it.",
+   "answerable": [
+    {"id": "H01", "question": "Quels sont les inconvénients de la maintenance réactive ?", "pages": {"OM_5.pdf": [2, 3]}},
+    {"id": "H02", "question": "Comment est définie la maintenance prédictive ?", "pages": {"OM_5.pdf": [4]}},
+    {"id": "H03", "question": "Quel est l'effet d'un déséquilibre de tension sur un moteur ?", "pages": {"OM_9.pdf": [113, 116]}},
+    {"id": "H04", "question": "Que détecte un détecteur à ultrasons ?", "pages": {"OM_6.pdf": [19, 20, 21, 22, 23], "OM_9.pdf": [43, 90, 101, 114]}},
+    {"id": "H05", "question": "Pourquoi un foret usé chauffe-t-il ?", "pages": {"nbsir77-1423.pdf": [6, 14]}},
+    {"id": "H06", "question": "Que provoque un excès de lubrification dans un moteur ?", "pages": {"OM_9.pdf": [117]}},
+    {"id": "H07", "question": "Quel entretien faut-il prévoir pour un ventilateur ?", "pages": {"OM_9.pdf": [89, 90, 91, 92, 93, 94]}},
+    {"id": "H08", "question": "Comment détecter une fuite d'air comprimé ?", "pages": {"OM_6.pdf": [19, 20, 21, 22, 23], "OM_9.pdf": [124, 129, 130, 131]}},
+    {"id": "H09", "question": "La poussière peut-elle faire chauffer un moteur ?", "pages": {"OM_9.pdf": [113, 114, 116, 117]}},
+    {"id": "H10", "question": "Qu'indique une pompe bruyante ?", "pages": {"OM_9.pdf": [101]}},
+    {"id": "H11", "question": "Faut-il remplacer ou rebobiner un petit moteur ?", "pages": {"OM_9.pdf": [112]}},
+    {"id": "H12", "question": "Pourquoi vérifier l'alignement du moteur et de la machine entraînée ?", "pages": {"OM_9.pdf": [117, 118]}}
+   ],
+   "unsupported": [
+    {"id": "X01", "question": "Quelle est la capitale du Maroc ?"},
+    {"id": "X02", "question": "Comment changer les plaquettes de frein ?"},
+    {"id": "X03", "question": "Quelle huile choisir pour la boîte de vitesses d'une voiture ?"},
+    {"id": "X04", "question": "Combien coûte un variateur de fréquence ?"},
+    {"id": "X05", "question": "Comment souder de l'aluminium ?"},
+    {"id": "X06", "question": "Quelle rugosité obtient-on par rectification ?"},
+    {"id": "X07", "question": "Comment étalonner un robot collaboratif ?"},
+    {"id": "X08", "question": "Quelle est la durée de garantie d'une machine Haas ?"}
+   ]
+  }
+ }
+}
