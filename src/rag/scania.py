@@ -32,9 +32,9 @@ REVIEWED_QUESTIONS = {
 }
 
 
-def snippet(text, terms, maximum=260):
+def snippet(text, terms, maximum=260, split=tokenize):
     words = text.split()
-    positions = [i for i, word in enumerate(words) if terms.intersection(tokenize(word))]
+    positions = [i for i, word in enumerate(words) if terms.intersection(split(word))]
     start = max(0, positions[0] - 8) if positions else 0
     # Cut at a word boundary and keep the exact extracted wording.
     output = " ".join(words[start:])

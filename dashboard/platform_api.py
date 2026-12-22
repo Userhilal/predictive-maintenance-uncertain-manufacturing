@@ -10,6 +10,7 @@ from src.decision_support import routing
 from src.decision_support.case import assess
 from src.integration.vision import FORMATS, MAX_IMAGE_BYTES, prepare_image
 from src.manufacturing.fusion import aggregate
+from src.rag import library
 from src.rag.manufacturing import unavailable
 from src.registry import Unavailable
 from src.mlops import summary
@@ -17,10 +18,12 @@ from src.store import ACTIONS, SESSION_HOURS, Conflict
 
 GET = {"/api/evaluations", "/api/session", "/api/platform", "/api/manufacturing/examples", "/api/fleet/vehicles",
        "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run",
-       "/api/experiments", "/api/manufacturing/diagnosis", "/api/decision/rules"}
+       "/api/experiments", "/api/manufacturing/diagnosis", "/api/decision/rules",
+       "/api/documents", "/api/documents/file", "/api/documents/page"}
 POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufacturing/image",
         "/api/manufacturing/image/remove", "/api/manufacturing/catalog-image", "/api/manufacturing/report",
         "/api/manufacturing/documents", "/api/manufacturing/assessment", "/api/manufacturing/proposal", "/api/work-orders/plan",
+        "/api/documents/declare", "/api/documents/upload", "/api/documents/decide", "/api/documents/search",
         "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance",
         "/api/agent/ask"}
 COOKIE = "maintenance_session"
@@ -45,7 +48,7 @@ class Platform:
     def __init__(self, store, *, modes=None, inspector=None, documents=None, fleet=None, vision=None, examples=()):
         self.store, self.modes, self.inspector = store, modes, inspector
         self.documents, self.fleet, self.vision, self.examples = documents, fleet, vision, list(examples)
-        self.rules = routing.load()
+        self.rules, self.library = routing.load(), library.Library(store)
         self.agent = None  # Set by the server when the agent environment is used.
         self.telemetry = telemetry.Telemetry(store)
 
@@ -66,12 +69,23 @@ class Platform:
 
     def dispatch(self, handler, method, path, query):
         try:
+            if path == "/api/documents/file":
+                args = {key: values[0] for key, values in parse_qs(query, max_num_fields=4).items()}
+                data, kind = self.library.file(integer(args.get("id"), "document"), self.user(handler))
+                handler.reply(200, data, kind, {"Content-Disposition": "inline"})
+                return
             if method == "GET":
                 args = {key: values[0] for key, values in parse_qs(query, max_num_fields=4).items()}
                 status, body, headers = 200, self.get(handler, path, args), {}
             elif path == "/api/manufacturing/image":
                 args = {key: values[0] for key, values in parse_qs(query, max_num_fields=4).items()}
                 status, body, headers = 200, self.upload(handler, args), {}
+            elif path == "/api/documents/upload":
+                args = {key: values[0] for key, values in parse_qs(query, max_num_fields=4).items()}
+                if not self.user(handler):
+                    raise PermissionError("Connectez-vous pour importer un document.")
+                data = self.body(handler, library.MAX_BYTES)
+                status, body, headers = 200, self.library.receive(integer(args.get("document"), "document"), data, self.user(handler)), {}
             else:
                 status, body, headers = self.post(handler, path, self.json_body(handler, LIMITS.get(path, 8192)))
         except Unavailable as exc:
@@ -117,6 +131,10 @@ class Platform:
         if path == "/api/manufacturing/diagnosis":
             identifier = integer(args.get("id"), "analyse")
             return self.store.prediction(identifier, "MANUFACTURING") | {"events": self.store.history(prediction=identifier)}
+        if path == "/api/documents":
+            return self.library.list(self.user(handler))
+        if path == "/api/documents/page":
+            return self.library.page(integer(args.get("id"), "document"), integer(args.get("page"), "page"), self.user(handler))
         if path == "/api/decision/rules":
             return self.rules | {"routes": routing.ROUTES, "actions": ACTIONS, "route_actions": routing.ACTIONS}
         if path == "/api/platform":
@@ -191,7 +209,7 @@ class Platform:
             self.store.logout(self.token(handler))
             return 200, {"user": None}, {"Set-Cookie": f"{COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"}
         if path == "/api/manufacturing/predict":
-            return 200, self.predict(fields(payload, ("record",))["record"], self.actor(handler)), {}
+            return 200, self.predict(fields(payload, ("record",))["record"], self.actor(handler), self.user(handler)), {}
         if path == "/api/manufacturing/image/remove":
             identifier = integer(fields(payload, ("diagnosis",))["diagnosis"], "diagnostic")
             return 200, self.record_visual(identifier, None, "unknown", self.actor(handler)), {}
@@ -204,6 +222,17 @@ class Platform:
         if path == "/api/manufacturing/report":
             identifier = integer(fields(payload, ("diagnosis",))["diagnosis"], "diagnostic")
             return 200, {"report": self.report("MANUFACTURING", identifier, self.actor(handler))}, {}
+        if path == "/api/documents/declare":
+            fields(payload, ("title", "collection", "owner", "version", "rights", "confidentiality"))
+            return 200, self.library.declare(payload, self.user(handler)), {}
+        if path == "/api/documents/decide":
+            fields(payload, ("document", "decision", "reason"))
+            return 200, self.library.decide(integer(payload["document"], "document"), payload["decision"], payload["reason"], self.user(handler)), {}
+        if path == "/api/documents/search":
+            fields(payload, ("question", "context"))
+            if payload["context"] not in library.BY_CONTEXT:
+                raise ValueError("Choisissez une activité.")
+            return 200, self.library.query(payload["question"], payload["context"], self.user(handler)), {}
         if path == "/api/manufacturing/assessment":
             fields(payload, ("diagnosis", "values"))
             return 200, self.assess(integer(payload["diagnosis"], "diagnostic"), payload["values"], self.actor(handler)), {}
@@ -252,12 +281,13 @@ class Platform:
             content = reports.scania(record, proposal, self.store.history(record["vehicle"]))
         return self.store.save_report(kind, identifier, content, actor)
 
-    def predict(self, record, actor):
+    def predict(self, record, actor, user=None):
         modes = self.need(self.modes, "Le modèle de diagnostic industriel n'est pas installé.")
         prediction = modes.predict(record)
         relevant = prediction["detected"] + prediction.get("uncertain", [])
         diagnosis = {"record": record, "prediction": prediction, "visual": None, "fusion": aggregate(prediction), "assessment": None,
-                     "recommendations": self.documents.recommend(relevant) if self.documents else unavailable(relevant)}
+                     "recommendations": self.documents.recommend(relevant) if self.documents else unavailable(relevant),
+                     "documents": self.library.for_modes(relevant, user)}
         return diagnosis | {"id": self.store.record_diagnosis(diagnosis, actor)}
 
     def inspect(self, identifier, component, data, media_type, origin, actor):
@@ -282,7 +312,7 @@ class Platform:
         The routing depends on the agreement with the picture, so a saved assessment is computed again.
         """
         stored = self.store.prediction(identifier, "MANUFACTURING")
-        diagnosis = {key: stored[key] for key in ("record", "prediction", "recommendations")} | {
+        diagnosis = {key: stored[key] for key in ("record", "prediction", "recommendations", "documents") if key in stored} | {
             "visual": visual, "fusion": aggregate(stored["prediction"], visual, component)}
         diagnosis["assessment"] = assess(diagnosis["prediction"], diagnosis["fusion"], stored["assessment"]["inputs"], self.rules) \
             if stored.get("assessment") else None
@@ -292,7 +322,7 @@ class Platform:
     def assess(self, identifier, values, actor):
         """Save the impact, the comparison and the routing computed from the user's own figures. None removes them."""
         stored = self.store.prediction(identifier, "MANUFACTURING")
-        diagnosis = {key: stored[key] for key in ("record", "prediction", "recommendations", "visual", "fusion")}
+        diagnosis = {key: stored[key] for key in ("record", "prediction", "recommendations", "documents", "visual", "fusion") if key in stored}
         diagnosis["assessment"] = None if values is None else assess(diagnosis["prediction"], diagnosis["fusion"], values, self.rules)
         self.store.update_diagnosis(identifier, diagnosis, actor, assessment=True)
         return diagnosis | {"id": identifier}
