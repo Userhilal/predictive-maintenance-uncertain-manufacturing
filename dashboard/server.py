@@ -4,6 +4,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from time import perf_counter
 from urllib.parse import parse_qs
 from zipfile import BadZipFile
 from src.decision_support.impact import compare
@@ -19,7 +20,7 @@ from src.store import Store
 from . import platform_api
 
 SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
-           "reports.js", "admin.js", "research.js", "report.js")
+           "agent.js", "reports.js", "admin.js", "research.js", "report.js")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/logo.svg": ("logo.svg", "image/svg+xml"),
@@ -27,6 +28,15 @@ ASSETS = {
     **{f"/{name}": (name, "text/javascript; charset=utf-8") for name in SCRIPTS},
 }
 HERE = Path(__file__).resolve().parent
+ROUTES = platform_api.GET | platform_api.POST | {
+    "/api/health", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
+    "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"}
+
+
+def route(path):
+    """The monitored name of an address. An unknown address is never stored."""
+    path = path.partition("?")[0]
+    return (path if path in ROUTES else "interface" if path in ASSETS else "/reports" if path.startswith("/reports/") else "inconnue")
 
 
 class DashboardServer(ThreadingHTTPServer):
@@ -48,11 +58,13 @@ class DashboardServer(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     timeout = 10
+    answered = None
 
     def log_message(self, *_):
         """Avoid recording academic case identifiers or caller inputs."""
 
     def reply(self, status, body, media_type, headers=None):
+        self.answered = status
         self.send_response(status)
         self.send_header("Content-Type", media_type)
         self.send_header("Content-Length", str(len(body)))
@@ -78,7 +90,21 @@ class Handler(BaseHTTPRequestHandler):
         self.json_reply(403, {"error": "Utilisez l'adresse locale du tableau de bord."})
         return False
 
+    def measured(self, action):
+        started, self.answered = perf_counter(), None
+        try:
+            action()
+        finally:
+            if self.server.platform:
+                self.server.platform.telemetry.record(route(self.path), self.answered or 500, (perf_counter() - started) * 1000)
+
     def do_GET(self):
+        self.measured(self.get)
+
+    def do_POST(self):
+        self.measured(self.post)
+
+    def get(self):
         if not self.allowed():
             return
         path, _, query = self.path.partition("?")
@@ -141,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.json_reply(404, {"error": "Page introuvable."})
 
-    def do_POST(self):
+    def post(self):
         if not self.allowed():
             return
         path, _, query = self.path.partition("?")
@@ -250,6 +276,18 @@ def load_platform(vision, database=None):
     return platform_api.Platform(Store(database) if database else Store(), vision=vision, **services)
 
 
+def load_agent(platform, evidence, papers, groq=None):
+    """The agent needs LangGraph, which only the agent environment installs. Without it the application is unchanged."""
+    try:
+        from src.agent.llm import from_environment
+        from src.agent.service import Agent
+    except ModuleNotFoundError as exc:
+        if exc.name and exc.name.partition(".")[0] in ("langgraph", "pydantic"):
+            return None
+        raise
+    return Agent(platform, evidence, papers, from_environment(groq))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
@@ -294,6 +332,12 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         parser.error(f"A registered model package failed verification: {exc}")
     try:
+        platform.agent = load_agent(platform, evidence, documents, models.get("text"))
+    except (ValueError, PermissionError) as exc:
+        parser.error(f"The agent language model is not configured correctly: {exc}")
+    if platform.agent:
+        print(f"Maintenance agent: {platform.agent.status()['mode']}", flush=True)
+    try:
         server = DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform)
     except OSError as exc:
         parser.error(f"Port {args.port} is not available. Close the other window that uses it, or choose another --port. ({exc})")
@@ -303,6 +347,8 @@ def main():
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            platform.telemetry.flush()
 
 
 if __name__ == "__main__":

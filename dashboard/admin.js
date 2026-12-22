@@ -1,6 +1,6 @@
 /* Administration: services, models, measured evaluation, data provenance and audit.
    Original dataset names belong here, next to the evidence they describe. */
-import {byId, el, empty, FAILURES, factList, facts, guarded, moment, number, onShow, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole} from "./core.js";
+import {byId, el, empty, FAILURES, factList, facts, guarded, link, moment, number, onShow, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole} from "./core.js";
 import {lineChart, SERIES} from "./chart.js";
 
 const MODELS = {ai4i_modes: ["Diagnostic industriel", "Cinq défaillances, chacune vérifiée séparément", "manufacturing"],
@@ -13,16 +13,53 @@ let list = [];
 
 /* System state */
 async function showHealth() {
-  const {monitoring} = await request("/api/platform"), groq = state.status?.groq || {};
+  const [{monitoring, operations}, agent] = await Promise.all([request("/api/platform"), request("/api/agent/status")]), groq = state.status?.groq || {};
   const counted = values => Object.entries(values).map(([key, count]) => say(key).toLowerCase() + " : " + count).join(", ") || "Rien pour l'instant";
   const outside = kind => groq[kind]?.state === "MODEL_AVAILABLE" ? tag("Disponible", "ok") : tag("Non configuré");
   byId("health-view").replaceChildren(table("Lu au démarrage de la page", ["Service", "État", "Rôle"], [
     ...list.map(([name, up, role]) => [name, up ? tag("Disponible", "ok") : tag("Non installé", "warn"), role]),
+    ["Agent de maintenance", agent.mode ? tag(say(agent.mode), agent.mode === "DEGRADED" ? "warn" : "ok") : tag("Non installé"), "Facultatif. Il appelle les services ci-dessus, sans rien approuver."],
+    ["Modèle de langage de l'agent", agent.llm ? tag(agent.llm.available ? "Disponible" : "Ne répond pas", agent.llm.available ? "ok" : "warn") : tag("Non configuré"),
+      agent.llm ? agent.llm.model + (agent.llm.local ? ", sur cet ordinateur" : ", service externe " + agent.llm.provider) : "Facultatif. Sans lui, l'agent suit des règles fixes."],
     ["Rédaction de réponses (Groq)", outside("text"), "Facultative. La recherche locale fonctionne sans elle."],
     ["Observation d'image (Groq)", outside("vision"), "Facultative. Exige un accord pour chaque image."]]));
   facts(byId("activity-view"), [["Analyses", counted(monitoring.predictions)], ["Résultats des diagnostics", counted(monitoring.manufacturing_outcomes)],
-    ["Résultats de la flotte", counted(monitoring.fleet_levels)], ["Propositions", counted(monitoring.proposals)],
-    ["Ordres de travail", counted(monitoring.work_orders)], ["Comptes", String(monitoring.users)]]);
+    ["Résultats de la flotte", counted(monitoring.fleet_levels)], ["Propositions", counted(monitoring.proposals)], ["Décisions humaines", counted(monitoring.decisions)],
+    ["Ordres de travail", counted(monitoring.work_orders)], ["Demandes à l'agent", counted(monitoring.agent_runs)], ["Modes de l'agent", counted(monitoring.agent_modes)], ["Comptes", String(monitoring.users)]]);
+  showOperations(operations);
+}
+
+/* Software figures only: no question, reading or vehicle is stored with them. */
+function showOperations({requests, refused, errors, routes, limits_ms: limit, since, abstention}) {
+  if (!requests) {
+    byId("operations-view").replaceChildren(empty("Aucune requête mesurée pour l'instant."));
+    return;
+  }
+  byId("operations-view").replaceChildren(factList([["Requêtes depuis le " + new Date(since).toLocaleDateString("fr"), whole.format(requests)],
+    ["Refusées ou modèle absent", whole.format(refused)], ["Erreurs du serveur", whole.format(errors)],
+    ["Diagnostics sans réponse ferme", abstention.rate === null ? "Aucun diagnostic" : abstention.without_firm_answer + " sur " + abstention.diagnoses + ", soit " + rate(abstention.rate)],
+    ["Mesures hors du domaine", String(abstention.out_of_distribution)]]),
+  table("Les adresses les plus demandées", ["Adresse", "Requêtes", "Refus", "Erreurs", "Moyenne", "Maximum", "Plus de " + number(limit[1]) + " ms"],
+    routes.slice(0, 12).map(row => [row.route, whole.format(row.requests), String(row.refused), String(row.errors), number(row.mean_ms, 1) + " ms",
+      number(row.max_ms, 0) + " ms", String(row.buckets.slice(2).reduce((sum, count) => sum + count, 0))])));
+}
+
+/* MLflow runs, read from the file its import script exported */
+const STAGES = {EXPERIMENTAL: ["Expérimental", ""], VALIDATED_IN_DEVELOPMENT: ["Validé en développement", "ok"],
+  RELEASE_BLOCKED: ["Mise en service bloquée", "warn"], ARCHIVED: ["Archivé", ""]};
+const ORIGINS = {HISTORICAL_IMPORT: "Import historique", MEASURED_HERE: "Mesuré sur cet ordinateur"};
+async function showExperiments() {
+  const data = await request("/api/experiments"), stage = code => tag(...(STAGES[code] || [code]));
+  if (data.status === "NOT_IMPORTED") {
+    byId("experiments-view").replaceChildren(empty("Le suivi n'est pas encore importé. Lancez scripts\\start_mlflow.ps1 -Import."));
+    return;
+  }
+  byId("experiments-view").replaceChildren(panel("Serveur MLflow", el("p", [tag(data.server_running ? "En marche" : "Arrêté", data.server_running ? "ok" : ""), " ",
+    data.server_running ? link("Ouvrir MLflow", data.address) : "Lancez scripts\\start_mlflow.ps1 pour l'ouvrir."]), el("p", "Résumé exporté le " + moment(data.exported) + ".", "hint")),
+  panel("Modèles et statuts", table("Aucun modèle n'est promu automatiquement", ["Modèle", "Version", "Statut", "Raison", "SHA-256"],
+    data.models.map(row => [row.name, row.version, stage(row.stage), row.reason, digest(row.sha256)]))),
+  ...data.experiments.map(item => panel(item.name, table("", ["Exécution", "Origine", "Statut", "Mesures", "Preuve"], item.runs.map(row => [row.name, ORIGINS[row.origin] || row.origin,
+    stage(row.stage), Object.entries(row.metrics).map(([name, value]) => name + " " + number(value, 4)).join(", "), row.evidence])))));
 }
 
 /* Loaded models, with the limits measured for each */
@@ -181,7 +218,7 @@ async function showAudit() {
     audit.latest.map(row => [moment(row.created), row.actor, say(row.action), row.object])) : empty(audit.events ? "Connectez-vous pour lire le détail des événements." : "Rien n'est encore enregistré."));
 }
 
-const VIEWS = {health: showHealth, models: showModels, evaluation: showEvaluation, data: showData, audit: showAudit};
+const VIEWS = {health: showHealth, models: showModels, experiments: showExperiments, evaluation: showEvaluation, data: showData, audit: showAudit};
 onShow.admin = guarded(async (view) => {
   byId("admin-message").textContent = "";
   await VIEWS[view]?.();

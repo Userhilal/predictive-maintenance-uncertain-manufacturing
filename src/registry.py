@@ -7,6 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "configs/model_registry.json"
 
 
+class Unavailable(Exception):
+    """A local model or index is not installed."""
+
+
 def checked_bytes(path, digest):
     data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:

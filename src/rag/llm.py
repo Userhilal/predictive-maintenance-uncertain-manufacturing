@@ -39,7 +39,8 @@ class LocalOpenAICompatibleLLM:
         self.api_key = api_key
         self.timeout = float(timeout)
 
-    def generate(self, messages: list[dict]) -> str:
+    def generate(self, messages: list[dict], *, schema: dict | None = None, max_tokens: int = 220) -> str:
+        """Return the reply text. A JSON schema constrains it when the endpoint supports one."""
         url = self.base_url
         if not url.endswith("/chat/completions"):
             url += "/chat/completions"
@@ -47,9 +48,10 @@ class LocalOpenAICompatibleLLM:
             "model": self.model,
             "messages": messages,
             "temperature": 0,
-            "max_tokens": 220,
+            "max_tokens": max_tokens,
             "stream": False,
-            "response_format": {"type": "json_object"},
+            "response_format": {"type": "json_object"} if schema is None else {
+                "type": "json_schema", "json_schema": {"name": "reply", "strict": True, "schema": schema}},
         }).encode("utf-8")
         headers = {"Content-Type": "application/json"}
         if self.api_key:

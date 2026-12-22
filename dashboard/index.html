@@ -169,7 +169,7 @@
             <article class="panel sheet">
               <h2 id="step-4-title" tabindex="-1">Synthèse du diagnostic</h2>
               <div id="summary-view"></div>
-              <div class="actions"><button type="button" id="diagnosis-report">Créer le rapport</button></div>
+              <div class="actions"><button type="button" id="diagnosis-report">Créer le rapport</button><button type="button" id="diagnosis-agent" class="secondary" hidden>Demander à l'agent</button></div>
               <p class="message" id="diagnosis-report-message" role="status"></p>
             </article>
             <div class="actions next"><button type="button" class="secondary" data-goto="3">Revenir à l'image</button></div>
@@ -205,7 +205,7 @@
                     <section class="panel"><h2>Estimations de survie</h2><div id="survival-view"></div></section>
                   </div>
                   <section class="panel"><h2>Suite à donner</h2><div id="proposal-view"></div>
-                    <div class="actions"><button type="button" id="fleet-report">Créer le rapport</button></div><p class="message" id="fleet-report-message" role="status"></p></section>
+                    <div class="actions"><button type="button" id="fleet-report">Créer le rapport</button><button type="button" id="fleet-agent" class="secondary" hidden>Demander à l'agent</button></div><p class="message" id="fleet-report-message" role="status"></p></section>
                 </div>
                 <section class="panel">
                   <div class="panel-head"><h2>Historique d'un capteur</h2><div class="field"><label for="fleet-sensor" class="visually-hidden">Capteur</label><select id="fleet-sensor"></select></div></div>
@@ -264,7 +264,7 @@
                   </div>
                   <label class="check"><input type="checkbox" name="probability_attested"> J'atteste que ces probabilités calibrées concernent cet équipement et le même horizon.</label>
                 </details>
-                <div class="actions"><button type="submit">Calculer</button><button id="impact-export" type="button" class="secondary" disabled>Exporter le résultat</button></div>
+                <div class="actions"><button type="submit">Calculer</button><button id="impact-export" type="button" class="secondary" disabled>Exporter le résultat</button><button id="impact-agent" type="button" class="secondary" hidden disabled>Demander à l'agent</button></div>
               </form>
               <p id="impact-message" class="message" role="status"></p>
               <dl id="impact-result" class="facts" hidden></dl>
@@ -275,7 +275,7 @@
 
         <section id="assistant" class="page" aria-labelledby="assistant-title" hidden>
           <header class="page-head"><div><h1 id="assistant-title" tabindex="-1">Assistant documentaire</h1><p>Posez une question. Chaque réponse renvoie à la page exacte d'un document approuvé.</p></div></header>
-          <nav class="tabs" aria-label="Fonds documentaire"><a href="#assistant/equipment">Équipements industriels</a><a href="#assistant/method">Données de flotte</a></nav>
+          <nav class="tabs" aria-label="Fonds documentaire"><a href="#assistant/equipment">Équipements industriels</a><a href="#assistant/method">Données de flotte</a><a href="#assistant/agent">Agent de maintenance</a></nav>
           <div class="split wide-left" data-view="equipment">
             <div class="panel chat-panel"><div id="equipment-chat" class="chat" role="log" aria-label="Questions sur les équipements industriels"></div>
               <form id="equipment-form" class="composer"><label for="equipment-question">Votre question, en français ou en anglais</label><textarea id="equipment-question" name="question" rows="2" maxlength="600" required disabled></textarea><button type="submit" disabled>Interroger</button></form>
@@ -287,6 +287,28 @@
               <form id="method-form" class="composer"><label for="method-question">Votre question, en français ou en anglais</label><textarea id="method-question" name="question" rows="2" maxlength="600" required disabled></textarea><button type="submit" disabled>Interroger</button></form>
               <p class="message" id="method-message" role="status"></p></div>
             <aside class="aside"><h2>Documents approuvés</h2><p id="method-note"></p><ul id="method-list" class="sources"></ul></aside>
+          </div>
+          <div class="split wide-left" data-view="agent" hidden>
+            <div class="panel chat-panel"><p>L'agent choisit les outils de l'application, réunit leurs résultats et dit ce qui reste incertain. Il n'approuve rien et n'agit sur aucun équipement.</p>
+              <div id="agent-chat" class="chat" role="log" aria-label="Demandes à l'agent"></div>
+              <form id="agent-form" class="composer"><p id="agent-attached" class="attached" hidden></p>
+                <label for="agent-question">Votre demande</label><textarea id="agent-question" name="question" rows="2" maxlength="600" required disabled></textarea>
+                <details id="agent-data"><summary>Ajouter des données</summary>
+                  <div class="fields three">
+                    <div class="field"><label for="a-context">Activité</label><select id="a-context" name="context"><option value="">Selon la demande</option><option value="MANUFACTURING">Équipement industriel</option><option value="SCANIA">Flotte</option></select></div>
+                    <div class="field"><label for="a-vehicle">Numéro du véhicule</label><input id="a-vehicle" name="vehicle" type="number" min="0" step="1"></div>
+                    <div class="field"><label for="a-type">Type de produit</label><select id="a-type" name="product_type"><option value="">Non fourni</option><option>L</option><option>M</option><option>H</option></select></div>
+                    <div class="field"><label for="a-air">Température de l'air (K)</label><input id="a-air" name="air_temperature_K" type="number" step="any"></div>
+                    <div class="field"><label for="a-process">Température du procédé (K)</label><input id="a-process" name="process_temperature_K" type="number" step="any"></div>
+                    <div class="field"><label for="a-speed">Vitesse de rotation (tr/min)</label><input id="a-speed" name="rotational_speed_rpm" type="number" step="any"></div>
+                    <div class="field"><label for="a-torque">Couple (Nm)</label><input id="a-torque" name="torque_Nm" type="number" step="any"></div>
+                    <div class="field"><label for="a-wear">Usure de l'outil (min)</label><input id="a-wear" name="tool_wear_min" type="number" min="0" step="any"></div>
+                  </div>
+                  <label class="check"><input type="checkbox" name="propose"> Soumettre une proposition d'inspection à un approbateur (flotte)</label>
+                  <label class="check"><input type="checkbox" name="report"> Créer le rapport de l'analyse</label></details>
+                <button type="submit" id="agent-submit" disabled>Envoyer</button></form>
+              <p class="message" id="agent-message" role="status"></p></div>
+            <aside class="aside"><h2>Outils de l'agent</h2><p id="agent-note"></p><ul id="agent-tools" class="sources"></ul></aside>
           </div>
         </section>
 
@@ -304,10 +326,12 @@
 
         <section id="admin" class="page" aria-labelledby="admin-title" hidden>
           <header class="page-head"><div><h1 id="admin-title" tabindex="-1">Administration</h1><p>État des services, modèles, mesures scientifiques et origine des données.</p></div></header>
-          <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Gestion des modèles</a><a href="#admin/evaluation">Évaluation scientifique</a><a href="#admin/data">Qualité des données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils de recherche</a></nav>
+          <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Gestion des modèles</a><a href="#admin/experiments">Expériences</a><a href="#admin/evaluation">Évaluation scientifique</a><a href="#admin/data">Qualité des données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils de recherche</a></nav>
           <p class="message" id="admin-message" role="status"></p>
-          <div data-view="health" class="stack"><section class="panel table-wrap"><h2>Services</h2><div id="health-view"></div></section><section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section></div>
+          <div data-view="health" class="stack"><section class="panel table-wrap"><h2>Services</h2><div id="health-view"></div></section><section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section>
+            <section class="panel table-wrap"><h2>Suivi technique du serveur</h2><p class="hint">Requêtes, erreurs et temps de réponse du logiciel. Ces chiffres ne décrivent ni un modèle ni une machine.</p><div id="operations-view"></div></section></div>
           <div data-view="models" class="stack" hidden><div id="models-view" class="stack"></div></div>
+          <div data-view="experiments" class="stack" hidden><p class="hint">Suivi MLflow, en complément du registre SHA-256. Les résultats historiques sont importés depuis leurs fichiers de preuve : aucun entraînement n'a été relancé.</p><div id="experiments-view" class="stack"></div></div>
           <div data-view="evaluation" class="stack" hidden><p class="hint">Mesures sur des données réservées, avec des intervalles à 95 %. Elles ne prouvent pas une performance en exploitation.</p><div id="evaluation-view" class="stack"></div></div>
           <div data-view="data" class="stack" hidden>
             <section class="panel table-wrap"><h2>Sources d'origine</h2><div id="sources-view"></div></section>

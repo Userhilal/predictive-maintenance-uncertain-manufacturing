@@ -124,7 +124,7 @@ def test_every_import_between_browser_modules_exists():
 
 def test_dataset_names_stay_in_the_technical_area():
     operator = PAGE.split('id="admin"')[0] + "".join(
-        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "reports.js"))
+        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "agent.js", "reports.js"))
     shown = re.sub(r'"(SCANIA|MANUFACTURING)"|/api/[a-z0-9/-]+|status\.\w+(\.\w+)*|/\*.*?\*/', "", operator, flags=re.S)
     assert not re.search(r"AI4I|SCANIA|Kaggle|Mendeley", shown)
 

@@ -4,6 +4,7 @@ import {startDiagnosis} from "./diagnosis.js";
 import {startFleet} from "./fleet.js";
 import {refreshPending} from "./decisions.js";
 import {startAssistant} from "./assistant.js";
+import {startAgent} from "./agent.js";
 import "./reports.js";
 import "./costs.js";
 import {startAdmin} from "./admin.js";
@@ -134,6 +135,7 @@ async function start() {
   startDiagnosis(status);
   startFleet(status);
   startAssistant(status);
+  startAgent().catch(() => { /* request() already shows that the service is down. */ });
   startAdmin(list);
   startResearch(status);
   navigate(false);

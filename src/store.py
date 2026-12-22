@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, p
   payload TEXT NOT NULL, created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY, created TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
   object TEXT NOT NULL, detail TEXT NOT NULL, previous TEXT NOT NULL, hash TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS agent_runs(id INTEGER PRIMARY KEY, context TEXT, status TEXT NOT NULL, mode TEXT NOT NULL,
+  payload TEXT NOT NULL, created TEXT NOT NULL, actor TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS requests(day TEXT NOT NULL, route TEXT NOT NULL, status INTEGER NOT NULL, count INTEGER NOT NULL,
+  total_ms REAL NOT NULL, max_ms REAL NOT NULL, buckets TEXT NOT NULL, PRIMARY KEY(day, route, status));
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT, 'append only'); END;
 CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT, 'append only'); END;
 """
@@ -290,6 +294,9 @@ class Store:
                                         "FROM predictions WHERE context='SCANIA' GROUP BY 1"),
                 "proposals": grouped("SELECT status,COUNT(*) FROM proposals GROUP BY status"),
                 "work_orders": grouped("SELECT status,COUNT(*) FROM work_orders GROUP BY status"),
+                "agent_runs": grouped("SELECT status,COUNT(*) FROM agent_runs GROUP BY status"),
+                "agent_modes": grouped("SELECT mode,COUNT(*) FROM agent_runs GROUP BY mode"),
+                "decisions": grouped("SELECT decision,COUNT(*) FROM decisions GROUP BY decision"),
                 "users": db.execute("SELECT COUNT(*) FROM users").fetchone()[0],
             }
 
@@ -302,6 +309,37 @@ class Store:
             intact &= row["previous"] == previous and row["hash"] == hashlib.sha256(text.encode()).hexdigest()
             previous = row["hash"]
         return {"events": len(rows), "chain_intact": bool(intact), "latest": rows[:-limit - 1:-1]}
+
+    # Agent runs
+    def record_agent_run(self, run, actor):
+        """Keep the whole run. The audit log holds its outcome and tools, not the question."""
+        with self._write() as db:
+            identifier = db.execute("INSERT INTO agent_runs(context,status,mode,payload,created,actor) VALUES(?,?,?,?,?,?)",
+                                    (run["context"], run["status"], run["mode"], json.dumps(run), now(), actor)).lastrowid
+            self._audit(db, actor, "AGENT_REFUSED" if run["status"] == "REFUSED" else "AGENT_ANSWERED", f"agent_run:{identifier}",
+                        {"status": run["status"], "mode": run["mode"], "tools": [[row["tool"], row["status"]] for row in run["results"]]})
+        return identifier
+
+    def agent_run(self, identifier):
+        with self._open() as db:
+            row = db.execute("SELECT * FROM agent_runs WHERE id=?", (identifier,)).fetchone()
+        if row is None:
+            raise ValueError("Cette demande à l'agent n'existe pas.")
+        return json.loads(row["payload"]) | {"id": row["id"], "created": row["created"], "actor": row["actor"]}
+
+    # Software monitoring
+    def add_requests(self, rows):
+        with self._write() as db:
+            for (day, route, status), row in rows.items():
+                kept = db.execute("SELECT * FROM requests WHERE day=? AND route=? AND status=?", (day, route, status)).fetchone()
+                buckets = [a + b for a, b in zip(json.loads(kept["buckets"]), row["buckets"], strict=True)] if kept else row["buckets"]
+                db.execute("INSERT OR REPLACE INTO requests VALUES(?,?,?,?,?,?,?)", (
+                    day, route, status, row["count"] + (kept["count"] if kept else 0), row["total_ms"] + (kept["total_ms"] if kept else 0),
+                    max(row["max_ms"], kept["max_ms"] if kept else 0), json.dumps(buckets)))
+
+    def requests(self):
+        with self._open() as db:
+            return [dict(row) | {"buckets": json.loads(row["buckets"])} for row in db.execute("SELECT * FROM requests")]
 
     # Reports
     def save_report(self, kind, prediction_id, payload, actor):

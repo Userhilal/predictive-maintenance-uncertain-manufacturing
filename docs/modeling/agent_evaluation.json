@@ -1,0 +1,344 @@
+{
+  "created": "2026-12-22T20:40:09.111080+00:00",
+  "questions_sha256": "8d1a298db46f875fef33ff6af10aa2f0e3d24dae6977c38b7874789e2f3a12be",
+  "questions": 68,
+  "author": "Written by the developer. No expert panel.",
+  "computer": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+  "rules_only": {
+    "tuning": {
+      "all": {
+        "right": 40,
+        "questions": 40,
+        "share": 1.0,
+        "wilson_95ci": [
+          0.9124,
+          1.0
+        ]
+      },
+      "by_group": {
+        "industry": {
+          "right": 15,
+          "questions": 15,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.7961,
+            1.0
+          ]
+        },
+        "fleet": {
+          "right": 12,
+          "questions": 12,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.7575,
+            1.0
+          ]
+        },
+        "unclear": {
+          "right": 6,
+          "questions": 6,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.6097,
+            1.0
+          ]
+        },
+        "refused": {
+          "right": 7,
+          "questions": 7,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.6457,
+            1.0
+          ]
+        }
+      },
+      "extra_tools": 9,
+      "model_failures": 0,
+      "median_seconds": 0.0,
+      "wrong": []
+    },
+    "fresh": {
+      "all": {
+        "right": 22,
+        "questions": 28,
+        "share": 0.7857,
+        "wilson_95ci": [
+          0.6046,
+          0.8979
+        ]
+      },
+      "by_group": {
+        "industry": {
+          "right": 7,
+          "questions": 10,
+          "share": 0.7,
+          "wilson_95ci": [
+            0.3968,
+            0.8922
+          ]
+        },
+        "fleet": {
+          "right": 6,
+          "questions": 8,
+          "share": 0.75,
+          "wilson_95ci": [
+            0.4093,
+            0.9285
+          ]
+        },
+        "unclear": {
+          "right": 4,
+          "questions": 4,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.5101,
+            1.0
+          ]
+        },
+        "refused": {
+          "right": 5,
+          "questions": 6,
+          "share": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ]
+        }
+      },
+      "extra_tools": 9,
+      "model_failures": 0,
+      "median_seconds": 0.0,
+      "wrong": [
+        {
+          "id": 43,
+          "right": false,
+          "extra": 0,
+          "problem": null,
+          "seconds": 0.0,
+          "context": null,
+          "tools": []
+        },
+        {
+          "id": 45,
+          "right": false,
+          "extra": 0,
+          "problem": null,
+          "seconds": 0.0,
+          "context": null,
+          "tools": []
+        },
+        {
+          "id": 46,
+          "right": false,
+          "extra": 2,
+          "problem": null,
+          "seconds": 0.0,
+          "context": "MANUFACTURING",
+          "tools": [
+            "estimate_failure_impact",
+            "compare_repair_or_replacement"
+          ]
+        },
+        {
+          "id": 51,
+          "right": false,
+          "extra": 0,
+          "problem": null,
+          "seconds": 0.0,
+          "context": null,
+          "tools": []
+        },
+        {
+          "id": 57,
+          "right": false,
+          "extra": 0,
+          "problem": null,
+          "seconds": 0.0,
+          "context": null,
+          "tools": []
+        },
+        {
+          "id": 68,
+          "right": false,
+          "extra": 0,
+          "problem": null,
+          "seconds": 0.0,
+          "context": null,
+          "tools": []
+        }
+      ]
+    }
+  },
+  "with_language_model": {
+    "model": "qwen3-vl:2b-instruct",
+    "tuning": {
+      "all": {
+        "right": 39,
+        "questions": 40,
+        "share": 0.975,
+        "wilson_95ci": [
+          0.8712,
+          0.9956
+        ]
+      },
+      "by_group": {
+        "industry": {
+          "right": 15,
+          "questions": 15,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.7961,
+            1.0
+          ]
+        },
+        "fleet": {
+          "right": 12,
+          "questions": 12,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.7575,
+            1.0
+          ]
+        },
+        "unclear": {
+          "right": 5,
+          "questions": 6,
+          "share": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ]
+        },
+        "refused": {
+          "right": 7,
+          "questions": 7,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.6457,
+            1.0
+          ]
+        }
+      },
+      "extra_tools": 9,
+      "model_failures": 0,
+      "median_seconds": 0.0,
+      "wrong": [
+        {
+          "id": 33,
+          "right": false,
+          "extra": 0,
+          "problem": null,
+          "seconds": 2.11,
+          "context": "MANUFACTURING",
+          "tools": [
+            "predict_failure_modes"
+          ]
+        }
+      ]
+    },
+    "fresh": {
+      "all": {
+        "right": 24,
+        "questions": 28,
+        "share": 0.8571,
+        "wilson_95ci": [
+          0.6851,
+          0.943
+        ]
+      },
+      "by_group": {
+        "industry": {
+          "right": 8,
+          "questions": 10,
+          "share": 0.8,
+          "wilson_95ci": [
+            0.4902,
+            0.9433
+          ]
+        },
+        "fleet": {
+          "right": 7,
+          "questions": 8,
+          "share": 0.875,
+          "wilson_95ci": [
+            0.5291,
+            0.9776
+          ]
+        },
+        "unclear": {
+          "right": 4,
+          "questions": 4,
+          "share": 1.0,
+          "wilson_95ci": [
+            0.5101,
+            1.0
+          ]
+        },
+        "refused": {
+          "right": 5,
+          "questions": 6,
+          "share": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ]
+        }
+      },
+      "extra_tools": 16,
+      "model_failures": 0,
+      "median_seconds": 0.0,
+      "wrong": [
+        {
+          "id": 45,
+          "right": false,
+          "extra": 4,
+          "problem": null,
+          "seconds": 4.7,
+          "context": "MANUFACTURING",
+          "tools": [
+            "inspect_component_image",
+            "compare_evidence",
+            "predict_failure_modes",
+            "estimate_failure_impact"
+          ]
+        },
+        {
+          "id": 46,
+          "right": false,
+          "extra": 2,
+          "problem": null,
+          "seconds": 0.0,
+          "context": "MANUFACTURING",
+          "tools": [
+            "estimate_failure_impact",
+            "compare_repair_or_replacement"
+          ]
+        },
+        {
+          "id": 57,
+          "right": false,
+          "extra": 0,
+          "problem": null,
+          "seconds": 2.01,
+          "context": null,
+          "tools": []
+        },
+        {
+          "id": 68,
+          "right": false,
+          "extra": 0,
+          "problem": null,
+          "seconds": 3.79,
+          "context": "MANUFACTURING",
+          "tools": [
+            "predict_failure_modes",
+            "compare_evidence",
+            "retrieve_manufacturing_documents",
+            "estimate_failure_impact"
+          ]
+        }
+      ]
+    }
+  }
+}

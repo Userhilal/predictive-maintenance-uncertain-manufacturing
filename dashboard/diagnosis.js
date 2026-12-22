@@ -1,6 +1,7 @@
 /* Guided diagnosis: measurements, results, optional picture, report. */
 import {bindForm, bullets, byId, createReport, el, factList, FAILURES, guarded, number, post, request, say, source, state,
   tag, VISUAL_CLASSES} from "./core.js";
+import {attach} from "./agent.js";
 
 const ROLES = {possible_cause: "Cause possible, à confirmer", inspection: "Vérification recommandée",
   measurement: "Mesure à vérifier", prevention: "Maintenance préventive", action: "Action à envisager", repair_or_replace: "Réparer ou remplacer", safety: "Sécurité"};
@@ -347,6 +348,8 @@ function showSummary() {
     part("Incertitudes et limites", bullets([prediction.score_semantics, ...found.map(mode => mode.name + " : " + mode.limitation),
       ...(visual ? [visual.limitation] : []), fusion.method, "Modèle entraîné sur un banc d'essai simulé, non validé sur des machines d'usine."])));
 }
+byId("diagnosis-agent").addEventListener("click", () => attach({label: "diagnostic nº " + diagnosis.id, fields: {diagnosis: diagnosis.id}},
+  "Que montrent les mesures et la photo de ce diagnostic ?"));
 byId("diagnosis-report").addEventListener("click", async (event) => {
   event.target.disabled = true;
   await createReport("diagnosis", diagnosis.id, byId("diagnosis-report-message"));

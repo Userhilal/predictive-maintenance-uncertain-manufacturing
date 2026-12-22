@@ -31,6 +31,14 @@ const names = {
   INSPECT_COMPONENT_X: "Inspecter le composant X",
   VERIFIED_REFERENCE_ANSWER: "Réponse de référence vérifiée", EVIDENCE_ONLY: "Extraits trouvés", ANSWERED: "Réponse rédigée et citée",
   REVIEW_REQUIRED: "Revue requise", NO_BENCHMARK_ALERT: "Aucune alerte",
+  NEEDS_INPUT: "Information manquante", PARTIAL: "Réponse partielle", REFUSED: "Demande refusée", UNAVAILABLE: "Non installé",
+  INVALID_INPUT: "Valeur refusée", NO_EVIDENCE: "Sans résultat utilisable", OK: "Réussi", ERROR: "Échec",
+  LLM_AGENT: "Agent avec modèle de langage", DETERMINISTIC: "Règles seules", DEGRADED: "Mode dégradé",
+  HIGH: "Élevée", MODERATE: "Modérée", DOCUMENTED: "Documentaire", NOT_ASSESSED: "Non évaluée",
+  AGENT_ANSWERED: "Demande traitée par l'agent", AGENT_REFUSED: "Demande refusée par l'agent",
+  STEP_guard_request: "Contrôle de la demande", STEP_understand: "Contexte et plan", STEP_collect: "Contrôle des données",
+  STEP_analyse: "Modèles et photo", STEP_documents: "Recherche documentaire", STEP_impact: "Impact et coûts",
+  STEP_prepare: "Proposition ou rapport", STEP_uncertainty: "Incertitudes", STEP_answer: "Réponse",
 };
 export const say = (code) => names[code] || String(code).charAt(0) + String(code).slice(1).toLowerCase().replaceAll("_", " ");
 

@@ -1,6 +1,7 @@
 /* Fleet replay: vehicle list, recorded risk and sensor history, analysis of one readout. */
 import {bindForm, bullets, button, byId, createReport, el, empty, factList, facts, guarded, link, moment, number, onShow, post,
   rate, request, say, table, tag, whole} from "./core.js";
+import {attach} from "./agent.js";
 import {lineChart, SERIES} from "./chart.js";
 
 let listed = [], total = 0, threshold = 0, vehicle = null, riskPlot = null, evaluation = null, available = false;
@@ -140,6 +141,8 @@ bindForm("fleet", async (form) => {
   if (vehicle.vehicle === id) drawEvents(events);
   return "Analyse nº " + result.id + " enregistrée.";
 }, "Analyse en cours…", "evaluate-message");
+byId("fleet-agent").addEventListener("click", () => attach({label: "véhicule " + evaluation.vehicle + " au pas " + number(evaluation.observation_step, 1),
+  fields: {vehicle: evaluation.vehicle, step: evaluation.observation_step, evaluation: evaluation.id}}, "Quel est le risque de ce véhicule, et dans combien de temps ?"));
 byId("fleet-report").addEventListener("click", async (event) => {
   event.target.disabled = true;
   await createReport("evaluation", evaluation.id, byId("fleet-report-message"));

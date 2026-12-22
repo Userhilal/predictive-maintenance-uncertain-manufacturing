@@ -1,0 +1,58 @@
+# Runtime of Maintenance Lab with the maintenance agent.
+# The root uv.lock is frozen by the AI4I v1 release, so LangGraph lives here.
+# Shared packages keep the exact versions of the root lock, because the models were saved with them.
+[project]
+name = "maintenance-lab-agent"
+version = "0.1.0"
+requires-python = "==3.11.9"
+dependencies = [
+    "joblib",
+    "langgraph>=1.0,<2",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pillow",
+    "scikit-learn",
+    "shap",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'", "sys_platform == 'linux'"]
+# Every version of the root uv.lock. The frozen H1 package refuses to load with any other.
+# A test compares this list with the root lock.
+constraint-dependencies = [
+    "cloudpickle==3.1.3",
+    "colorama==0.4.6",
+    "contourpy==1.3.3",
+    "cycler==0.12.1",
+    "fonttools==4.69.1",
+    "iniconfig==2.3.1",
+    "joblib==1.6.0",
+    "kiwisolver==1.5.1",
+    "llvmlite==0.50.0",
+    "matplotlib==3.11.2",
+    "narwhals==2.29.0",
+    "numba==0.68.1",
+    "numpy==2.4.6",
+    "packaging==26.4",
+    "pandas==3.1.1",
+    "pillow==13.0.0",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pyparsing==3.3.3",
+    "pytest==9.2.0",
+    "python-dateutil==4.0.0",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
+    "setuptools==84.2.1",
+    "shap==0.51.0",
+    "slicer==0.0.8",
+    "threadpoolctl==3.8.0",
+    "tqdm==4.70.1",
+    "typing-extensions==4.16.0",
+    "tzdata==2026.6",
+]

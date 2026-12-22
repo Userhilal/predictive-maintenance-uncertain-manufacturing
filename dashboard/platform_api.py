@@ -5,23 +5,23 @@ from http.cookies import CookieError, SimpleCookie
 from urllib.parse import parse_qs
 from zipfile import ZipFile
 
-from src import registry, reports
+from src import registry, reports, telemetry
 from src.integration.vision import FORMATS, MAX_IMAGE_BYTES, prepare_image
 from src.manufacturing.fusion import aggregate
 from src.rag.manufacturing import unavailable
+from src.registry import Unavailable
+from src.mlops import summary
 from src.store import SESSION_HOURS, Conflict
 
 GET = {"/api/evaluations", "/api/session", "/api/platform", "/api/manufacturing/examples", "/api/fleet/vehicles",
-       "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports"}
+       "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run",
+       "/api/experiments"}
 POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufacturing/image",
         "/api/manufacturing/image/remove", "/api/manufacturing/catalog-image", "/api/manufacturing/report",
         "/api/manufacturing/documents",
-        "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance"}
+        "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance",
+        "/api/agent/ask"}
 COOKIE = "maintenance_session"
-
-
-class Unavailable(Exception):
-    """A local model or index is not installed."""
 
 
 def fields(payload, required, optional=()):
@@ -42,6 +42,8 @@ class Platform:
     def __init__(self, store, *, modes=None, inspector=None, documents=None, fleet=None, vision=None, examples=()):
         self.store, self.modes, self.inspector = store, modes, inspector
         self.documents, self.fleet, self.vision, self.examples = documents, fleet, vision, list(examples)
+        self.agent = None  # Set by the server when the agent environment is used.
+        self.telemetry = telemetry.Telemetry(store)
 
     # Identity
     def token(self, handler):
@@ -114,9 +116,19 @@ class Platform:
             audit = self.store.audit()
             if not self.user(handler):
                 audit["latest"] = []
+            monitoring = self.store.monitoring()
             return {"models": [{"name": name, "loaded": loaded[name] is not None, **row}
                                for name, row in registry.models().items()],
-                    "monitoring": self.store.monitoring(), "audit": audit}
+                    "monitoring": monitoring, "audit": audit, "operations": self.telemetry.summary() | {
+                        "abstention": telemetry.abstention(monitoring["manufacturing_outcomes"])}}
+        if path == "/api/agent/status":
+            return self.agent.status() if self.agent else {"status": "AGENT_UNAVAILABLE", "mode": None, "tools": []}
+        if path == "/api/agent/run":
+            if not self.user(handler):  # A question may name a person or a site.
+                raise PermissionError("Connectez-vous pour relire une demande.")
+            return self.store.agent_run(integer(args.get("id"), "demande"))
+        if path == "/api/experiments":
+            return summary.read()
         if path == "/api/evaluations":
             return self.evaluations()
         if path == "/api/decisions":
@@ -182,28 +194,41 @@ class Platform:
             return 200, documents.query(fields(payload, ("question",))["question"]), {}
         if path == "/api/manufacturing/report":
             identifier = integer(fields(payload, ("diagnosis",))["diagnosis"], "diagnostic")
-            report = reports.manufacturing(self.store.prediction(identifier, "MANUFACTURING"))
-            return 200, {"report": self.store.save_report("MANUFACTURING", identifier, report, self.actor(handler))}, {}
+            return 200, {"report": self.report("MANUFACTURING", identifier, self.actor(handler))}, {}
         if path == "/api/fleet/evaluate":
             fields(payload, ("vehicle", "step"))
-            fleet = self.need(self.fleet, "Le modèle de surveillance de flotte n'est pas installé.")
-            result = fleet.evaluate(payload["vehicle"], payload["step"])
-            identifier, proposal, historical = self.store.record_evaluation(result, self.actor(handler))
-            return 200, result | {"id": identifier, "recorded_proposal": proposal, "older_than_latest": historical}, {}
+            return 200, self.evaluate(payload["vehicle"], payload["step"], self.actor(handler)), {}
         if path == "/api/fleet/report":
             identifier = integer(fields(payload, ("evaluation",))["evaluation"], "évaluation")
-            evaluation = self.store.prediction(identifier, "SCANIA")
-            proposal = next((row for row in self.store.decision_center() if row["prediction_id"] == identifier), None)
-            report = reports.scania(evaluation, proposal, self.store.history(evaluation["vehicle"]))
-            return 200, {"report": self.store.save_report("SCANIA", identifier, report, self.actor(handler))}, {}
+            return 200, {"report": self.report("SCANIA", identifier, self.actor(handler))}, {}
         if path == "/api/decisions/decide":
             fields(payload, ("proposal", "version", "decision", "reason"))
             fleet = self.need(self.fleet, "Le modèle de surveillance de flotte n'est pas installé.")
             return 200, self.store.decide(integer(payload["proposal"], "proposition"),
                                           integer(payload["version"], "version"), payload["decision"],
                                           payload["reason"], self.user(handler), fleet.sha256), {}
+        if path == "/api/agent/ask":
+            agent = self.need(self.agent, "L'agent de maintenance n'est pas installé. Lancez l'application avec l'option -Agent.")
+            return 200, agent.ask(payload, self.actor(handler)), {}
         fields(payload, ("work_order", "status"))
         return 200, self.store.advance(integer(payload["work_order"], "ordre de travail"), payload["status"], self.user(handler)), {}
+
+    def evaluate(self, vehicle, step, actor):
+        """Score one recorded readout and save it. The store applies the proposal rule."""
+        fleet = self.need(self.fleet, "Le modèle de surveillance de flotte n'est pas installé.")
+        result = fleet.evaluate(vehicle, step)
+        identifier, proposal, historical = self.store.record_evaluation(result, actor)
+        return result | {"id": identifier, "recorded_proposal": proposal, "older_than_latest": historical}
+
+    def report(self, kind, identifier, actor):
+        """Freeze a stored analysis into a report and return its number."""
+        record = self.store.prediction(identifier, kind)
+        if kind == "MANUFACTURING":
+            content = reports.manufacturing(record)
+        else:
+            proposal = next((row for row in self.store.decision_center() if row["prediction_id"] == identifier), None)
+            content = reports.scania(record, proposal, self.store.history(record["vehicle"]))
+        return self.store.save_report(kind, identifier, content, actor)
 
     def predict(self, record, actor):
         modes = self.need(self.modes, "Le modèle de diagnostic industriel n'est pas installé.")

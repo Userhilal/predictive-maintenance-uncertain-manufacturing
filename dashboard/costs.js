@@ -1,5 +1,6 @@
 /* Cost comparison of interventions from the user's own values. Nothing is prefilled. */
 import {bindForm, byId, el, facts, post, table} from "./core.js";
+import {attach} from "./agent.js";
 
 const ACTIONS = {inspection: "Inspection", monitoring: "Surveillance", repair: "Réparation", replacement: "Remplacement", expert_escalation: "Avis d'un expert"};
 const WORDS = {
@@ -23,7 +24,7 @@ byId("impact-action-inputs").append(...Object.entries(ACTIONS).map(([action, tit
     return el("td", input);
   })])));
 
-let latest = null;
+let latest = null, sent = null;
 const numeric = (form, key) => form.get(key) === "" ? undefined : Number(form.get(key));
 const words = (item) => WORDS[item] || item.toLowerCase().replaceAll("_", " ");
 function range(value, currency = "") {
@@ -34,7 +35,7 @@ function range(value, currency = "") {
 
 bindForm("impact", async (form) => {
   latest = null;
-  byId("impact-export").disabled = true;
+  byId("impact-export").disabled = byId("impact-agent").disabled = true;
   byId("impact-result").hidden = byId("impact-comparison").hidden = true;
   const inputs = Object.fromEntries(["production_units_per_hour", "failure_downtime_hours", "downtime_cost_per_hour", "failure_direct_cost",
     "inspection_slots"].map(key => [key, numeric(form, key)]));
@@ -57,11 +58,13 @@ bindForm("impact", async (form) => {
   const evidence = form.has("probability_attested") ? {
     kind: "OWNER_ATTESTED_CALIBRATED", equipment_id: form.get("equipment_id").trim(), reference: form.get("probability_reference"),
     horizon: form.get("probability_horizon"), baseline_probability: numeric(form, "baseline_probability")} : {};
-  const assessment = await post("/api/decision/impact", {
+  const values = {
     equipment_id: form.get("equipment_id"), context: form.get("context"), provenance: form.get("provenance"), currency: form.get("currency"),
-    criticality: form.get("criticality") || null, inputs, actions, policy, probability_evidence: evidence});
+    criticality: form.get("criticality") || null, inputs, actions, policy, probability_evidence: evidence};
+  const assessment = await post("/api/decision/impact", values);
   latest = assessment;
-  byId("impact-export").disabled = false;
+  sent = values;
+  byId("impact-export").disabled = byId("impact-agent").disabled = false;
   const {failure_impact: impact, currency} = assessment;
   facts(byId("impact-result"), [
     ["Équipement et source", assessment.equipment_id + ", " + assessment.provenance],
@@ -84,6 +87,9 @@ bindForm("impact", async (form) => {
   byId("impact-comparison").hidden = !assessment.alternatives.length;
   return assessment.status === "COMPARISON_READY" ? "Comparaison prête à relire. Ce n'est pas une recommandation." : "Résultat partiel. Vérifiez les valeurs manquantes.";
 });
+
+byId("impact-agent").addEventListener("click", () => attach({label: "comparaison de coûts pour " + sent.equipment_id, fields: {costs: sent}},
+  "Faut-il réparer ou remplacer, d'après mes coûts ?"));
 
 /* Real operating values stay out of the exported file. */
 byId("impact-export").addEventListener("click", () => {
