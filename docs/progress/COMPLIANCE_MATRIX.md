@@ -74,7 +74,7 @@ Sur ce poste, le 2026-12-22, après le dernier changement de code.
 | SCANIA publique | 182 réussis |
 | Suite complète des modèles, avec le garde du Test | 541 réussis, 0 ouverture |
 | Validation Windows, vraies requêtes HTTP | 45 réussis, 0 échec, 9 bloqués |
-| Docker | DOCKER_RESULT |
+| Docker, conteneur réel | Démarrage, H1 authentifié, agent, page numérisée lue par Tesseract, approbation par une autre personne, données en lecture seule : tout est correct |
 
 ## 5. Contraintes respectées
 

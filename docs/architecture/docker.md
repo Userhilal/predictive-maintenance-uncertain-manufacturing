@@ -47,4 +47,14 @@ Un modèle absent est annoncé comme sous Windows. Une empreinte différente arr
 - Le conteneur tourne sans droits administrateur, avec un système de fichiers en lecture seule et sans privilège Linux.
 - Aucune clé n'est transmise. L'agent suit donc ses règles, sans modèle de langage. MLflow n'est pas inclus.
 
+## Vérifié le 2026-12-22
+
+Sur Docker Desktop, avec un volume d'essai séparé :
+
+- page servie, et adresse étrangère refusée (403) ;
+- modèle H1 authentifié et utilisé, quatre autres modèles annoncés absents ;
+- page numérisée lue par Tesseract, refus d'approuver son propre document (403), puis citation à la page ;
+- écriture dans `data/` refusée, exécution sans droits administrateur ;
+- compte créé avec la commande ci-dessus, arrêt propre en moins de deux secondes.
+
 **Limite :** le conteneur convient à une démonstration locale. Ce n'est pas un déploiement industriel.

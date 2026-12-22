@@ -11,6 +11,7 @@ services:
     volumes:
       - ./data:/app/data:ro
       - records:/app/state
+    stop_signal: SIGINT
     read_only: true
     tmpfs:
       - /tmp

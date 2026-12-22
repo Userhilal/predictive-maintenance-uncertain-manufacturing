@@ -16,6 +16,8 @@ def test_the_page_stays_on_this_computer_and_the_data_read_only():
     ports = re.search(r"ports:\n((?:\s+- .*\n)+)", text).group(1).split("\n")[:-1]
     assert ports and all(line.strip().startswith('- "127.0.0.1:') for line in ports)
     assert "- ./data:/app/data:ro" in text and "read_only: true" in text and "no-new-privileges:true" in text
+    # Python started as process 1 ignores SIGTERM: Docker then waited ten seconds and killed it.
+    assert "stop_signal: SIGINT" in text
     assert not re.search(r"KEY|TOKEN|PASSWORD|SECRET|env_file|privileged", text)
 
 
