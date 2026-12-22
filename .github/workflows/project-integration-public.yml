@@ -46,6 +46,7 @@ jobs:
         with:
           node-version: "22"
       - name: Check dashboard JavaScript
+        shell: bash  # Windows runners default to PowerShell
         run: |
           for file in dashboard/*.js; do node --check "$file"; done
       - name: Run source contracts, loopback HTTP smoke tests and RAG refusal tests
