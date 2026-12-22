@@ -105,7 +105,7 @@ def picture(size=(320, 240)):
     return stream.getvalue()
 
 
-NOT_HERE = "Paquet présent : à vérifier avec python -m scripts.run_acceptance"
+NOT_HERE = "Paquet présent : à vérifier avec python -m scripts.final_acceptance"
 
 
 def account(database):
@@ -186,7 +186,11 @@ def spaces(app, record, archive, missing):
     code, body = app("/api/manufacturing/documents", {"question": "How should bearings be lubricated?"})
     absent = "Index des manuels absent" if "manufacturing_manuals_index" in missing or code == 503 else None
     record("Assistant documentaire", "Sans index des manuels, message clair", code == 503 if absent else code == 200, {"status": code, "message": body.get("error")})
-    record("Assistant documentaire", "Recherche dans les manuels industriels", absent or code == 200, {"status": code})
+    record("Assistant documentaire", "Recherche dans les manuels industriels", absent or (code == 200 and bool(body["evidence"])),
+           {"pages": [f"{row['title']}, p. {row['page']}" for row in body.get("evidence", [])]})
+    code, body = app("/api/agent/ask", {"question": "Quelles sont les causes de surchauffe d'un moteur ?"})
+    record("Assistant documentaire", "L'agent répond en français avec les pages des manuels", absent or (code == 200 and body["status"] == "ANSWERED" and bool(body["sources"])),
+           {"answer": body.get("status"), "pages": [f"{row['title']}, p. {row['page']}" for row in body.get("sources", [])]})
     code, body = app("/api/rag", {"question": "How many vehicles are in the training set?"})
     found = body.get("sources") or body.get("evidence") or body.get("passages") or body.get("results") or []
     record("Assistant documentaire", "Recherche SCANIA locale avec sources", code == 200 and bool(found), {"answer": body.get("status"), "sources": len(found)})
