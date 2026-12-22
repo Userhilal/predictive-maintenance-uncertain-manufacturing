@@ -22,25 +22,24 @@ git switch asmaa/agentic-maintenance-mlops
 | Phase | État | Preuve |
 |---|---|---|
 | 0. Audit et règles | Terminée | `CLAUDE.md`, matrice initiale ci-dessous |
-| 1. Artefacts | **Partielle** : 4 modèles absents. Manuels indexés | [artifacts.md](artifacts.md) |
-| 2. Validation Windows | **Partielle** : 47 réussis, 0 échec, 8 bloqués | [windows_validation.md](../acceptance/windows_validation.md) |
+| 1. Artefacts | Terminée : quatre modèles de Hind restaurés le 2026-12-22, manuels indexés | [artifacts.md](artifacts.md) |
+| 2. Validation Windows | Terminée : 50 réussis, 0 échec, 5 couverts par la recette complète | [windows_validation.md](../acceptance/windows_validation.md) |
 | 3. Audit scientifique | Terminée, sans entraînement | [scientific_audit.md](../modeling/scientific_audit.md) |
-| 4. Agent | Terminée. Parcours réel vérifié avec H1 et les documents SCANIA | [agent.md](../architecture/agent.md) |
+| 4. Agent | Terminée. Rejoué avec les vrais modèles, les manuels et les documents SCANIA | [agent.md](../architecture/agent.md) |
 | 5. MLflow et suivi | Terminée | [mlops.md](../architecture/mlops.md) |
-| 6. Finalisation | Terminée, sauf la recette avec les modèles de Hind | [Demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), en brouillon |
-| 7. Exigences de l'encadrante | Code terminé et testé : impact, orientation, réparer ou acheter, planning, documents et OCR, rapport complet. **À rejouer avec les vrais modèles** | [COMPLIANCE_MATRIX.md](COMPLIANCE_MATRIX.md) |
+| 6. Finalisation | Terminée. Recette complète : `COMPLETE`. Reste la relecture de Hind | [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), en brouillon |
+| 7. Exigences de l'encadrante | Rejouées avec les vrais modèles : diagnostic, photo, impact, orientation, réparer ou acheter, planning, documents, rapport | [COMPLIANCE_MATRIX.md](COMPLIANCE_MATRIX.md) |
 | 8. Livrables | Terminés | [Comparatif](../benchmark.md), [planning](planning.md), [diagrammes](../architecture/uml.md), [Docker](../architecture/docker.md) |
 
 ## Ce qu'il reste à faire
 
 | Ordre | Action | Qui |
 |---|---|---|
-| 1 | Demander à Hind de relire la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99) | Asmaa |
-| 2 | Exporter les quatre paquets et les transmettre en privé | Hind |
-| 3 | Restaurer avec `scripts\restore_models.ps1`, puis lancer la [recette complète](../acceptance/README.md#complete-acceptance) | Asmaa |
-| 4 | Relire et fusionner, après la recette | Hind |
-| 5 | Décider de l'affichage de la zone d'usure à la place d'une alerte TWF | Les deux |
-| 6 | Faire valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante |
+| 1 | Sortir la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99) du brouillon et demander la relecture de Hind | Asmaa |
+| 2 | Relire et fusionner | Hind |
+| 3 | Décider de l'affichage de la zone d'usure à la place d'une alerte TWF | Les deux |
+| 4 | Faire valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante |
+| 5 | Répéter la soutenance avec les vrais modèles | Les deux |
 
 ## Matrice de l'état initial
 
@@ -62,14 +61,15 @@ git switch asmaa/agentic-maintenance-mlops
 
 | Suite | Résultat |
 |---|---|
-| Intégration et documents | 245 réussis, 4 sautés : `ai4i_modes` et `scania_c1` absents |
-| Agent, dont le vrai modèle H1 et les vrais manuels | 73 réussis |
+| Intégration et documents | 250 réussis, 0 sauté |
+| Agent, dont le vrai modèle H1 et les vrais manuels | 76 réussis |
 | MLflow | 10 réussis |
 | AI4I publique | 79 réussis |
 | SCANIA publique | 182 réussis |
 | Suite propriétaire, sous garde anti-ouverture du Test | 541 réussis, 0 ouverture |
 | Syntaxe JavaScript | Tous les fichiers |
-| Validation Windows | 47 réussis, 0 échec, 8 bloqués |
+| Recette complète, avec les quatre modèles | `COMPLETE` : 31 scénarios identiques à ceux de Hind, 17 étapes de décision sur 17 |
+| Validation Windows | 50 réussis, 0 échec, 5 bloqués et couverts par la recette |
 
 ## Choix techniques à connaître
 

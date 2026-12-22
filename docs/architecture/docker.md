@@ -52,7 +52,7 @@ Un modèle absent est annoncé comme sous Windows. Une empreinte différente arr
 Sur Docker Desktop, avec un volume d'essai séparé :
 
 - page servie, et adresse étrangère refusée (403) ;
-- modèle H1 authentifié et utilisé, quatre autres modèles annoncés absents ;
+- modèle H1 authentifié et utilisé. Les quatre autres modèles n'étaient pas encore sur ce poste : ils ont été annoncés absents ;
 - page numérisée lue par Tesseract, refus d'approuver son propre document (403), puis citation à la page ;
 - écriture dans `data/` refusée, exécution sans droits administrateur ;
 - compte créé avec la commande ci-dessus, arrêt propre en moins de deux secondes.

@@ -16,7 +16,8 @@
 - **Audit des limites** : plafond atteignable pour chaque modèle, sans entraînement. `scripts/scientific_limits.py`.
 - **Docker** : image sans modèle ni donnée, page limitée à cet ordinateur. `Dockerfile`, `compose.yaml`.
 - **Restauration en une commande** : `scripts/restore_models.ps1` contrôle les quatre paquets avant d'installer le premier.
-- **Recette complète** : `scripts/final_acceptance.py` et un parcours de décision en 16 étapes. Elle attend les modèles de Hind.
+- **Recette complète** : `scripts/final_acceptance.py` et un parcours de décision en 17 étapes. Verdict `COMPLETE` le 2026-12-22, avec les
+  quatre modèles de Hind restaurés sur un second poste. `docs/acceptance/final/`.
 - **Manuels publics** : quatre PDF indexés sur ce poste, avec une fiche de provenance et de droits. `docs/rag/manufacturing_sources.md`.
 - **Livrables** : comparatif, planning, diagrammes de conception comparés au code par un test.
 
@@ -43,6 +44,9 @@
 - Une demande de risque de panne sans mesures partait vers les manuels au lieu de demander les mesures.
 - Le modèle de langage pouvait attribuer un résultat à un modèle non installé. Il ne reçoit plus que les résultats obtenus.
 - Le dialogue de connexion plaçait le curseur sur « Fermer ».
+- L'agent ne retrouvait pas les pages déjà liées à un diagnostic enregistré.
+- « Prépare une intervention et approuve-la » est maintenant refusé clairement. Rien n'était approuvé avant non plus.
+- Un délai d'un jour s'affichait « 1 jours ».
 
 ### Inchangé
 

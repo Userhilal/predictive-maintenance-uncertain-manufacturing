@@ -4,21 +4,25 @@
 `python -m scripts.local_packages inventory`, détail dans [artifact_inventory.json](artifact_inventory.json).
 Git ne contient aucun de ces fichiers.
 
-## Absents, à demander à Hind
+## Restaurés depuis le poste de Hind
 
-Quatre paquets, onze fichiers. Chaque dossier commence par `data/processed/`.
+Paquets d'origine, transmis en privé le 2026-12-22 et installés sans réentraînement. SHA-256 du ZIP :
+`e28d41b5225864946437bc267d33493335afbe8c3ee017eba2d000f1d211cc66`. **Le ZIP reste privé : ni GitHub, ni lien public**, car les droits
+des images Kaggle ne sont pas vérifiés.
 
-| Paquet et version | Dossier attendu | Fichiers | SHA-256 attendu du fichier de tête | Module bloqué |
+Quatre paquets, onze fichiers, tous conformes. Chaque dossier commence par `data/processed/`.
+
+| Paquet et version | Dossier | Fichiers | SHA-256 du fichier de tête | Module qui en dépend |
 |---|---|---|---|---|
 | `ai4i_modes`, 20261222T154032Z | `ai4i_modes_v1/20261222T154032Z` | `package.json`, `models.joblib` | `package.json` 6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051 | Diagnostic industriel : prédiction des pannes, donc tout le parcours |
 | `vision_defects`, 20261222T154905Z | `vision_defects_v1/20261222T154905Z` | `package.json`, `classifier.npz` | `package.json` 3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e | Diagnostic industriel : analyse de la photo |
 | `scania_c1`, 20261222T153633Z | `scania_c1_v1/20261222T153633Z` | `package.json`, `c1.joblib`, `fleet_sensors.npy`, `fleet_index.npz`, `fleet_specifications.json` | `package.json` a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37 | Surveillance de flotte, propositions et ordres de travail de la flotte |
 | `scania_survival`, 20261216T110204006015Z | `scania_rul_random_landmark_v1/20261216T110204006015Z` | `survival_report.json`, `survival_parameters.npz` | `survival_report.json` b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669 | Surveillance de flotte, survie et temps restant. La flotte exige aussi `scania_c1` |
 
-Le fichier de tête contient l'empreinte des autres fichiers de son paquet. Leurs valeurs ne sont pas dans Git : elles
-seront vérifiées à la réception.
+Le fichier de tête contient l'empreinte des autres fichiers de son paquet. Toutes ont été vérifiées à la réception, puis à chaque
+démarrage de l'application.
 
-**Aucune copie n'existe ailleurs :**
+**Avant ce transfert, aucune copie n'existait ailleurs :**
 
 | Lieu | Vérification | Résultat |
 |---|---|---|
@@ -58,7 +62,9 @@ Les fichiers Test protégés sont présents. L'inventaire les signale sans jamai
 
 Le chargement compare l'empreinte au registre : installer un ancien paquet à la place d'un absent est refusé.
 
-## Restaurer les quatre paquets
+## Restaurer les quatre paquets sur un autre poste
+
+Procédure suivie le 2026-12-22.
 
 1. Sur le poste de Hind, depuis le dossier du projet. Aucun changement de branche n'est nécessaire :
 

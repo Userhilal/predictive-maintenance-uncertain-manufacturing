@@ -27,6 +27,7 @@ gantt
   Plateforme, décisions, recette (Hind)          :done, p1, 2026-12-22, 1d
   Agent, MLflow, audit (Asmaa)                   :done, p2, 2026-12-22, 1d
   Impact, orientation, planning, OCR (Asmaa)     :done, p3, 2026-12-22, 1d
+  Modèles restaurés, recette complète (les deux) :done, p4, 2026-12-22, 1d
 ```
 
 ## Ce qui reste, dans l'ordre
@@ -35,17 +36,15 @@ Aucune date n'est fixée : la date de soutenance n'est pas dans le dépôt. Asma
 
 | Ordre | Tâche | Qui | Dépend de |
 |---:|---|---|---|
-| 1 | Transmettre en privé les quatre paquets de modèles, voir [artifacts.md](artifacts.md) | Hind | — |
-| 2 | Demander la relecture de la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), ouverte en brouillon | Asmaa | — |
-| 3 | Restaurer les paquets, puis lancer la [recette complète](../acceptance/README.md#complete-acceptance) | Asmaa | 1 |
-| 4 | Valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante | — |
-| 5 | Relire et fusionner | Hind | 2, 3 |
-| 6 | Répéter la soutenance avec les vrais modèles | Les deux | 3, 5 |
+| 1 | Sortir la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99) du brouillon et demander la relecture | Asmaa | — |
+| 2 | Valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante | — |
+| 3 | Relire et fusionner | Hind | 1 |
+| 4 | Répéter la soutenance avec les vrais modèles | Les deux | 3 |
 
 ## Risques
 
 | Risque | Effet | Réponse prévue |
 |---|---|---|
-| Les paquets de Hind n'arrivent pas | Diagnostic, image et flotte non démontrables en réel | Démonstration de secours décrite dans le [scénario](../scenario_soutenance.md) |
+| Le poste de démonstration tombe en panne | Diagnostic, image et flotte non démontrables en réel sur un autre poste sans les modèles | Garder le ZIP en privé, ou suivre la démonstration de secours du [scénario](../scenario_soutenance.md) |
 | Un seuil de décision est contesté | L'orientation change | Le fichier de règles est modifiable et chaque dossier garde la version utilisée |
 | Une question porte sur la fiabilité en usine | Attente non couverte | Répondre « aucune preuve en usine » et montrer l'[audit](../modeling/scientific_audit.md) |

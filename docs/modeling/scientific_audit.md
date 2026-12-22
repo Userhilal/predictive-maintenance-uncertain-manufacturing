@@ -40,7 +40,7 @@ Aucun statut n'a changé : G2 bloqué, Test officiel SCANIA verrouillé, calibra
 | HGB et LSTM historiques | Lecture des `metrics.json` et `comparison.json` locaux | Conforme aux documents |
 | Doublons et contradictions Kaggle | Recalcul depuis l'archive | 9 groupes identiques, dont 2 entre dossiers : conforme |
 | Part de véhicules censurés | Recalcul depuis `train_tte.csv` | 90,4 %, 2 272 réparations |
-| Scores des quatre modèles installés chez Hind | Paquets absents de ce poste | **Non rejoués ici**, voir [artifacts.md](../progress/artifacts.md) |
+| Prédictions des quatre modèles enregistrés | Paquets d'origine, inférence seule, sur Validation et exemples déjà ouverts | Diagnostic industriel : valeurs publiées retrouvées sur les 1 497 lignes, écart nul. Photo et flotte : [31 scénarios identiques](../acceptance/final/scenarios.json) |
 
 ## 1. AI4I multilabel
 
@@ -228,7 +228,7 @@ moyenne. Aucune probabilité combinée n'existe, car les trois jeux de données 
 
 | Priorité | Action | Accord nécessaire |
 |---|---|---|
-| 1 | Restaurer les quatre paquets de Hind et rejouer l'acceptation | Transfert privé par Hind |
+| 1 | Restaurer les quatre paquets de Hind et rejouer l'acceptation | **Fait le 2026-12-22**, résultats identiques |
 | 2 | Afficher la zone d'usure de 200 minutes à la place d'une « panne prédite » TWF | Asmaa et Hind |
 | 3 | Mesurer AI4I avec une séparation par blocs de temps | Nouvel entraînement |
 | 4 | Faire vérifier environ 100 images par classe (marge de 10 points) par une personne du métier, avec des droits clairs | Expert et ayants droit |

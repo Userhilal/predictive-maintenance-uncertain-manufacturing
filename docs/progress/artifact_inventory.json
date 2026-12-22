@@ -1,6 +1,6 @@
 {
  "schema": "artifact-inventory-v1",
- "created_utc": "2026-12-22T22:56:55+00:00",
+ "created_utc": "2026-12-22T23:37:50+00:00",
  "command": "python -m scripts.local_packages inventory",
  "artifacts": [
   {
@@ -10,8 +10,8 @@
    "expected_sha256": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
    "expected_file": "package.json",
    "restore": "python -m src.manufacturing.train_modes",
-   "status": "MISSING",
-   "detail": "Missing: package.json"
+   "status": "VERIFIED",
+   "detail": "2 files match"
   },
   {
    "name": "vision_defects",
@@ -20,8 +20,8 @@
    "expected_sha256": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e",
    "expected_file": "package.json",
    "restore": "python -m src.prediction.vision.train_defects --archive <archive.zip>",
-   "status": "MISSING",
-   "detail": "Missing: package.json"
+   "status": "VERIFIED",
+   "detail": "2 files match"
   },
   {
    "name": "scania_c1",
@@ -30,8 +30,8 @@
    "expected_sha256": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37",
    "expected_file": "package.json",
    "restore": "python -m src.prediction.scania.c1_rebuild",
-   "status": "MISSING",
-   "detail": "Missing: package.json"
+   "status": "VERIFIED",
+   "detail": "5 files match"
   },
   {
    "name": "scania_survival",
@@ -40,8 +40,8 @@
    "expected_sha256": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669",
    "expected_file": "survival_report.json",
    "restore": "python -m src.prediction.scania.train_survival_random_landmark",
-   "status": "MISSING",
-   "detail": "Missing: survival_report.json"
+   "status": "VERIFIED",
+   "detail": "2 files match"
   },
   {
    "name": "ai4i_h1",

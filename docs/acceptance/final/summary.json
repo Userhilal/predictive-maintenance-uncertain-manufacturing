@@ -1,0 +1,94 @@
+{
+ "schema": "final-acceptance-v1",
+ "created_utc": "2026-12-22T23:37:23+00:00",
+ "verdict": "COMPLETE",
+ "models": {
+  "ai4i_modes": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
+  "vision_defects": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e",
+  "scania_c1": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37",
+  "scania_survival": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669"
+ },
+ "limits": "Statuts scientifiques inchangés : G2 bloqué, RNF non pris en charge, Test SCANIA verrouillé, calibration non validée, vérité terrain des images non résolue.",
+ "steps": [
+  {
+   "step": "Identité des paquets et des sources",
+   "status": "PASSED",
+   "seconds": 0,
+   "result": {
+    "ai4i_modes": "2 files match",
+    "vision_defects": "2 files match",
+    "scania_c1": "5 files match",
+    "scania_survival": "2 files match",
+    "manufacturing_documents": "4 documents, 233 pages",
+    "scania_documents": "2 documents, 13 pages",
+    "clip_vit_b32": "SHA-256 matches",
+    "AI4I 2020": "SHA-256 matches",
+    "Kaggle pictures": "SHA-256 matches"
+   }
+  },
+  {
+   "step": "Tests : Application et documents",
+   "status": "PASSED",
+   "seconds": 124,
+   "result": {
+    "passed": 250,
+    "skipped_for": []
+   }
+  },
+  {
+   "step": "Tests : Agent",
+   "status": "PASSED",
+   "seconds": 124,
+   "result": {
+    "passed": 76,
+    "skipped_for": []
+   }
+  },
+  {
+   "step": "Tests : MLflow",
+   "status": "PASSED",
+   "seconds": 124,
+   "result": {
+    "passed": 10,
+    "skipped_for": []
+   }
+  },
+  {
+   "step": "31 scénarios, comparés au poste de Hind",
+   "status": "PASSED",
+   "seconds": 73,
+   "result": {
+    "counts": {
+     "PASSED": 30,
+     "FAILED": 0,
+     "NOT_OBSERVED": 1
+    },
+    "changed": {},
+    "same_measured_agreement": true
+   }
+  },
+  {
+   "step": "Parcours de décision, 17 étapes",
+   "status": "PASSED",
+   "seconds": 24,
+   "result": {
+    "PASSED": 17,
+    "FAILED": 0,
+    "NOT_OBSERVED": 0
+   }
+  },
+  {
+   "step": "Sept espaces par le lanceur Windows",
+   "status": "PASSED",
+   "seconds": 51,
+   "result": {
+    "counts": {
+     "PASSED": 50,
+     "FAILED": 0,
+     "BLOCKED": 5
+    },
+    "gaps": []
+   }
+  }
+ ]
+}

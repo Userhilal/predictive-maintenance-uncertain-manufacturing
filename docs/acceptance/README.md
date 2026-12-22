@@ -91,12 +91,24 @@ uv run --locked --python 3.11.9 --group dev --group plots python -m scripts.fina
 | 1. Identity | The four packages, the two document indexes and the source files match their SHA-256 |
 | 2. Test suites | No failure, and no test skipped for a missing model |
 | 3. The 31 scenarios above | Same result for each one, and same agreement with the labels, as in [platform_acceptance.json](platform_acceptance.json) |
-| 4. Decision path, 16 steps | Diagnosis, picture, impact, other machines, routing, repair or purchase, approval by another person, schedule, conflicts, report, manuals, agent, fleet, separation of the two contexts and audit chain |
+| 4. Decision path, 17 steps | Diagnosis, picture, impact of one and of several failures, other machines, routing, repair or purchase, approval by another person, schedule, conflicts, report, manuals, agent, fleet, separation of the two contexts and audit chain |
 | 5. Seven spaces | No failure through the Windows launcher, and no check left without a cover |
 
 While one package is absent, the command says `EN ATTENTE`, stops with code 2, runs nothing and writes nothing. The verdict is `COMPLETE` only when every step passes. It writes its records in `docs/acceptance/final/` and never touches the record above.
 
-**State on 2026-12-22: waiting for the four packages. This acceptance has never run with the real models.** Its own code was tested on simulated services, in `tests/agent/test_final_acceptance.py` and `tests/integration/test_final_acceptance.py`. Amounts, delays and suppliers in step 4 are invented and declared as such.
+**State on 2026-12-22: `COMPLETE`, on a second Windows computer, with the four original packages.** Evidence: [summary](final/summary.json), [31 scenarios](final/scenarios.json), [decision path](final/decision.json), [seven spaces](final/windows.json).
+
+| Step | Result |
+| --- | --- |
+| Identity | 11 package files, 2 indexes and 3 source files match |
+| Test suites | 336 passed, 0 failed, 0 skipped |
+| 31 scenarios | 30 passed, 0 failed, 1 not observed (M5). Every result is the same as in the first record |
+| Decision path | 17 passed out of 17 |
+| Seven spaces | 50 passed, 0 failed. The 5 blocked checks are covered by the two steps above |
+
+The first run, with 16 steps, was already `COMPLETE`. A check by hand then found two agent answers to fix, so both were fixed, step 17 was added and everything ran again. The record above is that second run.
+
+It proves that the software works with the registered models. It does not make a model better: TWF stays weak, RNF is unsupported, and nothing here was tested in a factory. Amounts, delays and suppliers in step 4 are invented and declared as such.
 
 ## Defense demonstration
 

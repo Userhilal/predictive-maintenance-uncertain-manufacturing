@@ -34,7 +34,7 @@ Durée prévue : environ 20 minutes. Tout fonctionne sans connexion internet.
 
 ## Démonstration sans les quatre modèles
 
-Si les paquets de Hind ne sont pas restaurés, les étapes 2 à 11, 13 et 14 sont impossibles. Montrez alors :
+Sur un poste où les paquets de Hind ne sont pas restaurés, les étapes 2 à 11, 13 et 14 sont impossibles. Montrez alors :
 
 1. Vue d'ensemble : chaque service absent est annoncé.
 2. Agent, avec le modèle H1 : température de l'air 302 K, procédé 310,4 K, 1300 tr/min, 55 Nm, usure 150 min, produit L.

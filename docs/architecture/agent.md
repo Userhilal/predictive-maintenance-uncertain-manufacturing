@@ -96,7 +96,7 @@ raisons de validation humaine.
 | `predict_binary_failure` | Industrie | Modèle historique : panne ou absence de panne, sans dire laquelle | Non |
 | `inspect_component_image` | Industrie | Lire l'analyse de la photo d'une pièce | Oui |
 | `compare_evidence` | Industrie | Comparer les mesures et la photo | Non |
-| `retrieve_manufacturing_documents` | Industrie | Chercher dans les manuels de maintenance | Non |
+| `retrieve_manufacturing_documents` | Industrie | Chercher dans les manuels de maintenance. Pour des recommandations sur un diagnostic enregistré, reprendre ses pages déjà vérifiées | Non |
 | `get_vehicle_history` | Flotte | Lire l'historique d'un véhicule | Non |
 | `predict_vehicle_risk` | Flotte | Lire le score de risque d'un véhicule | Non |
 | `estimate_remaining_time` | Flotte | Estimer le temps avant une réparation enregistrée | Non |

@@ -42,7 +42,7 @@ Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so
 | Follow the schedule | [Planning](docs/progress/planning.md), in French |
 | Follow experiments and statuses | [MLflow and monitoring](docs/architecture/mlops.md), in French |
 | Read the scientific audit | [Audit scientifique](docs/modeling/scientific_audit.md), in French |
-| See what passes on a computer without the models | [Validation Windows](docs/acceptance/windows_validation.md), in French |
+| See the complete run on a second Windows computer | [Complete acceptance](docs/acceptance/README.md#complete-acceptance) and [Validation Windows](docs/acceptance/windows_validation.md), in French |
 | Start with Docker | [Docker](docs/architecture/docker.md), in French |
 | Restore the private model packages | [Artefacts locaux](docs/progress/artifacts.md), in French |
 | Resume the work | [Checkpoint](docs/progress/ASMAA_CHECKPOINT.md) and [compliance matrix](docs/progress/COMPLIANCE_MATRIX.md), in French |
