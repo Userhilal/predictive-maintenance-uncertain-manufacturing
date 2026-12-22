@@ -1,0 +1,70 @@
+{
+  "schema": "rag-source-manifest-v1",
+  "collection": "manufacturing",
+  "documents": [
+    {
+      "path": "nbsir77-1423.pdf",
+      "title": "NBSIR 78-1423 — Experimental Investigation of Drill-Bit Wear",
+      "source_reference": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir77-1423.pdf",
+      "source_owner": "J. S. Hilten, C. F. Vezzetti, J. F. Mayo-Wells and P. S. Lederer, National Bureau of Standards",
+      "document_version": "February 1978. The file name says 77-1423, the cover says 78-1423.",
+      "license": "US Government work, public domain in the United States (17 U.S.C. 105)",
+      "rights_evidence": "Authored by National Bureau of Standards staff and distributed by NIST at nvlpubs.nist.gov",
+      "rights_status": "APPROVED",
+      "confidentiality": "PUBLIC",
+      "remote_processing_allowed": false,
+      "content_sha256": "ccf4460ec0f5b6e0dddbad270fec96b9724c4ac52187edda3f437b42b2ac1779",
+      "bytes": 1457737,
+      "page_count": 28,
+      "pages_without_text": [2, 4]
+    },
+    {
+      "path": "OM_5.pdf",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 5, Types of Maintenance Programs",
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_5.pdf",
+      "source_owner": "US Department of Energy, Federal Energy Management Program",
+      "document_version": "Release 3.0, August 2010",
+      "license": "US Department of Energy publication, publicly distributed. Local indexing and short quotation only.",
+      "rights_evidence": "Openly distributed by the Federal Energy Management Program at www1.eere.energy.gov",
+      "rights_status": "APPROVED",
+      "confidentiality": "PUBLIC",
+      "remote_processing_allowed": false,
+      "content_sha256": "9d4c3c2675e0613b64f9774e460166c5fcf71db5634b4539d0238041e750fc68",
+      "bytes": 485426,
+      "page_count": 9,
+      "pages_without_text": []
+    },
+    {
+      "path": "OM_6.pdf",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 6, Predictive Maintenance Technologies",
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_6.pdf",
+      "source_owner": "US Department of Energy, Federal Energy Management Program",
+      "document_version": "Release 3.0, August 2010",
+      "license": "US Department of Energy publication, publicly distributed. Local indexing and short quotation only.",
+      "rights_evidence": "Openly distributed by the Federal Energy Management Program at www1.eere.energy.gov",
+      "rights_status": "APPROVED",
+      "confidentiality": "PUBLIC",
+      "remote_processing_allowed": false,
+      "content_sha256": "a89e14238312418f88b8c478811958e216f5181c294b7d0751f2799be0dabaf8",
+      "bytes": 1368176,
+      "page_count": 35,
+      "pages_without_text": []
+    },
+    {
+      "path": "OM_9.pdf",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "source_owner": "US Department of Energy, Federal Energy Management Program",
+      "document_version": "Release 3.0, August 2010",
+      "license": "US Department of Energy publication, publicly distributed. Local indexing and short quotation only.",
+      "rights_evidence": "Openly distributed by the Federal Energy Management Program at www1.eere.energy.gov",
+      "rights_status": "APPROVED",
+      "confidentiality": "PUBLIC",
+      "remote_processing_allowed": false,
+      "content_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc",
+      "bytes": 3241558,
+      "page_count": 161,
+      "pages_without_text": []
+    }
+  ]
+}

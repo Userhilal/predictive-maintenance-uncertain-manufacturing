@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -111,15 +112,15 @@ def _extract_document(path: Path, *, ocr_language: str, min_native_chars: int):
 
     if suffix == ".pdf":
         try:
-            import fitz
+            import pymupdf
         except ImportError as exc:
             raise RuntimeError(
                 "PDF support requires PyMuPDF; install rag_env/requirements.txt"
             ) from exc
         pages = []
-        with fitz.open(path) as pdf:
+        with pymupdf.open(path) as pdf:
             for page_number, page in enumerate(pdf, start=1):
-                text = page.get_text("text").strip()
+                text = unicodedata.normalize("NFC", page.get_text("text")).replace("\u00ad", "").strip()
                 if len(text) >= min_native_chars:
                     pages.append({
                         "page": page_number, "text": text, "region": None,
@@ -209,6 +210,8 @@ def ingest_manifest(
             raise ValueError(f"Document size outside allowed range: {relative}")
 
         content_hash = sha256_file(candidate)
+        if "content_sha256" in record and record["content_sha256"] != content_hash:
+            raise ValueError(f"Source PDF SHA-256 mismatch: {relative}")
         if content_hash in seen_hashes:
             raise ValueError("Duplicate document bytes in source manifest")
         seen_hashes.add(content_hash)
@@ -228,6 +231,8 @@ def ingest_manifest(
             ocr_language=ocr_language,
             min_native_chars=min_native_chars,
         )
+        if "pages" in record and {page["page"] for page in extracted} != set(range(1, record["pages"] + 1)):
+            raise ValueError(f"Some approved PDF pages have no extracted evidence: {relative}")
         document_chunks = []
         for page in extracted:
             document_chunks.extend(chunk_page(
@@ -313,11 +318,12 @@ def load_chunks(index_dir: Path) -> tuple[list[dict], dict]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("schema") != "rag-local-index-v1":
         raise ValueError("Unsupported RAG index schema")
-    if sha256_file(chunks_path) != manifest.get("chunks_sha256"):
+    chunk_bytes = chunks_path.read_bytes()
+    if hashlib.sha256(chunk_bytes).hexdigest() != manifest.get("chunks_sha256"):
         raise ValueError("RAG chunks SHA-256 mismatch")
     chunks = [
         json.loads(line)
-        for line in chunks_path.read_text(encoding="utf-8").splitlines()
+        for line in chunk_bytes.decode("utf-8").splitlines()
         if line.strip()
     ]
     if len(chunks) != manifest.get("chunk_count"):

@@ -1,0 +1,23 @@
+:root { font: 14.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #1d2424; background: #f7f5f0; }
+body { max-width: 960px; margin: 2rem auto; padding: 2.2rem clamp(1rem, 4vw, 3rem); border: 1px solid #dfdad0; border-radius: 8px; background: #fff; }
+.brand { display: flex; align-items: center; gap: .8rem; padding-bottom: 1rem; border-bottom: 2px solid #1d2424; }
+.brand p { margin: 0; color: #586060; font-size: .85rem; }
+.brand strong { display: block; color: #1d2424; font-size: 1.15rem; }
+h1, h2, .brand strong { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; font-weight: 600; }
+header p { margin: .3rem 0; color: #586060; }
+.context { margin-top: 1.3rem; }
+h1 { margin: .2rem 0; font-size: 1.8rem; line-height: 1.2; }
+h2 { margin: 1.8rem 0 .4rem; font-size: 1.15rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: .45rem .6rem .45rem 0; border-bottom: 1px solid #dfdad0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+thead th { color: #586060; font-size: .83rem; }
+tbody th { width: 26%; font-weight: 600; }
+ul { margin: .5rem 0; padding-left: 1.2rem; }
+footer { margin-top: 2.2rem; padding-top: .8rem; border-top: 1px solid #dfdad0; color: #586060; font-size: .85rem; }
+section { break-inside: avoid; }
+.export { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
+button { min-height: 40px; padding: .4rem 1rem; border: 0; border-radius: 6px; background: #00705a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+a { color: #00705a; }
+:focus-visible { outline: 3px solid #d08a1d; outline-offset: 2px; }
+@media print { :root { background: #fff; } .export { display: none; } body { max-width: none; margin: 0; padding: 0; border: 0; } }
+@media (max-width: 600px) { body { margin: 0; border: 0; border-radius: 0; } table { font-size: .8rem; } }

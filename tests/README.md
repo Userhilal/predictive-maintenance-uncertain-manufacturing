@@ -1,7 +1,13 @@
-# Validation policy — source files only
+# Tests
 
-Do not create dummy machine measurements, simulated failure labels, generated images, fake repairs, artificial SCANIA vehicles, or synthetic test fixture records. The earlier fixture-based test scripts have been deleted.
+| Group | Command | Needs |
+| --- | --- | --- |
+| Application, documents, integration | `uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_train_only_comparison.py` | Nothing. Some tests also use local models when they are present |
+| SCANIA public suite | `uv run --locked --python 3.11.9 --group dev --group plots python -m scripts.run_scania_public` | A Git checkout |
+| AI4I public suite | `uv run --locked --python 3.11.9 --group plots python -m scripts.run_ai4i_profiles public` | Nothing |
+| All AI4I and preprocessing tests | `uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/prediction tests/preprocessing` | The original H1 archives |
+| Real data, end to end | [Acceptance record](../docs/acceptance/README.md) | Local data and models |
 
-Run actual-data validation tools against unchanged downloaded source files from the **three user-supplied links only**. Never report a test pass unless it was executed on actual available source data. SCANIA complete-file verification is pending until its original CSVs are accessible.
+**Without the original H1 archives, 9 tests fail and 7 stop with an error.** They are left visible on purpose. The archives belong to a teammate and are not in Git.
 
-The original AI4I dataset is described as *synthetic* by its original Mendeley publisher; using the unmodified published observations is allowed under this policy, while creating extra synthetic records is not.
+Small made-up inputs are allowed here to check how the code behaves. They are never used as scientific evidence, for training or in a reported result.

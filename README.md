@@ -1,38 +1,55 @@
 # Predictive Maintenance in an Uncertain Manufacturing Process
 
-An academic project exploring **failure prediction, time-to-event estimation, uncertainty-aware maintenance planning, multimodal retrieval, and decision support** in industrial settings.
+**Maintenance Lab** is an academic application for studying predictive maintenance when the evidence is incomplete. It runs on one computer, in French, and never acts on its own.
 
-> **Project status (2026-12-15):** The qualified AI4I–Kaggle exploratory work, SCANIA source audits and Vision technical demo are retained with their original evidence boundaries. A SCANIA time-to-recorded-repair survival baseline (Kaplan–Meier, Cox PH and Weibull AFT) has now been trained and evaluated on the existing internal vehicle holdout; it is **not validated physical RUL**, and calibration / independent validation remain pending. A rights-gated PDF/image OCR and local lexical RAG software baseline is implemented, but **no authentic approved technical/company corpus has been supplied or indexed**, so no real RAG answer or relevance score is claimed. Dense semantic and CLIP visual retrieval remain disabled. Decision-support and dashboard capabilities are not yet implemented.
+It has two independent contexts:
 
-## Objectives
+- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page.
+- **SCANIA fleet.** Replays real truck histories, scores the risk of a recorded repair, shows survival curves, and sends inspection proposals to a human approver.
 
-- Predict failures and estimate time to relevant maintenance events where the data supports it.
-- Quantify uncertainty and avoid overconfident maintenance recommendations.
-- Investigate visually observable faults using images and technical evidence.
-- Assess production impact and compare inspection, repair, and replacement options using explicitly documented assumptions or real cost data.
-- Produce an explainable interface for maintainers and decision-makers.
+```powershell
+.\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
+```
+
+Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md).
+
+## Results in short
+
+| Part | What works | What does not |
+| --- | --- | --- |
+| Failure modes | F1 0.94 to 1.00 on three modes | These modes are formulas in a simulated dataset. Tool wear F1 is 0.15, and random failures have no model |
+| Pictures | Flags 49 of 53 damaged parts held out, and 87% in repeated validation | Defect type accuracy is 44%. Some unrelated pictures get an answer. Labels and image rights are unverified |
+| SCANIA risk | Reviewing 5% of vehicles finds 31 of 120 repairs, against 4 by age alone | Two flags in three are false at the review threshold |
+| SCANIA survival | C-index 0.75 | Not calibrated: 0 of 4 candidates passed, so the official Test stays closed |
+| Documents | All 25 quotations are on their cited page. 10 of 10 unrelated questions refused on a fresh set | Small question sets, written by the developer |
+
+[Thirty of 31 acceptance scenarios passed](docs/acceptance/README.md), and one was not observed. **This is a research prototype. It is not validated for industrial use.**
+
+## Documentation
+
+| To | Read |
+| --- | --- |
+| Install and start on Windows | [Launch guide](dashboard/README.md) |
+| Use the application | [Guide utilisateur](docs/guide_utilisateur.md), in French |
+| Present the project | [Scénario de soutenance](docs/scenario_soutenance.md), in French |
+| Check the measurements | [Scientific evaluation report](docs/modeling/evaluation_report.md) |
+| Know the limits of each model | [Model cards](docs/modeling/model_cards.md) |
+| See the acceptance tests | [Acceptance record](docs/acceptance/README.md) |
+| Understand the design and both workflows | [Platform architecture](docs/architecture/platform.md) |
+| Trace each dataset | [Dataset usage matrix](docs/datasets/usage_matrix.md) |
+| Follow the earlier sprints | [Sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md) |
 
 ## Datasets
 
 | Dataset | Intended contribution | Limitation |
 |---|---|---|
 | [AI4I 2020 (user-supplied Mendeley data)](https://data.mendeley.com/datasets/5ww3zv87y7/1) | Synthetic manufacturing-style failure classification | Not a longitudinal per-machine RUL dataset |
-| [SCANIA Component X](https://researchdata.se/en/catalogue/dataset/2024-34/2) | Real operational histories and repair/time-to-event data | Collected from trucks; owner-local original file and Stage 7 integrity checks passed; supervised target compatibility unresolved |
-| [Industrial Machinery Fault Images](https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset/data) | Experimental visual fault classification | Small and mixed-quality image set; labeling and reuse require review |
+| [SCANIA Component X](https://researchdata.se/en/catalogue/dataset/2024-34/2) | Real operational histories and repair/time-to-event data | Collected from trucks; files match the publisher's checksums; the target is a recorded repair, not a verified failure |
+| [Industrial Machinery Fault Images](https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset/data) | Optional picture inspection | Small and mixed-quality set; labels and individual rights unverified |
 
 **These datasets are independent.** No shared machine identifiers link the images, AI4I observations, and SCANIA time series. Do not represent outputs from separate models as synchronized observations of one machine.
 
 See [dataset notes](docs/datasets/README.md) for audit status and data handling guidance.
-
-## Planned system
-
-1. Data understanding, quality audit, and preparation
-2. Predictive AI (failure and time-to-event modeling with uncertainty estimates)
-3. Multimodal document/image retrieval grounded in evidence
-4. Failure impact and maintenance decision support
-5. Dashboard, integration, and evaluation
-
-Not all capabilities are directly supported by existing datasets: production links, downtime/costs, and equipment-specific repair-versus-replace decisions need separate evidence or clearly labeled demonstrations.
 
 ## Project layout
 
@@ -40,15 +57,19 @@ Not all capabilities are directly supported by existing datasets: production lin
 data/                   # Data download instructions (raw data not committed)
 docs/datasets/          # Data provenance and quality notes
 docs/architecture/      # System design and evidence boundaries
-notebooks/             # Exploratory work once the data phase is approved
 AI4I_Kaggle_corrected/  # Authoritative AI4I–Kaggle exploratory view
 Three_Source_Integration/ # Independent-evidence catalog and verification
 src/preprocessing/      # Original-source preparation and historical utilities
-src/prediction/         # Failure and time-to-recorded-repair modeling baselines
+src/prediction/         # Failure, picture and time-to-recorded-repair models
 src/rag/                # Rights-gated OCR, lexical retrieval and answer contracts
-src/decision_support/   # Planned impact and maintenance decisions
-dashboard/              # Planned UI
-tests/                  # Test documentation
+src/integration/        # Independent source contracts
+src/decision_support/   # Academic review and abstention policy
+src/manufacturing/      # AI4I failure modes and evidence rules
+src/fleet.py            # SCANIA fleet replay
+src/store.py            # Accounts, proposals, work orders and audit log
+dashboard/              # Loopback academic UI and HTTP API
+scripts/                # Setup, evaluation and acceptance commands
+tests/                  # Automated tests
 ```
 
 ## Collaboration
@@ -59,21 +80,19 @@ Work on short-lived task branches, open pull requests into `main`, and request r
 
 For ML training and evaluation, only the three user-provided dataset sources are permitted: Kaggle industrial machinery fault images, SCANIA Component X Researchdata version 2, and Mendeley AI4I 2020. Keep these datasets independent; do not fabricate cross-dataset machine links or paired events.
 
-The technical/company documents shown in the approved System Functional Workflow belong to a **separate RAG evidence corpus**, not to the ML datasets. They may be indexed only after the owner supplies authentic documents and records their actual source, owner, version, license, rights evidence and confidentiality in the local manifest. No such approved corpus has yet been supplied or indexed. Do not invent manuals, company policies, prices, suppliers, contracts, maintenance histories, sensor readings, faults or image examples. Temporary strings used inside isolated software unit tests are test fixtures only; they are never project corpus, training data or evidence. AI4I itself is synthetic **in the original Mendeley publication**; that is source data, not material we generate. Never replace missing SCANIA source files with mock observations or test fixtures. If original files are unavailable, leave validation pending.
+Two separate document collections are approved: two public SCANIA Version 2 methodology PDFs, and four public US government manuals on drill bits, motors and maintenance practice. Their manifests ([SCANIA](configs/scania_rag_sources.json), [industrial](configs/manufacturing_rag_sources.json)) pin official URLs, attribution, rights and SHA-256 fingerprints. Any additional documents require their own provenance and permission record. AI4I observations come from the original publisher-synthetic benchmark. Temporary software fixtures establish test behavior only.
 
 ## Data and reproducibility policy
 
 Do **not** commit large raw CSVs, ZIPs, image collections, private documents, API keys, or model outputs. Keep links, download instructions, licenses, checksums, data dictionaries, audit results, and reproducible scripts in the repository. Respect each source's terms and image rights.
 
-## Current priorities
+## Open points
 
-- Review the owner-local SCANIA survival report; perform calibration and bootstrap uncertainty analysis, then seek independent validation before making any physical-RUL or deployment claim.
-- Obtain authentic, rights-cleared technical/company documents; install and verify OCR dependencies, select a local LLM, and conduct human-reviewed retrieval evaluation before claiming RAG functionality on real evidence.
-- Preserve the verified three-source catalog, source reports and independent-dataset boundary. Do not infer same-machine links across AI4I, SCANIA and Kaggle images.
-- Continue requirements and architecture work for production impact, decision routing, repair-versus-purchase support and dashboard; use real evidence or explicitly stated assumptions only.
-- Keep the obsolete Phase 2 10,000-row splits and folder-name proxies historical; use `corrected_review_v1` for the qualified exploratory view.
-- Retain image label/rights and SCANIA target-semantics blockers. RNF cannot be evaluated on held-out AI4I splits. Protected validation/test partitions remain governed by their existing access rules.
-- See [current integration instructions](AI4I_Kaggle_corrected/README.md) before using any generated data.
+- The Kaggle pictures stay local. The owner confirmed their use for this project, but their labels and individual rights are unverified ([#43](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/issues/43)).
+- `vision_env` is an older, separate experiment. Its pinned Pillow, torch and transformers versions have known vulnerabilities, so use it only with trusted files. The application does not use it.
+- A calibrated SCANIA model needs a new design, written and approved before any fitting. Until then the official Test stays closed.
+- Real costs and operating rules must come from an equipment owner. The application invents none.
+- The first Phase 2 splits of 10,000 AI4I rows are historical. Use the [corrected view](AI4I_Kaggle_corrected/README.md).
 
 ## License
 

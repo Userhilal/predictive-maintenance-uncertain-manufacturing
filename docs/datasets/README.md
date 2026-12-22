@@ -1,5 +1,7 @@
 # Dataset sources and audit status
 
+**Update, 2026-12-22.** [The usage and lineage matrix](usage_matrix.md) lists what each dataset does in the current application. One earlier rule changed: the text below excludes photo training, while the later project specification asks for a visual model on the Kaggle collection. That model is trained and used locally only. Its label truth and image rights are still unverified, and [the owner confirmed this local use](../modeling/vision_defects.md#scope-change) on 2026-12-22. On the same day, the SCANIA files were [checked against the publisher's checksums](usage_matrix.md#scania-nine-files), so older notes below that call this check open are out of date.
+
 **Latest scope:** [Three-source independent-evidence integration](three-source-integration.md) now includes SCANIA native histories in a common catalog while retaining separate source contexts. Earlier statements about SCANIA remaining outside the catalog are historical; the scientific no-pair/no-invented-mechanism restriction remains in force.
 
 ## Current AI4I–Kaggle integration decision (2026-11-25)

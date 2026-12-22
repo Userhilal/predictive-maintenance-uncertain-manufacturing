@@ -1,0 +1,389 @@
+/* Guided diagnosis: measurements, results, optional picture, report. */
+import {bindForm, bullets, byId, createReport, el, factList, FAILURES, guarded, number, post, request, say, source, state,
+  tag, VISUAL_CLASSES} from "./core.js";
+
+const ROLES = {possible_cause: "Cause possible, à confirmer", inspection: "Vérification recommandée",
+  measurement: "Mesure à vérifier", prevention: "Maintenance préventive", action: "Action à envisager", repair_or_replace: "Réparer ou remplacer", safety: "Sécurité"};
+const INPUTS = {product_type: ["f-type", "Type de produit", ""], air_temperature_K: ["f-air", "Température de l'air", "K"],
+  process_temperature_K: ["f-process", "Température du procédé", "K"], rotational_speed_rpm: ["f-speed", "Vitesse de rotation", "tr/min"],
+  torque_Nm: ["f-torque", "Couple", "Nm"], tool_wear_min: ["f-wear", "Usure de l'outil", "min"]};
+const LIMIT = 4 * 1024 * 1024;
+let diagnosis = null, step = 1, examples = [], example = null, picked = null, pictured = null;
+
+/* Steps */
+function show(wanted, focus = true) {
+  if (wanted > 1 && !diagnosis) return;
+  step = wanted;
+  for (const panel of document.querySelectorAll("#diagnosis [data-panel]")) panel.hidden = Number(panel.dataset.panel) !== step;
+  for (const item of byId("steps").querySelectorAll("button")) {
+    const own = Number(item.dataset.step);
+    item.disabled = own > 1 && !diagnosis;
+    if (own === step) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  }
+  byId("diagnosis-restart").hidden = !diagnosis;
+  if (step === 4) showSummary();
+  if (focus) {
+    byId("step-" + step + "-title").focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+}
+byId("steps").addEventListener("click", (event) => {
+  const item = event.target.closest("button");
+  if (item) show(Number(item.dataset.step));
+});
+for (const item of document.querySelectorAll("#diagnosis [data-goto]")) item.addEventListener("click", () => show(Number(item.dataset.goto)));
+
+function forget() {
+  diagnosis = null;
+  byId("modes-message").textContent = "";
+  show(1, false);
+}
+byId("diagnosis-restart").addEventListener("click", () => {
+  byId("modes-form").reset();
+  byId("modes-example").value = "";
+  example = null;
+  clearErrors();
+  forget();
+  show(1);
+});
+
+/* Step 1: measurements */
+function errorOf(field) {
+  return byId(INPUTS[field][0].replace("f-", "e-"));
+}
+function flag(field, text, soft = false) {
+  const note = errorOf(field);
+  note.textContent = text;
+  note.hidden = !text;
+  note.classList.toggle("soft", soft);
+  if (text && !soft) byId(INPUTS[field][0]).setAttribute("aria-invalid", "true");
+  else byId(INPUTS[field][0]).removeAttribute("aria-invalid");
+}
+function clearErrors() {
+  for (const field of Object.keys(INPUTS)) flag(field, "");
+  byId("modes-partial").hidden = true;
+}
+/* Warn as soon as a value leaves the range the model knows. The server still decides. */
+function checkRange(field) {
+  const input = byId(INPUTS[field][0]), limits = state.status?.platform?.manufacturing.support;
+  if (input.validity.badInput) return flag(field, "Saisissez un nombre.");
+  const value = Number(input.value), low = limits?.minimum[field], high = limits?.maximum[field];
+  if (input.value !== "" && input.name.endsWith("_K") && value < 150) return flag(field, "Saisissez des kelvins : ajoutez 273,15 aux degrés Celsius.");
+  const outside = input.value !== "" && low !== undefined && (value < low || value > high);
+  return flag(field, outside ? "Hors du domaine connu du modèle (" + number(low, 1) + " à " + number(high, 1) + "). Il ne fera pas de prédiction." : "", true);
+}
+byId("modes-form").addEventListener("input", (event) => {
+  byId("modes-example").value = "";
+  example = null;
+  byId("modes-partial").hidden = true;
+  if (diagnosis) forget();
+  checkRange(event.target.name);
+});
+byId("modes-example").addEventListener("change", (event) => {
+  example = examples[event.target.value] || null;
+  for (const field of Object.keys(INPUTS)) byId(INPUTS[field][0]).value = example ? example.record[field] : "";
+  clearErrors();
+  forget();
+});
+
+async function predict() {
+  const record = {};
+  for (const [field, [id]] of Object.entries(INPUTS)) {
+    const {value} = byId(id);
+    record[field] = value === "" ? null : field === "product_type" ? value : Number(value);
+  }
+  const chosen = example;
+  diagnosis = await post("/api/manufacturing/predict", {record});
+  showResults(chosen);
+  resetPicture();
+  byId("diagnosis-report-message").textContent = "";
+  show(2);
+  return "Diagnostic nº " + diagnosis.id + " enregistré.";
+}
+bindForm("modes", async () => {
+  const fields = Object.keys(INPUTS), wrong = fields.filter(field => byId(INPUTS[field][0]).validity.badInput);
+  wrong.forEach(field => flag(field, "Saisissez un nombre."));
+  if (wrong.length) throw new Error("Corrigez les valeurs signalées.");
+  const missing = fields.filter(field => byId(INPUTS[field][0]).value === "");
+  missing.forEach(field => flag(field, "À renseigner."));
+  byId("modes-partial").hidden = !missing.length;
+  if (missing.length) {
+    byId(INPUTS[missing[0]][0]).focus();
+    throw new Error("Le modèle a besoin des six mesures. Une valeur manquante n'est jamais remplacée.");
+  }
+  return predict();
+});
+byId("modes-partial").addEventListener("click", guarded(predict, "modes-message"));
+
+/* Step 2: results */
+function meter(mode) {
+  const track = el("div", undefined, "meter"), fill = el("i"), cut = el("b");
+  fill.style.width = mode.score * 100 + "%";
+  cut.style.left = mode.threshold * 100 + "%";
+  track.append(fill, cut);
+  track.setAttribute("role", "img");
+  track.setAttribute("aria-label", "Score " + number(mode.score, 3) + ", seuil " + number(mode.threshold, 3));
+  return track;
+}
+const title = (mode) => [mode.name + " ", el("span", mode.mode, "code")];
+
+function foundCard(mode) {
+  const sure = mode.status === "DETECTED";
+  const head = el("div", [el("h3", title(mode)), tag(say(mode.status), sure ? "warn" : "")], "panel-head");
+  return el("article", [head, el("p", FAILURES[mode.mode][1]), meter(mode),
+    el("p", "Score " + number(mode.score, 3) + " pour un seuil de " + number(mode.threshold, 3) + "." +
+      (sure ? "" : " " + mode.members_above_threshold + " versions du modèle sur " + mode.members + " dépassent le seuil.")),
+    el("h4", "Mesures qui ont le plus pesé"),
+    bullets(mode.factors.map(item => item.factor + " à " + item.value + " (médiane " + item.median + ") " +
+      (item.score_change >= 0 ? "augmente" : "diminue") + " le score de " + number(Math.abs(item.score_change), 3))),
+    el("h4", "Limite"), el("p", mode.limitation)], sure ? "found" : "found unsure");
+}
+
+function otherModes(modes) {
+  return el("div", modes.map(mode => el("div", [
+    el("div", [el("h3", title(mode)), tag(say(mode.status))], "panel-head"),
+    el("p", [mode.score === null ? null : mode.status === "ABSTAINED" ? "Score non retenu hors du domaine. " : "Score " + number(mode.score, 3) + ", seuil " + number(mode.threshold, 3) + ". ", mode.limitation], "hint"),
+  ], "mode guide")));
+}
+
+function showResults(chosen) {
+  const {prediction} = diagnosis, found = prediction.modes.filter(mode => ["DETECTED", "UNCERTAIN"].includes(mode.status));
+  const others = prediction.modes.filter(mode => !found.includes(mode)), detected = prediction.detected.length;
+  byId("step-2-title").textContent = {
+    FAILURE_DETECTED: detected > 1 ? detected + " défaillances prédites" : "Une défaillance prédite",
+    NO_FAILURE_DETECTED: "Aucune défaillance prédite", UNCERTAIN: "Résultat incertain",
+    INSUFFICIENT_INFORMATION: "Mesures insuffisantes pour prédire", OUT_OF_DISTRIBUTION: "Mesures hors du domaine du modèle",
+  }[prediction.status];
+  const intro = {
+    NO_FAILURE_DETECTED: "Aucun score n'atteint son seuil. Cela n'exclut pas une panne que le modèle ne connaît pas.",
+    UNCERTAIN: "Les versions du modèle ne sont pas d'accord entre elles. Faites vérifier la machine.",
+    OUT_OF_DISTRIBUTION: "Le modèle ne se prononce pas : ces valeurs ne ressemblent pas à ses données d'entraînement.",
+    INSUFFICIENT_INFORMATION: "À renseigner : " + prediction.missing.join(", ") + ".",
+  }[prediction.status];
+  const nodes = [];
+  if (intro) nodes.push(el("p", intro));
+  if (prediction.reasons.length && prediction.status !== "INSUFFICIENT_INFORMATION") nodes.push(bullets(prediction.reasons));
+  if (chosen) {
+    nodes.push(el("p", "Pour cet exemple, le banc d'essai enregistre : " +
+      (chosen.recorded_modes.map(code => FAILURES[code][0].toLowerCase()).join(" et ") || "aucune défaillance") + ".", "message"));
+  }
+  if (found.length) nodes.push(el("div", found.map(foundCard), "found-list"));
+  if (others.length) nodes.push(el("h3", found.length ? "Autres défaillances vérifiées" : "Défaillances vérifiées"), otherModes(others));
+  if (prediction.derived) {
+    const {temperature_gap_K: gap, mechanical_power_W: power, wear_torque_minNm: load} = prediction.derived;
+    nodes.push(el("h3", "Grandeurs calculées à partir des mesures"), factList([["Écart de température procédé-air", number(gap, 1) + " K"],
+      ["Puissance mécanique", number(power) + " W"], ["Usure × couple", number(load) + " min·Nm"]]));
+  }
+  if (prediction.modes.length) nodes.push(el("p", prediction.score_semantics, "message"));
+  byId("modes-view").replaceChildren(...nodes);
+}
+
+/* Step 3: optional picture */
+function setPicture(file) {
+  picked = file;
+  const ready = Boolean(file) || Boolean(byId("inspection-catalog").value);
+  byId("dropzone").hidden = ready;
+  byId("inspection-preview").hidden = !ready;
+  byId("inspection-edit").hidden = !ready;
+  byId("inspection-submit").disabled = !ready;
+}
+function clearPicture() {
+  byId("inspection-file").value = byId("inspection-catalog").value = "";
+  byId("inspection-image").removeAttribute("src");
+  byId("inspection-message").textContent = "";
+  setPicture(null);
+}
+function resetPicture() {
+  pictured = null;
+  clearPicture();
+  byId("inspection-component").value = "";
+  byId("inspection-form").hidden = byId("visual-view").hidden = byId("visual-edit").hidden = byId("image-continue").hidden = true;
+  byId("image-choice").hidden = false;
+}
+/* The server decodes the file and returns a cleaned preview, so a bad file is refused here. */
+async function choose(file) {
+  if (!file) return;
+  clearPicture();
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Choisissez une image JPEG, PNG ou WebP.");
+  if (file.size > LIMIT) throw new Error("Choisissez une image de 4 Mio maximum.");
+  byId("inspection-message").textContent = "Vérification du fichier…";
+  const {preview, provenance} = await request("/api/vision/upload", {method: "POST", body: file, headers: {"Content-Type": file.type}});
+  byId("inspection-image").src = preview;
+  byId("inspection-caption").textContent = file.name + ", " + provenance.width + " × " + provenance.height + " pixels";
+  setPicture(file);
+  byId("inspection-message").textContent = "";
+}
+const pick = guarded(choose, "inspection-message");
+byId("inspection-file").addEventListener("change", event => pick(event.target.files[0]));
+byId("inspection-replace").addEventListener("click", () => {
+  if (picked) byId("inspection-file").click();
+  else clearPicture();
+});
+byId("inspection-clear").addEventListener("click", clearPicture);
+for (const name of ["dragover", "dragleave", "drop"]) {
+  byId("dropzone").addEventListener(name, (event) => {
+    event.preventDefault();
+    byId("dropzone").classList.toggle("over", name === "dragover");
+    if (name === "drop") pick(event.dataTransfer.files[0]);
+  });
+}
+byId("inspection-catalog").addEventListener("change", (event) => {
+  const {value, selectedOptions} = event.target;
+  picked = null;
+  byId("inspection-file").value = "";
+  if (value) {
+    byId("inspection-image").src = "/api/vision/preview?" + new URLSearchParams({image_id: value});
+    byId("inspection-caption").textContent = "Image de référence " + selectedOptions[0].textContent;
+  }
+  setPicture(null);
+});
+function askPicture() {
+  byId("image-choice").hidden = byId("visual-view").hidden = byId("visual-edit").hidden = true;
+  byId("inspection-form").hidden = false;
+}
+byId("image-yes").addEventListener("click", () => {
+  askPicture();
+  byId("inspection-file").focus();
+});
+byId("image-no").addEventListener("click", () => show(4));
+byId("visual-replace").addEventListener("click", () => {
+  clearPicture();
+  askPicture();
+});
+byId("visual-remove").addEventListener("click", guarded(async () => {
+  diagnosis = await post("/api/manufacturing/image/remove", {diagnosis: diagnosis.id});
+  resetPicture();
+  byId("diagnosis-report-message").textContent = "";
+  byId("inspection-message").textContent = "Image retirée du diagnostic nº " + diagnosis.id + ".";
+}, "inspection-message"));
+
+bindForm("inspection", async (form) => {
+  const component = form.get("component"), catalog = byId("inspection-catalog").value, wanted = diagnosis, file = picked;
+  if (!component) {
+    byId("inspection-component").focus();
+    throw new Error("Indiquez ce que montre l'image.");
+  }
+  const started = Date.now(), message = byId("inspection-message");
+  const timer = setInterval(() => {
+    message.textContent = "Contrôle de qualité et analyse en cours depuis " + Math.round((Date.now() - started) / 1000) + " s…";
+  }, 1000);
+  byId("inspection-progress").hidden = false;
+  byId("inspection-controls").disabled = byId("diagnosis-report").disabled = true;
+  try {
+    const updated = file ? await request("/api/manufacturing/image?" + new URLSearchParams({diagnosis: wanted.id, component}),
+      {method: "POST", body: file, headers: {"Content-Type": file.type}})
+      : await post("/api/manufacturing/catalog-image", {diagnosis: wanted.id, image_id: catalog, component});
+    if (diagnosis !== wanted) return "";
+    diagnosis = updated;
+  } finally {
+    clearInterval(timer);
+    byId("inspection-progress").hidden = true;
+    byId("inspection-controls").disabled = byId("diagnosis-report").disabled = false;
+  }
+  pictured = byId("inspection-image").src;
+  byId("inspection-form").hidden = true;
+  byId("diagnosis-report-message").textContent = "";
+  showVisual();
+  byId("visual-edit").hidden = byId("image-continue").hidden = false;
+  if (step === 4) showSummary();
+  return "Observation ajoutée au diagnostic nº " + diagnosis.id + ".";
+}, "Contrôle de qualité et analyse en cours…");
+
+function showVisual() {
+  const {visual} = diagnosis, image = el("img", undefined, "picture-view");
+  image.src = pictured;
+  image.alt = "Image analysée";
+  const detail = el("div", [el("div", [el("h3", say(visual.status)), tag("Observation visuelle")], "panel-head"), el("p", visual.message)]);
+  if (visual.anomaly_score !== null) detail.append(el("p", "Score d'anomalie " + number(visual.anomaly_score, 3) + ". " + visual.score_semantics, "hint"));
+  if (visual.picture_role === "CATALOG_TRAINING_PICTURE") {
+    detail.append(el("p", "Le modèle a peut-être vu cette image à l'entraînement. Ce résultat n'est pas un test équitable."));
+  }
+  if (visual.sensitivity) {
+    const grid = el("div", undefined, "influence"), cells = visual.sensitivity.flat(), most = Math.max(...cells, 1e-9);
+    for (const value of cells) {
+      const cell = el("i");
+      cell.style.opacity = .08 + .92 * Math.max(value, 0) / most;
+      cell.title = "Variation du score " + number(value, 3);
+      grid.append(cell);
+    }
+    detail.append(el("details", [el("summary", "Zones qui ont influencé le score"), grid,
+      el("p", "Les cases foncées du cadre central changent le plus le score quand on les masque. Cela ne localise pas un défaut.", "hint")]));
+  }
+  detail.append(el("p", visual.limitation, "hint"),
+    el("p", "Les mesures donnent toujours : " + say(diagnosis.prediction.status).toLowerCase() + ". L'image ne modifie pas ce résultat."));
+  byId("visual-view").replaceChildren(el("div", [image, detail], "visual"));
+  byId("visual-view").hidden = false;
+}
+
+/* Step 4: one summary, then the report saved by the server */
+function guidance(item) {
+  if (!item.evidence.length) return el("p", FAILURES[item.mode][0] + " : " + item.message);
+  const nodes = [el("summary", FAILURES[item.mode][0] + ", " + item.evidence.length + " passages cités")];
+  for (const entry of item.evidence) {
+    nodes.push(el("div", [el("strong", ROLES[entry.role]), el("p", entry.statement), el("blockquote", "« " + entry.quote + " »"),
+      source(entry, entry.title + ", p. " + entry.page)], "guide"));
+  }
+  nodes.push(el("p", item.message, "hint"));
+  return el("details", nodes);
+}
+const part = (heading, ...nodes) => el("section", [el("h3", heading), ...nodes]);
+
+function showSummary() {
+  const {record, prediction, visual, fusion, recommendations} = diagnosis;
+  const found = prediction.modes.filter(mode => ["DETECTED", "UNCERTAIN"].includes(mode.status));
+  const checks = recommendations.flatMap(item => item.evidence.filter(entry => entry.role === "inspection" || entry.role === "measurement"));
+  byId("summary-view").replaceChildren(
+    part("Mesures", factList(Object.entries(INPUTS).map(([field, [, label, unit]]) => [label,
+      record[field] === null || record[field] === undefined ? "Non fourni" : typeof record[field] === "number" ? number(record[field], 2) + " " + unit : record[field]]))),
+    part("Défaillances prédites", el("p", say(prediction.status) + "."), found.length ? factList(found.map(mode => [mode.name + " (" + mode.mode + ")",
+      say(mode.status) + ", score " + number(mode.score, 3) + " pour un seuil de " + number(mode.threshold, 3)])) : null),
+    part("Observation visuelle", el("p", visual ? say(visual.status) + ". " + visual.message : "Aucune image fournie.")),
+    part("Mesures et image", el("p", say(fusion.state) + "."), bullets(fusion.notes)),
+    part("Inspections recommandées", el("p", fusion.human_inspection_recommended ? "Faites inspecter la machine par une personne qualifiée."
+      : "Aucune inspection suggérée. Poursuivez la surveillance habituelle."), checks.length ? bullets(checks.map(entry => entry.statement)) : null),
+    part("Documentation", ...(recommendations.length ? recommendations.map(guidance)
+      : [el("p", "Aucune défaillance prédite, donc aucune documentation recherchée.")])),
+    part("Incertitudes et limites", bullets([prediction.score_semantics, ...found.map(mode => mode.name + " : " + mode.limitation),
+      ...(visual ? [visual.limitation] : []), fusion.method, "Modèle entraîné sur un banc d'essai simulé, non validé sur des machines d'usine."])));
+}
+byId("diagnosis-report").addEventListener("click", async (event) => {
+  event.target.disabled = true;
+  await createReport("diagnosis", diagnosis.id, byId("diagnosis-report-message"));
+  event.target.disabled = false;
+});
+
+/* Start with what the server really has. */
+export function startDiagnosis(status) {
+  const model = status.platform?.manufacturing, ready = Boolean(model?.support), quality = model?.validation?.per_mode || {};
+  byId("modes-controls").disabled = !ready;
+  byId("modes-unavailable").hidden = ready;
+  for (const [field, [id]] of Object.entries(INPUTS)) {
+    if (ready && field !== "product_type") {
+      byId(id.replace("f-", "h-")).append(" Domaine connu : " + number(model.support.minimum[field], 1) + " à " + number(model.support.maximum[field], 1) + ".");
+    }
+  }
+  byId("category-list").replaceChildren(...Object.entries(FAILURES).map(([code, [name, description]]) => el("li", [
+    el("strong", [name + " ", el("span", code, "code")]), el("p", description),
+    quality[code] ? quality[code].f1 < .7 ? tag("Prédiction peu fiable", "warn") : null : ready ? tag("Aucun modèle disponible") : null])));
+  if (status.platform?.inspection.status !== "VISUAL_INSPECTION_AVAILABLE") {
+    byId("image-yes").disabled = true;
+    byId("inspection-message").textContent = "L'analyse d'image n'est pas installée sur cet ordinateur. Continuez sans image.";
+  } else if (status.vision.catalog_preview) loadCatalog();
+  if (ready) loadExamples();
+}
+const loadExamples = guarded(async () => {
+  ({examples} = await request("/api/manufacturing/examples"));
+  byId("modes-example").append(...examples.map((row, index) => new Option(row.label, index)));
+  byId("modes-example").disabled = !examples.length;
+}, "modes-message");
+const loadCatalog = guarded(async () => {
+  for (const folder of ["Crack", "Misalignment", "Normal", "Surface defects", "Wear"]) {
+    const group = el("optgroup"), {references} = await request("/api/vision/search?" + new URLSearchParams({q: folder}));
+    group.label = VISUAL_CLASSES[folder];
+    group.append(...references.map(row => new Option(row.original_reference.split("/").at(-1), row.image_id)));
+    byId("inspection-catalog").append(group);
+  }
+  byId("catalog-choice").hidden = false;
+}, "inspection-message");
+show(1, false);

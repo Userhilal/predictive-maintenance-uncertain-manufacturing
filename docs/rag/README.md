@@ -1,8 +1,8 @@
 # Multimodal RAG — local evidence pipeline
 
-**Status:** `PARTIAL — RIGHTS-GATED TEXT/OCR RAG BASELINE; AUTHENTIC CORPUS AND VISUAL RETRIEVAL BLOCKED`
+**Status:** `BILINGUAL SCANIA PDF RETRIEVAL VERIFIED; GROQ LIVE ACCEPTANCE PENDING`
 
-This module implements a local document-ingestion and evidence-grounded retrieval baseline. It does not bundle manuals, company documents, supplier files, prices, contracts, inventory records or photographs.
+The [SCANIA document protocol](multimodal-rag-protocol.md) records the approved Version 2 PDFs, citation rules and real evaluation. The [dashboard guide](../../dashboard/README.md) provides Windows build and launch commands. The original PDFs and local index remain Git-ignored.
 
 ## Implemented
 
@@ -19,11 +19,11 @@ This module implements a local document-ingestion and evidence-grounded retrieva
 
 ## Not yet implemented / blocked
 
-- No authentic approved technical/company corpus has been supplied to this implementation. Do not create example manuals or claim real retrieval results.
+- Company manuals and other operational evidence require separately approved sources. The official SCANIA documents describe dataset methodology.
 - Dense semantic text embeddings are not enabled. TF-IDF is sparse lexical vectorization, not a semantic embedding model.
 - Visual CLIP indexing/retrieval is disabled. The current `visual-evidence-v1` output says `rag_index_allowed=false`, `transmission_allowed=false`, and `rights=UNVERIFIED`; `src.rag.visual_gate` rejects it.
-- No production LLM provider has been selected. The adapter supports an explicitly configured local OpenAI-compatible endpoint; no API key or endpoint is bundled.
-- No RAG quality benchmark can be reported without a rights-cleared corpus and expert relevance judgments.
+- The dashboard and current query CLI use Groq for opt-in cloud generation. Local retrieval and source links remain available without credentials.
+- The approved corpus has a small source-backed spot-check set. Broad relevance and generated-answer validation remain open.
 
 ## Source manifest
 
@@ -75,17 +75,14 @@ $py = ".\rag_env\.venv\Scripts\python.exe"
   --corpus-root "C:\path\to\approved\documents"
 ```
 
-The command prints the ignored local index directory. Configure a local OpenAI-compatible endpoint (for example, a local model server) before querying:
+The generic ingestion command writes an ignored local index. The interactive SCANIA query uses the official two-PDF index built with `scripts.build_scania_rag`. Use the [dashboard guide](../../dashboard/README.md) to configure account-available Groq model IDs and public excerpt opt-in.
 
 ```powershell
-$env:RAG_LLM_BASE_URL = "http://127.0.0.1:1234/v1"
-$env:RAG_LLM_MODEL = "your-local-model-id"
-& $py -m src.rag.cli query `
-  --index "data\processed\rag\<run-id>" `
-  --question "What inspection steps does the approved manual specify?"
+uv run --locked --python 3.11.9 python -m src.rag.cli query --question 'Comment le dernier relevé de validation est-il choisi au hasard ?'
+uv run --locked --python 3.11.9 python -m src.rag.cli query --groq --question 'Comment le dernier relevé de validation est-il choisi au hasard ?'
 ```
 
-No remote endpoint is used unless `RAG_ALLOW_REMOTE_LLM=1` and the retrieved public documents explicitly permit remote processing. Internal/confidential documents remain blocked from remote LLM processing.
+Only the explicit Groq invocation sends selected public excerpts when cloud processing is enabled. Internal and confidential documents stay ineligible.
 
 ## Safety and evidence policy
 

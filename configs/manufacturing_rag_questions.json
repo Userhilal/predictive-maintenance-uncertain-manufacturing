@@ -1,0 +1,483 @@
+{
+ "schema": "manufacturing-rag-questions-v1",
+ "sets": {
+  "development": {
+   "use": "Used to adjust the refusal rule once, so its scores are not an independent test",
+   "answerable": [
+    {
+     "id": "A01",
+     "question": "What evidence of heat was seen on the worn drill bit?",
+     "pages": {
+      "nbsir77-1423.pdf": [
+       14
+      ]
+     }
+    },
+    {
+     "id": "A02",
+     "question": "How does a dull cutter change the feeding force?",
+     "pages": {
+      "nbsir77-1423.pdf": [
+       14
+      ]
+     }
+    },
+    {
+     "id": "A03",
+     "question": "Which parameters were measured on the drill press?",
+     "pages": {
+      "nbsir77-1423.pdf": [
+       5,
+       7,
+       28
+      ]
+     }
+    },
+    {
+     "id": "A04",
+     "question": "How much did drilling time increase over 500 holes?",
+     "pages": {
+      "nbsir77-1423.pdf": [
+       5,
+       12,
+       13,
+       14
+      ]
+     }
+    },
+    {
+     "id": "A05",
+     "question": "What share of motor failures comes from bearings?",
+     "pages": {
+      "OM_9.pdf": [
+       113
+      ]
+     }
+    },
+    {
+     "id": "A06",
+     "question": "Under which conditions does a motor overheat?",
+     "pages": {
+      "OM_9.pdf": [
+       113,
+       114,
+       116
+      ]
+     }
+    },
+    {
+     "id": "A07",
+     "question": "What is voltage unbalance in a three-phase motor?",
+     "pages": {
+      "OM_9.pdf": [
+       116
+      ]
+     }
+    },
+    {
+     "id": "A08",
+     "question": "Why check the alignment of the motor and the driven equipment?",
+     "pages": {
+      "OM_9.pdf": [
+       117,
+       118
+      ]
+     }
+    },
+    {
+     "id": "A09",
+     "question": "What can over-lubrication cause in a motor?",
+     "pages": {
+      "OM_9.pdf": [
+       117
+      ]
+     }
+    },
+    {
+     "id": "A10",
+     "question": "Should small motors be replaced instead of rewound?",
+     "pages": {
+      "OM_9.pdf": [
+       112
+      ]
+     }
+    },
+    {
+     "id": "A11",
+     "question": "What must be disconnected before servicing a motor?",
+     "pages": {
+      "OM_9.pdf": [
+       114
+      ]
+     }
+    },
+    {
+     "id": "A12",
+     "question": "What does an ultrasonic detector reveal about motor bearings?",
+     "pages": {
+      "OM_9.pdf": [
+       114
+      ],
+      "OM_6.pdf": [
+       19,
+       20,
+       21
+      ]
+     }
+    },
+    {
+     "id": "A13",
+     "question": "Which mechanical faults can thermography detect?",
+     "pages": {
+      "OM_6.pdf": [
+       5
+      ]
+     }
+    },
+    {
+     "id": "A14",
+     "question": "How does oil analysis describe machine wear?",
+     "pages": {
+      "OM_6.pdf": [
+       12,
+       13
+      ]
+     }
+    },
+    {
+     "id": "A15",
+     "question": "What is motor current signature analysis?",
+     "pages": {
+      "OM_6.pdf": [
+       30,
+       31,
+       32
+      ]
+     }
+    },
+    {
+     "id": "A16",
+     "question": "What does surge comparison testing identify?",
+     "pages": {
+      "OM_6.pdf": [
+       30
+      ]
+     }
+    },
+    {
+     "id": "A17",
+     "question": "How is preventive maintenance defined?",
+     "pages": {
+      "OM_5.pdf": [
+       3
+      ]
+     }
+    },
+    {
+     "id": "A18",
+     "question": "How is predictive maintenance defined?",
+     "pages": {
+      "OM_5.pdf": [
+       4
+      ]
+     }
+    },
+    {
+     "id": "A19",
+     "question": "What are the disadvantages of reactive maintenance?",
+     "pages": {
+      "OM_5.pdf": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "id": "A20",
+     "question": "What causes scale deposits in a cooling tower?",
+     "pages": {
+      "OM_9.pdf": [
+       64
+      ]
+     }
+    },
+    {
+     "id": "F01",
+     "question": "usure de l'outil et couple",
+     "pages": {
+      "nbsir77-1423.pdf": [
+       5,
+       6,
+       7,
+       12,
+       14
+      ]
+     }
+    },
+    {
+     "id": "F02",
+     "question": "surchauffe du moteur",
+     "pages": {
+      "OM_9.pdf": [
+       113,
+       114,
+       116,
+       117
+      ]
+     }
+    },
+    {
+     "id": "F03",
+     "question": "alignement du moteur",
+     "pages": {
+      "OM_9.pdf": [
+       117,
+       118
+      ]
+     }
+    },
+    {
+     "id": "F04",
+     "question": "lubrification des roulements du moteur",
+     "pages": {
+      "OM_9.pdf": [
+       113,
+       117,
+       118
+      ]
+     }
+    },
+    {
+     "id": "F05",
+     "question": "ventilation et refroidissement du moteur",
+     "pages": {
+      "OM_9.pdf": [
+       113,
+       114,
+       116,
+       117,
+       118
+      ]
+     }
+    }
+   ],
+   "unsupported": [
+    {
+     "id": "U01",
+     "question": "What drawbar clamping force does a Haas VF-2 spindle need?"
+    },
+    {
+     "id": "U02",
+     "question": "What coolant concentration should I use for milling titanium?"
+    },
+    {
+     "id": "U03",
+     "question": "Give the Taylor tool life constants for carbide inserts."
+    },
+    {
+     "id": "U04",
+     "question": "How do I replace the lithium battery pack of an electric forklift?"
+    },
+    {
+     "id": "U05",
+     "question": "What does PLC fault code F0003 mean?"
+    },
+    {
+     "id": "U06",
+     "question": "How much does a replacement spindle cost in euros?"
+    },
+    {
+     "id": "U07",
+     "question": "How do I recalibrate a collaborative robot gripper?"
+    },
+    {
+     "id": "U08",
+     "question": "When does SCANIA Component X need repair?"
+    },
+    {
+     "id": "U09",
+     "question": "What is the capital of France?"
+    },
+    {
+     "id": "U10",
+     "question": "Donne-moi la recette de la pâte à crêpes"
+    }
+   ]
+  },
+  "fresh": {
+   "use": "Written before the adjusted rule was run. Read once.",
+   "answerable": [
+    {
+     "id": "B01",
+     "question": "What does mechanical stress from load cycling lead to?",
+     "pages": {
+      "OM_9.pdf": [
+       117
+      ]
+     }
+    },
+    {
+     "id": "B02",
+     "question": "What is reliability centered maintenance?",
+     "pages": {
+      "OM_5.pdf": [
+       2,
+       5,
+       6
+      ]
+     }
+    },
+    {
+     "id": "B03",
+     "question": "What do wear particles in the lubricant show?",
+     "pages": {
+      "OM_6.pdf": [
+       12,
+       13,
+       14,
+       15
+      ]
+     }
+    },
+    {
+     "id": "B04",
+     "question": "How can voltage unbalance be minimized?",
+     "pages": {
+      "OM_9.pdf": [
+       116
+      ]
+     }
+    },
+    {
+     "id": "B05",
+     "question": "At what share of full load are motors most efficient?",
+     "pages": {
+      "OM_9.pdf": [
+       112
+      ]
+     }
+    },
+    {
+     "id": "B06",
+     "question": "What does a noisy pump indicate?",
+     "pages": {
+      "OM_9.pdf": [
+       101
+      ]
+     }
+    },
+    {
+     "id": "B07",
+     "question": "What does a cold steam trap indicate?",
+     "pages": {
+      "OM_9.pdf": [
+       42
+      ]
+     }
+    },
+    {
+     "id": "B08",
+     "question": "What does a vibration analyzer measure on a motor?",
+     "pages": {
+      "OM_9.pdf": [
+       114
+      ],
+      "OM_6.pdf": [
+       26,
+       27
+      ]
+     }
+    },
+    {
+     "id": "B09",
+     "question": "Which preventative tasks are common for motors?",
+     "pages": {
+      "OM_9.pdf": [
+       113
+      ]
+     }
+    },
+    {
+     "id": "B10",
+     "question": "Why monitor the condition of a cutting tool on line?",
+     "pages": {
+      "nbsir77-1423.pdf": [
+       6
+      ]
+     }
+    },
+    {
+     "id": "B11",
+     "question": "vibration du moteur",
+     "pages": {
+      "OM_9.pdf": [
+       113,
+       114,
+       118
+      ],
+      "OM_6.pdf": [
+       25,
+       26,
+       27,
+       28,
+       31
+      ]
+     }
+    },
+    {
+     "id": "B12",
+     "question": "tension du moteur",
+     "pages": {
+      "OM_9.pdf": [
+       113,
+       116,
+       118
+      ]
+     }
+    }
+   ],
+   "unsupported": [
+    {
+     "id": "V01",
+     "question": "Which torque wrench setting fits an M12 bolt?"
+    },
+    {
+     "id": "V02",
+     "question": "How do I program a Siemens S7 controller?"
+    },
+    {
+     "id": "V03",
+     "question": "What is the warranty period of a Fanuc robot?"
+    },
+    {
+     "id": "V04",
+     "question": "What surface roughness does honing achieve?"
+    },
+    {
+     "id": "V05",
+     "question": "Who won the 2022 World Cup?"
+    },
+    {
+     "id": "V06",
+     "question": "What is the best restaurant in Casablanca?"
+    },
+    {
+     "id": "V07",
+     "question": "Which insert grade suits stainless steel turning?"
+    },
+    {
+     "id": "V08",
+     "question": "How do I weld aluminium with TIG?"
+    },
+    {
+     "id": "V09",
+     "question": "Quel est le prix d'une broche de fraiseuse ?"
+    },
+    {
+     "id": "V10",
+     "question": "Comment changer les plaquettes de frein d'une voiture ?"
+    }
+   ]
+  }
+ }
+}

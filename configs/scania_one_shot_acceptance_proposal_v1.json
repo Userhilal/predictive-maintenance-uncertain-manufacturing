@@ -1,0 +1,51 @@
+{
+  "schema": "scania-single-run-acceptance-proposal-v1",
+  "created_utc_date": "2026-12-16",
+  "scope": "VALIDATION_REVIEW_ONLY_NOT_AN_APPROVED_RELEASE_PROTOCOL",
+  "scientific_task": "Risk ranking for observed Component X repair/replacement proxy in anonymized time steps; not physical RUL",
+  "proposed_scenario": {
+    "primary_horizon_anonymized_steps": 48,
+    "inspect_top_fraction": 0.05,
+    "inspect_slots_for_5046_validation_vehicles": 253,
+    "selection_basis": "Exploratory academic workload illustration after viewing prior validation results, not measured service capacity",
+    "selected_after_inspecting_validation": true,
+    "operational_horizon_approved": false,
+    "operational_capacity_approved": false,
+    "measured_inspection_cost_available": false,
+    "measured_missed_event_cost_available": false
+  },
+  "validation_acceptance": {
+    "requires_five_fold_vehicle_oof": true,
+    "requires_same_validation_cohort_and_model_hashes": true,
+    "requires_all_four_candidates_considered": true,
+    "requires_bootstrap_replicates_at_least": 1000,
+    "require_candidate_vs_foldfit_no_feature_both_interval_nll_and_multiclass_brier_upper_95_below_zero": true,
+    "require_ranking_at_selected_horizon_beats_no_feature_with_positive_paired_average_precision_lower_95": true,
+    "probability_quality_gate_cannot_be_overridden_by_ranking": true,
+    "post_hoc_validation_is_exploratory_not_confirmatory": true,
+    "external_validation_or_independent_review_required_before_release": true,
+    "no_manufactured_operational_costs_or_labels": true
+  },
+  "approvals": {
+    "scientific_collaborator_review": "PENDING",
+    "operational_horizon_and_capacity_signoff": "PENDING",
+    "trained_model_and_calibrator_selection": "NOT_APPROVED",
+    "immutable_calibration_parameter_manifest": "NOT_CREATED",
+    "independent_test_evaluator_code_review": "PENDING",
+    "single_use_test_execution_lock_verified": false,
+    "official_test_release": "NOT_APPROVED"
+  },
+  "protected_test": {
+    "label_file_listed_by_publisher_v2": true,
+    "label_file_verified_locally": false,
+    "read_any_test_data_in_this_workflow": false,
+    "execute_final_test_in_this_workflow": false,
+    "test_access_authorized": false,
+    "allow_automatic_model_freeze": false
+  },
+  "references": [
+    "https://researchdata.se/en/catalogue/dataset/2024-34/2",
+    "docs/modeling/scania_release_readiness.md",
+    "docs/modeling/scania_paired_ranking_capacity.md"
+  ]
+}

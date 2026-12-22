@@ -1,0 +1,33 @@
+{
+  "schema": "model-registry-v1",
+  "note": "Packages are local and Git-ignored. Each loads only when its file matches this SHA-256.",
+  "models": {
+    "ai4i_modes": {
+      "context": "Manufacturing", "task": "Multi-label failure modes",
+      "path": "data/processed/ai4i_modes_v1/20261222T154032Z",
+      "sha256": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
+      "train": "python -m src.manufacturing.train_modes", "datasets": ["AI4I 2020"]
+    },
+    "vision_defects": {
+      "context": "Manufacturing", "task": "Visible anomaly in a picture",
+      "path": "data/processed/vision_defects_v1/20261222T154905Z",
+      "sha256": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e",
+      "train": "python -m src.prediction.vision.train_defects --archive <archive.zip>",
+      "datasets": ["Kaggle industrial fault images"]
+    },
+    "scania_c1": {
+      "context": "SCANIA", "task": "Recorded repair within 48 steps (risk score)",
+      "path": "data/processed/scania_c1_v1/20261222T153633Z",
+      "sha256": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37",
+      "train": "python -m src.prediction.scania.c1_rebuild",
+      "datasets": ["SCANIA operational readouts", "SCANIA TTE"]
+    },
+    "scania_survival": {
+      "context": "SCANIA", "task": "Survival curve and remaining time",
+      "path": "data/processed/scania_rul_random_landmark_v1/20261216T110204006015Z",
+      "sha256": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669",
+      "train": "python -m src.prediction.scania.train_survival_random_landmark",
+      "datasets": ["SCANIA operational readouts", "SCANIA TTE"]
+    }
+  }
+}
