@@ -1,0 +1,71 @@
+name: Agent and MLOps public tests
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/agent-mlops-public.yml"
+      - "agent_env/**"
+      - "mlops_env/**"
+      - "configs/model_registry.json"
+      - "dashboard/*.py"
+      - "docs/architecture/agent.md"
+      - "docs/modeling/**"
+      - "freezes/ai4i/**"
+      - "scripts/import_mlflow_history.py"
+      - "scripts/start_*.ps1"
+      - "src/*.py"
+      - "src/agent/**"
+      - "src/integration/**"
+      - "src/mlops/**"
+      - "src/rag/**"
+      - "tests/agent/**"
+      - "tests/mlops/**"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  DO_NOT_TRACK: "true"
+
+jobs:
+  agent:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - name: Run the agent tests (simulated services, no language model, no key)
+        run: uv run --locked --project agent_env --python 3.11.9 --group dev python -m pytest -q tests/agent
+
+  mlops:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # Each run names the commit of its evidence file.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - name: Import the documented results into a temporary store
+        run: uv run --locked --project mlops_env --python 3.11.9 --group dev python -m pytest -q tests/mlops
+      - name: Run the Windows import script
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\scripts\start_mlflow.ps1 -ImportOnly
