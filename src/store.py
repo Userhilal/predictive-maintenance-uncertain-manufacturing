@@ -368,7 +368,8 @@ class Store:
         return {"work_order_id": order_id, "version": version + 1}
 
     # Views
-    def decision_center(self):
+    def decision_center(self, prediction=None):
+        """The latest proposals with their decision and work order, or those of one analysis."""
         with self._open() as db:
             proposals = db.execute(
                 "SELECT p.*, json_extract(r.payload,'$.risk.score') AS score, json_extract(r.payload,'$.risk.threshold') AS threshold, "
@@ -378,7 +379,8 @@ class Store:
                 "w.id AS work_order_id, w.status AS work_order_status, w.created AS work_order_created, "
                 "w.version AS work_order_version, w.plan AS work_order_plan FROM proposals p "
                 "JOIN predictions r ON r.id=p.prediction_id LEFT JOIN decisions d ON d.proposal_id=p.id "
-                "LEFT JOIN work_orders w ON w.proposal_id=p.id ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100").fetchall()
+                "LEFT JOIN work_orders w ON w.proposal_id=p.id WHERE ?1 IS NULL OR p.prediction_id=?1 "
+                "ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100", (prediction,)).fetchall()
             busy = db.execute("SELECT 'work_order:'||id, plan FROM work_orders WHERE status IN ('OPEN','IN_PROGRESS','ON_HOLD') "
                               "UNION ALL SELECT 'proposal:'||id, plan FROM proposals WHERE status='PENDING'").fetchall()
         overlaps = planning.conflicts([(key, json.loads(plan)) for key, plan in busy if plan])

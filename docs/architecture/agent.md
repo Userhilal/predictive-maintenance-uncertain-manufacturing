@@ -34,6 +34,7 @@ graph TD;
 	search_documents(search_documents)
 	assess_uncertainty(assess_uncertainty)
 	impact(impact)
+	route(route)
 	prepare(prepare)
 	respond(respond)
 	__end__([<p>__end__</p>]):::last
@@ -41,6 +42,7 @@ graph TD;
 	analyse -.-> assess_uncertainty;
 	analyse -.-> impact;
 	analyse -.-> prepare;
+	analyse -.-> route;
 	analyse -.-> search_documents;
 	assess_uncertainty --> respond;
 	collect -.-> analyse;
@@ -48,15 +50,20 @@ graph TD;
 	collect -.-> impact;
 	collect -.-> prepare;
 	collect -.-> respond;
+	collect -.-> route;
 	collect -.-> search_documents;
 	guard -.-> respond;
 	guard -.-> understand;
 	impact -.-> assess_uncertainty;
 	impact -.-> prepare;
+	impact -.-> route;
 	prepare --> assess_uncertainty;
+	route -.-> assess_uncertainty;
+	route -.-> prepare;
 	search_documents -.-> assess_uncertainty;
 	search_documents -.-> impact;
 	search_documents -.-> prepare;
+	search_documents -.-> route;
 	understand -.-> collect;
 	understand -.-> respond;
 	respond --> __end__;

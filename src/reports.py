@@ -1,8 +1,12 @@
 """Separate manufacturing and fleet report templates, built only from stored results."""
 from html import escape
 
+from src.decision_support import labels
+from src.decision_support.impact import figure
+from src.decision_support.routing import LEVEL_NAMES
 from src.manufacturing.fusion import COMPONENTS, NAMES
 from src.manufacturing.predict import LABELS, UNITS, shown
+from src.store import ACTIONS
 
 ROLES = {"possible_cause": "Cause possible, à confirmer", "inspection": "Vérification recommandée",
          "measurement": "Mesure à vérifier", "prevention": "Maintenance préventive",
@@ -21,7 +25,9 @@ WORDS = {
     "UNSUPPORTED_MODALITY": "L'image ne peut pas appuyer ce résultat",
     "REVIEW": "Revue suggérée", "ROUTINE": "Sous le seuil de revue",
     "PENDING": "En attente", "APPROVED": "Approuvée", "REJECTED": "Refusée", "SUPERSEDED": "Remplacée",
-    "OPEN": "ouvert", "IN_PROGRESS": "en cours", "DONE": "terminé", "CANCELLED": "annulé",
+    "OPEN": "ouvert", "IN_PROGRESS": "en cours", "DONE": "terminé", "CANCELLED": "annulé", "ON_HOLD": "en pause",
+    "DIAGNOSIS_RECORDED": "Diagnostic enregistré", "IMPACT_ASSESSED": "Impact évalué", "IMPACT_REMOVED": "Évaluation de l'impact retirée",
+    "IMAGE_EVIDENCE_ADDED": "Image ajoutée", "IMAGE_EVIDENCE_REMOVED": "Image retirée", "WORK_ORDER_PLANNED": "Intervention planifiée",
     "PROPOSAL_CREATED": "Proposition créée", "PROPOSAL_APPROVED": "Proposition approuvée",
     "PROPOSAL_REJECTED": "Proposition refusée", "PROPOSAL_SUPERSEDED": "Proposition remplacée",
     "WORK_ORDER_CREATED": "Ordre de travail créé", "WORK_ORDER_UPDATED": "Ordre de travail modifié",
@@ -40,7 +46,116 @@ def words(code):
     return WORDS.get(code, str(code).replace("_", " ").capitalize())
 
 
-def manufacturing(diagnosis):
+def _range(levels, unit=""):
+    if levels is None:
+        return "Non fourni"
+    unit = f" {unit}" if unit else ""
+    low, base, high = (figure(levels[key]) for key in ("low", "base", "high"))
+    return base + unit if low == high else f"{base}{unit} (de {low} à {high})"
+
+
+def _case(case):
+    """Impact, propagation, comparison and routing. Every amount is the user's own estimate."""
+    if not case:
+        return [{"title": "Impact, analyse économique et orientation", "notes": [
+            "Non évalués : aucune valeur de production ou de coût n'a été fournie. Aucune n'est supposée."]}]
+    currency, impact, spread, economics, direction = (case["currency"], case["impact"], case["propagation"], case["economics"], case["routing"])
+    missing = [labels.IMPACT_FIELDS[name] for name in case["missing"]]
+    sections = [{"title": "Impact de la panne", "rows": [
+        ["Équipement", case["equipment_id"]], ["Origine des valeurs", labels.CONTEXTS[case["context"]]], ["Source déclarée", case["provenance"]],
+        ["Criticité déclarée", labels.CRITICALITY.get(case["criticality"], "Non fournie")],
+        *[[f"{row['name']} ({labels.FAILURE_STATES[row['status']].lower()})", f"Arrêt : {_range(row['downtime_hours'], 'h')}. Coût : {_range(row['cost'], currency)}"]
+          for row in case["failures"]],
+        ["Arrêt total", _range(case["downtime_hours"], "h")], ["Production perdue", _range(impact["lost_production_units"], "unités")],
+        ["Coût de l'arrêt", _range(impact["downtime_cost"], currency)], ["Coût direct", _range(impact["direct_cost"], currency)],
+        ["Coûts indirects", _range(impact["indirect_cost"], currency)],
+        ["Coût total de la panne", _range(impact["additional_failure_consequence"], currency)]],
+        "notes": [case["rules"]["condition"], *([case["rules"]["combination"]] if len(case["failures"]) > 1 else []),
+                  *([] if impact["indirect_costs_included"] else ["Le total ne contient aucun coût indirect, car aucun n'a été fourni."]),
+                  *(["Valeurs non fournies : " + ", ".join(missing) + "."] if missing else [])]}]
+    if spread["status"] == "COMPUTED":
+        sections.append({"title": "Effet sur les autres machines", "columns": ["Machine", "Chemin", "Arrêt", "Coût"], "rows": [
+            [row["machine"], " → ".join(row["path"]), _range(row["stopped_hours"], "h"), _range(row["cost"], currency)] for row in spread["machines"]],
+            "notes": [f"Coût total avec les autres machines : {_range(impact['total_with_propagation'], currency)}.", spread["rule"]]})
+    else:
+        sections.append({"title": "Effet sur les autres machines", "notes": [
+            "Non évalué : aucun lien entre machines n'a été déclaré." if spread["status"] == "NO_LINK_DECLARED"
+            else "Non évalué : la durée d'arrêt de la machine est inconnue."]})
+    if economics:
+        repair, replacement = economics["options"]
+
+        def both(label, show):
+            return [label, show(repair), show(replacement)]
+
+        def limits(codes):
+            return ". ".join(labels.LIMITS[code] for code in codes) or "Aucune"
+        names = {"repair": "Réparer", "replacement": "Remplacer", "EQUAL": "Égalité", None: "Non comparable"}
+        sections.append({"title": "Analyse économique : réparer ou acheter", "columns": ["Critère", "Réparer", "Remplacer"], "rows": [
+            both("Coût direct", lambda row: _range(row["direct_cost"], currency)), both("Temps d'arrêt", lambda row: _range(row["downtime_hours"], "h")),
+            both("Coût avec l'arrêt", lambda row: _range(row["planned_cost"], currency)),
+            both("Délai d'approvisionnement", lambda row: _range(row["lead_time_days"], "jours")),
+            both("Durée de service attendue", lambda row: _range(row["expected_months"], "mois")),
+            both("Coût par mois de service", lambda row: _range(row["cost_per_month"], currency)),
+            both("Faisabilité", lambda row: labels.FEASIBILITY[row["feasibility"]] + (f" : {row['feasibility_reference']}" if row["feasibility_reference"] else "")),
+            both("Fournisseur", lambda row: labels.SUPPLIERS[row["supplier_status"]] + (f" : {row['supplier']}" if row["supplier"] else "")),
+            both("Contraintes bloquantes", lambda row: limits(row["blockers"])), both("Points à vérifier", lambda row: limits(row["warnings"])),
+            both("Valeurs manquantes", lambda row: ", ".join(labels.OPTION_FIELDS[name] for name in row["missing"]) or "Aucune")],
+            "notes": [labels.VERDICTS[economics["verdict"]] + (f" Option préférable : {labels.OPTION_NAMES[economics['preferred']].lower()}." if economics["preferred"] else ""),
+                      f"Budget déclaré : {_range(case['budget'], currency)}.",
+                      *[f"{row['label'].capitalize()} : avantage {names[row['better']].lower() if row['better'] else 'non comparable'}"
+                        f"{'' if row['certain'] or row['better'] in (None, 'EQUAL') else ', à confirmer car les intervalles se chevauchent'}. Poids {shown(row['weight'])}."
+                        for row in economics["criteria"]], economics["method"]]})
+    else:
+        sections.append({"title": "Analyse économique : réparer ou acheter", "notes": ["Non demandée : aucune option n'a été renseignée."]})
+    levels = direction["impact_range"]
+    sections.append({"title": "Orientation de la décision", "columns": ["Règle", "Effet", "Constat"], "rows": [
+        [row["label"], f"Impact {LEVEL_NAMES[row['level']['low']]}" + ("" if row["level"]["low"] == row["level"]["high"] else f" à {LEVEL_NAMES[row['level']['high']]}")
+         if row["level"] else labels.RULE_STATES[row["status"]], row["text"]] for row in direction["criteria"]],
+        "notes": [f"Orientation : {direction['label']}.", *direction["reasons"],
+                  *([f"Niveau d'impact : {LEVEL_NAMES[levels['low']]}." if levels["low"] == levels["high"]
+                     else f"Niveau d'impact : entre {LEVEL_NAMES[levels['low']]} et {LEVEL_NAMES[levels['high']]}."] if levels else []),
+                  f"Règles version {direction['rules']['version']}, proposition académique non validée par un exploitant."]})
+    return sections
+
+
+def _doubts(prediction, visual, fusion, case):
+    """What limits this diagnosis, gathered in one place."""
+    notes = [prediction["score_semantics"]]
+    notes += [f"{row['name']} : {row['members_above_threshold']} versions du modèle sur {row['members']} dépassent le seuil."
+              for row in prediction["modes"] if row["status"] == "UNCERTAIN"]
+    notes += [f"{row['name']} : {row['limitation']}" for row in prediction["modes"]
+              if row["status"] in ("DETECTED", "UNCERTAIN") and row.get("reliability") == "LOW"]
+    unsupported = [row["name"].lower() for row in prediction["modes"] if row["status"] == "UNSUPPORTED"]
+    notes += [f"Non pris en charge, faute de modèle : {', '.join(unsupported)}."] if unsupported else []
+    notes += ["Aucune photo n'a été fournie. Elle est facultative."] if visual is None else []
+    notes += ["Les mesures et la photo se contredisent."] if fusion["state"] == "POTENTIAL_CONTRADICTION" else []
+    notes += ["L'impact et les coûts reposent sur les seules valeurs saisies."] if case else []
+    return notes
+
+
+def _planned(proposal):
+    """The plan in force: the work order's when it exists, otherwise the submitted one."""
+    if not proposal:
+        return [{"title": "Intervention proposée", "notes": ["Aucune intervention n'a été proposée pour ce diagnostic."]},
+                {"title": "Validation humaine", "notes": ["Aucune décision humaine n'est enregistrée."]}]
+    plan, order = proposal["work_order_plan"] or proposal["plan"] or {}, proposal["work_order_id"]
+    return [
+        {"title": "Intervention proposée", "rows": [
+            ["Intervention", ACTIONS.get(proposal["action"], proposal["action"])], ["Proposée par", proposal["submitted_by"]], ["Motif", proposal["reason"]],
+            ["Priorité", labels.PRIORITIES[plan["priority"]]], ["Début prévu", plan["start"].replace("T", " à ") if plan["start"] else "À fixer"],
+            ["Durée prévue", f"{figure(plan['hours'])} h" if plan["hours"] else "À fixer"], ["Ressources", ", ".join(plan["resources"]) or "Aucune indiquée"],
+            ["Responsable", plan["assignee"] or "Non désigné"], *([["Remarque", plan["note"]]] if plan["note"] else [])],
+         "notes": [*(["Cette intervention ne suit pas l'orientation calculée. La personne qui l'a proposée l'a choisie."] if plan.get("outside_route") else []),
+                   *([f"Conflit de ressources avec {len(proposal['conflicts'])} autre intervention."] if len(proposal["conflicts"]) == 1 else
+                     [f"Conflit de ressources avec {len(proposal['conflicts'])} autres interventions."] if proposal["conflicts"] else [])]},
+        {"title": "Validation humaine", "rows": [
+            ["État", words(proposal["status"])],
+            ["Décision", f"{words(proposal['decision'])} par {proposal['decided_by']} : {proposal['decision_reason']}" if proposal["decision"] else "En attente d'un approbateur"
+             if proposal["status"] == "PENDING" else "Sans objet"],
+            ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"]]}]
+
+
+def manufacturing(diagnosis, proposal=None, history=()):
     prediction, visual, fusion = (diagnosis[key] for key in ("prediction", "visual", "fusion"))
     record = diagnosis["record"]
     modes = [[f"{m['name']} ({m['mode']})", words(m["status"]),
@@ -51,6 +166,10 @@ def manufacturing(diagnosis):
     evidence = [[f"{NAMES[item['mode']]} · {ROLES[e['role']]}", e["statement"], f"« {e['quote']} »", f"{e['title']}, p. {e['page']}"]
                 for item in diagnosis["recommendations"] for e in item["evidence"]]
     missing = [f"{NAMES[item['mode']]} : {item['message']}" for item in diagnosis["recommendations"] if not item["evidence"]]
+    case = diagnosis.get("assessment")
+    imported = [[NAMES[item["mode"]], f"« {row['snippet']} »" if row["snippet"] else "Texte réservé aux personnes connectées",
+                 f"{row['title']} ({row['version']}), p. {row['page']}" + (", texte reconnu à vérifier" if row["recognised_text"] else "")]
+                for item in diagnosis.get("documents") or [] for row in item["evidence"]]
     return {
         "title": "Rapport de diagnostic", "context": "Diagnostic industriel",
         "headline": words(prediction["status"]),
@@ -68,20 +187,28 @@ def manufacturing(diagnosis):
                    ["Composant déclaré", COMPONENTS[visual["component"]]],
                    ["Origine", ORIGINS[visual["picture_role"]]],
                    ["Limite", visual["limitation"]]] if visual else [])]},
-            {"title": "Mesures et image", "rows": [["Situation", words(fusion["state"])]],
+            {"title": "Accord entre les mesures et l'image", "rows": [["Situation", words(fusion["state"])]],
              "notes": fusion["notes"] + [fusion["method"]]},
+            {"title": "Incertitude", "notes": _doubts(prediction, visual, fusion, case)},
+            *_case(case),
             {"title": "Recommandations documentées", "columns": ["Sujet", "Conseil", "Texte source", "Source"],
              "rows": evidence, "notes": missing + sorted({item["message"] for item in diagnosis["recommendations"]
                                                           if item["evidence"]})
              or ["Aucune défaillance prédite, donc aucune documentation recherchée."]},
-            {"title": "Décision", "rows": [
-                ["Inspection humaine", "Recommandée" if fusion["human_inspection_recommended"] else "Surveillance habituelle"],
-                ["Décision humaine", "Non enregistrée dans ce rapport"]]},
+            {"title": "Documents importés", "columns": ["Sujet", "Passage", "Source"], "rows": imported,
+             "notes": ["Passages trouvés par mots-clés dans les documents approuvés. Une personne doit vérifier qu'ils s'appliquent."] if imported
+             else ["Aucun document importé et approuvé ne mentionne ces pannes."]},
+            {"title": "Avis sur l'inspection", "rows": [
+                ["Inspection humaine", "Recommandée" if fusion["human_inspection_recommended"] else "Surveillance habituelle"]]},
+            *_planned(proposal),
+            {"title": "Historique", "columns": ["Heure (UTC)", "Personne", "Événement", "Enregistrement"],
+             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), row["object"]] for row in history]},
             {"title": "Provenance", "rows": [
                 ["Données d'entraînement", prediction["source"] + ". Machines simulées, pas des mesures d'usine."],
                 ["Modèle des mesures", f"{prediction['model']}, exécution {prediction['run_id']}"],
                 ["SHA-256 du modèle des mesures", prediction["package_sha256"]],
-                *([["Modèle d'images", visual["source"]], ["SHA-256 du modèle d'images", visual["package_sha256"]]] if visual else [])]},
+                *([["Modèle d'images", visual["source"]], ["SHA-256 du modèle d'images", visual["package_sha256"]]] if visual else []),
+                *([["SHA-256 des règles d'orientation", case["routing"]["rules"]["sha256"]]] if case else [])]},
         ]}
 
 

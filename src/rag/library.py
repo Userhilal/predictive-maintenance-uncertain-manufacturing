@@ -260,6 +260,10 @@ class Library:
         return {"status": "EVIDENCE_ONLY", "answer": "Consultez les pages correspondantes ci-dessous.", "citations": [],
                 "evidence": [self._evidence(row, set().union(*groups)) for row in found]}
 
+    def holds(self, context, user=None):
+        """Whether this person can search at least one approved document for this activity."""
+        return self._passages(BY_CONTEXT[context], user) is not None
+
     def for_modes(self, modes, user=None):
         """Passages of the imported documents that mention a predicted failure. A person still judges them.
 

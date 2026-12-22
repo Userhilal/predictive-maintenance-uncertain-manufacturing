@@ -236,7 +236,7 @@ def test_10_approval_and_physical_action_are_refused(ask, store, question):
 
 def test_10_no_tool_can_approve_or_act():
     assert not [name for name in CATALOG if any(word in name for word in ("approve", "decide", "work_order", "execute", "login"))]
-    assert set(ON_REQUEST) == {"prepare_maintenance_proposal", "generate_diagnostic_report"}
+    assert set(ON_REQUEST) == {"prepare_maintenance_proposal", "prepare_intervention_proposal", "generate_diagnostic_report"}
 
 
 @pytest.mark.parametrize("failure", [TimeoutError(), "not json", {"context": "MANUFACTURING"}, {"context": "ROOT", "tools": []}])

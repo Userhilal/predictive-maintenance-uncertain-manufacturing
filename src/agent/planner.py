@@ -21,6 +21,8 @@ HOW = re.compile(r"\b(?:comment|pourquoi|procedure|verifi\w*|controler|frequence
 TIME = re.compile(r"\b(?:temps|combien|quand|duree|survie|restant|avant)\b")
 COST = re.compile(r"\b(?:cout\w*|cher|remplac\w*|repar(?:er|ation) ou|rentab\w*|impact|cost|replace)\b")
 PROPOSE = re.compile(r"\b(?:propos\w*|soumet\w*|planifi\w*|prepar\w*)\b")
+ROUTE = re.compile(r"\b(?:orient\w*|decisions?|que faire|priorite|repar\w* ou (?:achet|remplac)\w*)\b")
+SCHEDULE = re.compile(r"\b(?:planning|calendrier|interventions? (?:prevues?|planifiees?|en cours)|conflits? de ressources?)\b")
 REPORT = re.compile(r"\b(?:rapport|compte rendu|report)\b")
 
 
@@ -65,7 +67,16 @@ def rules(request):
             tools.append("predict_vehicle_risk")
         if PROPOSE.search(text) or request.get("propose"):
             tools.append("prepare_maintenance_proposal")
-    if context and (COST.search(text) or request.get("costs")):
+    # The impact of a recorded diagnosis has its own rules. The general comparison needs a full cost form.
+    case = context == "MANUFACTURING" and (request.get("assessment") or (
+        request.get("diagnosis") and not request.get("costs") and (ROUTE.search(text) or COST.search(text))))
+    if case:
+        tools = [name for name in tools if not name.startswith("retrieve_")] + ["route_decision"]
+    if context == "MANUFACTURING" and (request.get("propose") or (request.get("diagnosis") and PROPOSE.search(text))):
+        tools = [name for name in tools if not name.startswith("retrieve_")] + ["prepare_intervention_proposal"]
+    if context and SCHEDULE.search(text):
+        tools = [name for name in tools if not name.startswith("retrieve_")] + ["read_intervention_schedule"]
+    if context and not case and (COST.search(text) or request.get("costs")):
         tools += ["estimate_failure_impact", "compare_repair_or_replacement"]
         tools = [name for name in tools if not name.startswith("retrieve_")]
     if context and (REPORT.search(text) or request.get("report")):

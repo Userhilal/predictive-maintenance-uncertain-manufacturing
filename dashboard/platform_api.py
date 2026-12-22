@@ -6,7 +6,7 @@ from urllib.parse import parse_qs
 from zipfile import ZipFile
 
 from src import registry, reports, telemetry
-from src.decision_support import routing
+from src.decision_support import labels, routing
 from src.decision_support.case import assess
 from src.integration.vision import FORMATS, MAX_IMAGE_BYTES, prepare_image
 from src.manufacturing.fusion import aggregate
@@ -27,7 +27,7 @@ POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufac
         "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance",
         "/api/agent/ask"}
 COOKIE = "maintenance_session"
-LIMITS = {"/api/manufacturing/assessment": 32768}  # Machine links make this form longer than the others.
+LIMITS = {"/api/manufacturing/assessment": 32768, "/api/agent/ask": 32768}  # Machine links make this form longer than the others.
 
 
 def fields(payload, required, optional=()):
@@ -136,7 +136,8 @@ class Platform:
         if path == "/api/documents/page":
             return self.library.page(integer(args.get("id"), "document"), integer(args.get("page"), "page"), self.user(handler))
         if path == "/api/decision/rules":
-            return self.rules | {"routes": routing.ROUTES, "actions": ACTIONS, "route_actions": routing.ACTIONS}
+            return self.rules | {"routes": routing.ROUTES, "actions": ACTIONS, "route_actions": routing.ACTIONS,
+                                 "impact_levels": routing.LEVEL_NAMES, "labels": labels.EVERYTHING}
         if path == "/api/platform":
             loaded = {"ai4i_modes": self.modes, "vision_defects": self.inspector,
                       "scania_c1": self.fleet, "scania_survival": self.fleet}
@@ -260,7 +261,7 @@ class Platform:
                                           payload["reason"], self.user(handler), service.sha256), {}
         if path == "/api/agent/ask":
             agent = self.need(self.agent, "L'agent de maintenance n'est pas installé. Lancez l'application avec l'option -Agent.")
-            return 200, agent.ask(payload, self.actor(handler)), {}
+            return 200, agent.ask(payload, self.actor(handler), self.user(handler)), {}
         fields(payload, ("work_order", "status"))
         return 200, self.store.advance(integer(payload["work_order"], "ordre de travail"), payload["status"], self.user(handler)), {}
 
@@ -274,10 +275,10 @@ class Platform:
     def report(self, kind, identifier, actor):
         """Freeze a stored analysis into a report and return its number."""
         record = self.store.prediction(identifier, kind)
+        proposal = next(iter(self.store.decision_center(identifier)), None)
         if kind == "MANUFACTURING":
-            content = reports.manufacturing(record)
+            content = reports.manufacturing(record, proposal, self.store.history(prediction=identifier))
         else:
-            proposal = next((row for row in self.store.decision_center() if row["prediction_id"] == identifier), None)
             content = reports.scania(record, proposal, self.store.history(record["vehicle"]))
         return self.store.save_report(kind, identifier, content, actor)
 

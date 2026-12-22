@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from dashboard.platform_api import Platform
+from src import reports
 from src.decision_support import planning
 from src.manufacturing.fusion import aggregate
 from src.store import Conflict, Store
@@ -144,6 +145,45 @@ def test_an_invalid_plan_is_refused(change, message):
 
 def test_a_plan_may_wait_for_its_date():
     assert planning.check(plan(start=None, hours=None))["start"] is None
+
+
+# Report
+def test_the_report_gathers_the_whole_case_and_the_human_decision(platform):
+    prediction = {"status": "FAILURE_DETECTED", "detected": ["OSF"], "uncertain": [], "package_sha256": MODEL, "source": "SIMULATED", "model": "test",
+                  "run_id": "test", "reasons": [], "score_semantics": "Ce score n'est pas une probabilité.", "modes": [
+                      {"mode": "OSF", "name": "Surcharge mécanique", "status": "DETECTED", "score": .9, "threshold": .5, "reliability": "LOW",
+                       "limitation": "Peu fiable.", "factors": [{"factor": "Couple", "value": "60 Nm", "median": "40 Nm", "score_change": .4}]}]}
+    record = {"product_type": "L", "air_temperature_K": 298., "process_temperature_K": 308., "rotational_speed_rpm": 1350., "torque_Nm": 60., "tool_wear_min": 210.}
+    source = {"title": "Consigne", "version": "1", "page": 4, "snippet": None, "recognised_text": True}
+    identifier = platform.store.record_diagnosis({
+        "record": record, "prediction": prediction, "visual": None, "fusion": aggregate(prediction), "assessment": None,
+        "recommendations": [{"mode": "OSF", "status": "NO_VERIFIED_RECOMMENDATION", "message": "Aucune.", "evidence": []}],
+        "documents": [{"mode": "OSF", "evidence": [source]}]}, "omar")
+    option = {"direct_cost": 1000, "duration_hours": 10, "lead_time_days": 0, "expected_months": 12}
+    platform.assess(identifier, VALUES | {
+        "indirect_cost": 1234567, "options": {"repair": option, "replacement": option | {"direct_cost": 90000, "supplier_status": "UNAVAILABLE"}},
+        "links": [{"source": "Tour 1", "target": "Presse <2>", "buffer_hours": 0, "share": 1}]}, "omar")
+
+    def read():
+        number = platform.report("MANUFACTURING", identifier, "omar")
+        return platform.store.report(number), reports.html(platform.store.report(number))
+    _, empty = read()
+    assert "Aucune intervention n&#x27;a été proposée" in empty
+    approve(platform, submit(platform, identifier, assignee="Karim"))
+    report, page = read()
+    assert [section["title"] for section in report["sections"]] == [
+        "Mesures de la machine", "Prédiction du modèle", "Mesures qui ont le plus pesé", "Image", "Accord entre les mesures et l'image", "Incertitude",
+        "Impact de la panne", "Effet sur les autres machines", "Analyse économique : réparer ou acheter", "Orientation de la décision",
+        "Recommandations documentées", "Documents importés", "Avis sur l'inspection", "Intervention proposée", "Validation humaine", "Historique", "Provenance"]
+    for text in ("1\u202f234\u202f767 MAD", "Hypothèses de l&#x27;utilisateur", "Aucun fournisseur disponible", "texte reconnu à vérifier",
+                 "Texte réservé aux personnes connectées", "Karim", "Approuvée par amina", "nº 1, ouvert", "Presse &lt;2&gt;", "pas une probabilité"):
+        assert text in page
+    assert "e+0" not in page and "None" not in page
+
+
+def test_a_report_without_an_assessment_says_that_nothing_was_supposed(platform):
+    from src.reports import _case
+    assert "Aucune n'est supposée" in _case(None)[0]["notes"][0]
 
 
 # Database upgrade

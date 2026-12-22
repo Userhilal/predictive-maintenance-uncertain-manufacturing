@@ -62,6 +62,12 @@ def show(levels, decimals=2):
     return {key: round(val, decimals) for key, val in zip(("low", "base", "high"), levels, strict=True)}
 
 
+def figure(value, separator="\u202f"):
+    """An amount in French, never in scientific notation."""
+    text = f"{value:,.2f}".rstrip("0").rstrip(".")
+    return text.replace(",", separator).replace(".", ",")
+
+
 def add(left, right):
     return combine(left, right, lambda a, b: a + b)
 

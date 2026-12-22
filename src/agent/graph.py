@@ -1,6 +1,6 @@
 """The agent workflow as a LangGraph state graph.
 
-    guard -> understand -> collect -> analyse -> search_documents -> impact -> prepare -> assess_uncertainty -> respond
+    guard -> understand -> collect -> analyse -> search_documents -> impact -> route -> prepare -> assess_uncertainty -> respond
 
 Each middle step runs only when the plan needs it. A refusal, an unclear request or missing data goes
 straight to `respond`, which returns to the user.
@@ -28,6 +28,9 @@ UNCERTAINTY = {
 }
 SERIOUS = {"MISSING_DATA", "OUT_OF_DISTRIBUTION", "MODEL_DISAGREEMENT", "SOURCES_DISAGREE", "SERVICE_UNAVAILABLE"}
 DOCUMENTS = {"MANUFACTURING": "retrieve_manufacturing_documents", "SCANIA": "retrieve_scania_documents"}
+IMPORTED = "search_imported_documents"
+QUOTED = {*DOCUMENTS.values(), IMPORTED}
+SUBMIT = ("prepare_maintenance_proposal", "prepare_intervention_proposal", "generate_diagnostic_report")
 COSTS = ("estimate_failure_impact", "compare_repair_or_replacement")
 FLEET = ("get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time", "prepare_maintenance_proposal")
 
@@ -53,13 +56,13 @@ class State(TypedDict, total=False):
     llm: dict[str, Any]
 
 
-def build(services, model, actor):
+def build(services, model, actor, user=None):
     """Compile the graph for one request. `services` is (platform, evidence, papers)."""
     box = {}
 
     def tools(state):
         if state["context"] not in box:
-            box[state["context"]] = Toolbox(*services, state["context"], actor)
+            box[state["context"]] = Toolbox(*services, state["context"], actor, user)
         return box[state["context"]]
 
     def node(function):
@@ -118,6 +121,11 @@ def build(services, model, actor):
                 drop({"predict_failure_modes"}, absent)
         if state["diagnosis"] is None and "predict_failure_modes" not in todo:
             drop({"inspect_component_image", "compare_evidence"}, ["Diagnostic enregistré avec sa photo"])
+            drop({"route_decision", "prepare_intervention_proposal"}, ["Diagnostic enregistré"])
+        wanted = [label for label, name in (("Intervention à proposer", "action"), ("Motif de la proposition", "reason"),
+                                            ("Priorité, et date si elle est connue", "plan")) if not state["request"].get(name)]
+        if wanted:
+            drop({"prepare_intervention_proposal"}, wanted)
         if state["vehicle"] is None:
             drop(set(FLEET), ["Numéro du véhicule"])
         if not state["request"].get("costs"):
@@ -162,9 +170,12 @@ def build(services, model, actor):
         return update | {"results": results, "step": step, "note": ", ".join(f"{row.tool}={row.status}" for row in results)}
 
     def documents(state):
-        name = DOCUMENTS[state["context"]]
-        result = tools(state).call(name, question=state["request"]["question"])
-        return {"results": [result], "note": f"{name}={result.status}"}
+        """The reference documents, then those imported by the users when this person can read at least one."""
+        names, platform = [DOCUMENTS[state["context"]]], services[0]
+        if platform.library.holds(state["context"], user):
+            names.append(IMPORTED)
+        results = [tools(state).call(name, question=state["request"]["question"]) for name in names]
+        return {"results": results, "note": ", ".join(f"{row.tool}={row.status}" for row in results)}
 
     def uncertainty(state):
         """Keep each kind of doubt apart, and derive one readable level by a fixed rule."""
@@ -175,13 +186,21 @@ def build(services, model, actor):
         useful = [row for row in results if row.status == "OK"]
         level = ("NOT_ASSESSED" if not useful else
                  "HIGH" if {doubt.kind for doubt in doubts} & SERIOUS or any(row.status == "ERROR" for row in results) else
-                 "DOCUMENTED" if all(row.tool in DOCUMENTS.values() for row in useful) and not doubts else "MODERATE")
+                 "DOCUMENTED" if all(row.tool in QUOTED for row in useful) and not doubts else "MODERATE")
         seen = {(doubt.kind, doubt.message): doubt.model_dump() for doubt in doubts}
         return {"uncertainty": {"level": level, "rule": UNCERTAINTY[level], "items": list(seen.values())}, "note": level}
 
     def impact(state):
         results = [tools(state).call(name, costs=state["request"]["costs"]) for name in COSTS if name in state["todo"]]
         return {"results": results, "note": ", ".join(f"{row.tool}={row.status}" for row in results)}
+
+    def route(state):
+        """Read or save the decision case of the diagnosis. Its direction comes from the documented rules."""
+        if state["diagnosis"] is None:
+            return {"results": [ToolResult(tool="route_decision", status="NO_EVIDENCE", facts=["Aucune orientation : le diagnostic n'a pas abouti."])],
+                    "note": "route_decision=NO_EVIDENCE"}
+        result = tools(state).call("route_decision", diagnosis=state["diagnosis"], values=state["request"].get("assessment"))
+        return {"results": [result], "note": f"route_decision={result.status}"}
 
     def prepare(state):
         """Submit to the existing Decision Center or freeze a report. A person decides afterwards."""
@@ -190,6 +209,10 @@ def build(services, model, actor):
         if "prepare_maintenance_proposal" in state["todo"] and state["step"] is not None:
             results.append(call("prepare_maintenance_proposal", vehicle=state["vehicle"], step=float(state["step"])))
             evaluation = results[-1].data.get("evaluation", evaluation)
+        if "prepare_intervention_proposal" in state["todo"] and diagnosis is not None:
+            results.append(call("prepare_intervention_proposal", diagnosis=diagnosis, **{name: state["request"][name] for name in ("action", "reason", "plan")}))
+        if "read_intervention_schedule" in state["todo"]:
+            results.append(call("read_intervention_schedule"))
         if "generate_diagnostic_report" in state["todo"]:
             identifier = diagnosis if state["context"] == "MANUFACTURING" else evaluation
             results.append(call("generate_diagnostic_report", kind=state["context"], record_id=identifier) if identifier else ToolResult(
@@ -205,6 +228,8 @@ def build(services, model, actor):
         # A picture is optional, so its absence does not make the answer incomplete.
         judged = [row for row in results if "visual_status" not in row.data or row.data["visual_status"]] or results
         usable = [row for row in results if row.status == "OK"]
+        if any(row.tool in QUOTED for row in usable):  # One document source that answers is enough.
+            judged = [row for row in judged if row.tool not in QUOTED or row.status != "NO_EVIDENCE"]
         silent = {"get_vehicle_history"}  # Reading the history alone does not answer a risk question.
         status = ("ANSWERED" if usable and all(row.status == "OK" for row in judged) and not state["missing"] else
                   "PARTIAL" if [row for row in usable if row.tool not in silent] or len(usable) == len(results) else
@@ -216,7 +241,7 @@ def build(services, model, actor):
         text, author = " ".join(lines), "RULES"
         # Documents are quoted, never paraphrased. The model only words the tools that answered: told about a missing
         # model too, it once credited that model with the probability of another one.
-        worded = [row for row in usable if row.tool not in DOCUMENTS.values()]
+        worded = [row for row in usable if row.tool not in QUOTED]
         if model is not None and llm["problem"] is None and worded:
             try:
                 groups = [[*row.facts, *(doubt.message for doubt in row.doubts)] for row in worded]
@@ -235,7 +260,7 @@ def build(services, model, actor):
     graph = StateGraph(State)
     for name, function in (("guard", guard_request), ("understand", understand), ("collect", collect), ("analyse", analyse),
                            ("search_documents", documents), ("assess_uncertainty", uncertainty), ("impact", impact),
-                           ("prepare", prepare), ("respond", answer)):
+                           ("route", route), ("prepare", prepare), ("respond", answer)):
         graph.add_node(name, node(function))
 
     def planned(state, names):
@@ -255,15 +280,19 @@ def build(services, model, actor):
         return "impact" if planned(state, COSTS) else after_impact(state)
 
     def after_impact(state):
-        return "prepare" if planned(state, ("prepare_maintenance_proposal", "generate_diagnostic_report")) else "assess_uncertainty"
+        return "route" if planned(state, ("route_decision",)) else after_route(state)
+
+    def after_route(state):
+        return "prepare" if planned(state, (*SUBMIT, "read_intervention_schedule")) else "assess_uncertainty"
 
     graph.add_edge(START, "guard")
     graph.add_conditional_edges("guard", lambda s: "respond" if s["status"] == "REFUSED" else "understand", ["respond", "understand"])
     graph.add_conditional_edges("understand", lambda s: "respond" if s["status"] == "NEEDS_INPUT" else "collect", ["respond", "collect"])
-    graph.add_conditional_edges("collect", after_collect, ["respond", "analyse", "search_documents", "impact", "prepare", "assess_uncertainty"])
-    graph.add_conditional_edges("analyse", after_analyse, ["search_documents", "impact", "prepare", "assess_uncertainty"])
-    graph.add_conditional_edges("search_documents", after_documents, ["impact", "prepare", "assess_uncertainty"])
-    graph.add_conditional_edges("impact", after_impact, ["prepare", "assess_uncertainty"])
+    graph.add_conditional_edges("collect", after_collect, ["respond", "analyse", "search_documents", "impact", "route", "prepare", "assess_uncertainty"])
+    graph.add_conditional_edges("analyse", after_analyse, ["search_documents", "impact", "route", "prepare", "assess_uncertainty"])
+    graph.add_conditional_edges("search_documents", after_documents, ["impact", "route", "prepare", "assess_uncertainty"])
+    graph.add_conditional_edges("impact", after_impact, ["route", "prepare", "assess_uncertainty"])
+    graph.add_conditional_edges("route", after_route, ["prepare", "assess_uncertainty"])
     graph.add_edge("prepare", "assess_uncertainty")
     graph.add_edge("assess_uncertainty", "respond")
     graph.add_edge("respond", END)

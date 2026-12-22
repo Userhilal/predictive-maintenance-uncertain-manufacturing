@@ -12,7 +12,9 @@ from src.decision_support import impact
 from src.manufacturing.fusion import CLASS_NAMES, COMPONENTS, NAMES
 from src.manufacturing.predict import LABELS, shown, validate
 from src.registry import Unavailable
+from src.decision_support.labels import IMPACT_FIELDS, OPTION_NAMES, VERDICTS
 from src.reports import words
+from src.store import ACTIONS
 from . import guard
 
 Context = Literal["MANUFACTURING", "SCANIA"]
@@ -50,6 +52,20 @@ class Observation(Vehicle):
 
 class Costs(Input):
     costs: dict[str, Any]
+
+
+class Case(Diagnosis):
+    values: dict[str, Any] | None = None
+
+
+class Intervention(Diagnosis):
+    action: Literal["INSPECT", "MONITOR", "MAINTAIN", "REPAIR", "REPLACE", "EXPERT_REVIEW"]
+    reason: str = Field(min_length=1, max_length=500)
+    plan: dict[str, Any]
+
+
+class Nothing(Input):
+    pass
 
 
 class Report(Input):
@@ -105,18 +121,22 @@ CATALOG = {
     "estimate_failure_impact": (("MANUFACTURING", "SCANIA"), Costs, False, "calculer l'impact d'une panne avec les valeurs de l'utilisateur"),
     "compare_repair_or_replacement": (("MANUFACTURING", "SCANIA"), Costs, False, "comparer réparer et remplacer avec les coûts de l'utilisateur"),
     "prepare_maintenance_proposal": (("SCANIA",), Observation, True, "enregistrer l'analyse d'un véhicule et soumettre une proposition à un approbateur"),
+    "search_imported_documents": (("MANUFACTURING", "SCANIA"), Question, False, "chercher dans les documents importés et approuvés"),
+    "route_decision": (("MANUFACTURING",), Case, True, "évaluer l'impact d'un diagnostic et l'orienter : maintenance, réparer ou acheter, revue humaine"),
+    "read_intervention_schedule": (("MANUFACTURING", "SCANIA"), Nothing, False, "lire les interventions prévues et les conflits de ressources"),
+    "prepare_intervention_proposal": (("MANUFACTURING",), Intervention, True, "soumettre une intervention planifiée à un approbateur"),
     "generate_diagnostic_report": (("MANUFACTURING", "SCANIA"), Report, True, "créer le rapport d'une analyse enregistrée"),
 }
 # Written only when the person asked for it in words or with the page's own control.
-ON_REQUEST = ("prepare_maintenance_proposal", "generate_diagnostic_report")
+ON_REQUEST = ("prepare_maintenance_proposal", "prepare_intervention_proposal", "generate_diagnostic_report")
 
 
 class Toolbox:
     """The tools of one request. `context` limits what can be called, whatever was planned."""
 
-    def __init__(self, platform, evidence, papers, context, actor):
+    def __init__(self, platform, evidence, papers, context, actor, user=None):
         self.platform, self.evidence, self.papers = platform, evidence, papers
-        self.context, self.actor, self._evaluated = context, actor, {}
+        self.context, self.actor, self.user, self._evaluated = context, actor, user, {}
 
     def call(self, name, **arguments):
         started = perf_counter()
@@ -142,7 +162,7 @@ class Toolbox:
     # Industrial equipment
     def _predict_failure_modes(self, record):
         need(self.platform.modes, "Le modèle de diagnostic industriel n'est pas installé sur cet ordinateur.")
-        diagnosis = self.platform.predict(record, self.actor)
+        diagnosis = self.platform.predict(record, self.actor, self.user)
         prediction = diagnosis["prediction"]
         facts, doubts, review = [words(prediction["status"]) + "."], [], []
         for mode in prediction["modes"]:
@@ -302,10 +322,74 @@ class Toolbox:
         papers = need(self.papers, "L'index des documents de flotte n'est pas construit sur cet ordinateur.")
         return self._documents("retrieve_scania_documents", papers.query(question))
 
+    def _search_imported_documents(self, question):
+        """Passages of the documents this person may read. Their titles and text never reach the language model."""
+        answer = self.platform.library.query(question, self.context, self.user)
+        sources = [Source(title=f"{row['title']} ({row['version']})", page=row["page"], source_reference=row["source_reference"],
+                          text=row["snippet"], exact_quote=not row["recognised_text"]) for row in answer["evidence"]]
+        if not sources:
+            return ToolResult(tool="search_imported_documents", status="NO_EVIDENCE", facts=[answer["answer"]], doubts=[
+                Doubt(kind="NO_DOCUMENT_EVIDENCE", message=answer["answer"])])
+        count = "1 passage trouvé" if len(sources) == 1 else f"{len(sources)} passages trouvés"
+        recognised = [row for row in answer["evidence"] if row["recognised_text"]]
+        return ToolResult(tool="search_imported_documents", status="OK", sources=sources, facts=[f"{count} dans vos documents importés."],
+                          doubts=[Doubt(kind="VISUAL_AMBIGUITY", message="Un passage vient d'une page numérisée. Comparez-le à l'original.")]
+                          if recognised else [], data={"documents": sorted({row["document_id"] for row in answer["evidence"]})})
+
+    # Decision case of a diagnosis
+    def _route_decision(self, diagnosis, values):
+        """Read the saved assessment, or save the one supplied. The rules decide the direction, never the language model."""
+        case = (self.platform.assess(diagnosis, values, self.actor) if values else
+                self.platform.store.prediction(diagnosis, "MANUFACTURING")).get("assessment")
+        if case is None:
+            message = "L'impact de ce diagnostic n'est pas évalué. Renseignez l'étape « Impact et décision »."
+            return ToolResult(tool="route_decision", status="NO_EVIDENCE", facts=[message], doubts=[Doubt(kind="MISSING_DATA", message=message)])
+        direction, currency = case["routing"], case["currency"]
+        cost, reached, economics = case["impact"]["additional_failure_consequence"], case["propagation"]["stopped_machines"], case["economics"]
+        facts = [f"Orientation : {direction['label'].lower()}.", *direction["reasons"]]
+        if cost:
+            facts.append(f"Coût si les pannes signalées se produisent : {impact.figure(cost['base'], '')} {currency}, "
+                         f"de {impact.figure(cost['low'], '')} à {impact.figure(cost['high'], '')}.")
+        if reached:
+            facts.append(f"Autres machines arrêtées : {reached['low']} à {reached['high']}." if reached["low"] != reached["high"]
+                         else f"Autres machines arrêtées : {reached['low']}.")
+        if economics:
+            preferred = f" Option préférable : {OPTION_NAMES[economics['preferred']].lower()}." if economics["preferred"] else ""
+            facts.append(VERDICTS[economics["verdict"]] + preferred)
+        doubts = [Doubt(kind="ASSUMED_VALUES", message="Ce calcul repose uniquement sur les valeurs saisies par une personne.")]
+        if case["missing"]:
+            doubts.append(Doubt(kind="MISSING_DATA", message="Valeurs d'impact non fournies : " + ", ".join(
+                IMPACT_FIELDS[name] for name in case["missing"]) + "."))
+        return ToolResult(tool="route_decision", status="OK", facts=facts, doubts=doubts, review=["Une personne doit valider cette orientation."],
+                          data={"route": direction["route"], "impact_range": direction["impact_range"], "suggested_priority": direction["suggested_priority"],
+                                "verdict": economics and economics["verdict"], "preferred": economics and economics["preferred"],
+                                "rules": direction["rules"], "operational_action_authorized": False})
+
+    def _read_intervention_schedule(self):
+        rows = [row for row in self.platform.store.decision_center() if row["context"] == self.context]
+        waiting = [row for row in rows if row["status"] == "PENDING"]
+        active = [row for row in rows if row["work_order_status"] in ("OPEN", "IN_PROGRESS", "ON_HOLD")]
+        dated = sorted((row["work_order_plan"]["start"], row) for row in active if (row["work_order_plan"] or {}).get("start"))
+        facts = [f"Propositions en attente : {len(waiting)}. Ordres de travail actifs : {len(active)}, dont {len(dated)} avec une date."]
+        facts += [f"Ordre nº {row['work_order_id']}, {row['equipment']} : {start.replace('T', ' à ')}." for start, row in dated[:5]]
+        clashes = sorted({row["work_order_id"] or row["id"] for row in [*waiting, *active] if row["conflicts"]})
+        return ToolResult(tool="read_intervention_schedule", status="OK" if rows else "NO_EVIDENCE",
+                          facts=facts if rows else ["Aucune intervention n'est enregistrée."],
+                          review=[f"{len(clashes)} interventions demandent la même ressource au même moment."] if clashes else [],
+                          data={"pending": len(waiting), "active": len(active), "conflicts": len(clashes)})
+
+    def _prepare_intervention_proposal(self, diagnosis, action, reason, plan):
+        """Submit to the Decision Center under the name of the signed-in person. Somebody else approves."""
+        result = self.platform.store.submit(diagnosis, action, reason, plan, self.user)
+        return ToolResult(tool="prepare_intervention_proposal", status="OK",
+                          facts=[f"Proposition nº {result['proposal_id']} : {ACTIONS[action].lower()}. Statut : en attente."],
+                          review=["Un approbateur, autre que vous, doit accepter ou refuser cette proposition."],
+                          data={"proposal": result["proposal_id"], "proposal_status": "PENDING"})
+
     # Costs, proposal and report
     def _estimate_failure_impact(self, costs):
         result = impact.compare(costs)
-        facts = [f"{label} : {shown(value['base'])}{unit}, de {shown(value['low'])} à {shown(value['high'])}."
+        facts = [f"{label} : {impact.figure(value['base'], '')}{unit}, de {impact.figure(value['low'], '')} à {impact.figure(value['high'], '')}."
                  for key, label, unit in (("lost_production_units", "Unités perdues en cas de panne", ""),
                                           ("additional_failure_consequence", "Coût d'une panne", " " + result["currency"]))
                  if (value := result["failure_impact"][key])]
@@ -314,7 +398,7 @@ class Toolbox:
 
     def _compare_repair_or_replacement(self, costs):
         result = impact.compare(costs)
-        facts = [f"{impact.ACTION_NAMES[row['action']].capitalize()} : coût planifié {shown(row['planned_cost']['base'])} {result['currency']}."
+        facts = [f"{impact.ACTION_NAMES[row['action']].capitalize()} : coût planifié {impact.figure(row['planned_cost']['base'], '')} {result['currency']}."
                  for row in result["alternatives"] if row["planned_cost"]]
         if result["ranking"]:
             facts.append(f"Selon votre règle, l'action la moins coûteuse est : {impact.ACTION_NAMES[result['ranking'][0]]}."
