@@ -1,5 +1,7 @@
 # Codex recovery checkpoint
 
+**Historical log.** For the current state, read [the README](../../README.md) and [the acceptance record](../acceptance/README.md).
+
 ## Phase A | SCANIA software verification
 
 - Branch `feat/scania-train-only-interval-feasibility`; verified implementation `c18ac1e949f1c36d977c5c671813cacec7503cfd`. Run `git log -1 --oneline` for the checkpoint commit.
@@ -177,7 +179,7 @@ uv run --locked --python 3.11.9 python -m scripts.evaluate_scania_rag --groq --c
 
 ## Final acceptance | delivery record
 
-- Starting `be86da3`; implementation checkpoint `8dbc44d`; delivery is the latest commit on `codex/groq-maintenance-platform`, draft [#97](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/97). #75 is merged. Keep the scientific stack and historical #95 audit separate pending their reviews. See the [merge order](SPRINT_COMPLETION_MATRIX.md#review-and-merge-order).
+- Starting `be86da3`; implementation checkpoint `8dbc44d`; delivery is the latest commit on `codex/groq-maintenance-platform`, draft [#97](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/97). #75 is merged. Keep the scientific stack and historical #95 audit separate pending their reviews. See the [merge order](SPRINT_COMPLETION_MATRIX.md#integration-2026-12-22).
 - Windows locked public profiles: SCANIA 168 passed, AI4I 79 passed. Final platform, SCANIA survival and approval-gate selection: 56 passed, plus JavaScript syntax. Exact commands are in the [launch guide](../../dashboard/README.md#acceptance-commands). At the implementation checkpoint Windows/Linux integration, RAG, AI4I and SCANIA checks passed.
 - Edge checked all seven views across desktop, tablet and mobile, genuine SCANIA holdout results, local original Kaggle preview, sanitized upload, French PDF page links and a labeled software-only cost comparison.
 - Actual ignored reports: `data/processed/rag/acceptance-final-lexical.json`, `acceptance-independent-lexical.json`, `acceptance-independent-hybrid.json`, `acceptance-ocr-render-eng.json`, and `data/processed/ai4i_mode_feasibility/qualified-train-validation.json`. No new Groq request or scientific fit executed. The owner-reported prior French Groq page-6 result remains distinct.
