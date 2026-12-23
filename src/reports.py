@@ -42,6 +42,25 @@ PROVENANCE = {"c1_package_sha256": "SHA-256 du score de risque (C1)", "c1_run_id
               "survival_parameters_sha256": "SHA-256 des paramètres de survie"}
 
 
+RESERVED = "Texte réservé aux personnes connectées"
+
+
+def readable(report, user):
+    """The report this person may read. The titles and pages of non-public documents need an account, as in the library.
+
+    A saved report never changes. The rows are left out when it is read, so reports saved earlier are covered too.
+    """
+    if user:
+        return report
+    sections = []
+    for section in report["sections"]:
+        rows = [row for row in section.get("rows", []) if len(row) < 2 or row[1] != RESERVED]
+        if len(rows) < len(section.get("rows", [])):
+            section = section | {"rows": rows, "notes": ["Des documents réservés ont été trouvés. Connectez-vous pour voir leurs références."] + section.get("notes", [])}
+        sections.append(section)
+    return report | {"sections": sections}
+
+
 def words(code):
     return WORDS.get(code, str(code).replace("_", " ").capitalize())
 
@@ -167,7 +186,7 @@ def manufacturing(diagnosis, proposal=None, history=()):
                 for item in diagnosis["recommendations"] for e in item["evidence"]]
     missing = [f"{NAMES[item['mode']]} : {item['message']}" for item in diagnosis["recommendations"] if not item["evidence"]]
     case = diagnosis.get("assessment")
-    imported = [[NAMES[item["mode"]], f"« {row['snippet']} »" if row["snippet"] else "Texte réservé aux personnes connectées",
+    imported = [[NAMES[item["mode"]], f"« {row['snippet']} »" if row["snippet"] else RESERVED,
                  f"{row['title']} ({row['version']}), p. {row['page']}" + (", texte reconnu à vérifier" if row["recognised_text"] else "")]
                 for item in diagnosis.get("documents") or [] for row in item["evidence"]]
     return {

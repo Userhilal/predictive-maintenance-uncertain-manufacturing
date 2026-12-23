@@ -18,6 +18,7 @@ DONE = {"APPROVED": "approuvée", "REJECTED": "refusée", "SUPERSEDED": "remplac
 TRANSITIONS = {"OPEN": ("IN_PROGRESS", "ON_HOLD", "CANCELLED"), "IN_PROGRESS": ("DONE", "ON_HOLD", "CANCELLED"),
                "ON_HOLD": ("IN_PROGRESS", "CANCELLED"), "DONE": (), "CANCELLED": ()}
 SESSION_HOURS = 8
+VISITOR = "visiteur local"  # Name written in the journal for somebody who is not signed in. No account may take it.
 VERSION = 1
 PROPOSALS = """(id INTEGER PRIMARY KEY, prediction_id INTEGER NOT NULL REFERENCES predictions,
   context TEXT NOT NULL CHECK(context IN ('SCANIA','MANUFACTURING')), equipment TEXT NOT NULL, vehicle INTEGER, step REAL,
@@ -54,6 +55,10 @@ CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT
 
 class Conflict(Exception):
     """The record changed or the action was already taken."""
+
+
+class PlanConflict(Conflict):
+    """The plan needs a resource that another intervention already holds. A person may confirm it."""
 
 
 def now():
@@ -148,6 +153,8 @@ class Store:
     # Accounts
     def add_user(self, username, password, role):
         username = _text(username, "username", 40)
+        if username.casefold() == VISITOR:
+            raise ValueError("Cet identifiant est réservé aux visiteurs sans compte.")
         if role not in ROLES:
             raise ValueError("Le rôle doit être operator ou approver.")
         if not isinstance(password, str) or len(password) < 10:
@@ -205,17 +212,34 @@ class Store:
                         {"status": payload["prediction"]["status"], "package": payload["prediction"]["package_sha256"]})
         return identifier
 
-    def update_diagnosis(self, identifier, payload, actor, *, assessment=False):
-        """Save a new picture or a new impact assessment. An approved analysis is closed, a waiting proposal is withdrawn."""
+    @staticmethod
+    def _role(db, actor):
+        """The role of a signed-in person, or None for a visitor."""
+        row = None if actor == VISITOR else db.execute("SELECT role FROM users WHERE username=?", (actor,)).fetchone()
+        return row["role"] if row else None
+
+    def update_diagnosis(self, identifier, payload, actor, *, before=None, assessment=False):
+        """Save a new picture or a new impact assessment. An approved analysis is closed, a waiting proposal is withdrawn.
+
+        A visitor never changes the analysis of a signed-in person. Only the author of a waiting proposal, or an approver,
+        may change its analysis. `before` is the record the change was computed from: another change in between is refused.
+        """
         with self._write() as db:
-            active = db.execute("SELECT id, status FROM proposals WHERE prediction_id=? AND status IN ('PENDING','APPROVED')",
+            row = db.execute("SELECT payload, actor FROM predictions WHERE id=? AND context='MANUFACTURING'", (identifier,)).fetchone()
+            if row is None:
+                raise ValueError("Lancez d'abord une prédiction.")
+            active = db.execute("SELECT id, status, submitted_by FROM proposals WHERE prediction_id=? AND status IN ('PENDING','APPROVED')",
                                 (identifier,)).fetchone()
+            role = self._role(db, actor)
+            if role is None and row["actor"] != actor:
+                raise PermissionError("Cette analyse appartient à une personne connectée. Connectez-vous pour la modifier.")
             if active and active["status"] == "APPROVED":
                 raise Conflict("Une intervention est déjà approuvée pour cette analyse. Lancez une nouvelle analyse.")
-            changed = db.execute("UPDATE predictions SET payload=? WHERE id=? AND context='MANUFACTURING'",
-                                 (json.dumps(payload), identifier)).rowcount
-            if not changed:
-                raise ValueError("Lancez d'abord une prédiction.")
+            if active and role != "approver" and active["submitted_by"] != actor:
+                raise PermissionError("Une proposition attend une décision. Seuls son auteur ou un approbateur peuvent modifier cette analyse.")
+            if before is not None and json.loads(row["payload"]) != {key: before[key] for key in before if key not in ("id", "created", "actor")}:
+                raise Conflict("Cette analyse a changé entre-temps. Rechargez-la et recommencez.")
+            db.execute("UPDATE predictions SET payload=? WHERE id=?", (json.dumps(payload), identifier))
             visual, case = payload["visual"], payload.get("assessment")
             if assessment:
                 self._audit(db, actor, "IMPACT_ASSESSED" if case else "IMPACT_REMOVED", f"prediction:{identifier}",
@@ -238,7 +262,10 @@ class Store:
         return json.loads(row["payload"]) | {"id": row["id"], "created": row["created"], "actor": row["actor"]}
 
     def record_evaluation(self, result, actor):
-        """Store a fleet evaluation once. Create a proposal only at the vehicle's newest evaluated step."""
+        """Store a fleet evaluation once. Create a proposal only at the vehicle's newest evaluated step.
+
+        A visitor's evaluation never replaces a waiting proposal. It is kept, and the proposal waits for its decision.
+        """
         vehicle, step = result["vehicle"], result["observation_step"]
         package = result["provenance"]["c1_package_sha256"]
         key = f"{vehicle}|{step!r}|{package}|{result['provenance']['survival_parameters_sha256']}"
@@ -256,9 +283,11 @@ class Store:
             if newest is None or step >= newest:
                 stale = db.execute("SELECT id FROM proposals WHERE vehicle=? AND status='PENDING' AND prediction_id<>?",
                                    (vehicle, identifier)).fetchall()
-                for row in stale:
+                kept = stale and self._role(db, actor) is None
+                for row in [] if kept else stale:
                     self._supersede(db, actor, row["id"], identifier)
-                if result["proposal"] and not existing:
+                known = db.execute("SELECT 1 FROM proposals WHERE prediction_id=?", (identifier,)).fetchone()
+                if result["proposal"] and not known and not kept:
                     proposal = db.execute(
                         "INSERT INTO proposals(prediction_id,context,equipment,vehicle,step,action,reason,package_sha256,status,"
                         "version,created,submitted_by) VALUES(?,'SCANIA',?,?,?,?,?,?,'PENDING',1,?,?)",
@@ -267,6 +296,12 @@ class Store:
                     self._audit(db, actor, "PROPOSAL_CREATED", f"proposal:{proposal}", {"prediction": identifier})
             row = db.execute("SELECT id,status,version FROM proposals WHERE prediction_id=?", (identifier,)).fetchone()
         return identifier, dict(row) if row else None, newest is not None and step < newest
+
+    def waiting_proposal(self, vehicle):
+        """The number of the vehicle's proposal that waits for a decision, or None."""
+        with self._open() as db:
+            row = db.execute("SELECT id FROM proposals WHERE vehicle=? AND status='PENDING'", (vehicle,)).fetchone()
+        return row["id"] if row else None
 
     def submit(self, prediction_id, action, reason, plan, user):
         """Propose an intervention for a diagnosis. The software never submits one by itself."""
@@ -347,11 +382,13 @@ class Store:
                         {"from": row["status"], "to": status})
         return {"work_order_id": order_id, "status": status}
 
-    def plan(self, order_id, version, plan, user):
-        """Set the priority, dates and resources of an approved intervention. Its action never changes."""
+    def plan(self, order_id, version, plan, user, *, accept_conflicts=False):
+        """Set the priority, dates and resources of an approved intervention. Its action never changes.
+
+        A plan that needs a resource already taken is refused, unless the person confirms it. The journal keeps that choice.
+        """
         if not user:
             raise PermissionError("Connectez-vous pour planifier un ordre de travail.")
-        plan = planning.check(plan)
         with self._write() as db:
             row = db.execute("SELECT status, version, plan FROM work_orders WHERE id=?", (order_id,)).fetchone()
             if row is None:
@@ -361,11 +398,29 @@ class Store:
             if row["version"] != version:
                 raise Conflict("Cet ordre de travail a changé depuis son ouverture. Rechargez-le et relisez-le.")
             before = json.loads(row["plan"] or "{}")
+            plan = planning.check(plan, before=before, started=row["status"] == "IN_PROGRESS")
+            own = f"work_order:{order_id}"
+            others = [item for item in self._busy(db) if item[0] != own and item[0].startswith("work_order:")]
+            # An overlap that was already there does not block a correction that leaves it unchanged.
+            known = {item["with"] for item in planning.conflicts([(own, before), *others]).get(own, [])}
+            clashes = [item for item in planning.conflicts([(own, plan), *others]).get(own, []) if item["with"] not in known]
+            if clashes and not accept_conflicts:
+                raise PlanConflict("Ressource déjà prise sur ce créneau : " + "; ".join(
+                    f"{', '.join(item['resources'])} (ordre de travail nº {item['with'].partition(':')[2]})" for item in clashes)
+                    + ". Changez le créneau ou la ressource, ou confirmez.")
             plan = {key: before[key] for key in ("route", "outside_route", "suggested_priority") if key in before} | plan
             db.execute("UPDATE work_orders SET plan=?, version=version+1 WHERE id=?", (json.dumps(plan), order_id))
             self._audit(db, user["username"], "WORK_ORDER_PLANNED", f"work_order:{order_id}",
-                        {key: plan[key] for key in ("priority", "start", "hours", "resources", "assignee")})
+                        {key: plan[key] for key in ("priority", "start", "hours", "resources", "assignee")}
+                        | ({"accepted_conflicts": [item["with"] for item in clashes]} if clashes else {}))
         return {"work_order_id": order_id, "version": version + 1}
+
+    @staticmethod
+    def _busy(db):
+        """Every plan that may hold a resource: active work orders, then proposals waiting for a decision."""
+        rows = db.execute("SELECT 'work_order:'||id, plan FROM work_orders WHERE status IN ('OPEN','IN_PROGRESS','ON_HOLD') "
+                          "UNION ALL SELECT 'proposal:'||id, plan FROM proposals WHERE status='PENDING'").fetchall()
+        return [(key, json.loads(plan)) for key, plan in rows if plan]
 
     # Views
     def decision_center(self, prediction=None):
@@ -381,9 +436,7 @@ class Store:
                 "JOIN predictions r ON r.id=p.prediction_id LEFT JOIN decisions d ON d.proposal_id=p.id "
                 "LEFT JOIN work_orders w ON w.proposal_id=p.id WHERE ?1 IS NULL OR p.prediction_id=?1 "
                 "ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100", (prediction,)).fetchall()
-            busy = db.execute("SELECT 'work_order:'||id, plan FROM work_orders WHERE status IN ('OPEN','IN_PROGRESS','ON_HOLD') "
-                              "UNION ALL SELECT 'proposal:'||id, plan FROM proposals WHERE status='PENDING'").fetchall()
-        overlaps = planning.conflicts([(key, json.loads(plan)) for key, plan in busy if plan])
+            overlaps = planning.conflicts(self._busy(db))
         rows = []
         for row in map(dict, proposals):
             for key in ("plan", "work_order_plan", "detected", "impact"):

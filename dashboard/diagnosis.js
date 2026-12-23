@@ -363,8 +363,8 @@ function guidance(item) {
 }
 const part = (heading, ...nodes) => el("section", [el("h3", heading), ...nodes]);
 function importedPart(groups = []) {
-  const found = groups.filter(item => item.evidence.length);
-  return found.length ? part("Documents importés", ...found.map(item => el("details", [el("summary", FAILURES[item.mode][0] + ", " + item.evidence.length + " passages"),
+  const found = groups.filter(item => item.evidence.length), reserved = groups.some(item => item.reserved);
+  return found.length || reserved ? part("Documents importés", reserved ? el("p", "Des documents réservés ont été trouvés. Connectez-vous pour voir leurs références.", "hint") : null, ...found.map(item => el("details", [el("summary", FAILURES[item.mode][0] + ", " + item.evidence.length + " passages"),
     ...item.evidence.map(row => el("div", [source(row, row.title + ", version " + row.version + ", p. " + row.page),
       el("p", row.snippet || "Texte réservé aux personnes connectées."), row.recognised_text ? el("p", "Texte reconnu sur une image, à vérifier.", "hint") : null], "guide"))]))) : null;
 }

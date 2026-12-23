@@ -64,6 +64,19 @@ def test_a_saved_assessment_is_read_again_and_a_missing_one_is_said(ask, platfor
     assert result(again, "route_decision")["status"] == "OK" and {"ASSUMED_VALUES", "MISSING_DATA"} <= kinds(again)
 
 
+def test_the_agent_cannot_change_the_analysis_of_a_waiting_or_approved_proposal_for_somebody_else(ask, platform):
+    diagnosis = platform.predict(RECORD, "omar", OPERATOR)["id"]
+    platform.assess(diagnosis, VALUES, "omar")
+    proposal = platform.store.submit(diagnosis, "REPAIR", "x", PLAN, OPERATOR)["proposal_id"]
+    changed = VALUES | {"budget": 1}
+    visitor = ask("Quelle orientation pour ce diagnostic ?", user=None, diagnosis=diagnosis, assessment=changed)
+    assert "Connectez-vous" in result(visitor, "route_decision")["facts"][0]
+    assert platform.store.decision_center()[0]["status"] == "PENDING"
+    platform.store.decide(proposal, 1, "APPROVED", "Vu", {"username": "amina", "role": "approver"}, platform.modes.sha256)
+    author = ask("Quelle orientation pour ce diagnostic ?", diagnosis=diagnosis, assessment=changed)
+    assert "déjà approuvée" in result(author, "route_decision")["facts"][0]
+
+
 def test_a_proposal_needs_an_account_and_complete_choices(ask, platform):
     diagnosis = platform.predict(RECORD, "omar", OPERATOR)["id"]
     platform.assess(diagnosis, VALUES, "omar")

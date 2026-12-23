@@ -8,8 +8,13 @@ PRIORITIES = ("LOW", "MEDIUM", "HIGH", "URGENT")
 ACTIVE = ("OPEN", "IN_PROGRESS", "ON_HOLD")
 
 
-def check(plan, *, today=None):
-    """Return a clean plan. A date without a duration, or the reverse, cannot be placed in a schedule."""
+def check(plan, *, now=None, before=None, started=False):
+    """Return a clean plan. A date without a duration, or the reverse, cannot be placed in a schedule.
+
+    `before` is the plan in force of a work order. Its own start may be in the past, so that a late or running intervention can
+    be extended. A running intervention keeps its start, and a new duration cannot end in the past.
+    """
+    now, before = now or datetime.now(), before or {}
     plan = checked_object(plan, FIELDS, "planification")
     if plan.get("priority") not in PRIORITIES:
         raise ValueError("Choisissez une priorité.")
@@ -21,10 +26,15 @@ def check(plan, *, today=None):
             moment = datetime.strptime(start, "%Y-%m-%dT%H:%M")
         except (TypeError, ValueError):
             raise ValueError("Saisissez une date et une heure de début valides.") from None
-        if not (today or datetime.now()).date() <= moment.date() or moment.year > 2100:
+        same = start == before.get("start")
+        if not same and (moment.date() < now.date() or moment.year > 2100):
             raise ValueError("La date de début est déjà passée ou trop lointaine.")
         if type(hours) not in (int, float) or not 0 < hours <= 2000:
             raise ValueError("La durée doit être comprise entre 0 et 2000 heures.")
+        if same and hours != before.get("hours") and moment + timedelta(hours=hours) < now:
+            raise ValueError("Avec cette durée, l'intervention serait déjà finie. Indiquez une durée plus longue.")
+    if started and before.get("start") and start != before["start"]:
+        raise ValueError("Cette intervention a commencé. Gardez son début et changez sa durée.")
     if not isinstance(resources, list) or len(resources) > 10:
         raise ValueError("Indiquez au plus 10 ressources.")
     named = []

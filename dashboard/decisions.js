@@ -55,14 +55,24 @@ const clash = (row) => row.conflicts.map(item => "Même créneau que : " + subje
 
 function schedule(card, row) {
   if (!state.account || !row.next_statuses.length) return null;
-  const plan = planForm("order-" + row.work_order_id, row.work_order_plan || {}), error = el("p", "", "field-error");
+  const plan = planForm("order-" + row.work_order_id, row.work_order_plan || {}), error = el("div", undefined, "field-error");
+  /* The form stays open when the server refuses, so that nothing has to be typed again. */
+  const save = async (accept) => {
+    const values = plan.read();
+    error.textContent = values.priority ? "" : "Choisissez une priorité.";
+    if (!values.priority) return;
+    try {
+      await post("/api/work-orders/plan", {work_order: row.work_order_id, version: row.work_order_version, plan: values, accept_conflicts: accept});
+    } catch (problem) {
+      error.replaceChildren(el("p", problem.message), ...(problem.status === "RESOURCE_CONFLICT" ? [button("Enregistrer malgré le conflit", () => save(true), "secondary")] : []));
+      return;
+    }
+    await guarded(load, "decide-message")();
+    byId("decide-message").textContent = "Planning de l'ordre de travail nº " + row.work_order_id + " enregistré.";
+    byId("decide-message").scrollIntoView({block: "center"});
+  };
   return el("details", [el("summary", row.work_order_plan?.start ? "Modifier le planning" : "Planifier"), plan.node, error,
-    el("div", button("Enregistrer le planning", () => {
-      const values = plan.read();
-      if (!values.priority) error.textContent = "Choisissez une priorité.";
-      else act(card, "/api/work-orders/plan", {work_order: row.work_order_id, version: row.work_order_version, plan: values},
-        () => "Planning de l'ordre de travail nº " + row.work_order_id + " enregistré.");
-    }), "actions")]);
+    el("div", button("Enregistrer le planning", () => save(false)), "actions")]);
 }
 
 function orderBlock(card, row) {

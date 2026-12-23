@@ -16,7 +16,7 @@ from src.manufacturing.predict import LABELS, shown, validate
 from src.registry import Unavailable
 from src.decision_support.labels import IMPACT_FIELDS, OPTION_NAMES, VERDICTS
 from src.reports import words
-from src.store import ACTIONS
+from src.store import ACTIONS, Conflict
 from . import guard
 
 Context = Literal["MANUFACTURING", "SCANIA"]
@@ -172,7 +172,7 @@ class Toolbox:
         except Unavailable as exc:
             result = ToolResult(tool=name, status="UNAVAILABLE", facts=[str(exc)], doubts=[
                 Doubt(kind="SERVICE_UNAVAILABLE", message=str(exc))])
-        except (ValueError, PermissionError) as exc:
+        except (ValueError, PermissionError, Conflict) as exc:
             result = ToolResult(tool=name, status="INVALID_INPUT", facts=[str(exc)])
         except Exception:  # A failing tool must not end the run, nor show internal details.
             result = ToolResult(tool=name, status="ERROR", facts=["Cet outil a échoué. Aucun résultat n'a été produit."],

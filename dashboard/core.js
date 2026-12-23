@@ -145,7 +145,7 @@ export async function request(path, options) {
   }
   if (!response.ok) {
     const missing = {REFERENCE_NOT_FOUND: "Cette image est absente du catalogue.", MODEL_PACKAGE_UNAVAILABLE: "Ce modèle n'est pas installé."};
-    throw Object.assign(new Error(data.error || missing[data.status] || "La demande a échoué."), {code: response.status});
+    throw Object.assign(new Error(data.error || missing[data.status] || "La demande a échoué."), {code: response.status, status: data.status});
   }
   return data;
 }

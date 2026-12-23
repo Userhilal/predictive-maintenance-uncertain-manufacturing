@@ -114,8 +114,9 @@ function showSurvival({survival, remaining_time: left}) {
     series: [{name: "Cox PH", color: SERIES[0], values: survival.curve.cox_ph}, {name: "Weibull AFT", color: SERIES[1], values: survival.curve.weibull_aft}],
     format: rate, xLabel: "Pas après l'observation"});
 }
-function proposalText({recorded_proposal: proposal, proposal: suggested}) {
+function proposalText({recorded_proposal: proposal, proposal: suggested, waiting_proposal: waiting, older_than_latest: older}) {
   if (!proposal) {
+    if (waiting && !older) return "La proposition nº " + waiting + " de ce véhicule attend déjà une décision. Connectez-vous pour la remplacer par cette analyse.";
     return suggested ? "Ce relevé atteint le seuil, mais un relevé plus récent a déjà été analysé. Aucune proposition n'est créée."
       : "Aucune inspection proposée : le score est sous le seuil de revue.";
   }

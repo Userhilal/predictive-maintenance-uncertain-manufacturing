@@ -1,6 +1,7 @@
 """Submission, approval by another person, schedule and database upgrade. The model output is written by hand."""
 import json
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta
 
 import pytest
@@ -9,7 +10,7 @@ from dashboard.platform_api import Platform
 from src import reports
 from src.decision_support import planning
 from src.manufacturing.fusion import aggregate
-from src.store import Conflict, Store
+from src.store import VISITOR, Conflict, PlanConflict, Store
 
 PASSWORD = "only-for-unit-tests"
 APPROVER, OPERATOR = {"username": "amina", "role": "approver"}, {"username": "omar", "role": "operator"}
@@ -145,6 +146,89 @@ def test_an_invalid_plan_is_refused(change, message):
 
 def test_a_plan_may_wait_for_its_date():
     assert planning.check(plan(start=None, hours=None))["start"] is None
+
+
+# Who may change an analysis, and when
+def test_only_the_author_or_an_approver_changes_the_analysis_of_a_waiting_proposal(platform):
+    platform.store.add_user("nadia", PASSWORD, "operator")
+    identifier = diagnosis(platform)
+    submit(platform, identifier)
+    before = platform.store.prediction(identifier, "MANUFACTURING")
+    for actor in (VISITOR, "nadia", "inconnu"):
+        for change in (lambda: platform.assess(identifier, None, actor), lambda: platform.record_visual(identifier, None, "unknown", actor)):
+            with pytest.raises(PermissionError):
+                change()
+    assert platform.store.decision_center()[0]["status"] == "PENDING"
+    assert platform.store.prediction(identifier, "MANUFACTURING") == before
+    platform.assess(identifier, None, "amina")
+    assert platform.store.decision_center()[0]["status"] == "SUPERSEDED"
+
+
+def test_a_visitor_changes_only_a_visitor_analysis_without_proposal(platform):
+    with pytest.raises(PermissionError, match="Connectez-vous"):
+        platform.assess(diagnosis(platform, values=None), VALUES, VISITOR)
+    stored = platform.store.prediction(1, "MANUFACTURING")
+    own = platform.store.record_diagnosis({key: stored[key] for key in stored if key not in ("id", "created", "actor")}, VISITOR)
+    platform.assess(own, VALUES, VISITOR)
+    submit(platform, own)
+    with pytest.raises(PermissionError, match="proposition attend"):
+        platform.assess(own, None, VISITOR)
+    with pytest.raises(ValueError, match="réservé"):
+        platform.store.add_user("Visiteur local", PASSWORD, "approver")
+
+
+def test_a_change_computed_from_an_older_record_is_refused(platform):
+    identifier = diagnosis(platform)
+    old = platform.store.prediction(identifier, "MANUFACTURING")
+    platform.assess(identifier, VALUES | {"budget": 5}, "omar")
+    payload = {key: old[key] for key in old if key not in ("id", "created", "actor")}
+    with pytest.raises(Conflict, match="entre-temps"):
+        platform.store.update_diagnosis(identifier, payload, "omar", before=old)
+    assert platform.store.prediction(identifier, "MANUFACTURING")["assessment"]["inputs"]["budget"] == 5
+
+
+# An intervention that is late or running
+def started(platform, start, status="IN_PROGRESS"):
+    """A work order whose saved start is `start`, as if the days had gone by."""
+    order = approve(platform, submit(platform, diagnosis(platform)))
+    platform.store.advance(order, status, OPERATOR)
+    with closing(sqlite3.connect(platform.store.path)) as db, db:
+        saved = json.loads(db.execute("SELECT plan FROM work_orders WHERE id=?", (order,)).fetchone()[0])
+        db.execute("UPDATE work_orders SET plan=? WHERE id=?", (json.dumps(saved | {"start": start}), order))
+    return order
+
+
+def test_a_running_intervention_can_be_extended_but_keeps_its_start(platform):
+    yesterday = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
+    order = started(platform, yesterday)
+    platform.store.plan(order, 2, plan(start=yesterday, hours=30, assignee="Karim"), OPERATOR)
+    row, = platform.store.decision_center()
+    assert (row["work_order_plan"]["start"], row["work_order_plan"]["hours"], row["work_order_plan"]["assignee"]) == (yesterday, 30, "Karim")
+    with pytest.raises(ValueError, match="déjà finie"):
+        platform.store.plan(order, 3, plan(start=yesterday, hours=2), OPERATOR)
+    for moved in ({}, {"start": None, "hours": None}):
+        with pytest.raises(ValueError, match="a commencé"):
+            platform.store.plan(order, 3, plan(**moved), OPERATOR)
+
+
+def test_a_late_intervention_that_has_not_started_can_move_only_forward(platform):
+    past, older = ((datetime.now() - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M") for days in (2, 5))
+    order = started(platform, past, status="ON_HOLD")
+    with pytest.raises(ValueError, match="passée"):
+        platform.store.plan(order, 2, plan(start=older), OPERATOR)
+    platform.store.plan(order, 2, plan(), OPERATOR)
+    assert platform.store.decision_center()[0]["work_order_plan"]["start"] == f"{DAY}T08:00"
+
+
+def test_a_resource_already_taken_needs_a_confirmation_kept_in_the_journal(platform):
+    first = approve(platform, submit(platform, diagnosis(platform)))
+    second = approve(platform, submit(platform, diagnosis(platform), start=f"{DAY}T14:00"))
+    with pytest.raises(PlanConflict, match=f"Équipe A.*nº {first}"):
+        platform.store.plan(second, 1, plan(start=f"{DAY}T10:00"), OPERATOR)
+    platform.store.plan(second, 1, plan(start=f"{DAY}T10:00"), OPERATOR, accept_conflicts=True)
+    event = platform.store.audit()["latest"][0]
+    assert event["action"] == "WORK_ORDER_PLANNED" and "accepted_conflicts" in json.dumps(event)
+    platform.store.plan(second, 2, plan(start=f"{DAY}T10:00", note="Précision"), OPERATOR)  # The accepted overlap is known.
 
 
 # Report

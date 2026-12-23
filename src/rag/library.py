@@ -56,6 +56,18 @@ def stems_of(text):
     return [stem(word) for word in tokenize(normalize(text))]
 
 
+def readable(diagnosis, user):
+    """A saved diagnosis without the references of non-public documents when nobody is signed in.
+
+    Its title, page, version, fingerprint and address are as reserved as its text. Only the existence of a match is told.
+    """
+    if user or not diagnosis.get("documents"):
+        return diagnosis
+    return diagnosis | {"documents": [group | {
+        "evidence": (public := [row for row in group["evidence"] if row.get("confidentiality") == "PUBLIC"]),
+        "reserved": len(public) < len(group["evidence"])} for group in diagnosis["documents"]]}
+
+
 def kind(data):
     """The file type, from its first bytes. A name or an extension is never trusted."""
     if data.startswith(b"%PDF-"):

@@ -282,6 +282,16 @@ def sign_in(server, name):
     return headers["Set-Cookie"].split(";")[0]
 
 
+def test_a_visitor_never_replaces_the_waiting_proposal_of_a_vehicle(store):
+    waiting = store.record_evaluation(evaluation(step=10.), "omar")[1]
+    newer = store.record_evaluation(evaluation(step=20.), "visiteur local")
+    assert newer[1] is None and store.waiting_proposal(7) == waiting["id"]
+    assert [row["status"] for row in store.decision_center()] == ["PENDING"]
+    # The same newer readout, evaluated by a signed-in person, does replace it.
+    assert store.record_evaluation(evaluation(step=20.), "omar")[1]["status"] == "PENDING"
+    assert sorted(row["status"] for row in store.decision_center()) == ["PENDING", "SUPERSEDED"]
+
+
 def test_approval_over_http(server):
     evaluated = call(server, "/api/fleet/evaluate", {"vehicle": 7, "step": 10})[2]
     order = {"proposal": evaluated["recorded_proposal"]["id"], "version": 1, "decision": "APPROVED", "reason": "Checked"}

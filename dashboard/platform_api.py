@@ -14,7 +14,7 @@ from src.rag import library
 from src.rag.manufacturing import unavailable
 from src.registry import Unavailable
 from src.mlops import summary
-from src.store import ACTIONS, SESSION_HOURS, Conflict
+from src.store import ACTIONS, SESSION_HOURS, VISITOR, Conflict, PlanConflict
 
 GET = {"/api/evaluations", "/api/session", "/api/platform", "/api/manufacturing/examples", "/api/fleet/vehicles",
        "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run",
@@ -65,7 +65,7 @@ class Platform:
 
     def actor(self, handler):
         user = self.user(handler)
-        return user["username"] if user else "visiteur local"
+        return user["username"] if user else VISITOR
 
     def dispatch(self, handler, method, path, query):
         try:
@@ -88,10 +88,14 @@ class Platform:
                 status, body, headers = 200, self.library.receive(integer(args.get("document"), "document"), data, self.user(handler)), {}
             else:
                 status, body, headers = self.post(handler, path, self.json_body(handler, LIMITS.get(path, 8192)))
+            if path.startswith("/api/manufacturing/") and isinstance(body, dict):  # Every way to read a diagnosis goes through here.
+                body = library.readable(body, self.user(handler))
         except Unavailable as exc:
             status, body, headers = 503, {"error": str(exc)}, {}
         except PermissionError as exc:
             status, body, headers = 403, {"error": str(exc)}, {}
+        except PlanConflict as exc:
+            status, body, headers = 409, {"error": str(exc), "status": "RESOURCE_CONFLICT"}, {}
         except Conflict as exc:
             status, body, headers = 409, {"error": str(exc)}, {}
         except (ValueError, TimeoutError) as exc:
@@ -165,7 +169,7 @@ class Platform:
         if path == "/api/records":
             return self.store.records()
         if path == "/api/reports":
-            return self.store.report(integer(args.get("id"), "rapport"))
+            return reports.readable(self.store.report(integer(args.get("id"), "rapport")), self.user(handler))
         fleet = self.need(self.fleet, "Le modèle de surveillance de flotte n'est pas installé.")
         if path == "/api/fleet/vehicles":
             return fleet.vehicles(args.get("q", "")[:12], offset=integer(args.get("offset", "0"), "page"),
@@ -243,9 +247,9 @@ class Platform:
             return 200, self.store.submit(integer(payload["diagnosis"], "diagnostic"), payload["action"], payload["reason"],
                                           payload["plan"], self.user(handler)), {}
         if path == "/api/work-orders/plan":
-            fields(payload, ("work_order", "version", "plan"))
+            fields(payload, ("work_order", "version", "plan"), ("accept_conflicts",))
             return 200, self.store.plan(integer(payload["work_order"], "ordre de travail"), integer(payload["version"], "version"),
-                                        payload["plan"], self.user(handler)), {}
+                                        payload["plan"], self.user(handler), accept_conflicts=payload.get("accept_conflicts") is True), {}
         if path == "/api/fleet/evaluate":
             fields(payload, ("vehicle", "step"))
             return 200, self.evaluate(payload["vehicle"], payload["step"], self.actor(handler)), {}
@@ -271,7 +275,8 @@ class Platform:
         fleet = self.need(self.fleet, "Le modèle de surveillance de flotte n'est pas installé.")
         result = fleet.evaluate(vehicle, step)
         identifier, proposal, historical = self.store.record_evaluation(result, actor)
-        return result | {"id": identifier, "recorded_proposal": proposal, "older_than_latest": historical}
+        return result | {"id": identifier, "recorded_proposal": proposal, "older_than_latest": historical,
+                         "waiting_proposal": self.store.waiting_proposal(vehicle)}
 
     def report(self, kind, identifier, actor):
         """Freeze a stored analysis into a report and return its number."""
@@ -318,7 +323,7 @@ class Platform:
             "visual": visual, "fusion": aggregate(stored["prediction"], visual, component)}
         diagnosis["assessment"] = assess(diagnosis["prediction"], diagnosis["fusion"], stored["assessment"]["inputs"], self.rules) \
             if stored.get("assessment") else None
-        self.store.update_diagnosis(identifier, diagnosis, actor)
+        self.store.update_diagnosis(identifier, diagnosis, actor, before=stored)
         return diagnosis | {"id": identifier}
 
     def assess(self, identifier, values, actor):
@@ -326,7 +331,7 @@ class Platform:
         stored = self.store.prediction(identifier, "MANUFACTURING")
         diagnosis = {key: stored[key] for key in ("record", "prediction", "recommendations", "documents", "visual", "fusion") if key in stored}
         diagnosis["assessment"] = None if values is None else assess(diagnosis["prediction"], diagnosis["fusion"], values, self.rules)
-        self.store.update_diagnosis(identifier, diagnosis, actor, assessment=True)
+        self.store.update_diagnosis(identifier, diagnosis, actor, before=stored, assessment=True)
         return diagnosis | {"id": identifier}
 
     def upload(self, handler, args):

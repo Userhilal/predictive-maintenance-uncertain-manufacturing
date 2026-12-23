@@ -115,7 +115,8 @@ class Handler(BaseHTTPRequestHandler):
             self.server.platform.dispatch(self, "GET", path, query)
         elif self.server.platform and path.startswith("/reports/"):
             try:
-                page = reports.html(self.server.platform.store.report(int(path.removeprefix("/reports/"))))
+                saved = self.server.platform.store.report(int(path.removeprefix("/reports/")))
+                page = reports.html(reports.readable(saved, self.server.platform.user(self)))
             except ValueError:
                 self.json_reply(404, {"error": "Ce rapport n'existe pas."})
             else:

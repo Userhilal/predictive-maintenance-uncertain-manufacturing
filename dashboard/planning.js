@@ -14,7 +14,7 @@ export function choice(options, value = "", first = "Choisir") {
 export function planForm(id, plan = {}) {
   const text = (value, limit = 200) => Object.assign(el("input"), {value: value || "", maxLength: limit});
   const priority = choice(state.rules.labels.priorities, plan.priority || plan.suggested_priority);
-  const start = Object.assign(el("input"), {type: "datetime-local", value: plan.start || "", min: local(new Date())});
+  const start = Object.assign(el("input"), {type: "datetime-local", value: plan.start || "", min: plan.start && plan.start < local(new Date()) ? plan.start : local(new Date())});
   const hours = Object.assign(el("input"), {type: "number", min: "0.5", step: "any", value: plan.hours ?? ""});
   const resources = text((plan.resources || []).join(", "), 1000), assignee = text(plan.assignee), note = text(plan.note);
   return {

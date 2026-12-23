@@ -198,3 +198,54 @@ def test_import_over_http(shelf):
         finally:
             server.shutdown()
             worker.join()
+
+
+class StubModes:
+    sha256 = "m" * 64
+
+    @staticmethod
+    def predict(record):
+        return {"status": "FAILURE_DETECTED", "detected": ["TWF"], "uncertain": [], "missing": [], "reasons": [], "package_sha256": "m" * 64,
+                "source": "test", "model": "test", "run_id": "test", "score_semantics": "Ce score n'est pas une probabilité.", "modes": [
+                    {"mode": "TWF", "name": "Usure de l'outil", "status": "DETECTED", "score": .9, "threshold": .5, "limitation": "Test.", "factors": []}]}
+
+
+def test_a_visitor_learns_nothing_about_a_reserved_document_from_a_diagnosis_or_a_report(shelf):
+    """The title, version, fingerprint and address are as reserved as the text, whoever ran the diagnosis."""
+    secret = add(shelf, title="PLAN SECRET LIGNE 7", version="v-secrete", confidentiality="CONFIDENTIAL")
+    add(shelf, TEXT + "\nExemplaire public.", title="Fiche publique", confidentiality="PUBLIC")
+    platform = Platform(shelf.store, modes=StubModes())
+    platform.library = shelf
+    fingerprint = next(row["sha256"] for row in ask(shelf) if row["document_id"] == secret)
+    hidden = ("PLAN SECRET", "v-secrete", fingerprint, f"file?id={secret}")
+    with DashboardServer(0, Evidence(), platform=platform) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+
+        def call(path, payload=None, cookie=None):
+            connection = http.client.HTTPConnection(server.authority, timeout=20)
+            connection.request("GET" if payload is None else "POST", path, None if payload is None else json.dumps(payload),
+                               {"Content-Type": "application/json", **({"Cookie": cookie} if cookie else {})})
+            response = connection.getresponse()
+            text = response.read().decode()
+            connection.close()
+            assert response.status == 200, text
+            return response, text
+        try:
+            cookie = call("/api/login", {"username": "omar", "password": PASSWORD})[0].getheader("Set-Cookie").split(";")[0]
+            record = {"product_type": "L", "air_temperature_K": 298., "process_temperature_K": 308., "rotational_speed_rpm": 1500.,
+                      "torque_Nm": 40., "tool_wear_min": 230.}
+            for owner in (cookie, None):  # Run by a signed-in person, then by the visitor.
+                answer = call("/api/manufacturing/predict", {"record": record}, owner)[1]
+                identifier = json.loads(answer)["id"]
+                report = json.loads(call("/api/manufacturing/report", {"diagnosis": identifier}, owner)[1])["report"]
+                paths = (f"/api/manufacturing/diagnosis?id={identifier}", f"/api/reports?id={report}", f"/reports/{report}")
+                seen = [call(path)[1] for path in paths] + ([answer] if owner is None else [])
+                for text in seen:
+                    assert "Fiche publique" in text and not [word for word in hidden if word in text]
+                if owner:
+                    assert "Connectez-vous pour voir leurs références" in seen[2]
+                    assert all("PLAN SECRET LIGNE 7" in call(path, cookie=cookie)[1] for path in paths)
+        finally:
+            server.shutdown()
+            worker.join()
