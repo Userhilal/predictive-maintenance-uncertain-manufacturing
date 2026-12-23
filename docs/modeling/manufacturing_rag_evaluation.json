@@ -3,6 +3,7 @@
  "questions_sha256": "a00f032ad40e95005e581b54a759ecf28e762d8ea68dfbafa7d4fdcf51c5cb16",
  "method": "BM25 and TF-IDF with reciprocal rank fusion",
  "language_model": null,
+ "relevance": "Binary, by page. A page is relevant when it was listed before the measure.",
  "limits": "Small set written by the developer. Expected pages were chosen by reading, not by an expert panel.",
  "sets": {
   "development": {
@@ -13,6 +14,8 @@
     "hit_at_3": 0.96,
     "hit_at_5": 0.96,
     "mean_reciprocal_rank_at_5": 0.92,
+    "page_recall_at_5": 0.8213,
+    "ndcg_at_5": 0.8195,
     "no_passage_returned": [
      "A01"
     ],
@@ -33,14 +36,18 @@
     {
      "id": "A01",
      "returned": [],
-     "first_expected_rank": null
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
     },
     {
      "id": "A02",
      "returned": [
       "nbsir77-1423.pdf p.14"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A03",
@@ -51,7 +58,9 @@
       "nbsir77-1423.pdf p.7",
       "nbsir77-1423.pdf p.13"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.906
     },
     {
      "id": "A04",
@@ -59,7 +68,9 @@
       "nbsir77-1423.pdf p.5",
       "nbsir77-1423.pdf p.15"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.25,
+     "ndcg_at_5": 0.3904
     },
     {
      "id": "A05",
@@ -67,7 +78,9 @@
       "OM_9.pdf p.117",
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 2
+     "first_expected_rank": 2,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.6309
     },
     {
      "id": "A06",
@@ -78,7 +91,9 @@
       "OM_9.pdf p.113",
       "OM_9.pdf p.105"
      ],
-     "first_expected_rank": 2
+     "first_expected_rank": 2,
+     "recall_at_5": 0.6667,
+     "ndcg_at_5": 0.4982
     },
     {
      "id": "A07",
@@ -89,7 +104,9 @@
       "OM_9.pdf p.110",
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A08",
@@ -100,7 +117,9 @@
       "OM_9.pdf p.68",
       "OM_9.pdf p.109"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A09",
@@ -111,14 +130,18 @@
       "OM_9.pdf p.117",
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A10",
      "returned": [
       "OM_9.pdf p.112"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A11",
@@ -126,7 +149,9 @@
       "OM_9.pdf p.114",
       "OM_9.pdf p.63"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A12",
@@ -134,7 +159,9 @@
       "OM_9.pdf p.114",
       "OM_6.pdf p.21"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.5,
+     "ndcg_at_5": 0.6367
     },
     {
      "id": "A13",
@@ -142,7 +169,9 @@
       "OM_6.pdf p.5",
       "OM_6.pdf p.21"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A14",
@@ -153,7 +182,9 @@
       "OM_6.pdf p.16",
       "OM_6.pdf p.16"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.5,
+     "ndcg_at_5": 0.6131
     },
     {
      "id": "A15",
@@ -163,7 +194,9 @@
       "OM_6.pdf p.31",
       "OM_9.pdf p.114"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.6667,
+     "ndcg_at_5": 0.7654
     },
     {
      "id": "A16",
@@ -171,7 +204,9 @@
       "OM_6.pdf p.30",
       "OM_6.pdf p.30"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A17",
@@ -182,7 +217,9 @@
       "OM_5.pdf p.4",
       "OM_5.pdf p.4"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A18",
@@ -193,7 +230,9 @@
       "OM_5.pdf p.2",
       "OM_5.pdf p.5"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A19",
@@ -204,7 +243,9 @@
       "OM_5.pdf p.5",
       "OM_5.pdf p.2"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "A20",
@@ -215,7 +256,9 @@
       "OM_9.pdf p.65",
       "OM_9.pdf p.66"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "F01",
@@ -226,7 +269,9 @@
       "nbsir77-1423.pdf p.14",
       "nbsir77-1423.pdf p.6"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.6,
+     "ndcg_at_5": 0.7227
     },
     {
      "id": "F02",
@@ -237,7 +282,9 @@
       "OM_9.pdf p.114",
       "OM_9.pdf p.116"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.75,
+     "ndcg_at_5": 0.7537
     },
     {
      "id": "F03",
@@ -248,7 +295,9 @@
       "OM_9.pdf p.63",
       "OM_9.pdf p.107"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "F04",
@@ -259,7 +308,9 @@
       "OM_9.pdf p.107",
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.8855
     },
     {
      "id": "F05",
@@ -270,7 +321,9 @@
       "OM_9.pdf p.63",
       "OM_9.pdf p.114"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.6,
+     "ndcg_at_5": 0.6844
     },
     {
      "id": "U01",
@@ -334,6 +387,8 @@
     "hit_at_3": 1.0,
     "hit_at_5": 1.0,
     "mean_reciprocal_rank_at_5": 0.9167,
+    "page_recall_at_5": 0.9069,
+    "ndcg_at_5": 0.8649,
     "no_passage_returned": [],
     "unsupported_questions": 10,
     "unsupported_correctly_refused": 10,
@@ -355,7 +410,9 @@
       "nbsir77-1423.pdf p.14",
       "OM_9.pdf p.40"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "B02",
@@ -366,7 +423,9 @@
       "OM_5.pdf p.9",
       "OM_5.pdf p.2"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.9469
     },
     {
      "id": "B03",
@@ -377,7 +436,9 @@
       "OM_6.pdf p.15",
       "OM_6.pdf p.16"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.75,
+     "ndcg_at_5": 0.8319
     },
     {
      "id": "B04",
@@ -388,7 +449,9 @@
       "OM_9.pdf p.113",
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "B05",
@@ -399,7 +462,9 @@
       "OM_9.pdf p.92",
       "OM_9.pdf p.124"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "B06",
@@ -407,7 +472,9 @@
       "OM_9.pdf p.101",
       "OM_9.pdf p.101"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "B07",
@@ -417,7 +484,9 @@
       "OM_9.pdf p.42",
       "OM_9.pdf p.46"
      ],
-     "first_expected_rank": 2
+     "first_expected_rank": 2,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.6309
     },
     {
      "id": "B08",
@@ -426,14 +495,18 @@
       "OM_9.pdf p.128",
       "OM_9.pdf p.64"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.3333,
+     "ndcg_at_5": 0.4693
     },
     {
      "id": "B09",
      "returned": [
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "B10",
@@ -443,7 +516,9 @@
       "nbsir77-1423.pdf p.28",
       "nbsir77-1423.pdf p.7"
      ],
-     "first_expected_rank": 2
+     "first_expected_rank": 2,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.6309
     },
     {
      "id": "B11",
@@ -454,7 +529,9 @@
       "OM_9.pdf p.118",
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.8,
+     "ndcg_at_5": 0.8688
     },
     {
      "id": "B12",
@@ -465,7 +542,9 @@
       "OM_9.pdf p.113",
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "V01",

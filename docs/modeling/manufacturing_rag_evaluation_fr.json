@@ -1,8 +1,9 @@
 {
  "schema": "manufacturing-rag-evaluation-v1",
- "questions_sha256": "930b4f8e3f93a4bf66f475f6f733c4798407fa411d89344085fc8dc3710df565",
+ "questions_sha256": "465137a7703f4df58cda2a46706d34dd78ccb69ea94ccba80257dfc7ace00307",
  "method": "BM25 and TF-IDF with reciprocal rank fusion",
  "language_model": null,
+ "relevance": "Binary, by page. A page is relevant when it was listed before the measure.",
  "limits": "Small set written by the developer. Expected pages were chosen by reading, not by an expert panel.",
  "sets": {
   "development_fr": {
@@ -13,6 +14,8 @@
     "hit_at_3": 1.0,
     "hit_at_5": 1.0,
     "mean_reciprocal_rank_at_5": 1.0,
+    "page_recall_at_5": 0.8067,
+    "ndcg_at_5": 0.8332,
     "no_passage_returned": [],
     "unsupported_questions": 6,
     "unsupported_correctly_refused": 6,
@@ -35,7 +38,9 @@
       "OM_9.pdf p.107",
       "OM_6.pdf p.4"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.5,
+     "ndcg_at_5": 0.5856
     },
     {
      "id": "G02",
@@ -46,7 +51,9 @@
       "OM_9.pdf p.101",
       "OM_9.pdf p.114"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.6,
+     "ndcg_at_5": 0.6844
     },
     {
      "id": "G03",
@@ -57,7 +64,9 @@
       "nbsir77-1423.pdf p.14",
       "OM_9.pdf p.52"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "G04",
@@ -68,7 +77,9 @@
       "OM_9.pdf p.116",
       "OM_9.pdf p.114"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.906
     },
     {
      "id": "G05",
@@ -79,7 +90,9 @@
       "OM_6.pdf p.27",
       "nbsir77-1423.pdf p.15"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.75,
+     "ndcg_at_5": 0.8319
     },
     {
      "id": "G06",
@@ -90,7 +103,9 @@
       "OM_5.pdf p.5",
       "OM_5.pdf p.3"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.9197
     },
     {
      "id": "G07",
@@ -101,7 +116,9 @@
       "OM_6.pdf p.12",
       "OM_6.pdf p.12"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.8,
+     "ndcg_at_5": 0.8688
     },
     {
      "id": "G08",
@@ -112,14 +129,18 @@
       "OM_6.pdf p.4",
       "OM_6.pdf p.8"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.6667,
+     "ndcg_at_5": 0.7039
     },
     {
      "id": "G09",
      "returned": [
       "OM_9.pdf p.114"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "G10",
@@ -129,7 +150,9 @@
       "OM_9.pdf p.94",
       "OM_9.pdf p.132"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.75,
+     "ndcg_at_5": 0.8319
     },
     {
      "id": "W01",
@@ -164,13 +187,15 @@
    ]
   },
   "fresh_fr": {
-   "use": "Written before the change. Read once, after it.",
+   "use": "Written before the first French vocabulary. Its two unanswered questions then guided the synonyms, so it is no longer an independent test.",
    "retrieval": {
     "answerable_questions": 12,
     "hit_at_1": 0.75,
     "hit_at_3": 0.8333333333333334,
     "hit_at_5": 0.8333333333333334,
     "mean_reciprocal_rank_at_5": 0.7917,
+    "page_recall_at_5": 0.7333,
+    "ndcg_at_5": 0.7322,
     "no_passage_returned": [
      "H05",
      "H12"
@@ -196,7 +221,9 @@
       "OM_5.pdf p.5",
       "OM_9.pdf p.148"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.9197
     },
     {
      "id": "H02",
@@ -207,7 +234,9 @@
       "OM_5.pdf p.5",
       "OM_5.pdf p.4"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "H03",
@@ -217,7 +246,9 @@
       "OM_9.pdf p.113",
       "OM_9.pdf p.113"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "H04",
@@ -228,19 +259,25 @@
       "OM_6.pdf p.19",
       "OM_6.pdf p.20"
      ],
-     "first_expected_rank": 2
+     "first_expected_rank": 2,
+     "recall_at_5": 0.6,
+     "ndcg_at_5": 0.5296
     },
     {
      "id": "H05",
      "returned": [],
-     "first_expected_rank": null
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
     },
     {
      "id": "H06",
      "returned": [
       "OM_9.pdf p.117"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "H07",
@@ -251,7 +288,9 @@
       "OM_9.pdf p.64",
       "OM_9.pdf p.90"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.6,
+     "ndcg_at_5": 0.6992
     },
     {
      "id": "H08",
@@ -262,7 +301,9 @@
       "OM_9.pdf p.130",
       "OM_9.pdf p.129"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 0.6,
+     "ndcg_at_5": 0.6548
     },
     {
      "id": "H09",
@@ -273,7 +314,9 @@
       "OM_9.pdf p.63",
       "OM_9.pdf p.116"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.9829
     },
     {
      "id": "H10",
@@ -281,19 +324,25 @@
       "OM_9.pdf p.101",
       "OM_9.pdf p.101"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "H11",
      "returned": [
       "OM_9.pdf p.112"
      ],
-     "first_expected_rank": 1
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
     },
     {
      "id": "H12",
      "returned": [],
-     "first_expected_rank": null
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
     },
     {
      "id": "X01",
@@ -332,6 +381,186 @@
     },
     {
      "id": "X08",
+     "returned": [],
+     "first_expected_rank": null
+    }
+   ]
+  },
+  "independent_fr": {
+   "use": "Written on 2026-12-23 by reading the manuals, before the synonyms were added. Measured once before and once after the change.",
+   "retrieval": {
+    "answerable_questions": 13,
+    "hit_at_1": 0.07692307692307693,
+    "hit_at_3": 0.07692307692307693,
+    "hit_at_5": 0.07692307692307693,
+    "mean_reciprocal_rank_at_5": 0.0769,
+    "page_recall_at_5": 0.0385,
+    "ndcg_at_5": 0.0472,
+    "no_passage_returned": [
+     "K01",
+     "K02",
+     "K03",
+     "K04",
+     "K05",
+     "K06",
+     "K07",
+     "K08",
+     "K09",
+     "K11",
+     "K13"
+    ],
+    "unsupported_questions": 8,
+    "unsupported_correctly_refused": 8,
+    "unsupported_with_passages": []
+   },
+   "citations": {
+    "excerpts_checked": 10,
+    "excerpts_found_on_cited_page": 10,
+    "guidance_quotations": 25,
+    "guidance_quotations_found_on_cited_page": 25,
+    "guidance_check": "Loading fails if one quotation is missing from its page"
+   },
+   "questions": [
+    {
+     "id": "K01",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K02",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K03",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K04",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K05",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K06",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K07",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K08",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K09",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K10",
+     "returned": [
+      "OM_9.pdf p.130",
+      "OM_9.pdf p.123",
+      "OM_9.pdf p.130",
+      "OM_9.pdf p.133",
+      "OM_9.pdf p.131"
+     ],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K11",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "K12",
+     "returned": [
+      "OM_9.pdf p.42",
+      "OM_9.pdf p.35",
+      "OM_9.pdf p.41",
+      "OM_9.pdf p.37",
+      "OM_9.pdf p.42"
+     ],
+     "first_expected_rank": 1,
+     "recall_at_5": 0.5,
+     "ndcg_at_5": 0.6131
+    },
+    {
+     "id": "K13",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "Y01",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "Y02",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "Y03",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "Y04",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "Y05",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "Y06",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "Y07",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "Y08",
      "returned": [],
      "first_expected_rank": null
     }

@@ -26,7 +26,7 @@
    ]
   },
   "fresh_fr": {
-   "use": "Written before the change. Read once, after it.",
+   "use": "Written before the first French vocabulary. Its two unanswered questions then guided the synonyms, so it is no longer an independent test.",
    "answerable": [
     {"id": "H01", "question": "Quels sont les inconvénients de la maintenance réactive ?", "pages": {"OM_5.pdf": [2, 3]}},
     {"id": "H02", "question": "Comment est définie la maintenance prédictive ?", "pages": {"OM_5.pdf": [4]}},
@@ -50,6 +50,34 @@
     {"id": "X06", "question": "Quelle rugosité obtient-on par rectification ?"},
     {"id": "X07", "question": "Comment étalonner un robot collaboratif ?"},
     {"id": "X08", "question": "Quelle est la durée de garantie d'une machine Haas ?"}
+   ]
+  },
+  "independent_fr": {
+   "use": "Written on 2026-12-23 by reading the manuals, before the synonyms were added. Measured once before and once after the change.",
+   "answerable": [
+    {"id": "K01", "question": "À quelle fréquence faut-il tester les purgeurs de vapeur ?", "pages": {"OM_9.pdf": [40, 41, 43, 47]}},
+    {"id": "K02", "question": "Quels capteurs faut-il étalonner en priorité ?", "pages": {"OM_9.pdf": [72, 75, 76, 80]}},
+    {"id": "K03", "question": "Quel danger présente un coup de bélier ?", "pages": {"OM_9.pdf": [37, 38, 45, 46]}},
+    {"id": "K04", "question": "Pourquoi purger l'eau d'une chaudière ?", "pages": {"OM_9.pdf": [11, 25, 26]}},
+    {"id": "K05", "question": "D'où vient la suie dans une chaudière ?", "pages": {"OM_9.pdf": [7, 9, 10, 20]}},
+    {"id": "K06", "question": "Quel risque de bactéries dans une tour de refroidissement ?", "pages": {"OM_9.pdf": [62, 63]}},
+    {"id": "K07", "question": "Que faire contre le tartre dans une tour de refroidissement ?", "pages": {"OM_9.pdf": [64, 68]}},
+    {"id": "K08", "question": "Pourquoi utiliser un variateur de vitesse sur une pompe ?", "pages": {"OM_9.pdf": [103, 104]}},
+    {"id": "K09", "question": "Faut-il remplacer toutes les lampes en même temps ?", "pages": {"OM_9.pdf": [148, 150, 160]}},
+    {"id": "K10", "question": "À quoi sert un réservoir d'air comprimé ?", "pages": {"OM_9.pdf": [122, 125]}},
+    {"id": "K11", "question": "Qu'est-ce que la maintenance basée sur la fiabilité ?", "pages": {"OM_5.pdf": [5, 6]}},
+    {"id": "K12", "question": "Comment vérifier l'état d'un purgeur par sa température ?", "pages": {"OM_9.pdf": [42, 43]}},
+    {"id": "K13", "question": "Quelles grandeurs mesurer pour suivre l'usure d'un foret ?", "pages": {"nbsir77-1423.pdf": [5, 6, 7, 14]}}
+   ],
+   "unsupported": [
+    {"id": "Y01", "question": "Comment régler la pression d'un vérin hydraulique ?"},
+    {"id": "Y02", "question": "Quel est le salaire d'un technicien de maintenance ?"},
+    {"id": "Y03", "question": "Comment remplacer la batterie d'un téléphone ?"},
+    {"id": "Y04", "question": "Quelle nuance d'acier choisir pour une roue dentée ?"},
+    {"id": "Y05", "question": "Comment calibrer une imprimante 3D ?"},
+    {"id": "Y06", "question": "Combien de temps dure une coupure de courant à Casablanca ?"},
+    {"id": "Y07", "question": "Quel lubrifiant utiliser pour un palier magnétique ?"},
+    {"id": "Y08", "question": "Comment nettoyer un écran tactile ?"}
    ]
   }
  }
