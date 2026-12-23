@@ -16,8 +16,9 @@ from src.agent.guard import injected
 from src.registry import ROOT, Unavailable
 from src.store import Conflict, _text, now
 from .chunking import chunk_page
+from .french import equivalents
 from .index import HybridLexicalIndex, tokenize
-from .manufacturing import FRENCH, stem
+from .manufacturing import stem
 from .scania import STOP_WORDS, snippet
 from .scania_query import normalize
 
@@ -260,12 +261,13 @@ class Library:
         if not isinstance(question, str) or not 1 <= len(question.strip()) <= 600:
             raise ValueError("Saisissez une question de 1 à 600 caractères.")
         words = [word for word in dict.fromkeys(tokenize(normalize(question))) if len(word) > 2 and word not in STOP_WORDS | FRENCH_STOP_WORDS]
-        groups = [{stem(word), *(stem(part) for part in tokenize(FRENCH.get(word, "")))} for word in words]
+        english = {word: tokenize((equivalents(word) or "").replace("|", " ")) for word in words}
+        groups = [{stem(word), *map(stem, english[word])} for word in words]
         index = self._passages(BY_CONTEXT[context], user)
         found = []
         if index and groups:
             needed = max(min(2, len(groups)), ceil(.6 * len(groups)))
-            search = " ".join([*words, *(FRENCH[word] for word in words if word in FRENCH)])
+            search = " ".join([*words, *(part for word in words for part in english[word])])
             found = [row for row in index.search(search, top_k=20) if sum(bool(group & row["stems"]) for group in groups) >= needed][:5]
         if not found:
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": "Aucun document importé et approuvé ne répond à cette question.", "evidence": [], "citations": []}

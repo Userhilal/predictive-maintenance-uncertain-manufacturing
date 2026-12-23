@@ -53,7 +53,7 @@
    ]
   },
   "independent_fr": {
-   "use": "Written on 2026-12-23 by reading the manuals, before the synonyms were added. Measured once before and once after the change.",
+   "use": "Written on 2026-12-23 by reading the manuals, before the synonyms were added. Its three wrong passages then led to the rule on unknown words.",
    "answerable": [
     {"id": "K01", "question": "À quelle fréquence faut-il tester les purgeurs de vapeur ?", "pages": {"OM_9.pdf": [40, 41, 43, 47]}},
     {"id": "K02", "question": "Quels capteurs faut-il étalonner en priorité ?", "pages": {"OM_9.pdf": [72, 75, 76, 80]}},
@@ -78,6 +78,29 @@
     {"id": "Y06", "question": "Combien de temps dure une coupure de courant à Casablanca ?"},
     {"id": "Y07", "question": "Quel lubrifiant utiliser pour un palier magnétique ?"},
     {"id": "Y08", "question": "Comment nettoyer un écran tactile ?"}
+   ]
+  },
+  "control_fr": {
+   "use": "Written after the synonyms were fixed, by reading the manuals. Measured once, and nothing was changed afterwards.",
+   "answerable": [
+    {"id": "L01", "question": "Quels sont les signes d'une pompe surdimensionnée ?", "pages": {"OM_9.pdf": [100, 101, 102, 103]}},
+    {"id": "L02", "question": "À quoi servent les détecteurs de présence pour l'éclairage ?", "pages": {"OM_9.pdf": [140, 141, 144, 153, 156, 157]}},
+    {"id": "L03", "question": "Quelles sont les causes de corrosion dans une chaudière ?", "pages": {"OM_9.pdf": [5, 6, 7, 8, 9, 10, 21, 22, 25]}},
+    {"id": "L04", "question": "Que vérifier chaque jour sur un compresseur d'air ?", "pages": {"OM_9.pdf": [132, 133]}},
+    {"id": "L05", "question": "Quel est le temps de perçage après 500 trous dans l'acier ?", "pages": {"nbsir77-1423.pdf": [5, 13, 14, 15, 24, 28]}},
+    {"id": "L06", "question": "Par quelles étapes commencer un programme de maintenance centrée sur la fiabilité ?", "pages": {"OM_5.pdf": [6]}},
+    {"id": "L07", "question": "La chaudière produit du monoxyde de carbone, que faire ?", "pages": {"OM_9.pdf": [10, 12]}},
+    {"id": "L08", "question": "Pourquoi mon ventilateur fait-il autant de bruit ?", "pages": {"OM_9.pdf": [90, 91]}},
+    {"id": "L09", "question": "Quelles économies apporte la réparation des fuites d'air ?", "pages": {"OM_9.pdf": [124, 125, 128, 129, 130, 131]}},
+    {"id": "L10", "question": "Comment choisir un moteur pour une zone explosive ?", "pages": {"OM_9.pdf": [112]}}
+   ],
+   "unsupported": [
+    {"id": "Z01", "question": "Comment déclarer un accident du travail à l'assurance ?"},
+    {"id": "Z02", "question": "Quel est le prix d'un compresseur d'occasion ?"},
+    {"id": "Z03", "question": "Comment remplacer la courroie de distribution d'une Peugeot ?"},
+    {"id": "Z04", "question": "Quelle est la vitesse maximale d'un tramway ?"},
+    {"id": "Z05", "question": "Comment programmer la maintenance dans SAP ?"},
+    {"id": "Z06", "question": "Quel vernis appliquer sur un meuble en bois ?"}
    ]
   }
  }

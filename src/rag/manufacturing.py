@@ -5,10 +5,10 @@ passages, and guidance statements load only when their quotation is on the cited
 """
 import json
 import re
-import unicodedata
 from math import ceil
 from pathlib import Path
 
+from . import french
 from .index import HybridLexicalIndex, tokenize
 from .ingest import load_chunks, sha256_file
 from .scania import STOP_WORDS, snippet
@@ -19,46 +19,8 @@ SOURCES = ROOT / "configs/manufacturing_rag_sources.json"
 GUIDANCE = ROOT / "configs/manufacturing_guidance.json"
 DEFAULT_INDEX = ROOT / "data/processed/rag/manufacturing/index"
 ROLES = ("possible_cause", "inspection", "measurement", "prevention", "action", "repair_or_replace", "safety")
+TOP = 12  # Passages ranked before the check of their words.
 NO_RECOMMENDATION = "Aucune recommandation vérifiée dans les documents approuvés."
-# Common French maintenance terms, so an operator can search the English corpus.
-FRENCH = {
-    "usure": "wear", "outil": "tool", "foret": "drill bit", "couple": "torque", "surchauffe": "overheating",
-    "chaleur": "heat", "temperature": "temperature", "moteur": "motor", "moteurs": "motors",
-    "roulement": "bearing", "roulements": "bearings", "surcharge": "overload", "alignement": "alignment",
-    "vibration": "vibration", "vibrations": "vibration", "lubrification": "lubrication",
-    "refroidissement": "cooling", "ventilation": "ventilation", "tension": "voltage",
-    "thermographie": "thermography", "courroie": "belt", "courroies": "belts", "maintenance": "maintenance",
-    "outils": "tools", "forets": "drill bits", "usee": "worn", "usees": "worn",
-    "emousse": "dull", "coupe": "cutting", "percage": "drilling", "broche": "spindle", "vitesse": "speed",
-    "machine": "machine", "machines": "machines", "equipement": "equipment", "equipements": "equipment",
-    "chauffe": "overheating", "chauffer": "overheating", "surchauffer": "overheating", "surchauffes": "overheating",
-    "poussiere": "dust", "poussieres": "dust", "salete": "dirt", "humidite": "moisture", "corrosion": "corrosion",
-    "defaut": "fault", "defauts": "faults", "panne": "failure", "pannes": "failures", "defaillance": "failure",
-    "defaillances": "failures", "cause": "cause", "causes": "causes", "effet": "effect", "effets": "effects",
-    "avantage": "advantage", "avantages": "advantages", "inconvenient": "disadvantage", "inconvenients": "disadvantages",
-    "preventive": "preventive", "preventif": "preventive", "predictive": "predictive", "previsionnelle": "predictive",
-    "reactive": "reactive", "corrective": "reactive", "entretien": "maintenance", "inspection": "inspection",
-    "huile": "oil", "graisse": "grease", "lubrifiant": "lubricant", "lubrifier": "lubricate", "graisser": "lubricate",
-    "analyse": "analysis", "mesure": "measurement", "mesurer": "measure", "surveiller": "monitor", "surveillance": "monitoring",
-    "detecter": "detect", "detecte": "detect", "detecteur": "detector", "ultrason": "ultrasonic", "ultrasons": "ultrasonic",
-    "bruit": "noise", "bruyant": "noisy", "bruyante": "noisy", "pompe": "pump", "pompes": "pumps",
-    "ventilateur": "fan", "ventilateurs": "fans", "compresseur": "compressor", "compresseurs": "compressors",
-    "chaudiere": "boiler", "chaudieres": "boilers", "purgeur": "steam trap", "purgeurs": "steam traps", "vapeur": "steam",
-    "fuite": "leak", "fuites": "leaks", "air": "air", "comprime": "compressed", "filtre": "filter", "filtres": "filters",
-    "arbre": "shaft", "accouplement": "coupling", "desalignement": "misalignment",
-    "desequilibre": "unbalance", "isolation": "insulation", "isolant": "insulation", "rendement": "efficiency",
-    "remplacer": "replace", "remplacement": "replacement", "rebobiner": "rewinding", "rebobinage": "rewinding",
-    "nettoyer": "clean", "nettoyage": "cleaning", "debrancher": "disconnect", "deconnecter": "disconnect", "securite": "safety",
-    "petit": "small", "petits": "small", "exces": "excess", "cavitation": "cavitation",
-}
-# Words that only shape a French sentence. The manuals are in English, so counting them would refuse most real questions.
-# A French word that is neither here nor above still counts against a match. Words written the same in English with another
-# meaning (use, joint, charge, pour, comment) are left out, or handled below, so that English questions keep their results.
-FRENCH_SENTENCE = frozenset(
-    "les des une aux dans sur sous avec sans par pas plus moins que qui quoi dont quel quelle quels quelles est sont etre "
-    "cette ces son ses leur leurs nos vos mon mes notre votre elle elles ils nous vous combien pourquoi quand "
-    "faut peut peuvent doit doivent faire fait sert servir dit dire disent indique indiquer manuel manuels "
-    "verifier controler prevoir reduire eviter avant apres lors entre tres bien aussi afin".split())
 
 
 def flat(text):
@@ -126,20 +88,26 @@ class ManufacturingDocuments:
         # A name or code that no document contains cannot be answered from them.
         unknown = [name for name in names(question)
                    if not {stem(word) for word in tokenize(normalize(name))} & self.vocabulary]
-        # Without its accent, "usé" would become the English "use".
-        asked = tokenize(normalize(re.sub(r"\busés?\b", "usee", unicodedata.normalize("NFC", question.casefold()))))
-        if FRENCH_SENTENCE & set(asked):
-            asked = [word for word in asked if word not in ("comment", "pour")]
-        french = FRENCH | ({"tension": "tension"} if {"courroie", "courroies"} & set(asked) else {})  # Of a belt, not electrical.
-        words = [french.get(word, word) for word in asked]
-        search = " ".join(words)
-        terms = {term for term in tokenize(search) if len(term) > 2} - STOP_WORDS - FRENCH_SENTENCE
-        stems = {stem(term) for term in terms}
-        # At least 60% of the question's words, and two of them when it has two, must be in a passage.
-        needed = max(min(2, len(stems)), ceil(0.6 * len(stems)))
-        matches = [] if unknown or not stems else [
-            row for row in self.index.search(search, top_k=12)
-            if len(stems & {stem(word) for word in tokenize(row["text"])}) >= needed][:5]
+        ideas = french.concepts(question, self.vocabulary)
+        missing = french.unlisted(ideas, self.vocabulary) if ideas and not unknown else []
+        if missing:  # The rest of the question could match a passage that says nothing about this word.
+            return {"status": "INSUFFICIENT_EVIDENCE", "citations": [], "evidence": [], "unknown_names": missing, "answer":
+                    NO_RECOMMENDATION + " Reformulez la question sans le mot indiqué, ou posez-la en anglais."}
+        if ideas is None:
+            ideas = [(term,) for term in dict.fromkeys(tokenize(normalize(question))) if len(term) > 2 and term not in STOP_WORDS]
+            search = normalize(question)
+        else:
+            search = " ".join(dict.fromkeys(" ".join(english for idea in ideas for english in idea).split()))
+        # Each idea is held by a passage when all the words of one of its equivalents are there.
+        wanted = {frozenset(frozenset(stem(word) for word in english.split()) for english in idea) for idea in ideas}
+        # At least 60% of the question's ideas, and two of them when it has two, must be in a passage.
+        needed = max(min(2, len(wanted)), ceil(0.6 * len(wanted)))
+
+        def held(row):
+            words = {stem(word) for word in tokenize(row["text"])}
+            return sum(any(english <= words for english in idea) for idea in wanted)
+        terms = {word for idea in ideas for english in idea for word in english.split()}
+        matches = [] if unknown or not wanted else [row for row in self.index.search(search, top_k=TOP) if held(row) >= needed][:5]
         if not matches:
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": NO_RECOMMENDATION, "citations": [], "evidence": [],
                     "unknown_names": unknown}
