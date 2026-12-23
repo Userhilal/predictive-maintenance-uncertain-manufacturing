@@ -130,8 +130,9 @@ def vision():
 
 
 def rag():
-    manuals, fleet = DOCS + "manufacturing_rag_evaluation.json", DOCS + "scania_rag_evaluation.json"
-    for name, row in load(manuals)["sets"].items():
+    fleet = DOCS + "scania_rag_evaluation.json"
+    for manuals, name, row in [(path, name, row) for path in (DOCS + "manufacturing_rag_evaluation.json", DOCS + "manufacturing_rag_evaluation_fr.json")
+                               for name, row in load(path)["sets"].items()]:
         found = row["retrieval"]
         yield run("RAG Evaluation", f"Manufacturing manuals, {name} questions", manuals, {
             "hit_at_1": found["hit_at_1"], "hit_at_5": found["hit_at_5"], "mrr_at_5": found["mean_reciprocal_rank_at_5"],

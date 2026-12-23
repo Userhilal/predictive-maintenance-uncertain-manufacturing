@@ -1,0 +1,36 @@
+{
+ "models": {
+  "ai4i_modes": true,
+  "vision_defects": true,
+  "scania_c1": true,
+  "scania_survival": true
+ },
+ "same as Windows": [
+  6,
+  6
+ ],
+ "fleet": 200,
+ "documents": [
+  "EVIDENCE_ONLY",
+  [
+   113,
+   63
+  ]
+ ],
+ "agent": "DETERMINISTIC",
+ "foreign host": 403,
+ "account": "ok",
+ "resource": 200,
+ "backup": "e vérifiée : /app/state/backups/maintenance-20261223-090118-708496.zip",
+ "write to data refused": true,
+ "uid": "10001",
+ "restart s": 12.7,
+ "after restart": [
+  "Test"
+ ],
+ "audit": true,
+ "pictures same as Windows": [
+  4,
+  4
+ ]
+}

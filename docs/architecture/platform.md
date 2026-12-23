@@ -205,7 +205,7 @@ stateDiagram-v2
   ON_HOLD --> CANCELLED
 ```
 
-Only an approval creates a work order, and each proposal has at most one. Any signed-in user can move it forward, or change its dates and resources while it is active. Its action never changes.
+Only an approval creates a work order, and each proposal has at most one. Any signed-in user can move it forward, or change its dates and resources while it is active. The declared quantities are compared with the active needs, and a conflict or a shortage must be accepted explicitly. Its action never changes.
 
 ## 14. Deployment
 
@@ -216,7 +216,8 @@ One Python 3.11.9 process on `127.0.0.1`, with the locked `uv` environment. Mode
 - Requests with a foreign Host or Origin are refused. The page can load only its own files.
 - Passwords are typed at a prompt and stored as salted scrypt hashes. Five failures lock a name for 15 minutes. Sessions last 8 hours in an HttpOnly, SameSite=Strict cookie.
 - Audit rows are append-only and hash-chained. The monitoring page recomputes the chain. Someone who can write to the database file could rebuild the whole chain, so this detects accidental or partial changes, not a determined owner of the computer.
-- Evaluations, diagnoses, impact and reports do not need sign-in. Proposals, imports, decisions and work orders do.
+- Evaluations, diagnoses, impact and reports do not need sign-in. Proposals, imports, decisions, resources and work orders do. Without sign-in, names of people and reserved documents are hidden by the server, in every page, report and agent answer.
+- One address may send 600 requests that write or compute per minute, and 30 sign-in attempts. Beyond that the server answers 429. An unexpected error is logged and answered without any detail.
 - Pictures must decode as JPEG, PNG or WebP, under 4 MiB and 20 megapixels. On 2026-12-22 the 32 locked packages were checked against the OSV database. One advisory applies to Pillow 13.0.0 (GHSA-rr9w-vmjp-9cg9, no fix published). It concerns `ImageMath` with TIFF files, and the application uses neither.
 - Technical monitoring counts requests, errors and response times per route. It never stores a question, a reading or a vehicle.
 - Traffic is plain HTTP, which is acceptable only because it never leaves the computer.

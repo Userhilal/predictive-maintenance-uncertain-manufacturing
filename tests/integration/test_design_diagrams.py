@@ -2,6 +2,7 @@
 import ast
 import re
 
+from dashboard import platform_api
 from src.rag.library import Library
 from src.registry import ROOT
 from src.store import TRANSITIONS, Store
@@ -33,12 +34,18 @@ def test_every_table_and_column_exists(tmp_path):
     store = Store(tmp_path / "app" / "maintenance.sqlite3")
     Library(store)
     tables = re.findall(r"^  (\w+) \{(.*?)\n  \}", diagram("erDiagram"), re.S | re.M)
-    assert len(tables) == 7
+    assert len(tables) == 8
     with store._open() as db:
         for table, body in tables:
             columns = {row[1]: row[2] for row in db.execute(f"PRAGMA table_info({table})")}
             for kind, column in re.findall(r"^\s+(\w+) (\w+)", body, re.M):
                 assert columns.get(column) == kind, f"{table}.{column}"
+
+
+def test_every_route_of_the_platform_is_documented():
+    guide = (ROOT / "dashboard/README.md").read_text(encoding="utf-8")
+    documented = set(re.findall(r"`((?:GET|POST) /api/[\w/-]+)", guide))
+    assert {f"GET {path}" for path in platform_api.GET} | {f"POST {path}" for path in platform_api.POST} <= documented
 
 
 def test_the_work_order_states_are_the_real_ones():

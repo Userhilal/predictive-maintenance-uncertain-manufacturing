@@ -28,6 +28,15 @@ Pour installer et lancer l'application, suivez le [guide Windows](../dashboard/R
 
 Méfiez-vous des alertes « Usure de l'outil » : en validation, neuf sur dix étaient fausses.
 
+## Comprendre et simuler un résultat
+
+Sous chaque panne, un graphique montre ce que chaque mesure ajoute au score ou lui retire, par rapport à une machine aux valeurs médianes. **Cela décrit le modèle, pas la cause de la panne.**
+
+1. Dans **Et si une mesure changeait ?**, modifiez une ou plusieurs mesures.
+2. Cliquez sur le bouton de simulation. Les scores mesurés et simulés sont comparés, et une courbe montre l'effet d'une seule mesure.
+
+Rien n'est enregistré et le diagnostic ne change pas. Hors de la plage connue, le modèle ne répond pas. Un score plus bas ne prouve pas qu'un réglage évite la panne.
+
 ## Évaluer l'impact et choisir une orientation
 
 L'étape 4 du diagnostic calcule ce que la panne coûterait. **Toutes les valeurs viennent de vous.** Un champ vide reste une valeur
@@ -80,6 +89,12 @@ Seul un approbateur peut décider, et jamais sur sa propre proposition industrie
 
 Dans **Centre de décisions**, l'onglet du planning liste les interventions approuvées. Deux interventions qui demandent la même personne ou la même ressource au même moment sont signalées. L'application ne déplace rien : changez vous-même la date, la durée ou les ressources.
 
+## Déclarer les ressources
+
+Dans **Centre de décisions**, l'onglet des ressources liste les personnes, outils et pièces que vous déclarez, avec leur quantité. Il faut être connecté. Le planning propose ces noms.
+
+Une quantité insuffisante ou une double réservation est signalée. Pour enregistrer malgré tout, il faut le confirmer. **L'application n'est reliée à aucun magasin :** elle ne connaît que vos déclarations.
+
 ## Comparer des coûts
 
 Dans **Centre de décisions**, ouvrez **Comparer des coûts** et saisissez vos propres valeurs, avec leur unité et leur source. L'application ne propose aucun coût par défaut et signale ce qui manque. Le résultat compare des scénarios : ce n'est pas une recommandation.
@@ -87,6 +102,8 @@ Dans **Centre de décisions**, ouvrez **Comparer des coûts** et saisissez vos p
 ## Interroger les documents
 
 Ouvrez **Assistant documentaire** et choisissez un fonds : équipements industriels ou données de flotte. Chaque extrait renvoie à la page exacte. Si les documents ne répondent pas, l'application le dit.
+
+Les manuels industriels sont en anglais. Une question en français passe par un vocabulaire écrit à la main, qui échoue souvent : 2 bonnes réponses sur 10 questions nouvelles. La page nomme alors les mots inconnus. **Posez la question en anglais pour de meilleurs résultats.**
 
 ## Importer un document
 
@@ -118,6 +135,14 @@ L'agent est facultatif. Il apparaît si l'application a été lancée avec `-Age
 L'agent peut aussi évaluer l'impact, expliquer l'orientation, lire le planning et chercher dans les documents importés.
 
 « Étapes du traitement » montre chaque outil appelé. Une proposition n'est créée que si vous la demandez, et elle attend toujours un approbateur dans **Centre de décisions**.
+
+## Suivre la qualité et la dérive
+
+Dans **Administration**, l'onglet **Suivi et dérive** compare vos diagnostics aux données d'entraînement : mesures manquantes, valeurs hors du domaine, dérive et répartition des scores. La dérive demande au moins 100 relevés différents. En dessous, la page le dit et n'affiche aucun chiffre. La justesse réelle ne peut pas être suivie, car aucune panne constatée n'est enregistrée.
+
+## Sauvegarder
+
+La commande est dans le [guide Windows](../dashboard/README.md#local-models-and-accounts). La sauvegarde contient les comptes et les documents privés : ne la partagez pas.
 
 ## Retrouver un enregistrement
 

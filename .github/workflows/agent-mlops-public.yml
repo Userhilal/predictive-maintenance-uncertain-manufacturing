@@ -6,7 +6,7 @@ on:
       - ".github/workflows/agent-mlops-public.yml"
       - ".dockerignore"
       - "Dockerfile"
-      - "compose.yaml"
+      - "compose*.yaml"
       - "agent_env/**"
       - "mlops_env/**"
       - "rag_env/requirements.txt"

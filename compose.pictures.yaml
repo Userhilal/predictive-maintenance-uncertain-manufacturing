@@ -1,0 +1,11 @@
+# Adds the public CLIP weights, needed by the picture model. They are read from the Windows cache of this computer, read-only.
+# Start: docker compose -f compose.yaml -f compose.pictures.yaml up
+services:
+  maintenance-lab:
+    volumes:
+      - type: bind
+        source: ${MAINTENANCE_LAB_CLIP:-${USERPROFILE:-${HOME}}/.cache/huggingface/hub/models--sentence-transformers--clip-ViT-B-32}
+        target: /home/app/.cache/huggingface/hub/models--sentence-transformers--clip-ViT-B-32
+        read_only: true
+        bind:
+          create_host_path: false

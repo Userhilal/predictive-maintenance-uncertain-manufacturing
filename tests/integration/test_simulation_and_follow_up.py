@@ -4,6 +4,8 @@ Hand-written records are software fixtures. The registered model is used only wh
 """
 import json
 import math
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from zipfile import ZipFile
 
@@ -179,6 +181,8 @@ def test_a_backup_gives_the_same_records_and_never_overwrites(platform, tmp_path
     with pytest.raises(ValueError, match="écrase"):
         backup.restore(saved, tmp_path / "again")
     assert [path.name for path in (tmp_path / "backups").iterdir()] == [saved.name]
+    for command, code in ((["verify", saved], 0), (["restore", saved, tmp_path / "third"], 0), (["restore", saved, tmp_path / "third"], 1)):
+        assert subprocess.run([sys.executable, "-m", "src.backup", *map(str, command)], cwd=registry.ROOT, capture_output=True).returncode == code
 
 
 def test_a_changed_backup_is_refused(platform, tmp_path):  # noqa: F811
@@ -221,3 +225,16 @@ def test_too_many_requests_get_a_clear_answer(server, monkeypatch):  # noqa: F81
     status, headers, body = call(server, "/api/login", wrong)
     assert (status, headers["Retry-After"]) == (429, "60") and "Attendez" in body["error"]
     assert call(server, "/api/health")[0] == 200  # Reading is not limited.
+
+
+def test_a_picture_model_without_its_public_weights_is_announced(tmp_path, monkeypatch, capsys):
+    from dashboard import server
+    from src.prediction.vision import numpy_clip
+    from src.rag import manufacturing
+    folder = tmp_path / "vision"
+    folder.mkdir()
+    monkeypatch.setattr(registry, "entry", lambda name: (folder if name == "vision_defects" else tmp_path / "absent", "0" * 64))
+    monkeypatch.setattr(numpy_clip, "DEFAULT_WEIGHTS", tmp_path / "absent.safetensors")
+    monkeypatch.setattr(manufacturing, "DEFAULT_INDEX", tmp_path / "absent")
+    assert server.load_platform(None, tmp_path / "app" / "test.sqlite3").inspector is None
+    assert "CLIP weights are not in the local cache" in capsys.readouterr().out

@@ -1,6 +1,6 @@
 # Scientific evaluation report
 
-Every number comes from a committed evidence file, produced by code in this repository on real data. The same tables appear in the application, on the page « Évaluation scientifique ».
+Every number comes from a committed evidence file, produced by code in this repository on real data. The same tables appear in the application, in Administration, tab « Évaluation ».
 
 | Evidence | Produced by |
 | --- | --- |
@@ -8,6 +8,8 @@ Every number comes from a committed evidence file, produced by code in this repo
 | [scania_holdout_evaluation.json](scania_holdout_evaluation.json) | `python -m src.prediction.scania.holdout_evaluation` |
 | [manufacturing_rag_evaluation.json](manufacturing_rag_evaluation.json) | `python -m scripts.evaluate_manufacturing_rag` |
 | [platform_acceptance.json](../acceptance/platform_acceptance.json) | `python -m scripts.run_acceptance` |
+| [ai4i_importance.json](ai4i_importance.json) | `python -m scripts.describe_ai4i_model` |
+| [ai4i_twf_audit.json](ai4i_twf_audit.json) | `python -m scripts.audit_ai4i_wear_failure` |
 | Validation and picture metrics | Stored in the SHA-256-pinned model packages, see [model cards](model_cards.md) |
 
 ## What the results support
@@ -75,6 +77,8 @@ Two baselines matter more than the comparison. The published dataset formulas re
 
 TWF shows why ROC-AUC alone misleads: 0.967, with nine false alarms out of ten.
 
+**Why TWF fails.** In Train, every TWF row has a wear of 198 minutes or more, but only 5.1% of the 623 rows in that range fail. There, no other reading separates the failed tools: their ROC-AUC is between 0.45 and 0.53 in Train. In Validation, ordering the rows by wear alone gives an average precision of 0.112, against 0.105 for the served model. The limit is in the data, not in the threshold.
+
 ### Abstention
 
 These metrics use the plain threshold. The application adds a second check: a mode is Uncertain when the five fold models disagree about the threshold. In Validation this concerns 34 rows for TWF, one for HDF, one for PWF and none for OSF. This is why the application gets 3 of the 5 multi-failure rows exactly right, and the plain threshold 2.
@@ -83,7 +87,21 @@ Outside the Train range of any reading, every mode abstains.
 
 ### Explanations
 
-The application shows how much a mode's score changes when one reading is replaced by its Train median. This describes the model, not the cause of a failure. It replaces SHAP, which is not in the locked environment of the mode models.
+**One result.** The application shows the exact Shapley value of each of the five readings, against a machine at the Train medians with the same product type. Five readings make only 32 combinations, so they are all computed: no sampling and no SHAP package. The five values add up to the difference between the two scores.
+
+**The whole model.** Loss of average precision when one reading is shuffled in Validation, 20 repetitions, mean and standard deviation:
+
+| Reading | TWF | HDF | PWF | OSF |
+| --- | ---: | ---: | ---: | ---: |
+| Air temperature | −0.01 ± 0.04 | **0.91 ± 0.03** | 0 | 0 |
+| Process temperature | −0.03 ± 0.05 | **0.59 ± 0.08** | 0 | 0 |
+| Rotational speed | 0.00 ± 0.02 | **0.70 ± 0.06** | **0.54 ± 0.02** | 0 |
+| Torque | 0.00 ± 0.05 | 0.00 ± 0.01 | **0.99 ± 0.01** | **0.93 ± 0.05** |
+| Tool wear | 0.10 ± 0.01 | 0.00 ± 0.00 | 0 | **0.89 ± 0.06** |
+
+Each failure uses the readings of its published formula, as expected. These figures describe the model, not the cause of a failure.
+
+**What-if.** The simulation page calls the same model twice and shows both results. It abstains outside the training range, records nothing, and does not prove that a setting avoids a failure.
 
 ## 2. Pictures
 
@@ -193,12 +211,22 @@ The search was first tested on 35 development questions. It answered five of ten
 | --- | ---: | ---: | ---: | ---: |
 | Development, 25 + 10 | 88% | 96% | 9 of 10 | 94 of 94 |
 | Fresh, 12 + 10 | 83% | 100% | 10 of 10 | 48 of 48 |
-| French development, 10 + 6 | 100% | 100% | 6 of 6 | 45 of 45 |
-| French fresh, 12 + 8 | 75% | 83% | 8 of 8 | 38 of 38 |
 
 All 25 guidance quotations are on their cited page, which startup checks each time. The questions were written by the developer, not by maintenance experts, and the sets are small.
 
-**French questions.** With the real manuals, nine of ten complete French sentences were refused, because words such as "quelles sont" counted as unknown terms. The French vocabulary was extended. The ranking and the refusal rule did not change, and the totals of the two first sets are the same. The French development set was used to write that vocabulary, so only the fresh one measures it: it was written before the change and read once. **Two of its twelve questions still get no answer**, on why a worn drill bit heats up and why the alignment of a motor matters. They were kept as failures, not tuned. Evidence: [first sets](manufacturing_rag_evaluation.json), [French sets](manufacturing_rag_evaluation_fr.json).
+**French questions.** The manuals are in English and no translation model is installed. The search uses a vocabulary written by hand: 39 expressions and 317 words, each with its English equivalents. A French word that it does not know counts twice in the refusal rule, and the page names it.
+
+Each set was committed before it was measured. The first four then helped to correct the vocabulary, so their figures are flattering.
+
+| French set | Expected page first, before | After | In the first five, before | After | Off-topic refused, after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Development | 10 of 10 | 8 of 10 | 10 of 10 | 10 of 10 | 6 of 6 |
+| Second, seen later | 9 of 12 | 10 of 12 | 10 of 12 | 12 of 12 | 7 of 8 |
+| Third, seen later | 1 of 13 | 11 of 13 | 1 of 13 | 13 of 13 | 6 of 8 |
+| Fourth, seen later | 2 of 10 | 7 of 10 | 2 of 10 | 9 of 10 | 6 of 6 |
+| **Last, never seen** | **2 of 10** | **2 of 10** | **2 of 10** | **2 of 10** | **6 of 6** |
+
+**The last line is the one to quote.** On new questions the work brought no gain: a vocabulary written by hand does not generalise. In eight of ten cases the page gives no answer, names the unknown words and suggests English. Two remedies exist and both need an agreement: a multilingual embedding model, or a translation step with a free remote language model. Evidence: [English sets](manufacturing_rag_evaluation.json), [French sets](manufacturing_rag_evaluation_fr.json).
 
 ## 6. Negative results kept
 
@@ -208,4 +236,5 @@ All 25 guidance quotations are on their cited page, which startup checks each ti
 - No survival candidate passed the calibration gate.
 - The likelihood gain of the survival models is not established.
 - The stricter document search still answers one unrelated development question and refuses one valid one.
+- The French vocabulary gives no gain on questions it has never seen.
 - No held-out picture was labelled Crack with enough confidence, so acceptance scenario M5 was not observed.

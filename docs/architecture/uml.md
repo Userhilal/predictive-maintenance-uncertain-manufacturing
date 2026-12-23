@@ -79,11 +79,13 @@ flowchart TB
     IM["Impact et propagation"]
     OR["Orientation<br/>decision_routing.json"]
     CO["Réparer ou remplacer"]
-    PL["Planning et conflits"]
+    PL["Planning, stocks et conflits"]
   end
   S --> DB[("SQLite, src/store.py<br/>comptes, propositions, ordres, journal")]
   LIB --> DB
   S --> RA["Rapports<br/>src/reports.py"]
+  S --> SU["Qualité et dérive<br/>src/monitoring.py"]
+  DB --> SU
   RE["Registre SHA-256<br/>model_registry.json"] --> IND
   RE --> FLO
   ML[("MLflow local<br/>historique seulement")] -.-> S
@@ -214,6 +216,13 @@ erDiagram
     TEXT confidentiality
     TEXT status
     TEXT sha256
+  }
+  resources {
+    INTEGER id PK
+    TEXT name
+    TEXT kind
+    INTEGER quantity
+    INTEGER version
   }
   passages {
     INTEGER document_id FK

@@ -303,7 +303,9 @@ def load_platform(vision, database=None):
             pass
     from src.prediction.vision.numpy_clip import DEFAULT_WEIGHTS
     path, digest = registry.entry("vision_defects")
-    if path.exists() and DEFAULT_WEIGHTS.exists():
+    if path.exists() and not DEFAULT_WEIGHTS.exists():
+        print("The picture model is installed, but its public CLIP weights are not in the local cache. Pictures are not analysed.")
+    elif path.exists():
         from src.prediction.vision.defects import DefectInspector
         services["inspector"] = DefectInspector(path, digest)
     if manufacturing.DEFAULT_INDEX.exists():

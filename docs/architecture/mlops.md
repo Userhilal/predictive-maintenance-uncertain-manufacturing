@@ -48,7 +48,7 @@ sur cet ordinateur, et les statistiques d'usage de MLflow sont désactivées.
 l'empreinte du fichier de preuve permettent de retrouver l'origine.
 
 Si un fichier de preuve change, l'import ajoute de nouvelles exécutions et garde les anciennes, marquées `current = false`. Pour ne
-voir que les 43 exécutions actuelles, filtrer dans MLflow avec `tags.current = 'true'`. L'application n'affiche que celles-là.
+voir que les 48 exécutions actuelles, filtrer dans MLflow avec `tags.current = 'true'`. L'application n'affiche que celles-là.
 
 Chaque exécution garde : paramètres, mesures, protocole de validation, jeu de données et son SHA-256, empreinte du modèle,
 fichier de preuve en artefact, commit de la preuve, environnement d'import et statut. Les poids ne sont jamais copiés.

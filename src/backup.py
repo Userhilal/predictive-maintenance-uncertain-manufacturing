@@ -2,9 +2,15 @@
 
 The database is copied with the SQLite backup function, so the application may keep running. A restore never overwrites: it writes
 to a new folder, and the person then starts the application on it. The ZIP holds accounts and private documents: keep it private.
+
+    python -m src.backup create [--database FILE] [--folder FOLDER]
+    python -m src.backup verify BACKUP.zip
+    python -m src.backup restore BACKUP.zip NEW_FOLDER
 """
+import argparse
 import json
 import sqlite3
+import sys
 from contextlib import closing
 from datetime import datetime
 from hashlib import sha256
@@ -93,3 +99,25 @@ def verify(source):
     """A full trial: the backup is restored to a temporary folder, then removed."""
     with TemporaryDirectory() as folder:
         return restore(source, Path(folder) / "trial") | {"database": None}
+
+
+if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="Save, check or restore the recorded data.")
+    actions = parser.add_subparsers(dest="action", required=True)
+    save = actions.add_parser("create")
+    save.add_argument("--database", default=DEFAULT)
+    save.add_argument("--folder", default=FOLDER)
+    actions.add_parser("verify").add_argument("source")
+    again = actions.add_parser("restore")
+    again.add_argument("source")
+    again.add_argument("folder")
+    args = parser.parse_args()
+    try:
+        if args.action == "create":
+            print("Sauvegarde vérifiée :", create(args.database, args.folder))
+        else:
+            print(json.dumps(verify(args.source) if args.action == "verify" else restore(args.source, args.folder), ensure_ascii=False, indent=1))
+    except (ValueError, OSError, KeyError) as exc:
+        sys.exit(f"Échec : {exc}")

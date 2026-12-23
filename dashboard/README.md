@@ -88,7 +88,19 @@ Approving a proposal needs an account. The password is typed at the prompt:
 uv run --locked --python 3.11.9 python -m src.store YOUR_NAME --role approver
 ```
 
-Use `--role operator` for someone who may update work orders but not approve. Records are stored in `data/processed/app/maintenance.sqlite3`. Back up that file to keep the audit history.
+Use `--role operator` for someone who may update work orders but not approve. Records are stored in `data/processed/app/maintenance.sqlite3`. Back up the accounts, records and imported documents with one command, even while the application runs. The backup is restored once in a temporary folder to check it:
+
+```powershell
+uv run --locked --python 3.11.9 python -m src.backup create
+```
+
+Restore into a new folder, never over existing data, then start the application with `--database`:
+
+```powershell
+uv run --locked --python 3.11.9 python -m src.backup restore data\backups\NAME.zip C:\NEW_FOLDER
+```
+
+The ZIP holds accounts and private documents. Keep it private.
 
 Follow [the defense scenario](../docs/scenario_soutenance.md) for a guided tour, in French.
 
@@ -138,7 +150,9 @@ The interface uses plain JavaScript modules, with no build step and no external 
 | `core.js`, `chart.js` | Requests, labels, navigation and charts |
 | `app.js` | Start-up, account and overview |
 | `assessment.js` | Impact, routing, comparison and proposal steps of a diagnosis |
-| `planning.js` | Schedule, conflicts and changes of dates |
+| `simulate.js` | Exact contributions and what-if simulation |
+| `planning.js`, `resources.js` | Schedule, conflicts and changes of dates; declared resources |
+| `monitoring.js` | Data quality, drift and scores |
 | `library.js` | Import, approval and search of documents |
 | `diagnosis.js`, `fleet.js`, `decisions.js`, `costs.js`, `assistant.js`, `agent.js`, `reports.js`, `admin.js`, `research.js` | One page or tab each |
 | `report.css`, `report.js` | Printable report |
@@ -160,10 +174,14 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 
 ### Platform routes
 
+Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missing, 404 unknown address, 409 conflict, 429 too many requests in one minute, 503 missing package. Without sign-in, names of people are hidden and reserved documents are not listed.
+
 | Request | Contract |
 | --- | --- |
 | `POST /api/login`, `POST /api/logout`, `GET /api/session` | Local account session |
 | `POST /api/manufacturing/predict` | JSON `record` with six readings. Blank readings are reported, never filled in |
+| `POST /api/manufacturing/simulate` | JSON `before`, `after`, optional `vary`. Runs the model twice and records nothing |
+| `GET /api/manufacturing/examples` | Real rows of the AI4I Validation part, offered in the form |
 | `POST /api/manufacturing/image?diagnosis=<id>&component=<name>` | Raw picture, up to 4 MiB. Component is `cutting_tool`, `mechanical_part` or `unknown` |
 | `POST /api/manufacturing/catalog-image` | JSON `diagnosis`, `image_id`, `component` |
 | `POST /api/manufacturing/image/remove` | JSON `diagnosis`. Removes the picture evidence, keeps the prediction and adds an audit entry |
@@ -179,7 +197,11 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 | `POST /api/fleet/evaluate` | JSON `vehicle`, `step`. Repeating it returns the saved evaluation |
 | `GET /api/decisions`, `POST /api/decisions/decide` | Proposals; approver decision with `proposal`, `version`, `decision`, `reason` |
 | `POST /api/work-orders/advance` | JSON `work_order`, `status`. Needs sign-in |
-| `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`. Needs sign-in |
+| `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`, optional `accept_conflicts`. Needs sign-in. Answers 409 for a conflict or a stock shortage |
+| `GET /api/resources`, `POST /api/resources/save` | Declared people, tools and parts. Needs sign-in |
+| `GET /api/monitoring` | Data quality, drift of the readings and score distribution, or the reason why there is none |
+| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/run?id=<id>` | Agent state, a request, and a saved request. Reading one back needs sign-in |
+| `GET /api/experiments` | Summary of the MLflow history |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/records` | The latest 200 analyses with their newest report |
 | `GET /api/platform` | Registry, activity counts and audit state |
