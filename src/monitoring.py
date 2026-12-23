@@ -10,7 +10,7 @@ from pathlib import Path
 from src.manufacturing import ai4i_data as data
 from src.manufacturing.predict import LABELS
 
-REFERENCE = Path(__file__).resolve().parents[1] / "configs/ai4i_training_reference.json"
+REFERENCE = Path(__file__).resolve().parents[1] / "configs/manufacturing_training_reference.json"
 ENOUGH = 100
 STABLE, SHIFTED = .10, .25  # Usual reading of the index, not a rule validated by an operator.
 FLOOR = 1e-4  # An empty tenth would make the index infinite.

@@ -6,7 +6,6 @@ on:
       - ".github/workflows/project-integration-public.yml"
       - "AI4I_Kaggle_corrected/ai4i_kaggle_canonical_photo_index.csv"
       - "configs/manufacturing_*.json"
-      - "configs/ai4i_training_reference.json"
       - "configs/decision_routing.json"
       - "configs/model_registry.json"
       - "configs/scania_rag_sources.json"

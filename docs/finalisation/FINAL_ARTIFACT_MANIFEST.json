@@ -279,7 +279,7 @@
    "sha256_lf": "7168f80dbf75e4878c6c64e05df39f0d57e81b5c5e41937c4ad2a196c759a2b0"
   },
   {
-   "path": "configs/ai4i_training_reference.json",
+   "path": "configs/manufacturing_training_reference.json",
    "sha256_lf": "20adc2dbe44a24e6659572e2ed51b67f822efd65ee91449d6603d989da30f564"
   },
   {

@@ -11,7 +11,7 @@ Exécutée le 2026-12-23 avec les vrais modèles, sur des bases jetables. **« R
 
 Le contrôle de l'interface a tourné sur le commit `77be194`, en 79 secondes. Il commence par ajouter quatre défauts exprès : il les trouve tous.
 
-**Les 16 tests en échec ou en erreur ont une seule cause :** ils lisent les archives H1 d'origine, présentes sur le poste d'Asmaa seulement. Ils étaient dans le même état avant cette branche, qui ne touche pas à ces modèles.
+**Les 16 tests en échec ou en erreur sur le poste de Hind** lisent les archives H1 d'origine, présentes sur le poste d'Asmaa seulement. Lancés le même jour sur le poste d'Asmaa, ils échouaient aussi, pour une autre raison : le code gelé de H1 relève l'empreinte de chaque fichier `configs/ai4i_*.json`, et cette branche en avait ajouté un. Ce fichier s'appelle maintenant `configs/manufacturing_training_reference.json`, et un test empêche que cela se reproduise. Les 541 tests de `tests/prediction` et `tests/preprocessing` réussissent sur le poste d'Asmaa, sans changer un modèle ni une empreinte.
 
 ## Les 15 parcours demandés
 

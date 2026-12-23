@@ -25,7 +25,7 @@ Bilan du 2026-12-23, branche `hind/finalisation-soutenance`.
 | Limites visibles | Oui, dans l'application et dans [FINAL_LIMITATIONS.md](FINAL_LIMITATIONS.md) |
 | Citations vérifiées | Oui, contrôle au démarrage |
 | Décisions protégées | Oui, sur le serveur |
-| Tests | 877 réussis. **9 échecs, 7 erreurs et 13 tests sautés sur ce poste**, faute des archives H1 d'Asmaa. Les 14 contrôles GitHub sont verts |
+| Tests | 877 réussis. **9 échecs, 7 erreurs et 13 tests sautés sur ce poste**, faute des archives H1 d'Asmaa. Sur le poste d'Asmaa, les 541 tests de `tests/prediction` et `tests/preprocessing` réussissent après une correction. Les 14 contrôles GitHub sont verts |
 | Docker | Oui, avec les quatre modèles |
 | Documentation conforme au code | Oui, routes et diagrammes comparés par des tests |
 | Contributions traçables | Oui |
