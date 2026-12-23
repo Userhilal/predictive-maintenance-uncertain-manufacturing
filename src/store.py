@@ -407,8 +407,10 @@ class Store:
             others = [item for item in self._busy(db) if item[0] != own and item[0].startswith("work_order:")]
             # An overlap that was already there does not block a correction that leaves it unchanged.
             stock = self._stock(db)
-            known = {item["with"] for item in planning.conflicts([(own, before), *others], stock).get(own, [])}
-            clashes = [item for item in planning.conflicts([(own, plan), *others], stock).get(own, []) if item["with"] not in known]
+            known = {(item["with"], name.casefold()) for item in planning.conflicts([(own, before), *others], stock).get(own, [])
+                     for name in item["resources"]}
+            clashes = [item | {"resources": new} for item in planning.conflicts([(own, plan), *others], stock).get(own, [])
+                       if (new := [name for name in item["resources"] if (item["with"], name.casefold()) not in known])]
             short = set(planning.shortages([(own, plan), *others], stock).get(own, [])) - {name.casefold() for name in before.get("resources", [])}
             if short and not accept_conflicts:
                 raise PlanConflict(f"Stock déclaré insuffisant : {', '.join(sorted(short))}. Changez la pièce, mettez le stock à jour, ou confirmez.")

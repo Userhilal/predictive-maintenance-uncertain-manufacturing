@@ -420,4 +420,4 @@ def test_a_visitor_never_reads_the_names_of_the_people_with_an_account(server, s
         assert "amina" in str(call(server, path, cookie=sign_in(server, "omar"))) or path == "/api/records"
         shown = call(server, path)[2]
         assert "omar" not in str(shown) and "Nom masqué" in str(shown), path
-    assert "amina" not in str(call(server, f"/api/reports?id={report}")[2])
+        assert "amina" not in str(shown), path  # Neither in the reason of the decision.

@@ -44,8 +44,9 @@ PROVENANCE = {"c1_package_sha256": "SHA-256 du score de risque (C1)", "c1_run_id
 
 RESERVED = "Texte réservé aux personnes connectées"
 VISITOR, HIDDEN = "visiteur local", "Nom masqué"
+UNSAID = "Connectez-vous pour lire le motif."  # A free text may name somebody. The report already hides it.
 PEOPLE = ("actor", "assignee", "decided_by", "submitted_by")
-NAMED_ROWS = ("Proposée par", "Responsable")
+NAMED_ROWS = ("Proposée par", "Responsable", "Ressources")  # A resource may be a person: its list needs an account too.
 
 
 def masked(value):
@@ -53,7 +54,9 @@ def masked(value):
     if isinstance(value, list):
         return [masked(item) for item in value]
     if isinstance(value, dict):
-        return {key: HIDDEN if key in PEOPLE and isinstance(item, str) and item != VISITOR else masked(item) for key, item in value.items()}
+        return {key: HIDDEN if key in PEOPLE and isinstance(item, str) and item != VISITOR else
+                [HIDDEN] if key == "resources" and item else UNSAID if key == "decision_reason" and item else masked(item)
+                for key, item in value.items()}
     return value
 
 

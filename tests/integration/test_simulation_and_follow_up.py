@@ -90,6 +90,12 @@ def test_the_committed_importance_and_reference_describe_the_served_model():
     assert all(sum(row["share"]) == pytest.approx(1, abs=1e-4) and len(row["share"]) == len(row["edges"]) + 1 for row in reference["fields"].values())
 
 
+def test_no_new_file_enters_the_frozen_configuration_of_the_historical_model():
+    """The frozen H1 code pins every configs/ai4i_*.json by SHA-256. One more file there makes it refuse its own model."""
+    assert sorted(path.name for path in (registry.ROOT / "configs").glob("ai4i_*.json")) == [
+        "ai4i_baseline_models.json", "ai4i_evaluation_protocol.json", "ai4i_imbalance_strategy.json", "ai4i_test_access_policy.json"]
+
+
 # Follow-up
 def saved_row(record, status="NO_FAILURE_DETECTED", score=.1, mode_status="NOT_DETECTED"):
     return {"record": record, "prediction": {"status": status, "modes": [{"mode": "OSF", "score": score, "threshold": .5, "status": mode_status}]}}
@@ -155,6 +161,27 @@ def test_resources_are_versioned_traced_and_checked_when_planning(platform):  # 
     platform.store.save_resource("Roulement 6205", "PART", 2, "Magasin", 1, OPERATOR)
     assert all(row["shortages"] == [] for row in platform.store.decision_center())
     assert sum(row["action"] == "RESOURCE_SAVED" for row in platform.store.audit()["latest"]) == 2
+
+
+def test_a_new_conflict_is_told_even_when_the_two_plans_already_share_something(platform):  # noqa: F811
+    first, second = (approve(platform, submit(platform, diagnosis(platform), resources=["Grue"], assignee=who)) for who in (None, "Karim"))
+    platform.store.plan(first, 1, plan(resources=["GRUE"], hours=5), OPERATOR)  # The crane was already shared.
+    with pytest.raises(PlanConflict, match=f"Karim .ordre de travail nº {second}") as refused:
+        platform.store.plan(first, 2, plan(resources=["Grue"], assignee="Karim"), OPERATOR)
+    assert "Grue" not in str(refused.value)
+    platform.store.plan(first, 2, plan(resources=["Grue"], assignee="Karim"), OPERATOR, accept_conflicts=True)
+
+
+def test_a_visitor_reads_no_name_in_the_resources_and_the_conflicts(platform):  # noqa: F811
+    for _ in range(2):
+        submit(platform, diagnosis(platform), resources=["Nadia"], assignee="Karim")
+    rows = platform.store.decision_center()
+    assert rows[0]["conflicts"][0]["resources"] == ["Karim", "Nadia"]
+    shown = json.dumps(reports.masked(rows), ensure_ascii=False)
+    assert "Karim" not in shown and "Nadia" not in shown and "Tour 1" in shown
+    saved = {"sections": [{"title": "Proposition", "rows": [["Ressources", "Nadia, Grue"], ["Responsable", "Karim"], ["Priorité", "Normale"]]}]}
+    assert reports.readable(saved, OPERATOR) == saved
+    assert [row[1] for row in reports.readable(saved, None)["sections"][0]["rows"]] == ["Nom masqué", "Nom masqué", "Normale"]
 
 
 def test_resources_need_an_account_over_http(server):  # noqa: F811
