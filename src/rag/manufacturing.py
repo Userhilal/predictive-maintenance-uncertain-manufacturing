@@ -108,9 +108,9 @@ class ManufacturingDocuments:
         matches = [] if unknown or not wanted else [row for row in self.index.search(search, top_k=TOP) if held(row) >= needed][:5]
         if not matches:
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": NO_RECOMMENDATION, "citations": [], "evidence": [],
-                    "unknown_names": unknown + missing}
+                    "unknown_names": unknown, "untranslated": missing}
         return {"status": "EVIDENCE_ONLY", "answer": "Consultez les pages correspondantes ci-dessous.", "citations": [],
-                "unknown_names": missing,
+                "untranslated": missing,
                 "evidence": [{field: row[field] for field in
                               ("chunk_id", "title", "source_reference", "page", "license")}
                              | {"snippet": snippet(row["text"], terms)} for row in matches]}

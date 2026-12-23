@@ -10,6 +10,8 @@ const shorten = (title) => title.split(" — ")[0];
 function show(target, data) {
   const refused = data.status === "INSUFFICIENT_EVIDENCE";
   target.replaceChildren(tag(say(data.status), refused ? "warn" : ""), el("p", data.answer));
+  if (data.untranslated?.length) target.append(el("p", "Mots français que la recherche ne connaît pas : " + data.untranslated.join(", ") +
+    ". Les manuels sont en anglais : essayez un autre mot, ou posez la question en anglais.", "hint"));
   if (data.unknown_names?.length) target.append(el("p", "Absent des documents : " + data.unknown_names.join(", ") + ".", "hint"));
   if (data.citations.length) {
     target.append(el("p", ["Sources : ", ...data.citations.flatMap((row, i) => [i ? ", " : "", source(row, shorten(row.title) + ", p. " + row.page)])]));
