@@ -1,13 +1,15 @@
 """Build the approved manufacturing document index in ignored storage.
 
 Run in rag_env. Missing PDFs are fetched only with --download, from the pinned official
-addresses, and must match the recorded size and SHA-256.
+addresses, and must match the recorded size and SHA-256. A site may refuse this program: the
+message then gives the address to open in a browser and the folder to save the file in.
 """
 import argparse
 import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.error import URLError
 from urllib.request import urlopen
 
 from src.rag.ingest import ingest_manifest, load_chunks, sha256_file
@@ -19,19 +21,27 @@ WORK = DEFAULT_INDEX.parent
 def build(download=False):
     corpus = WORK / "corpus"
     corpus.mkdir(parents=True, exist_ok=True)
+    refused = []
     for source in json.loads(SOURCES.read_text(encoding="utf-8"))["documents"]:
         target = corpus / source["path"]
         if not target.exists():
             if not download:
                 raise SystemExit(f"Missing {source['path']}. Rerun with --download to fetch it from "
                                  f"{source['source_reference']}")
-            with urlopen(source["source_reference"], timeout=60) as response:
-                payload = response.read(source["bytes"] + 1)
+            try:
+                with urlopen(source["source_reference"], timeout=60) as response:
+                    payload = response.read(source["bytes"] + 1)
+            except (URLError, TimeoutError) as exc:
+                refused.append(f"{source['source_reference']} ({exc})")
+                continue
             if hashlib.sha256(payload).hexdigest() != source["content_sha256"]:
                 raise ValueError(f"Downloaded document failed its identity check: {target.name}")
             target.write_bytes(payload)
         if sha256_file(target) != source["content_sha256"]:
             raise ValueError(f"Source SHA-256 mismatch: {target.name}")
+    if refused:
+        raise SystemExit("Not downloaded:\n  " + "\n  ".join(refused) + f"\nOpen each address in a browser, save the PDF under its "
+                         f"own name in {corpus}, then rerun this command. Its SHA-256 is checked before use.")
     if not DEFAULT_INDEX.exists():
         with TemporaryDirectory(dir=WORK) as staging:
             staged = Path(staging) / "index"

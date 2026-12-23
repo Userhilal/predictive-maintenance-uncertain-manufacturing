@@ -82,3 +82,4 @@ configs/manufacturing_rag_questions.json text eol=lf
 /src/prediction/scania/prevalence_sensitivity.py text eol=lf
 /tests/prediction/test_scania_prevalence_sensitivity.py text eol=lf
 /docs/modeling/scania_prevalence_sensitivity.md text eol=lf
+tests/agent/questions.json text eol=lf

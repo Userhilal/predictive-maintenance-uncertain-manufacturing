@@ -8,6 +8,7 @@ import re
 from math import ceil
 from pathlib import Path
 
+from . import french
 from .index import HybridLexicalIndex, tokenize
 from .ingest import load_chunks, sha256_file
 from .scania import STOP_WORDS, snippet
@@ -18,16 +19,8 @@ SOURCES = ROOT / "configs/manufacturing_rag_sources.json"
 GUIDANCE = ROOT / "configs/manufacturing_guidance.json"
 DEFAULT_INDEX = ROOT / "data/processed/rag/manufacturing/index"
 ROLES = ("possible_cause", "inspection", "measurement", "prevention", "action", "repair_or_replace", "safety")
+TOP = 12  # Passages ranked before the check of their words.
 NO_RECOMMENDATION = "Aucune recommandation vérifiée dans les documents approuvés."
-# Common French maintenance terms, so an operator can search the English corpus.
-FRENCH = {
-    "usure": "wear", "outil": "tool", "foret": "drill bit", "couple": "torque", "surchauffe": "overheating",
-    "chaleur": "heat", "temperature": "temperature", "moteur": "motor", "moteurs": "motors",
-    "roulement": "bearing", "roulements": "bearings", "surcharge": "overload", "alignement": "alignment",
-    "vibration": "vibration", "vibrations": "vibration", "lubrification": "lubrication",
-    "refroidissement": "cooling", "ventilation": "ventilation", "tension": "voltage",
-    "thermographie": "thermography", "courroie": "belt", "maintenance": "maintenance",
-}
 
 
 def flat(text):
@@ -95,19 +88,31 @@ class ManufacturingDocuments:
         # A name or code that no document contains cannot be answered from them.
         unknown = [name for name in names(question)
                    if not {stem(word) for word in tokenize(normalize(name))} & self.vocabulary]
-        words = [FRENCH.get(word, word) for word in tokenize(normalize(question))]
-        search = " ".join(words)
-        terms = {term for term in tokenize(search) if len(term) > 2} - STOP_WORDS
-        stems = {stem(term) for term in terms}
-        # At least 60% of the question's words, and two of them when it has two, must be in a passage.
-        needed = max(min(2, len(stems)), ceil(0.6 * len(stems)))
-        matches = [] if unknown or not stems else [
-            row for row in self.index.search(search, top_k=12)
-            if len(stems & {stem(word) for word in tokenize(row["text"])}) >= needed][:5]
+        ideas = french.concepts(question, self.vocabulary)
+        missing = french.unlisted(ideas, self.vocabulary) if ideas and not unknown else []
+        written = {normalize(word.casefold()): word for word in re.findall(r"[^\W_]+", question)}
+        missing = [written.get(word, word) for word in missing]  # With the accents of the person.
+        if ideas is None:
+            ideas = [(term,) for term in dict.fromkeys(tokenize(normalize(question))) if len(term) > 2 and term not in STOP_WORDS]
+            search = normalize(question)
+        else:
+            search = " ".join(dict.fromkeys(" ".join(english for idea in ideas for english in idea).split()))
+        # Each idea is held by a passage when all the words of one of its equivalents are there.
+        wanted = {frozenset(frozenset(stem(word) for word in english.split()) for english in idea) for idea in ideas}
+        # At least 60% of the question's ideas, and two of them when it has two, must be in a passage. A word that the search
+        # cannot understand counts twice, because it may be the real subject of the question.
+        needed = max(min(2, len(wanted)), ceil(0.6 * (len(wanted) + len(missing))))
+
+        def held(row):
+            words = {stem(word) for word in tokenize(row["text"])}
+            return sum(any(english <= words for english in idea) for idea in wanted)
+        terms = {word for idea in ideas for english in idea for word in english.split()}
+        matches = [] if unknown or not wanted else [row for row in self.index.search(search, top_k=TOP) if held(row) >= needed][:5]
         if not matches:
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": NO_RECOMMENDATION, "citations": [], "evidence": [],
-                    "unknown_names": unknown}
+                    "unknown_names": unknown, "untranslated": missing}
         return {"status": "EVIDENCE_ONLY", "answer": "Consultez les pages correspondantes ci-dessous.", "citations": [],
+                "untranslated": missing,
                 "evidence": [{field: row[field] for field in
                               ("chunk_id", "title", "source_reference", "page", "license")}
                              | {"snippet": snippet(row["text"], terms)} for row in matches]}

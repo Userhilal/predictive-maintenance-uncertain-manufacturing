@@ -83,7 +83,8 @@
             <li><button type="button" data-step="1"><span>1</span>Mesures</button></li>
             <li><button type="button" data-step="2" disabled><span>2</span>Résultats</button></li>
             <li><button type="button" data-step="3" disabled><span>3</span>Image</button></li>
-            <li><button type="button" data-step="4" disabled><span>4</span>Rapport</button></li>
+            <li><button type="button" data-step="4" disabled><span>4</span>Impact et décision</button></li>
+            <li><button type="button" data-step="5" disabled><span>5</span>Rapport</button></li>
           </ol>
 
           <div class="split wide-left" data-panel="1">
@@ -162,17 +163,59 @@
               <div id="visual-view" hidden></div>
               <div class="actions" id="visual-edit" hidden><button type="button" id="visual-replace" class="secondary">Remplacer l'image</button><button type="button" id="visual-remove" class="secondary">Retirer l'image du diagnostic</button></div>
             </div>
-            <div class="actions next"><button type="button" class="secondary" data-goto="2">Revoir les résultats</button><button type="button" id="image-continue" data-goto="4" hidden>Continuer vers le rapport</button></div>
+            <div class="actions next"><button type="button" class="secondary" data-goto="2">Revoir les résultats</button><button type="button" id="image-continue" data-goto="4" hidden>Continuer</button></div>
           </div>
 
           <div data-panel="4" hidden>
+            <div class="stack">
+            <div class="panel">
+              <h2 id="step-4-title" tabindex="-1">Impact de la panne et orientation de la décision</h2>
+              <p>Étape facultative. Toutes les valeurs viennent de vous. Un champ vide reste une valeur manquante, jamais devinée.</p>
+              <form id="assessment-form" novalidate>
+                <div class="fields three">
+                  <div class="field"><label for="i-equipment">Équipement</label><input id="i-equipment" name="equipment_id" maxlength="200"></div>
+                  <div class="field"><label for="i-context">Nature des valeurs</label><select id="i-context" name="context"></select></div>
+                  <div class="field"><label for="i-provenance">Source des valeurs</label><input id="i-provenance" name="provenance" maxlength="200" aria-describedby="h-provenance"><p class="hint" id="h-provenance">Devis, historique ou hypothèse. Elle figure dans le rapport.</p></div>
+                  <div class="field"><label for="i-currency">Monnaie</label><input id="i-currency" name="currency" maxlength="3" placeholder="MAD"></div>
+                  <div class="field"><label for="i-criticality">Criticité de l'équipement</label><select id="i-criticality" name="criticality"></select></div>
+                </div>
+                <h3>Si la panne se produit</h3>
+                <p class="hint">Écrivez une valeur, comme 8, ou un intervalle, comme 6 à 10. Le milieu de l'intervalle sert de valeur centrale.</p>
+                <div class="table-wrap"><table class="inputs"><thead><tr><th scope="col">Panne</th><th scope="col">Durée d'arrêt (h)</th><th scope="col">Coût direct</th></tr></thead><tbody id="assessment-failures"></tbody></table></div>
+                <div class="fields three">
+                  <div class="field"><label for="i-rate">Production (unités par heure)</label><input id="i-rate" name="production_units_per_hour" inputmode="decimal"></div>
+                  <div class="field"><label for="i-hourly">Coût d'une heure d'arrêt</label><input id="i-hourly" name="downtime_cost_per_hour" inputmode="decimal"></div>
+                  <div class="field"><label for="i-indirect">Coûts indirects</label><input id="i-indirect" name="indirect_cost" inputmode="decimal" aria-describedby="h-indirect"><p class="hint" id="h-indirect">Pénalités, retards ou sous-traitance.</p></div>
+                  <div class="field"><label for="i-budget">Budget disponible</label><input id="i-budget" name="budget" inputmode="decimal"></div>
+                  <div class="field"><label for="i-limit">Arrêt maximal accepté (h)</label><input id="i-limit" name="max_downtime_hours" inputmode="decimal"></div>
+                  <div class="field"><label for="i-day">Heures de production par jour</label><input id="i-day" name="operating_hours_per_day" inputmode="decimal"></div>
+                </div>
+                <details id="assessment-spread"><summary>Autres machines touchées par l'arrêt</summary>
+                  <p class="hint">Déclarez qui alimente qui. Sans lien déclaré, aucune propagation n'est calculée. Écrivez 0 s'il n'y a aucune réserve.</p>
+                  <div class="table-wrap"><table class="inputs"><thead><tr><th scope="col">Machine arrêtée</th><th scope="col">Machine alimentée</th><th scope="col">Réserve (h)</th><th scope="col">Part touchée (%)</th><th scope="col">Coût par heure</th><th scope="col">Unités par heure</th><th scope="col"><span class="visually-hidden">Retirer</span></th></tr></thead><tbody id="assessment-links"></tbody></table></div>
+                  <div class="actions"><button type="button" id="assessment-add" class="secondary">Ajouter un lien</button></div>
+                </details>
+                <details id="assessment-compare"><summary>Comparer réparer et remplacer</summary>
+                  <div class="table-wrap"><table class="inputs"><thead><tr><th scope="col">Critère</th><th scope="col">Réparer</th><th scope="col">Remplacer</th></tr></thead><tbody id="assessment-options"></tbody></table></div>
+                </details>
+                <div class="actions"><button type="submit">Évaluer l'impact</button><button type="button" id="assessment-clear" class="secondary" hidden>Retirer l'évaluation</button></div>
+              </form>
+              <p class="message" id="assessment-message" role="status"></p>
+            </div>
+            <div class="panel sheet" id="assessment-result" aria-live="polite" hidden></div>
+            <div class="panel" id="assessment-proposal" hidden></div>
+            </div>
+            <div class="actions next"><button type="button" class="secondary" data-goto="3">Revenir à l'image</button><button type="button" data-goto="5">Continuer vers le rapport</button></div>
+          </div>
+
+          <div data-panel="5" hidden>
             <article class="panel sheet">
-              <h2 id="step-4-title" tabindex="-1">Synthèse du diagnostic</h2>
+              <h2 id="step-5-title" tabindex="-1">Synthèse du diagnostic</h2>
               <div id="summary-view"></div>
-              <div class="actions"><button type="button" id="diagnosis-report">Créer le rapport</button></div>
+              <div class="actions"><button type="button" id="diagnosis-report">Créer le rapport</button><button type="button" id="diagnosis-agent" class="secondary" hidden>Demander à l'agent</button></div>
               <p class="message" id="diagnosis-report-message" role="status"></p>
             </article>
-            <div class="actions next"><button type="button" class="secondary" data-goto="3">Revenir à l'image</button></div>
+            <div class="actions next"><button type="button" class="secondary" data-goto="4">Revenir à l'impact</button></div>
           </div>
         </section>
 
@@ -205,7 +248,7 @@
                     <section class="panel"><h2>Estimations de survie</h2><div id="survival-view"></div></section>
                   </div>
                   <section class="panel"><h2>Suite à donner</h2><div id="proposal-view"></div>
-                    <div class="actions"><button type="button" id="fleet-report">Créer le rapport</button></div><p class="message" id="fleet-report-message" role="status"></p></section>
+                    <div class="actions"><button type="button" id="fleet-report">Créer le rapport</button><button type="button" id="fleet-agent" class="secondary" hidden>Demander à l'agent</button></div><p class="message" id="fleet-report-message" role="status"></p></section>
                 </div>
                 <section class="panel">
                   <div class="panel-head"><h2>Historique d'un capteur</h2><div class="field"><label for="fleet-sensor" class="visually-hidden">Capteur</label><select id="fleet-sensor"></select></div></div>
@@ -224,12 +267,30 @@
           <nav class="tabs" aria-label="Propositions">
             <a href="#decisions/pending">En attente <span id="count-pending"></span></a><a href="#decisions/approved">Approuvées <span id="count-approved"></span></a>
             <a href="#decisions/rejected">Refusées <span id="count-rejected"></span></a><a href="#decisions/superseded">Remplacées <span id="count-superseded"></span></a>
-            <a href="#decisions/costs">Comparer des coûts</a>
+            <a href="#decisions/planning">Planning</a><a href="#decisions/resources">Ressources</a><a href="#decisions/costs">Comparer des coûts</a>
           </nav>
           <div data-view="pending approved rejected superseded">
             <p class="hint" id="decisions-note"></p>
             <p class="message" id="decide-message" role="status"></p>
             <div id="proposal-list" class="stack"></div>
+          </div>
+          <div data-view="planning" hidden>
+            <div class="panel"><h2>Interventions planifiées</h2><p>Deux interventions en conflit demandent la même personne ou la même ressource au même moment. Le logiciel le signale sans rien déplacer.</p>
+              <div id="planning-view" class="table-wrap"></div></div>
+          </div>
+          <div data-view="resources" class="stack" hidden>
+            <section class="panel table-wrap"><h2>Personnes, outils et pièces</h2><p>Déclarez ce dont vous disposez réellement. Le planning compare ces quantités aux interventions en cours. Un nom qui n'est pas déclaré compte pour une seule unité.</p><div id="resources-view"></div></section>
+            <form id="resources-form" class="panel" hidden novalidate>
+              <h2 id="resources-title">Déclarer une ressource</h2>
+              <div class="fields">
+                <div class="field"><label for="r-name">Nom</label><input id="r-name" name="name" maxlength="200" required></div>
+                <div class="field"><label for="r-kind">Type</label><select id="r-kind" name="kind" required><option value="">Choisir</option><option value="PERSON">Personne ou équipe</option><option value="TOOL">Outil</option><option value="PART">Pièce</option></select></div>
+                <div class="field"><label for="r-quantity">Quantité disponible</label><input id="r-quantity" name="quantity" type="number" min="0" max="100000" step="1" required><p class="hint">Pour une pièce : le stock. Mettez 0 si la ressource n'est plus disponible.</p></div>
+                <div class="field"><label for="r-note">Remarque (emplacement, référence, fournisseur)</label><input id="r-note" name="note" maxlength="500"></div>
+              </div>
+              <div class="actions"><button type="submit">Enregistrer</button><button type="button" id="resources-new" class="secondary" hidden>Déclarer une autre ressource</button></div>
+            </form>
+            <p class="message" id="resources-message" role="status"></p>
           </div>
           <div data-view="costs" hidden>
             <div class="panel">
@@ -264,7 +325,7 @@
                   </div>
                   <label class="check"><input type="checkbox" name="probability_attested"> J'atteste que ces probabilités calibrées concernent cet équipement et le même horizon.</label>
                 </details>
-                <div class="actions"><button type="submit">Calculer</button><button id="impact-export" type="button" class="secondary" disabled>Exporter le résultat</button></div>
+                <div class="actions"><button type="submit">Calculer</button><button id="impact-export" type="button" class="secondary" disabled>Exporter le résultat</button><button id="impact-agent" type="button" class="secondary" hidden disabled>Demander à l'agent</button></div>
               </form>
               <p id="impact-message" class="message" role="status"></p>
               <dl id="impact-result" class="facts" hidden></dl>
@@ -275,7 +336,7 @@
 
         <section id="assistant" class="page" aria-labelledby="assistant-title" hidden>
           <header class="page-head"><div><h1 id="assistant-title" tabindex="-1">Assistant documentaire</h1><p>Posez une question. Chaque réponse renvoie à la page exacte d'un document approuvé.</p></div></header>
-          <nav class="tabs" aria-label="Fonds documentaire"><a href="#assistant/equipment">Équipements industriels</a><a href="#assistant/method">Données de flotte</a></nav>
+          <nav class="tabs" aria-label="Fonds documentaire"><a href="#assistant/equipment">Équipements industriels</a><a href="#assistant/method">Données de flotte</a><a href="#assistant/library">Documents importés</a><a href="#assistant/agent">Agent de maintenance</a></nav>
           <div class="split wide-left" data-view="equipment">
             <div class="panel chat-panel"><div id="equipment-chat" class="chat" role="log" aria-label="Questions sur les équipements industriels"></div>
               <form id="equipment-form" class="composer"><label for="equipment-question">Votre question, en français ou en anglais</label><textarea id="equipment-question" name="question" rows="2" maxlength="600" required disabled></textarea><button type="submit" disabled>Interroger</button></form>
@@ -287,6 +348,56 @@
               <form id="method-form" class="composer"><label for="method-question">Votre question, en français ou en anglais</label><textarea id="method-question" name="question" rows="2" maxlength="600" required disabled></textarea><button type="submit" disabled>Interroger</button></form>
               <p class="message" id="method-message" role="status"></p></div>
             <aside class="aside"><h2>Documents approuvés</h2><p id="method-note"></p><ul id="method-list" class="sources"></ul></aside>
+          </div>
+          <div class="split wide-left" data-view="library" hidden>
+            <div class="stack">
+              <div class="panel"><h2>Chercher dans les documents importés</h2>
+                <form id="library-search-form"><div class="fields"><div class="field"><label for="library-question">Votre question, en français ou en anglais</label><input id="library-question" name="question" maxlength="600" required></div>
+                  <div class="field"><label for="library-context">Activité</label><select id="library-context" name="context"><option value="MANUFACTURING">Équipements industriels</option><option value="SCANIA">Flotte</option></select></div></div>
+                  <div class="actions"><button type="submit">Chercher</button></div></form>
+                <p class="message" id="library-search-message" role="status"></p><div id="library-answer" class="answer"></div></div>
+              <div class="panel"><h2>Bibliothèque</h2><p>Seul un document approuvé peut être cité. Un document non public reste invisible sans connexion.</p><ul id="library-list" class="sources"></ul></div>
+            </div>
+            <div class="panel"><h2>Importer un document</h2><p>Le fichier est lu sur cet ordinateur et n'est envoyé nulle part. Une autre personne doit l'approuver.</p>
+              <p class="message" id="library-signin">Connectez-vous pour importer un document.</p>
+              <form id="library-import-form" novalidate><fieldset id="library-import-controls" disabled><legend class="visually-hidden">Document à importer</legend><div class="stack tight">
+                <div class="field"><label for="library-file">Fichier</label><input id="library-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" aria-describedby="h-library-file"><p class="hint" id="h-library-file">PDF, image PNG ou JPEG, ou texte. 20 Mio maximum. Les pages numérisées sont lues par reconnaissance de texte.</p></div>
+                <div class="field"><label for="library-title">Titre</label><input id="library-title" name="title" maxlength="200"></div>
+                <div class="field"><label for="library-collection">Collection</label><select id="library-collection" name="collection"></select></div>
+                <div class="field"><label for="library-confidentiality">Confidentialité</label><select id="library-confidentiality" name="confidentiality"></select></div>
+                <div class="field"><label for="library-owner">Auteur ou propriétaire</label><input id="library-owner" name="owner" maxlength="200"></div>
+                <div class="field"><label for="library-version">Version ou date</label><input id="library-version" name="version" maxlength="200"></div>
+                <div class="field"><label for="library-rights">Ce qui autorise son utilisation</label><input id="library-rights" name="rights" maxlength="200" aria-describedby="h-library-rights"><p class="hint" id="h-library-rights">Licence, accord écrit ou document interne.</p></div>
+                <div class="actions tight"><button type="submit">Importer</button></div></div></fieldset></form>
+              <p class="message" id="library-import-message" role="status"></p></div>
+          </div>
+          <div class="split wide-left" data-view="agent" hidden>
+            <div class="panel chat-panel"><p>L'agent choisit les outils de l'application, réunit leurs résultats et dit ce qui reste incertain. Il n'approuve rien et n'agit sur aucun équipement.</p>
+              <div id="agent-chat" class="chat" role="log" aria-label="Demandes à l'agent"></div>
+              <form id="agent-form" class="composer"><p id="agent-attached" class="attached" hidden></p>
+                <label for="agent-question">Votre demande</label><textarea id="agent-question" name="question" rows="2" maxlength="600" required disabled></textarea>
+                <details id="agent-data"><summary>Ajouter des données</summary>
+                  <div class="fields three">
+                    <div class="field"><label for="a-context">Activité</label><select id="a-context" name="context"><option value="">Selon la demande</option><option value="MANUFACTURING">Équipement industriel</option><option value="SCANIA">Flotte</option></select></div>
+                    <div class="field"><label for="a-vehicle">Numéro du véhicule</label><input id="a-vehicle" name="vehicle" type="number" min="0" step="1"></div>
+                    <div class="field"><label for="a-type">Type de produit</label><select id="a-type" name="product_type"><option value="">Non fourni</option><option>L</option><option>M</option><option>H</option></select></div>
+                    <div class="field"><label for="a-air">Température de l'air (K)</label><input id="a-air" name="air_temperature_K" type="number" step="any"></div>
+                    <div class="field"><label for="a-process">Température du procédé (K)</label><input id="a-process" name="process_temperature_K" type="number" step="any"></div>
+                    <div class="field"><label for="a-speed">Vitesse de rotation (tr/min)</label><input id="a-speed" name="rotational_speed_rpm" type="number" step="any"></div>
+                    <div class="field"><label for="a-torque">Couple (Nm)</label><input id="a-torque" name="torque_Nm" type="number" step="any"></div>
+                    <div class="field"><label for="a-wear">Usure de l'outil (min)</label><input id="a-wear" name="tool_wear_min" type="number" min="0" step="any"></div>
+                  </div>
+                  <p class="hint">Pour un équipement industriel, joignez un diagnostic, puis choisissez l'intervention :</p>
+                  <div class="fields three">
+                    <div class="field"><label for="a-action">Intervention</label><select id="a-action" name="action"><option value="">Aucune</option></select></div>
+                    <div class="field"><label for="a-priority">Priorité</label><select id="a-priority" name="priority"><option value="">Aucune</option></select></div>
+                    <div class="field"><label for="a-reason">Motif</label><input id="a-reason" name="reason" maxlength="500"></div>
+                  </div>
+                  <label class="check"><input type="checkbox" name="propose"> Soumettre une proposition à un approbateur</label>
+                  <label class="check"><input type="checkbox" name="report"> Créer le rapport de l'analyse</label></details>
+                <button type="submit" id="agent-submit" disabled>Envoyer</button></form>
+              <p class="message" id="agent-message" role="status"></p></div>
+            <aside class="aside"><h2>Outils de l'agent</h2><p id="agent-note"></p><ul id="agent-tools" class="sources"></ul></aside>
           </div>
         </section>
 
@@ -304,11 +415,20 @@
 
         <section id="admin" class="page" aria-labelledby="admin-title" hidden>
           <header class="page-head"><div><h1 id="admin-title" tabindex="-1">Administration</h1><p>État des services, modèles, mesures scientifiques et origine des données.</p></div></header>
-          <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Gestion des modèles</a><a href="#admin/evaluation">Évaluation scientifique</a><a href="#admin/data">Qualité des données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils de recherche</a></nav>
+          <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Modèles</a><a href="#admin/experiments">Expériences</a><a href="#admin/evaluation">Évaluation</a><a href="#admin/monitoring">Suivi et dérive</a><a href="#admin/data">Données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils</a></nav>
           <p class="message" id="admin-message" role="status"></p>
-          <div data-view="health" class="stack"><section class="panel table-wrap"><h2>Services</h2><div id="health-view"></div></section><section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section></div>
+          <div data-view="health" class="stack"><section class="panel table-wrap"><h2>Services</h2><div id="health-view"></div></section><section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section>
+            <section class="panel table-wrap"><h2>Suivi technique du serveur</h2><p class="hint">Requêtes, erreurs et temps de réponse du logiciel. Ces chiffres ne décrivent ni un modèle ni une machine.</p><div id="operations-view"></div></section></div>
           <div data-view="models" class="stack" hidden><div id="models-view" class="stack"></div></div>
+          <div data-view="experiments" class="stack" hidden><p class="hint">Suivi MLflow, en complément du registre SHA-256. Les résultats historiques sont importés depuis leurs fichiers de preuve : aucun entraînement n'a été relancé.</p><div id="experiments-view" class="stack"></div></div>
           <div data-view="evaluation" class="stack" hidden><p class="hint">Mesures sur des données réservées, avec des intervalles à 95 %. Elles ne prouvent pas une performance en exploitation.</p><div id="evaluation-view" class="stack"></div></div>
+          <div data-view="monitoring" class="stack" hidden>
+            <p class="hint">Calculé sur les diagnostics industriels enregistrés sur cet ordinateur. Un relevé répété compte une fois.</p>
+            <section class="panel table-wrap"><h2>Qualité des relevés</h2><div id="quality-view"></div></section>
+            <section class="panel table-wrap"><h2>Dérive des mesures</h2><div id="drift-view"></div></section>
+            <section class="panel"><h2>Répartition des scores</h2><div id="scores-view"></div></section>
+            <section class="panel"><h2>Qualité des prédictions en service</h2><p>Non mesurée. Il faudrait des pannes confirmées après intervention, et aucune n'est enregistrée ici. Les mesures de l'onglet Évaluation viennent de données réservées.</p></section>
+          </div>
           <div data-view="data" class="stack" hidden>
             <section class="panel table-wrap"><h2>Sources d'origine</h2><div id="sources-view"></div></section>
             <section class="panel"><h2>Suivi incomplet des véhicules</h2><p id="censoring-note"></p><div id="censoring-chart" class="bars"></div><div id="censoring-table" class="table-wrap"></div></section>
@@ -352,7 +472,7 @@
   <dialog id="login-dialog" aria-labelledby="login-title">
     <button type="button" class="icon-button" id="login-close" aria-label="Fermer"><svg><use href="#i-close"/></svg></button>
     <img src="/logo.svg" alt="" width="48" height="48"><h2 id="login-title">Maintenance Lab</h2><p>Connexion à votre compte local</p>
-    <form id="login-form"><div class="field"><label for="login-user">Identifiant</label><input id="login-user" name="username" autocomplete="username" maxlength="40" required></div>
+    <form id="login-form"><div class="field"><label for="login-user">Identifiant</label><input id="login-user" name="username" autofocus autocomplete="username" maxlength="40" required></div>
       <div class="field"><label for="login-password">Mot de passe</label><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="200" required></div>
       <button type="submit">Se connecter</button></form>
     <p class="message" id="login-message" role="status"></p>

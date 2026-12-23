@@ -6,11 +6,18 @@ on:
       - ".github/workflows/project-integration-public.yml"
       - "AI4I_Kaggle_corrected/ai4i_kaggle_canonical_photo_index.csv"
       - "configs/manufacturing_*.json"
+      - "configs/decision_routing.json"
       - "configs/model_registry.json"
       - "configs/scania_rag_sources.json"
       - "dashboard/**"
+      - "docs/**"
       - "src/decision_support/**"
+      - "agent_env/**"
+      - "scripts/check_interface.mjs"
+      - "scripts/local_packages.py"
+      - "src/agent/**"
       - "src/integration/**"
+      - "src/mlops/summary.py"
       - "src/manufacturing/**"
       - "src/*.py"
       - "src/prediction/ai4i/inference*.py"
@@ -48,6 +55,6 @@ jobs:
       - name: Check dashboard JavaScript
         shell: bash  # Windows runners default to PowerShell
         run: |
-          for file in dashboard/*.js; do node --check "$file"; done
+          for file in dashboard/*.js scripts/*.mjs; do node --check "$file"; done
       - name: Run source contracts, loopback HTTP smoke tests and RAG refusal tests
         run: uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_train_only_comparison.py

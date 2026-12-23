@@ -1,6 +1,9 @@
-/* Guided diagnosis: measurements, results, optional picture, report. */
-import {bindForm, bullets, byId, createReport, el, factList, FAILURES, guarded, number, post, request, say, source, state,
+/* Guided diagnosis: measurements, results, optional picture, impact and decision, report. */
+import {bindForm, bullets, byId, createReport, el, factList, FAILURES, guarded, number, onShow, post, request, say, source, state,
   tag, VISUAL_CLASSES} from "./core.js";
+import {attach} from "./agent.js";
+import {contributionBars, simulation} from "./simulate.js";
+import {economicsPart, fillAssessment, impactPart, proposalFacts, readAssessment, routingPart, showAssessment, showProposal} from "./assessment.js";
 
 const ROLES = {possible_cause: "Cause possible, à confirmer", inspection: "Vérification recommandée",
   measurement: "Mesure à vérifier", prevention: "Maintenance préventive", action: "Action à envisager", repair_or_replace: "Réparer ou remplacer", safety: "Sécurité"};
@@ -22,7 +25,7 @@ function show(wanted, focus = true) {
     else item.removeAttribute("aria-current");
   }
   byId("diagnosis-restart").hidden = !diagnosis;
-  if (step === 4) showSummary();
+  if (step === 5) showSummary();
   if (focus) {
     byId("step-" + step + "-title").focus({preventScroll: true});
     window.scrollTo(0, 0);
@@ -36,6 +39,7 @@ for (const item of document.querySelectorAll("#diagnosis [data-goto]")) item.add
 
 function forget() {
   diagnosis = null;
+  if (location.hash.startsWith("#diagnosis/")) history.replaceState(null, "", "#diagnosis");
   byId("modes-message").textContent = "";
   show(1, false);
 }
@@ -97,6 +101,7 @@ async function predict() {
   diagnosis = await post("/api/manufacturing/predict", {record});
   showResults(chosen);
   resetPicture();
+  showDecision(true);
   byId("diagnosis-report-message").textContent = "";
   show(2);
   return "Diagnostic nº " + diagnosis.id + " enregistré.";
@@ -135,7 +140,7 @@ function foundCard(mode) {
     el("p", "Score " + number(mode.score, 3) + " pour un seuil de " + number(mode.threshold, 3) + "." +
       (sure ? "" : " " + mode.members_above_threshold + " versions du modèle sur " + mode.members + " dépassent le seuil.")),
     el("h4", "Mesures qui ont le plus pesé"),
-    bullets(mode.factors.map(item => item.factor + " à " + item.value + " (médiane " + item.median + ") " +
+    contributionBars(mode) || bullets(mode.factors.map(item => item.factor + " à " + item.value + " (médiane " + item.median + ") " +
       (item.score_change >= 0 ? "augmente" : "diminue") + " le score de " + number(Math.abs(item.score_change), 3))),
     el("h4", "Limite"), el("p", mode.limitation)], sure ? "found" : "found unsure");
 }
@@ -144,6 +149,7 @@ function otherModes(modes) {
   return el("div", modes.map(mode => el("div", [
     el("div", [el("h3", title(mode)), tag(say(mode.status))], "panel-head"),
     el("p", [mode.score === null ? null : mode.status === "ABSTAINED" ? "Score non retenu hors du domaine. " : "Score " + number(mode.score, 3) + ", seuil " + number(mode.threshold, 3) + ". ", mode.limitation], "hint"),
+    mode.contributions?.length ? el("details", [el("summary", "Contribution de chaque mesure"), contributionBars(mode)]) : null,
   ], "mode guide")));
 }
 
@@ -176,6 +182,7 @@ function showResults(chosen) {
       ["Puissance mécanique", number(power) + " W"], ["Usure × couple", number(load) + " min·Nm"]]));
   }
   if (prediction.modes.length) nodes.push(el("p", prediction.score_semantics, "message"));
+  if (prediction.modes.length) nodes.push(simulation(diagnosis));
   byId("modes-view").replaceChildren(...nodes);
 }
 
@@ -247,12 +254,17 @@ byId("image-yes").addEventListener("click", () => {
   byId("inspection-file").focus();
 });
 byId("image-no").addEventListener("click", () => show(4));
+/* The server computes the direction again when the picture changes. */
+function keep(updated) {
+  diagnosis = {...updated, proposal: diagnosis.proposal};
+  showDecision(false);
+}
 byId("visual-replace").addEventListener("click", () => {
   clearPicture();
   askPicture();
 });
 byId("visual-remove").addEventListener("click", guarded(async () => {
-  diagnosis = await post("/api/manufacturing/image/remove", {diagnosis: diagnosis.id});
+  keep(await post("/api/manufacturing/image/remove", {diagnosis: diagnosis.id}));
   resetPicture();
   byId("diagnosis-report-message").textContent = "";
   byId("inspection-message").textContent = "Image retirée du diagnostic nº " + diagnosis.id + ".";
@@ -275,7 +287,7 @@ bindForm("inspection", async (form) => {
       {method: "POST", body: file, headers: {"Content-Type": file.type}})
       : await post("/api/manufacturing/catalog-image", {diagnosis: wanted.id, image_id: catalog, component});
     if (diagnosis !== wanted) return "";
-    diagnosis = updated;
+    keep(updated);
   } finally {
     clearInterval(timer);
     byId("inspection-progress").hidden = true;
@@ -286,14 +298,13 @@ bindForm("inspection", async (form) => {
   byId("diagnosis-report-message").textContent = "";
   showVisual();
   byId("visual-edit").hidden = byId("image-continue").hidden = false;
-  if (step === 4) showSummary();
+  if (step === 5) showSummary();
   return "Observation ajoutée au diagnostic nº " + diagnosis.id + ".";
 }, "Contrôle de qualité et analyse en cours…");
 
 function showVisual() {
-  const {visual} = diagnosis, image = el("img", undefined, "picture-view");
-  image.src = pictured;
-  image.alt = "Image analysée";
+  const {visual} = diagnosis, image = pictured ? Object.assign(el("img", undefined, "picture-view"), {src: pictured, alt: "Image analysée"})
+    : el("p", "L'image n'est pas conservée. Seul son résultat l'est.", "hint");
   const detail = el("div", [el("div", [el("h3", say(visual.status)), tag("Observation visuelle")], "panel-head"), el("p", visual.message)]);
   if (visual.anomaly_score !== null) detail.append(el("p", "Score d'anomalie " + number(visual.anomaly_score, 3) + ". " + visual.score_semantics, "hint"));
   if (visual.picture_role === "CATALOG_TRAINING_PICTURE") {
@@ -316,7 +327,33 @@ function showVisual() {
   byId("visual-view").hidden = false;
 }
 
-/* Step 4: one summary, then the report saved by the server */
+/* Step 4: impact and direction. The form is drawn again only when another diagnosis is shown. */
+function showDecision(form) {
+  if (form) fillAssessment(diagnosis);
+  byId("assessment-clear").hidden = !diagnosis.assessment;
+  showAssessment(diagnosis.assessment);
+  showProposal(diagnosis, refreshProposal);
+}
+async function refreshProposal() {
+  const {proposal} = await request("/api/manufacturing/diagnosis?id=" + diagnosis.id);
+  diagnosis.proposal = proposal;
+  showDecision(false);
+}
+async function assess(values) {
+  const wanted = diagnosis, updated = await post("/api/manufacturing/assessment", {diagnosis: wanted.id, values});
+  if (diagnosis !== wanted) return "";
+  keep(updated);
+  byId("diagnosis-report-message").textContent = "";
+  if (!values) fillAssessment(diagnosis);
+  else byId("assessment-result").scrollIntoView({block: "start"});
+  return values ? "Évaluation enregistrée avec le diagnostic nº " + diagnosis.id + "." : "Évaluation retirée du diagnostic nº " + diagnosis.id + ".";
+}
+bindForm("assessment", () => assess(readAssessment(diagnosis)));
+byId("assessment-clear").addEventListener("click", guarded(async () => {
+  byId("assessment-message").textContent = await assess(null);
+}, "assessment-message"));
+
+/* Step 5: one summary, then the report saved by the server */
 function guidance(item) {
   if (!item.evidence.length) return el("p", FAILURES[item.mode][0] + " : " + item.message);
   const nodes = [el("summary", FAILURES[item.mode][0] + ", " + item.evidence.length + " passages cités")];
@@ -328,12 +365,18 @@ function guidance(item) {
   return el("details", nodes);
 }
 const part = (heading, ...nodes) => el("section", [el("h3", heading), ...nodes]);
+function importedPart(groups = []) {
+  const found = groups.filter(item => item.evidence.length), reserved = groups.some(item => item.reserved);
+  return found.length || reserved ? part("Documents importés", reserved ? el("p", "Des documents réservés ont été trouvés. Connectez-vous pour voir leurs références.", "hint") : null, ...found.map(item => el("details", [el("summary", FAILURES[item.mode][0] + ", " + item.evidence.length + " passages"),
+    ...item.evidence.map(row => el("div", [source(row, row.title + ", version " + row.version + ", p. " + row.page),
+      el("p", row.snippet || "Texte réservé aux personnes connectées."), row.recognised_text ? el("p", "Texte reconnu sur une image, à vérifier.", "hint") : null], "guide"))]))) : null;
+}
 
 function showSummary() {
-  const {record, prediction, visual, fusion, recommendations} = diagnosis;
+  const {record, prediction, visual, fusion, recommendations, assessment, proposal} = diagnosis;
   const found = prediction.modes.filter(mode => ["DETECTED", "UNCERTAIN"].includes(mode.status));
   const checks = recommendations.flatMap(item => item.evidence.filter(entry => entry.role === "inspection" || entry.role === "measurement"));
-  byId("summary-view").replaceChildren(
+  byId("summary-view").replaceChildren(...[
     part("Mesures", factList(Object.entries(INPUTS).map(([field, [, label, unit]]) => [label,
       record[field] === null || record[field] === undefined ? "Non fourni" : typeof record[field] === "number" ? number(record[field], 2) + " " + unit : record[field]]))),
     part("Défaillances prédites", el("p", say(prediction.status) + "."), found.length ? factList(found.map(mode => [mode.name + " (" + mode.mode + ")",
@@ -344,14 +387,44 @@ function showSummary() {
       : "Aucune inspection suggérée. Poursuivez la surveillance habituelle."), checks.length ? bullets(checks.map(entry => entry.statement)) : null),
     part("Documentation", ...(recommendations.length ? recommendations.map(guidance)
       : [el("p", "Aucune défaillance prédite, donc aucune documentation recherchée.")])),
+    importedPart(diagnosis.documents),
+    ...(assessment ? [impactPart(assessment), economicsPart(assessment), routingPart(assessment)]
+      : [part("Impact et orientation", el("p", "Non évalués. Vous pouvez les ajouter à l'étape 4."))]),
+    assessment ? part("Intervention proposée", proposal ? factList(proposalFacts(proposal)) : el("p", "Aucune intervention n'est proposée.")) : null,
     part("Incertitudes et limites", bullets([prediction.score_semantics, ...found.map(mode => mode.name + " : " + mode.limitation),
-      ...(visual ? [visual.limitation] : []), fusion.method, "Modèle entraîné sur un banc d'essai simulé, non validé sur des machines d'usine."])));
+      ...(visual ? [visual.limitation] : []), fusion.method, "Modèle entraîné sur un banc d'essai simulé, non validé sur des machines d'usine."]))].filter(Boolean));
 }
+byId("diagnosis-agent").addEventListener("click", () => attach({label: "diagnostic nº " + diagnosis.id, fields: {diagnosis: diagnosis.id}},
+  "Que montrent les mesures et la photo de ce diagnostic ?"));
 byId("diagnosis-report").addEventListener("click", async (event) => {
   event.target.disabled = true;
   await createReport("diagnosis", diagnosis.id, byId("diagnosis-report-message"));
   event.target.disabled = false;
 });
+
+/* A saved diagnosis is opened again with its address, for example #diagnosis/12. */
+const reopen = guarded(async (identifier) => {
+  diagnosis = await request("/api/manufacturing/diagnosis?id=" + identifier);
+  byId("modes-example").value = "";
+  example = null;
+  for (const [field, [id]] of Object.entries(INPUTS)) byId(id).value = diagnosis.record[field] ?? "";
+  clearErrors();
+  showResults(null);
+  resetPicture();
+  if (diagnosis.visual) {
+    byId("image-choice").hidden = true;
+    showVisual();
+    byId("visual-edit").hidden = byId("image-continue").hidden = false;
+  }
+  showDecision(true);
+  byId("diagnosis-report-message").textContent = "";
+  show(5);
+}, "modes-message");
+onShow.diagnosis = (detail) => {
+  if (!state.rules) return;
+  if (/^\d+$/.test(detail) && Number(detail) !== diagnosis?.id) reopen(detail);
+  else if (diagnosis) showDecision(false);
+};
 
 /* Start with what the server really has. */
 export function startDiagnosis(status) {

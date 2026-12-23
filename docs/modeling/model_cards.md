@@ -12,6 +12,7 @@ Four local packages. `configs/model_registry.json` pins each SHA-256, and the ap
 | Output | A score per mode, a threshold, and Predicted, Not predicted or Uncertain |
 | Use | Teaching and research on simulated data |
 | Do not use for | A real machine, a probability, a cause, or RNF |
+| Explanation | Exact Shapley values over the five readings, and permutation importance in Validation. They describe the model, not a cause |
 | Limits | HDF, PWF and OSF labels are formulas of the inputs. TWF F1 is 0.15. Validation has 6 to 23 failures per mode. Scores are not calibrated |
 
 ## Picture inspection

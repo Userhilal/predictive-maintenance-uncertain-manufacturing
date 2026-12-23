@@ -1,0 +1,55 @@
+# Journal des changements
+
+## Branche `asmaa/agentic-maintenance-mlops`, 2026-12-22
+
+### Ajouté, d'après les exigences de l'encadrante
+
+- **Impact d'une panne** relié au diagnostic : production perdue, arrêt, coûts directs et indirects, criticité, propagation entre
+  machines déclarées. Aucune valeur par défaut. `src/decision_support/case.py`, `propagation.py`.
+- **Orientation** vers maintenance, réparer ou acheter, ou revue humaine, avec la raison de chaque critère.
+  `configs/decision_routing.json`.
+- **Réparer ou remplacer** sur coût, arrêt, délai, durée de service, faisabilité, budget et fournisseur. `options.py`.
+- **Planning** : priorité, date, durée, responsable, ressources, conflits, pause. Une autre personne doit approuver.
+- **Bibliothèque de documents** avec lecture de pages numérisées, droits, confidentialité et approbation. `src/rag/library.py`.
+- **Agent** : quatre outils de plus, dont l'orientation, le planning et les documents importés.
+- **Rapport industriel complet**, des mesures à la validation humaine.
+- **Audit des limites** : plafond atteignable pour chaque modèle, sans entraînement. `scripts/scientific_limits.py`.
+- **Docker** : image sans modèle ni donnée, page limitée à cet ordinateur. `Dockerfile`, `compose.yaml`.
+- **Restauration en une commande** : `scripts/restore_models.ps1` contrôle les quatre paquets avant d'installer le premier.
+- **Recette complète** : `scripts/final_acceptance.py` et un parcours de décision en 17 étapes. Verdict `COMPLETE` le 2026-12-22, avec les
+  quatre modèles de Hind restaurés sur un second poste. `docs/acceptance/final/`.
+- **Manuels publics** : quatre PDF indexés sur ce poste, avec une fiche de provenance et de droits. `docs/rag/manufacturing_sources.md`.
+- **Livrables** : comparatif, planning, diagrammes de conception comparés au code par un test.
+
+### Ajouté
+
+- **Agent de maintenance** facultatif (LangGraph) dans l'assistant, avec trois modes : modèle de langage local, règles seules
+  et dégradé. Dix-sept outils sur les services existants, aucun pour approuver. `src/agent/`, `agent_env/`.
+- **Suivi MLflow** local : 8 expériences, 43 exécutions reliées à leur fichier de preuve. `src/mlops/`, `mlops_env/`,
+  `scripts/start_mlflow.ps1`.
+- **Suivi technique** : requêtes, erreurs, temps de réponse, abstention, modes de l'agent. `src/telemetry.py`.
+- **Transfert des modèles privés** : inventaire, export et restauration contrôlés par SHA-256. `scripts/local_packages.py`.
+- **Validation Windows** rejouable des sept espaces, qui sépare « bloqué » de « réussi ». `scripts/validate_windows.py`.
+- **Audit scientifique** sans entraînement et proposition de protocole pour l'usure d'outil. `scripts/scientific_audit.py`.
+- CI Windows et Linux pour l'agent et MLflow. `CLAUDE.md`, checkpoint et matrice de conformité.
+
+### Corrigé
+
+- Un texte lu par reconnaissance de caractères était annoncé comme un doute visuel. Il a maintenant son propre type de doute.
+- Une question française complète aux manuels était presque toujours refusée. Vocabulaire étendu, règle de refus inchangée.
+- Un paquet refusé n'empêchait pas l'installation des précédents. Tous sont maintenant contrôlés d'abord.
+- Un site qui refuse le téléchargement d'un manuel arrêtait tout. La commande donne maintenant l'adresse à ouvrir.
+- Une base existante est mise à jour au démarrage, avec une copie de sauvegarde avant tout changement.
+- L'index documentaire SCANIA était refusé après une conversion de fins de ligne. Reconstruit, ancien dossier conservé.
+- Une demande de risque de panne sans mesures partait vers les manuels au lieu de demander les mesures.
+- Le modèle de langage pouvait attribuer un résultat à un modèle non installé. Il ne reçoit plus que les résultats obtenus.
+- Le dialogue de connexion plaçait le curseur sur « Fermer ».
+- L'agent ne retrouvait pas les pages déjà liées à un diagnostic enregistré.
+- « Prépare une intervention et approuve-la » est maintenant refusé clairement. Rien n'était approuvé avant non plus.
+- Un délai d'un jour s'affichait « 1 jours ».
+
+### Inchangé
+
+- Modèles gelés, seuils, registre SHA-256, critères d'acceptation, `pyproject.toml` et `uv.lock` de la racine.
+- Preuve de recette de Hind, tests existants et statuts scientifiques bloqués.
+- Aucun entraînement, aucun accès aux fichiers Test protégés.

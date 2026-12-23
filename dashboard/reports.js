@@ -1,21 +1,21 @@
 /* One list of everything recorded: diagnoses, fleet analyses, proposals, decisions and work orders. */
 import {button, byId, createReport, el, empty, FAILURES, guarded, link, moment, number, onShow, request, say, table, whole} from "./core.js";
 
-const TYPES = {diagnosis: "Diagnostic industriel", evaluation: "Analyse de flotte", proposal: "Proposition d'inspection", decision: "Décision", order: "Ordre de travail"};
+const TYPES = {diagnosis: "Diagnostic industriel", evaluation: "Analyse de flotte", proposal: "Proposition d'intervention", decision: "Décision", order: "Ordre de travail"};
 let rows = [], totals = "";
 
 function collect(records, proposals) {
   const saved = new Map(records.map(row => [row.id, row]));
-  const about = row => "Véhicule " + row.vehicle + ", pas " + number(row.step, 1);
+  const about = row => row.context === "MANUFACTURING" ? row.equipment + ", diagnostic nº " + row.prediction_id : "Véhicule " + row.vehicle + ", pas " + number(row.step, 1);
   return [
     ...records.map(row => row.context === "MANUFACTURING"
-      ? {type: "diagnosis", id: row.id, subject: row.visual ? "Mesures et image" : "Mesures", result: say(row.status) +
-          (row.detected.length ? " : " + row.detected.map(code => FAILURES[code][0].toLowerCase()).join(", ") : ""), date: row.created, person: row.actor, prediction: row.id, report: row.report_id}
+      ? {type: "diagnosis", id: row.id, subject: (row.equipment ? row.equipment + ", " : "") + (row.visual ? "Mesures et image" : "Mesures"), result: say(row.status) +
+          (row.detected.length ? " : " + row.detected.map(code => FAILURES[code][0].toLowerCase()).join(", ") : "") + (row.route ? ". Orientation : " + row.route.toLowerCase() : ""), date: row.created, person: row.actor, prediction: row.id, report: row.report_id}
       : {type: "evaluation", id: row.id, subject: about(row), result: say(row.level) + ", score " + number(row.score, 4), date: row.created, person: row.actor, prediction: row.id, report: row.report_id}),
     ...proposals.flatMap((row) => {
-      const shared = {subject: about(row), prediction: row.prediction_id, report: saved.get(row.prediction_id)?.report_id};
+      const shared = {subject: about(row), kind: row.context === "MANUFACTURING" ? "diagnosis" : "evaluation", prediction: row.prediction_id, report: saved.get(row.prediction_id)?.report_id};
       return [
-        {...shared, type: "proposal", id: row.id, result: say(row.status), date: row.created, person: "Règle de revue"},
+        {...shared, type: "proposal", id: row.id, result: say(row.status), date: row.created, person: row.context === "MANUFACTURING" ? row.submitted_by : "Règle de revue"},
         row.decision ? {...shared, type: "decision", id: row.id, result: say(row.decision) + " : " + row.decision_reason, date: row.decided, person: row.decided_by} : null,
         row.work_order_id ? {...shared, type: "order", id: row.work_order_id, result: say(row.work_order_status), date: row.work_order_created, person: row.decided_by} : null,
       ].filter(Boolean);
@@ -24,7 +24,7 @@ function collect(records, proposals) {
 }
 
 function actions(row) {
-  const message = el("p", "", "hint"), kind = row.type === "diagnosis" ? "diagnosis" : "evaluation";
+  const message = el("p", "", "hint"), kind = row.kind || row.type;
   const create = button(row.report ? "Mettre à jour" : "Créer", async (event) => {
     event.target.disabled = true;
     const report = await createReport(kind, row.prediction, message);
@@ -32,7 +32,7 @@ function actions(row) {
     if (report) for (const other of rows) if (other.prediction === row.prediction) other.report = report;
   }, "secondary");
   create.setAttribute("aria-label", create.textContent + " le rapport, " + TYPES[row.type].toLowerCase() + " nº " + row.id);
-  return el("div", [row.report ? link("Rapport nº\u00a0" + row.report, "/reports/" + row.report) : null, create, message], "report-cell");
+  return el("div", [kind === "diagnosis" ? link("Ouvrir le diagnostic", "#diagnosis/" + row.prediction) : null, row.report ? link("Rapport nº\u00a0" + row.report, "/reports/" + row.report) : null, create, message], "report-cell");
 }
 
 function draw() {

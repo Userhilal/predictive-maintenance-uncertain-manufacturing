@@ -1,0 +1,28 @@
+# Start: docker compose up --build        Guide: docs/architecture/docker.md
+# The page is reachable from this computer only. Models and data are mounted read-only.
+name: maintenance-lab
+services:
+  maintenance-lab:
+    build: .
+    image: maintenance-lab:local
+    command: --port ${MAINTENANCE_LAB_PORT:-8765} ${MAINTENANCE_LAB_OPTIONS:-}
+    ports:
+      - "127.0.0.1:${MAINTENANCE_LAB_PORT:-8765}:${MAINTENANCE_LAB_PORT:-8765}"
+    volumes:
+      - ./data:/app/data:ro
+      - records:/app/state
+    stop_signal: SIGINT
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "agent_env/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${MAINTENANCE_LAB_PORT:-8765}/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+volumes:
+  records:

@@ -1,0 +1,48 @@
+{
+ "schema": "ai4i-twf-audit-v1",
+ "served_package_sha256": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
+ "test_opened": false,
+ "train": {
+  "rows": 6981,
+  "failures": 32,
+  "wear_of_failures_min": [
+   198.0,
+   253.0
+  ],
+  "rows_in_that_wear_range": 623,
+  "failure_share_in_that_range": 0.0514,
+  "roc_auc_of_the_other_readings_in_that_range": {
+   "air_temperature_K": 0.534,
+   "process_temperature_K": 0.498,
+   "rotational_speed_rpm": 0.516,
+   "torque_Nm": 0.448
+  },
+  "average_precision_of_wear_alone": 0.1458
+ },
+ "validation": {
+  "rows": 1497,
+  "failures": 6,
+  "wear_of_failures_min": [
+   204.0,
+   232.0
+  ],
+  "rows_in_that_wear_range": 87,
+  "failure_share_in_that_range": 0.069,
+  "roc_auc_of_the_other_readings_in_that_range": {
+   "air_temperature_K": 0.39,
+   "process_temperature_K": 0.558,
+   "rotational_speed_rpm": 0.621,
+   "torque_Nm": 0.34
+  },
+  "average_precision_of_wear_alone": 0.1124,
+  "served_model": {
+   "average_precision": 0.105,
+   "roc_auc": 0.9668,
+   "threshold": 0.08702380952380953,
+   "alerts": 20,
+   "right": 2,
+   "alerts_in_that_wear_range": 14
+  }
+ },
+ "reading": "TWF happens only at high wear, and there the other readings do not tell a failed tool from a working one. A rule that flags the whole range is right about as often as the share of failures in it. Another threshold only trades recall for precision."
+}

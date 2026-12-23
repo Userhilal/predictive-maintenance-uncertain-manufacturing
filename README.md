@@ -4,14 +4,14 @@
 
 It has two independent contexts:
 
-- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page.
+- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page. With the user's own values, it estimates the impact, routes the case to maintenance, repair or purchase, or human review, and prepares a planned proposal. A what-if simulation and exact contributions explain each score.
 - **SCANIA fleet.** Replays real truck histories, scores the risk of a recorded repair, shows survival curves, and sends inspection proposals to a human approver.
 
 ```powershell
 .\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
 ```
 
-Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md).
+Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md).
 
 ## Results in short
 
@@ -21,11 +21,13 @@ Models and data are not in Git, so a fresh clone needs the [setup steps](dashboa
 | Pictures | Flags 49 of 53 damaged parts held out, and 87% in repeated validation | Defect type accuracy is 44%. Some unrelated pictures get an answer. Labels and image rights are unverified |
 | SCANIA risk | Reviewing 5% of vehicles finds 31 of 120 repairs, against 4 by age alone | Two flags in three are false at the review threshold |
 | SCANIA survival | C-index 0.75 | Not calibrated: 0 of 4 candidates passed, so the official Test stays closed |
-| Documents | All 25 quotations are on their cited page. 10 of 10 unrelated questions refused on a fresh set | Small question sets, written by the developer |
+| Documents | All 25 quotations are on their cited page. 10 of 10 unrelated questions refused on a fresh set | Only 2 of 10 new questions in French get the right page. Small question sets, written by the developer |
 
 [Thirty of 31 acceptance scenarios passed](docs/acceptance/README.md), and one was not observed. **This is a research prototype. It is not validated for industrial use.**
 
 ## Documentation
+
+**State of the project before the defense:** [release readiness](docs/finalisation/FINAL_RELEASE_READINESS.md), [demo guide](docs/finalisation/FINAL_DEMO_GUIDE.md) and [limits](docs/finalisation/FINAL_LIMITATIONS.md), in French, in [docs/finalisation](docs/finalisation/).
 
 | To | Read |
 | --- | --- |
@@ -36,6 +38,16 @@ Models and data are not in Git, so a fresh clone needs the [setup steps](dashboa
 | Know the limits of each model | [Model cards](docs/modeling/model_cards.md) |
 | See the acceptance tests | [Acceptance record](docs/acceptance/README.md) |
 | Understand the design and both workflows | [Platform architecture](docs/architecture/platform.md) |
+| Use and check the maintenance agent | [Agent](docs/architecture/agent.md), in French |
+| See the use cases, classes and sequences | [Diagrammes de conception](docs/architecture/uml.md), in French |
+| Compare with existing solutions | [Comparatif](docs/benchmark.md), in French |
+| Follow the schedule | [Planning](docs/progress/planning.md), in French |
+| Follow experiments and statuses | [MLflow and monitoring](docs/architecture/mlops.md), in French |
+| Read the scientific audit | [Audit scientifique](docs/modeling/scientific_audit.md), in French |
+| See the complete run on a second Windows computer | [Complete acceptance](docs/acceptance/README.md#complete-acceptance) and [Validation Windows](docs/acceptance/windows_validation.md), in French |
+| Start with Docker | [Docker](docs/architecture/docker.md), in French |
+| Restore the private model packages | [Artefacts locaux](docs/progress/artifacts.md), in French |
+| Resume the work | [Checkpoint](docs/progress/ASMAA_CHECKPOINT.md) and [compliance matrix](docs/progress/COMPLIANCE_MATRIX.md), in French |
 | Trace each dataset | [Dataset usage matrix](docs/datasets/usage_matrix.md) |
 | Follow the earlier sprints | [Sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md) |
 
@@ -63,10 +75,13 @@ src/preprocessing/      # Original-source preparation and historical utilities
 src/prediction/         # Failure, picture and time-to-recorded-repair models
 src/rag/                # Rights-gated OCR, lexical retrieval and answer contracts
 src/integration/        # Independent source contracts
-src/decision_support/   # Academic review and abstention policy
+src/decision_support/   # Impact, routing, repair or replacement, planning
 src/manufacturing/      # AI4I failure modes and evidence rules
 src/fleet.py            # SCANIA fleet replay
 src/store.py            # Accounts, proposals, work orders and audit log
+src/agent/              # Optional LangGraph maintenance agent
+src/mlops/              # Local MLflow history and statuses
+agent_env/, mlops_env/  # Their locked environments
 dashboard/              # Loopback academic UI and HTTP API
 scripts/                # Setup, evaluation and acceptance commands
 tests/                  # Automated tests

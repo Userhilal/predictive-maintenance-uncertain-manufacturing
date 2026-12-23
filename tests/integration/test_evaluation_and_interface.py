@@ -4,6 +4,8 @@ The numbers here are small hand-made fixtures. They check the arithmetic, not a 
 """
 import json
 import re
+import shutil
+import subprocess
 
 import numpy as np
 import pytest
@@ -75,6 +77,9 @@ def documents(monkeypatch, tmp_path):
 @pytest.mark.parametrize("question, status", [
     ("How do I check motor bearings for wear?", "EVIDENCE_ONLY"),
     ("surchauffe du moteur", "EVIDENCE_ONLY"),
+    ("Quelles sont les causes de la surchauffe d'un moteur ?", "EVIDENCE_ONLY"),  # Refused until French sentences were read.
+    ("Comment vérifier un roulement usé sur ce moteur ?", "EVIDENCE_ONLY"),
+    ("Quelle est la durée de garantie d'un moteur ?", "INSUFFICIENT_EVIDENCE"),
     ("What is the capital of France?", "INSUFFICIENT_EVIDENCE"),
     ("What bearing wear does the X9000 allow?", "INSUFFICIENT_EVIDENCE"),
     ("motor warranty invoice deadline", "INSUFFICIENT_EVIDENCE"),
@@ -122,9 +127,23 @@ def test_every_import_between_browser_modules_exists():
                 assert re.search(rf"(import \{{[^}}]*\b|const |function ){item}\b", text), (name, item)
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js to run the number parser of the page")
+def test_a_typed_range_is_read_and_written_back(tmp_path):
+    shutil.copy(ASSETS / "core.js", tmp_path / "core.mjs")
+    (tmp_path / "check.mjs").write_text("""import {quantity, typed} from "./core.mjs";
+const read = (text, scale) => { try { return quantity(text, "Durée", scale) } catch (error) { return error.message } };
+console.log(JSON.stringify([read(""), read("1 500,5"), read("6 à 10"), read("6 à 7 à 10"), read("50", .01), read("abc"), read("-5"), read("10 à 6"),
+  ...["1 500,5", "6 à 10", "6 à 7 à 10"].map(text => typed(quantity(text, "x"))), typed(null), typed(.35, 100)]));""", encoding="utf-8")
+    out = subprocess.run(["node", "check.mjs"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    wrong = "Saisissez un nombre, ou un intervalle comme 6 à 10 : durée."
+    assert json.loads(out) == [None, 1500.5, {"low": 6, "base": 8, "high": 10}, {"low": 6, "base": 7, "high": 10}, .5, wrong, wrong,
+                               "Écrivez l'intervalle du plus petit au plus grand : durée.", "1500,5", "6 à 10", "6 à 7 à 10", "", "35"]
+
+
 def test_dataset_names_stay_in_the_technical_area():
     operator = PAGE.split('id="admin"')[0] + "".join(
-        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "reports.js"))
+        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "agent.js", "reports.js",
+                                                               "assessment.js", "planning.js", "library.js"))
     shown = re.sub(r'"(SCANIA|MANUFACTURING)"|/api/[a-z0-9/-]+|status\.\w+(\.\w+)*|/\*.*?\*/', "", operator, flags=re.S)
     assert not re.search(r"AI4I|SCANIA|Kaggle|Mendeley", shown)
 
@@ -161,7 +180,8 @@ class Fleet:
 def test_evaluations_are_hidden_when_they_describe_another_package(tmp_path):
     recorded = json.loads((registry.ROOT / "docs/modeling/scania_holdout_evaluation.json").read_text(encoding="utf-8"))
     store = Store(tmp_path / "e.sqlite3")
-    assert Platform(store).evaluations() == {"ai4i": None, "vision": None, "vision_validation": None, "scania": None, "documents": None}
+    assert Platform(store).evaluations() == {"ai4i": None, "vision": None, "vision_validation": None, "scania": None,
+                                            "documents": None, "documents_fr": None}
     assert Platform(store, fleet=Fleet("0" * 64)).evaluations()["scania"] is None
     assert Platform(store, fleet=Fleet(recorded["c1_package_sha256"])).evaluations()["scania"] == recorded
     assert recorded["c1_package_sha256"] == registry.entry("scania_c1")[1]

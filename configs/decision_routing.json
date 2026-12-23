@@ -1,0 +1,28 @@
+{
+  "schema": "decision-routing-v1",
+  "version": "1.0.0",
+  "status": "ACADEMIC_PROPOSAL",
+  "note": "Seuils proposés par l'équipe du PFA, à valider par l'exploitant avant tout usage réel. Modifier ce fichier change l'orientation des nouveaux dossiers ; chaque dossier garde la version et l'empreinte utilisées.",
+  "evidence": {
+    "uncertain_prediction_needs_review": true,
+    "weak_prediction_needs_review": true,
+    "visual_contradiction_needs_review": true
+  },
+  "impact": {
+    "criticality": {"LOW": "LOW", "MEDIUM": "MODERATE", "HIGH": "HIGH", "CRITICAL": "CRITICAL"},
+    "downtime_hours": {"MODERATE": 4, "HIGH": 24, "CRITICAL": 72},
+    "failure_cost_over_budget": {"MODERATE": 0.1, "HIGH": 0.5, "CRITICAL": 1.0},
+    "stopped_machines": {"MODERATE": 1, "HIGH": 2, "CRITICAL": 4}
+  },
+  "minimum_known_criteria": 2,
+  "repair_or_purchase_from": "HIGH",
+  "option_weights": {"planned_cost": 0.4, "downtime_hours": 0.3, "lead_time_days": 0.1, "expected_months": 0.2},
+  "reasons": {
+    "criticality": "Classement fourni par l'exploitant pour son procédé.",
+    "downtime_hours": "4 h correspond à une demi-journée, 24 h à une journée complète, 72 h à trois jours.",
+    "failure_cost_over_budget": "Au-delà de la moitié du budget disponible, la dépense mérite une comparaison formelle.",
+    "stopped_machines": "Plusieurs machines touchées indiquent un effet sur le procédé et non sur une seule machine.",
+    "minimum_known_criteria": "Un seul critère faible ne suffit pas à déclarer un impact faible.",
+    "option_weights": "Le coût et l'arrêt pèsent le plus. L'exploitant peut saisir ses propres poids."
+  }
+}

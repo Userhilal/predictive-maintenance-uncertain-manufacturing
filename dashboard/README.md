@@ -27,6 +27,30 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 | « SCANIA index does not match the approved source manifest » | The index was built with other line endings. Rename `data/processed/rag/scania-v2/index-groq-v1`, then [build it again](#document-index-and-optional-assets) |
 | A page says « Non installé » | That package is missing. Build it as described below |
 
+**With Docker instead:** `docker compose up --build`. See [the Docker guide](../docs/architecture/docker.md), in French.
+
+## Maintenance agent
+
+```powershell
+.\scripts\start_dashboard.ps1 -Agent
+```
+
+The agent opens in **Assistant documentaire**, tab **Agent de maintenance**. Without a language model, fixed rules choose the tools and write the answer. To add a local model, install [Ollama](https://ollama.com/), get a model, then name it:
+
+```powershell
+.\scripts\start_dashboard.ps1 -Agent -AgentLlm 'qwen3-vl:2b-instruct'
+```
+
+Nothing leaves the computer in either case. Tools, modes, limits and measurements: [the agent document](../docs/architecture/agent.md).
+
+## MLflow
+
+```powershell
+.\scripts\start_mlflow.ps1 -Import
+```
+
+This imports the documented results, without any training, and opens MLflow at [127.0.0.1:5000](http://127.0.0.1:5000/). **Administration**, tab **Expériences**, shows the same summary. See [MLflow and monitoring](../docs/architecture/mlops.md).
+
 ## Document index and optional assets
 
 Build the approved SCANIA PDF index once from the repository root.
@@ -48,7 +72,7 @@ Run `.\scripts\start_dashboard.ps1` by itself for the local PDF and upload-previ
 
 ## Local models and accounts
 
-The **Diagnostic industriel** and **Surveillance de flotte** pages need local packages. `configs/model_registry.json` lists each path and SHA-256, and the application loads only matching files. The packages are Git-ignored. To rebuild them on another computer, run these commands, then put the printed paths and hashes in the registry:
+The **Diagnostic industriel** and **Surveillance de flotte** pages need local packages. `configs/model_registry.json` lists each path and SHA-256, and the application loads only matching files. The packages are Git-ignored. **To get the evaluated models on another computer, transfer them** with [the export and restore commands](../docs/progress/artifacts.md): the hashes stay the same. Rebuilding trains new models with new hashes, and needs the agreement of both owners. To do so, run these commands, then put the printed paths and hashes in the registry:
 
 ```powershell
 uv run --locked --python 3.11.9 python -m src.manufacturing.train_modes
@@ -64,7 +88,19 @@ Approving a proposal needs an account. The password is typed at the prompt:
 uv run --locked --python 3.11.9 python -m src.store YOUR_NAME --role approver
 ```
 
-Use `--role operator` for someone who may update work orders but not approve. Records are stored in `data/processed/app/maintenance.sqlite3`. Back up that file to keep the audit history.
+Use `--role operator` for someone who may update work orders but not approve. Records are stored in `data/processed/app/maintenance.sqlite3`. Back up the accounts, records and imported documents with one command, even while the application runs. The backup is restored once in a temporary folder to check it:
+
+```powershell
+uv run --locked --python 3.11.9 python -m src.backup create
+```
+
+Restore into a new folder, never over existing data, then start the application with `--database`:
+
+```powershell
+uv run --locked --python 3.11.9 python -m src.backup restore data\backups\NAME.zip C:\NEW_FOLDER
+```
+
+The ZIP holds accounts and private documents. Keep it private.
 
 Follow [the defense scenario](../docs/scenario_soutenance.md) for a guided tour, in French.
 
@@ -94,9 +130,15 @@ $trustedH1IntegritySha256 = '994e1cdd8dd0fa0bd88dc9bd7b827b0edeb0d0bc3bbea92a8f7
   -Ai4iPackage 'C:\path\to\verified\ai4i-h1' -Ai4iIntegritySha256 $trustedH1IntegritySha256
 ```
 
+## Imported documents
+
+The bibliothèque tab of **Assistant documentaire** accepts PDF, PNG, JPEG and text files up to 20 MiB. Reading a PDF or a picture needs the `rag_env` environment above. Scanned pages use Tesseract when it is installed, otherwise the recognition built into Windows. Files are kept in `data/processed/app/documents`, outside Git. Another person must approve each document before it can be cited.
+
 ## Equipment impact
 
-Use **Centre de décisions**, tab **Comparer des coûts**, to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
+Step 4 of **Diagnostic industriel** links a diagnosis to its impact, its routing and a comparison between repair and replacement. The thresholds are in `configs/decision_routing.json`. They are an academic proposal: after a change, restart the application. Saved cases keep the version and fingerprint they used.
+
+For a calculation without a diagnosis, use **Centre de décisions**, tab **Comparer des coûts**, to declare an equipment identifier, provenance and currency. Select owner operating inputs or a labeled planning scenario. The form leaves missing values blank. Enter direct action costs, durations, downtime and an optional business rule to compare inspection, monitoring, repair, replacement and expert escalation. Expected cost and probability priority require separately attested calibrated evidence for the same equipment and horizon. The app never substitutes SCANIA research estimates for those inputs. The owner-input export removes identifiers, source references and the entered cost and probability values. Every output requires technical confirmation and human approval.
 
 ## Interface files
 
@@ -107,7 +149,12 @@ The interface uses plain JavaScript modules, with no build step and no external 
 | `index.html`, `app.css`, `logo.svg` | Structure, icons, styles and logo |
 | `core.js`, `chart.js` | Requests, labels, navigation and charts |
 | `app.js` | Start-up, account and overview |
-| `diagnosis.js`, `fleet.js`, `decisions.js`, `costs.js`, `assistant.js`, `reports.js`, `admin.js`, `research.js` | One page or tab each |
+| `assessment.js` | Impact, routing, comparison and proposal steps of a diagnosis |
+| `simulate.js` | Exact contributions and what-if simulation |
+| `planning.js`, `resources.js` | Schedule, conflicts and changes of dates; declared resources |
+| `monitoring.js` | Data quality, drift and scores |
+| `library.js` | Import, approval and search of documents |
+| `diagnosis.js`, `fleet.js`, `decisions.js`, `costs.js`, `assistant.js`, `agent.js`, `reports.js`, `admin.js`, `research.js` | One page or tab each |
 | `report.css`, `report.js` | Printable report |
 
 A new script must be added to `SCRIPTS` in `server.py`, which lists the files the server may send. Dataset names appear only under **Administration** and in report provenance.
@@ -127,18 +174,34 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 
 ### Platform routes
 
+Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missing, 404 unknown address, 409 conflict, 429 too many requests in one minute, 503 missing package. Without sign-in, names of people are hidden and reserved documents are not listed.
+
 | Request | Contract |
 | --- | --- |
 | `POST /api/login`, `POST /api/logout`, `GET /api/session` | Local account session |
 | `POST /api/manufacturing/predict` | JSON `record` with six readings. Blank readings are reported, never filled in |
+| `POST /api/manufacturing/simulate` | JSON `before`, `after`, optional `vary`. Runs the model twice and records nothing |
+| `GET /api/manufacturing/examples` | Real rows of the AI4I Validation part, offered in the form |
 | `POST /api/manufacturing/image?diagnosis=<id>&component=<name>` | Raw picture, up to 4 MiB. Component is `cutting_tool`, `mechanical_part` or `unknown` |
 | `POST /api/manufacturing/catalog-image` | JSON `diagnosis`, `image_id`, `component` |
 | `POST /api/manufacturing/image/remove` | JSON `diagnosis`. Removes the picture evidence, keeps the prediction and adds an audit entry |
 | `POST /api/manufacturing/documents` | JSON `question`; matching manual pages |
+| `GET /api/manufacturing/diagnosis?id=<id>` | A saved diagnosis with its impact and proposal |
+| `GET /api/decision/rules` | Routing rules in use, with version and SHA-256 |
+| `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. Impact, spread, routing and options. `values: null` removes the assessment |
+| `POST /api/manufacturing/proposal` | JSON `diagnosis`, `action`, `reason`, `plan`. Needs sign-in |
+| `GET /api/documents`, `GET /api/documents/page?id=<id>&page=<n>`, `GET /api/documents/file?id=<id>` | Imported documents the reader may see |
+| `POST /api/documents/declare`, `POST /api/documents/upload?document=<id>`, `POST /api/documents/decide` | Declaration, file, then decision by another person. Needs sign-in |
+| `POST /api/documents/search` | JSON `question`, `context`; matching passages with their page |
 | `GET /api/fleet/vehicles?q=<digits>&sort=risk&offset=<n>`, `GET /api/fleet/vehicle?id=<number>&sensor=<name>` | Vehicle list and history |
 | `POST /api/fleet/evaluate` | JSON `vehicle`, `step`. Repeating it returns the saved evaluation |
 | `GET /api/decisions`, `POST /api/decisions/decide` | Proposals; approver decision with `proposal`, `version`, `decision`, `reason` |
 | `POST /api/work-orders/advance` | JSON `work_order`, `status`. Needs sign-in |
+| `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`, optional `accept_conflicts`. Needs sign-in. Answers 409 for a conflict or a stock shortage |
+| `GET /api/resources`, `POST /api/resources/save` | Declared people, tools and parts. Needs sign-in |
+| `GET /api/monitoring` | Data quality, drift of the readings and score distribution, or the reason why there is none |
+| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/run?id=<id>` | Agent state, a request, and a saved request. Reading one back needs sign-in |
+| `GET /api/experiments` | Summary of the MLflow history |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/records` | The latest 200 analyses with their newest report |
 | `GET /api/platform` | Registry, activity counts and audit state |

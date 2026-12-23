@@ -1,0 +1,12 @@
+# MLflow tracking server and import scripts. Separate from the application and from the frozen root lock.
+[project]
+name = "maintenance-lab-mlops"
+version = "0.1.0"
+requires-python = "==3.11.9"
+dependencies = ["mlflow>=3,<4"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,30 @@
+{
+ "schema": "scania-rag-summary-v1",
+ "command": "python -m scripts.evaluate_scania_rag [--independent] --report <file>",
+ "index": "data/processed/rag/scania-v2/index-groq-v1, 2 documents, 13 pages, 43 passages",
+ "language_model": null,
+ "limits": "Small sets written by the developers. Expected pages were chosen by reading, not by an expert panel.",
+ "sets": {
+  "existing": {
+   "questions": 11,
+   "checks_passed": 11,
+   "recall_at_5": 1.0,
+   "mrr_at_5": 1.0,
+   "unsupported_questions": 3,
+   "unsupported_refused": 3,
+   "mean_latency_ms": 1.9,
+   "not_passed": []
+  },
+  "independent": {
+   "questions": 4,
+   "checks_passed": 4,
+   "recall_at_5": 1.0,
+   "mrr_at_5": 0.6111,
+   "unsupported_questions": 1,
+   "unsupported_refused": 1,
+   "mean_latency_ms": 1.8,
+   "not_passed": []
+  }
+ },
+ "created_utc": "2026-12-22T20:42:43.749311+00:00"
+}

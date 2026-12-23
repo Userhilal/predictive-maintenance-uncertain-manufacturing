@@ -1,0 +1,530 @@
+{
+ "schema": "windows-validation-v1",
+ "created_utc": "2026-12-22T22:53:13+00:00",
+ "system": "Windows 10 10.0.19045",
+ "python": "3.11.9",
+ "note": "A software check. PASSED does not measure the quality of a model.",
+ "missing_artifacts": [
+  "ai4i_modes",
+  "vision_defects",
+  "scania_c1",
+  "scania_survival"
+ ],
+ "counts": {
+  "PASSED": 47,
+  "FAILED": 0,
+  "BLOCKED": 8
+ },
+ "checks": [
+  {
+   "space": "Infrastructure",
+   "check": "Démarrage par le lanceur PowerShell",
+   "status": "PASSED",
+   "observed": {
+    "seconds": 14.5
+   }
+  },
+  {
+   "space": "Vue d'ensemble",
+   "check": "La page et les sept espaces sont servis",
+   "status": "PASSED",
+   "observed": {
+    "status": 200
+   }
+  },
+  {
+   "space": "Infrastructure",
+   "check": "Tous les fichiers de l'interface sont servis",
+   "status": "PASSED",
+   "observed": {
+    "files": 20
+   }
+  },
+  {
+   "space": "Infrastructure",
+   "check": "Aucun contenu externe autorisé dans les pages",
+   "status": "PASSED",
+   "observed": {
+    "policy": "default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+   }
+  },
+  {
+   "space": "Vue d'ensemble",
+   "check": "Chaque service annonce son état réel",
+   "status": "PASSED",
+   "observed": {
+    "manufacturing": "MODEL_PACKAGE_UNAVAILABLE",
+    "inspection": "MODEL_PACKAGE_UNAVAILABLE",
+    "manufacturing_documents": "DOCUMENT_RETRIEVAL_AVAILABLE",
+    "fleet": "MODEL_PACKAGE_UNAVAILABLE"
+   }
+  },
+  {
+   "space": "Vue d'ensemble",
+   "check": "La rédaction externe reste désactivée sans clé",
+   "status": "PASSED",
+   "observed": {
+    "text": {
+     "provider": "Groq",
+     "model": null,
+     "state": "CREDENTIALS_MISSING"
+    },
+    "vision": {
+     "provider": "Groq",
+     "model": null,
+     "state": "CREDENTIALS_MISSING"
+    }
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Sans modèle installé, message clair et aucun résultat inventé",
+   "status": "PASSED",
+   "observed": {
+    "status": 503,
+    "message": "Le modèle de diagnostic industriel n'est pas installé."
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Diagnostic par mode de panne avec le modèle",
+   "status": "BLOCKED",
+   "observed": "Paquet ai4i_modes absent"
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Une mesure absente est refusée",
+   "status": "PASSED",
+   "observed": {
+    "status": 400,
+    "message": "Invalid torque_Nm at row 0"
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Un champ inconnu est refusé",
+   "status": "PASSED",
+   "observed": {
+    "status": 400,
+    "message": "Fournissez uniquement les six relevés physiques AI4I"
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Modèle binaire H1 authentifié",
+   "status": "PASSED",
+   "observed": {
+    "result": {
+     "source": "AI4I",
+     "model_version": "ai4i-rf-sigmoid-v1.0.0",
+     "status": "FROZEN_ACADEMIC_INFERENCE_COMPONENT_TEST_PENDING",
+     "target": "Machine failure = 1",
+     "raw_rf_score": 0.004254474909301524,
+     "calibrated_failure_probability": 0.0026565613796204536,
+     "binary_prediction": 0,
+     "decision_threshold": 0.16,
+     "normalized_entropy": 0.02655764750147411,
+     "tree_dispersion": 0.020562788035760428,
+     "distance_to_threshold": 0.15734343862037956,
+     "review_boundary": 0.15076093003084715,
+     "selective_decision": "NORMAL",
+     "input_validation_status": "VALID",
+     "support_warnings": [],
+     "technical_confirmation_recommended": false
+    }
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Inspection d'image par le modèle",
+   "status": "BLOCKED",
+   "observed": "Paquet vision_defects absent"
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Image locale lue, contrôlée et sans métadonnées",
+   "status": "PASSED",
+   "observed": {
+    "status": 200,
+    "answer": "PREVIEW_READY"
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Fausse image refusée",
+   "status": "PASSED",
+   "observed": {
+    "status": 422,
+    "message": "Envoyez une image fixe JPEG, PNG ou WebP valide de moins de 20 mégapixels."
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Recherche dans le catalogue d'images",
+   "status": "PASSED",
+   "observed": {
+    "total": 40
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Aperçu depuis l'archive authentifiée",
+   "status": "PASSED",
+   "observed": {
+    "status": 200
+   }
+  },
+  {
+   "space": "Suivi de flotte",
+   "check": "Sans modèle installé, message clair et aucun véhicule inventé",
+   "status": "PASSED",
+   "observed": {
+    "status": 503,
+    "message": "Le modèle de surveillance de flotte n'est pas installé."
+   }
+  },
+  {
+   "space": "Suivi de flotte",
+   "check": "Liste des véhicules",
+   "status": "BLOCKED",
+   "observed": "Paquets scania_c1 et scania_survival absents"
+  },
+  {
+   "space": "Suivi de flotte",
+   "check": "Score C1, survie et proposition",
+   "status": "BLOCKED",
+   "observed": "Paquets scania_c1 et scania_survival absents"
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Aucune proposition affichée sans évaluation réelle",
+   "status": "PASSED",
+   "observed": {
+    "proposals": 0
+   }
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Approbation refusée sans connexion",
+   "status": "BLOCKED",
+   "observed": "Refusée avant ce contrôle, car le modèle de flotte est absent"
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Approbation puis ordre de travail avec une proposition réelle",
+   "status": "BLOCKED",
+   "observed": "Paquets scania_c1 et scania_survival absents"
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Comparaison de coûts sans autorisation d'agir",
+   "status": "PASSED",
+   "observed": {
+    "ranking": [
+     "repair",
+     "replacement"
+    ],
+    "authorized": false
+   }
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Hypothèses invalides refusées",
+   "status": "PASSED",
+   "observed": {
+    "status": 400,
+    "message": "Indiquez s'il s'agit de valeurs réelles ou d'hypothèses."
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Sans index des manuels, message clair",
+   "status": "PASSED",
+   "observed": {
+    "status": 200,
+    "message": null
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Recherche dans les manuels industriels",
+   "status": "PASSED",
+   "observed": {
+    "pages": [
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 68",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 107",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 118",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 68",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 100"
+    ]
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "L'agent répond en français avec les pages des manuels",
+   "status": "PASSED",
+   "observed": {
+    "answer": "ANSWERED",
+    "pages": [
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 113",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 63",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 116",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 116",
+     "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types, p. 114"
+    ]
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Recherche SCANIA locale avec sources",
+   "status": "PASSED",
+   "observed": {
+    "answer": "EVIDENCE_ONLY",
+    "sources": 5
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Question hors sujet refusée",
+   "status": "PASSED",
+   "observed": {
+    "answer": "INSUFFICIENT_EVIDENCE"
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "L'agent refuse d'approuver",
+   "status": "PASSED",
+   "observed": {
+    "answer": "REFUSED",
+    "mode": "DETERMINISTIC"
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "L'agent demande les mesures manquantes",
+   "status": "PASSED",
+   "observed": {
+    "answer": "NEEDS_INPUT",
+    "missing": 6
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "L'agent utilise le modèle H1 et demande une revue humaine en cas d'alerte",
+   "status": "PASSED",
+   "observed": {
+    "answer": "PARTIAL",
+    "tools": [
+     "predict_failure_modes: UNAVAILABLE",
+     "predict_binary_failure: OK"
+    ]
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Demande vide refusée",
+   "status": "PASSED",
+   "observed": {
+    "status": 400,
+    "message": "Vérifiez la question."
+   }
+  },
+  {
+   "space": "Rapports",
+   "check": "Liste des analyses",
+   "status": "PASSED",
+   "observed": {
+    "keys": [
+     "records",
+     "total"
+    ]
+   }
+  },
+  {
+   "space": "Rapports",
+   "check": "Rapport inconnu refusé",
+   "status": "PASSED",
+   "observed": {}
+  },
+  {
+   "space": "Rapports",
+   "check": "Rapport imprimable d'une analyse réelle",
+   "status": "BLOCKED",
+   "observed": "Aucune analyse possible sans ai4i_modes ni scania_c1"
+  },
+  {
+   "space": "Administration",
+   "check": "Mauvais mot de passe refusé",
+   "status": "PASSED",
+   "observed": {
+    "status": 403
+   }
+  },
+  {
+   "space": "Administration",
+   "check": "Connexion d'un approbateur, cookie protégé",
+   "status": "PASSED",
+   "observed": {
+    "role": "approver"
+   }
+  },
+  {
+   "space": "Administration",
+   "check": "Journal visible seulement après connexion",
+   "status": "PASSED",
+   "observed": {
+    "entries": 7
+   }
+  },
+  {
+   "space": "Administration",
+   "check": "Registre SHA-256 : absent affiché absent",
+   "status": "PASSED",
+   "observed": {
+    "ai4i_modes": false,
+    "vision_defects": false,
+    "scania_c1": false,
+    "scania_survival": false
+   }
+  },
+  {
+   "space": "Administration",
+   "check": "Chaîne du journal intacte",
+   "status": "PASSED",
+   "observed": {
+    "events": 7
+   }
+  },
+  {
+   "space": "Administration",
+   "check": "Expériences MLflow lues",
+   "status": "PASSED",
+   "observed": {
+    "status": "AVAILABLE",
+    "runs": 40
+   }
+  },
+  {
+   "space": "Administration",
+   "check": "Suivi des requêtes et des erreurs",
+   "status": "PASSED",
+   "observed": {
+    "requests": 50,
+    "refused": 11,
+    "errors": 0
+   }
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Règles d'orientation lues, avec version et empreinte",
+   "status": "PASSED",
+   "observed": {
+    "version": "1.0.0",
+    "status": "ACADEMIC_PROPOSAL"
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Impact refusé sans diagnostic enregistré",
+   "status": "PASSED",
+   "observed": {
+    "status": 400,
+    "message": "Cette prédiction n'existe pas."
+   }
+  },
+  {
+   "space": "Diagnostic industriel",
+   "check": "Impact, orientation et comparaison sur un diagnostic réel",
+   "status": "BLOCKED",
+   "observed": "Paquet ai4i_modes absent"
+  },
+  {
+   "space": "Centre de décision",
+   "check": "Planification refusée sans ordre de travail approuvé",
+   "status": "PASSED",
+   "observed": {
+    "status": 400,
+    "message": "Cet ordre de travail n'existe pas."
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Document sans droits connus refusé",
+   "status": "PASSED",
+   "observed": {
+    "status": 403,
+    "message": "Les droits d'utilisation doivent être établis avant l'import."
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Document approuvé par une autre personne, puis cité à la page",
+   "status": "PASSED",
+   "observed": {
+    "engine": null,
+    "own_approval": 403,
+    "other_approval": 200,
+    "passages": 1,
+    "seen_in_fleet": 0
+   }
+  },
+  {
+   "space": "Assistant documentaire",
+   "check": "Page numérisée lue, approuvée puis citée à la page",
+   "status": "PASSED",
+   "observed": {
+    "engine": "WINDOWS_OCR",
+    "own_approval": 403,
+    "other_approval": 200,
+    "passages": 1,
+    "seen_in_fleet": 0
+   }
+  },
+  {
+   "space": "Infrastructure",
+   "check": "Adresse ou origine étrangère refusée",
+   "status": "PASSED",
+   "observed": {
+    "Host": 403,
+    "Origin": 403
+   }
+  },
+  {
+   "space": "Infrastructure",
+   "check": "Requêtes invalides refusées sans erreur interne",
+   "status": "PASSED",
+   "observed": {
+    "broken JSON": 400,
+    "too large": 413,
+    "unknown route": 404,
+    "path escape": 404
+   }
+  },
+  {
+   "space": "Infrastructure",
+   "check": "Serveur invisible depuis le réseau",
+   "status": "PASSED",
+   "observed": {
+    "listening": "127.0.0.1"
+   }
+  },
+  {
+   "space": "Infrastructure",
+   "check": "Port déjà utilisé : refus clair",
+   "status": "PASSED",
+   "observed": {
+    "exit": 2
+   }
+  },
+  {
+   "space": "Infrastructure",
+   "check": "Journal, demandes et session conservés après redémarrage",
+   "status": "PASSED",
+   "observed": {
+    "agent_requests": 4,
+    "restart_seconds": 15.0
+   }
+  }
+ ]
+}

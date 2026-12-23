@@ -1,0 +1,95 @@
+name: Agent and MLOps public tests
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/agent-mlops-public.yml"
+      - ".dockerignore"
+      - "Dockerfile"
+      - "compose*.yaml"
+      - "agent_env/**"
+      - "mlops_env/**"
+      - "rag_env/requirements.txt"
+      - "configs/decision_routing.json"
+      - "configs/model_registry.json"
+      - "dashboard/*.py"
+      - "src/decision_support/**"
+      - "docs/architecture/agent.md"
+      - "docs/modeling/**"
+      - "freezes/ai4i/**"
+      - "scripts/import_mlflow_history.py"
+      - "scripts/start_*.ps1"
+      - "src/*.py"
+      - "src/agent/**"
+      - "src/integration/**"
+      - "src/mlops/**"
+      - "src/rag/**"
+      - "tests/agent/**"
+      - "tests/mlops/**"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  DO_NOT_TRACK: "true"
+
+jobs:
+  agent:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - name: Run the agent tests (simulated services, no language model, no key)
+        run: uv run --locked --project agent_env --python 3.11.9 --group dev python -m pytest -q tests/agent
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, start without any model, and ask for the page
+        run: |
+          mkdir -p data
+          docker compose up --build --detach --wait --wait-timeout 180
+          curl --fail --silent http://127.0.0.1:8765/api/health
+          curl --fail --silent http://127.0.0.1:8765/ | grep --quiet "Maintenance Lab"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'Host: example.com' http://127.0.0.1:8765/)" = 403
+      - name: Show the log when something failed
+        if: failure()
+        run: docker compose logs
+
+  mlops:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # Each run names the commit of its evidence file.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - name: Import the documented results into a temporary store
+        run: uv run --locked --project mlops_env --python 3.11.9 --group dev python -m pytest -q tests/mlops
+      - name: Run the Windows import script
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\scripts\start_mlflow.ps1 -ImportOnly

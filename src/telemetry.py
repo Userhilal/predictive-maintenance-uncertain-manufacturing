@@ -1,0 +1,68 @@
+"""Software monitoring of the local server: requests, errors and latency.
+
+Only the route name, the status and the duration are kept, by day. No question, reading, vehicle or
+picture is recorded here. These figures describe the software, not the quality of a model or a machine.
+"""
+from collections import defaultdict
+from datetime import datetime, timezone
+from threading import Lock
+
+LIMITS = (50, 200, 1000, 5000)  # Milliseconds. The last bucket holds everything slower.
+FLUSH_AFTER = 25
+
+
+class Telemetry:
+    def __init__(self, store):
+        self.store, self._lock, self._pending, self._events = store, Lock(), defaultdict(self._empty), 0
+
+    @staticmethod
+    def _empty():
+        return {"count": 0, "total_ms": 0.0, "max_ms": 0.0, "buckets": [0] * (len(LIMITS) + 1)}
+
+    def record(self, route, status, milliseconds):
+        day = datetime.now(timezone.utc).date().isoformat()
+        with self._lock:
+            row = self._pending[day, route, int(status)]
+            row["count"] += 1
+            row["total_ms"] += milliseconds
+            row["max_ms"] = max(row["max_ms"], milliseconds)
+            row["buckets"][sum(milliseconds > limit for limit in LIMITS)] += 1
+            self._events += 1
+            ready = self._events >= FLUSH_AFTER
+        if ready:
+            self.flush()
+
+    def flush(self):
+        with self._lock:
+            pending, self._pending, self._events = self._pending, defaultdict(self._empty), 0
+        if pending:
+            self.store.add_requests(pending)
+
+    def summary(self):
+        self.flush()
+        routes, days = {}, set()
+        for row in self.store.requests():
+            days.add(row["day"])
+            item = routes.setdefault(row["route"], {"requests": 0, "refused": 0, "errors": 0, "total_ms": 0.0, "max_ms": 0.0,
+                                                    "buckets": [0] * (len(LIMITS) + 1)})
+            item["requests"] += row["count"]
+            # 503 is an announced missing model. The other 5xx are failures.
+            item["errors"] += row["count"] if row["status"] >= 500 and row["status"] != 503 else 0
+            item["refused"] += row["count"] if 400 <= row["status"] < 500 or row["status"] == 503 else 0
+            item["total_ms"] += row["total_ms"]
+            item["max_ms"] = max(item["max_ms"], row["max_ms"])
+            item["buckets"] = [a + b for a, b in zip(item["buckets"], row["buckets"], strict=True)]
+        rows = [{"route": route, "requests": item["requests"], "refused": item["refused"], "errors": item["errors"],
+                 "mean_ms": round(item["total_ms"] / item["requests"], 1), "max_ms": round(item["max_ms"], 1),
+                 "buckets": item["buckets"]} for route, item in routes.items()]
+        return {"since": min(days, default=None), "limits_ms": list(LIMITS), "requests": sum(row["requests"] for row in rows),
+                "refused": sum(row["refused"] for row in rows), "errors": sum(row["errors"] for row in rows),
+                "routes": sorted(rows, key=lambda row: -row["requests"])}
+
+
+def abstention(outcomes):
+    """Share of diagnoses without a firm answer, from the recorded outcomes."""
+    total = sum(outcomes.values())
+    silent = sum(outcomes.get(name, 0) for name in ("UNCERTAIN", "OUT_OF_DISTRIBUTION", "INSUFFICIENT_INFORMATION"))
+    return {"diagnoses": total, "without_firm_answer": silent, "out_of_distribution": outcomes.get("OUT_OF_DISTRIBUTION", 0),
+            "rate": round(silent / total, 4) if total else None}

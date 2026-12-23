@@ -1,9 +1,13 @@
 """Serve the academic evidence dashboard on IPv4 loopback."""
 import argparse
 import json
+import logging
 import os
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Lock
+from time import monotonic, perf_counter
 from urllib.parse import parse_qs
 from zipfile import BadZipFile
 from src.decision_support.impact import compare
@@ -18,8 +22,8 @@ from src.store import Store
 
 from . import platform_api
 
-SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
-           "reports.js", "admin.js", "research.js", "report.js")
+SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "simulate.js", "resources.js", "monitoring.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
+           "agent.js", "assessment.js", "planning.js", "library.js", "reports.js", "admin.js", "research.js", "report.js")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/logo.svg": ("logo.svg", "image/svg+xml"),
@@ -27,6 +31,37 @@ ASSETS = {
     **{f"/{name}": (name, "text/javascript; charset=utf-8") for name in SCRIPTS},
 }
 HERE = Path(__file__).resolve().parent
+# Requests that compute or write, by address and by minute. Far above a person's use: they stop a loop, not a user.
+MAXIMUM_POSTS, MAXIMUM_LOGINS = 600, 30
+ROUTES = platform_api.GET | platform_api.POST | {
+    "/api/health", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
+    "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"}
+
+
+def route(path):
+    """The monitored name of an address. An unknown address is never stored."""
+    path = path.partition("?")[0]
+    return (path if path in ROUTES else "interface" if path in ASSETS else "/reports" if path.startswith("/reports/") else "inconnue")
+
+
+class RateLimit:
+    """Count the recent requests of each address in one sliding minute."""
+
+    def __init__(self, seconds=60):
+        self.seconds, self._lock, self._recent = seconds, Lock(), {}
+
+    def accept(self, address, maximum):
+        moment = monotonic()
+        with self._lock:
+            recent = self._recent.setdefault(address, deque())
+            while recent and moment - recent[0] >= self.seconds:
+                recent.popleft()
+            if len(recent) >= maximum:
+                return False
+            recent.append(moment)
+            if len(self._recent) > 1000:
+                self._recent = {key: value for key, value in self._recent.items() if value and moment - value[-1] < self.seconds}
+            return True
 
 
 class DashboardServer(ThreadingHTTPServer):
@@ -35,8 +70,9 @@ class DashboardServer(ThreadingHTTPServer):
     # On Windows, address reuse would let a second server share the port while the old one keeps answering.
     allow_reuse_address = os.name != "nt"
 
-    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None):
-        super().__init__(("127.0.0.1", port), Handler)
+    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None, address="127.0.0.1"):
+        super().__init__((address, port), Handler)
+        self.posts, self.logins = RateLimit(), RateLimit()
         self.evidence = evidence
         self.documents = documents
         self.groq_status = groq_status or {}
@@ -48,11 +84,13 @@ class DashboardServer(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     timeout = 10
+    answered = None
 
     def log_message(self, *_):
         """Avoid recording academic case identifiers or caller inputs."""
 
     def reply(self, status, body, media_type, headers=None):
+        self.answered = status
         self.send_response(status)
         self.send_header("Content-Type", media_type)
         self.send_header("Content-Length", str(len(body)))
@@ -78,7 +116,29 @@ class Handler(BaseHTTPRequestHandler):
         self.json_reply(403, {"error": "Utilisez l'adresse locale du tableau de bord."})
         return False
 
+    def measured(self, action):
+        started, self.answered = perf_counter(), None
+        try:
+            action()
+        except (ConnectionError, TimeoutError):
+            raise  # The browser left. Nobody waits for an answer.
+        except Exception:
+            # The person gets an answer, without any detail. The detail is for the log of the server.
+            logging.getLogger(__name__).exception("Unexpected error on %s", route(self.path))
+            if self.answered is None:
+                self.close_connection = True
+                self.json_reply(500, {"error": "Une erreur interne est survenue. Actualisez la page pour voir ce qui a été enregistré, puis réessayez."})
+        finally:
+            if self.server.platform:
+                self.server.platform.telemetry.record(route(self.path), self.answered or 500, (perf_counter() - started) * 1000)
+
     def do_GET(self):
+        self.measured(self.get)
+
+    def do_POST(self):
+        self.measured(self.post)
+
+    def get(self):
         if not self.allowed():
             return
         path, _, query = self.path.partition("?")
@@ -89,7 +149,8 @@ class Handler(BaseHTTPRequestHandler):
             self.server.platform.dispatch(self, "GET", path, query)
         elif self.server.platform and path.startswith("/reports/"):
             try:
-                page = reports.html(self.server.platform.store.report(int(path.removeprefix("/reports/"))))
+                saved = self.server.platform.store.report(int(path.removeprefix("/reports/")))
+                page = reports.html(reports.readable(saved, self.server.platform.user(self)))
             except ValueError:
                 self.json_reply(404, {"error": "Ce rapport n'existe pas."})
             else:
@@ -141,10 +202,15 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.json_reply(404, {"error": "Page introuvable."})
 
-    def do_POST(self):
+    def post(self):
         if not self.allowed():
             return
         path, _, query = self.path.partition("?")
+        address = self.client_address[0]
+        if not self.server.posts.accept(address, MAXIMUM_POSTS) or (path == "/api/login" and not self.server.logins.accept(address, MAXIMUM_LOGINS)):
+            self.close_connection = True  # The body was not read.
+            self.json_reply(429, {"error": "Trop de demandes en une minute. Attendez un peu, puis recommencez."}, {"Retry-After": "60"})
+            return
         if self.server.platform and path in platform_api.POST:
             self.server.platform.dispatch(self, "POST", path, query)
             return
@@ -237,7 +303,9 @@ def load_platform(vision, database=None):
             pass
     from src.prediction.vision.numpy_clip import DEFAULT_WEIGHTS
     path, digest = registry.entry("vision_defects")
-    if path.exists() and DEFAULT_WEIGHTS.exists():
+    if path.exists() and not DEFAULT_WEIGHTS.exists():
+        print("The picture model is installed, but its public CLIP weights are not in the local cache. Pictures are not analysed.")
+    elif path.exists():
         from src.prediction.vision.defects import DefectInspector
         services["inspector"] = DefectInspector(path, digest)
     if manufacturing.DEFAULT_INDEX.exists():
@@ -250,6 +318,18 @@ def load_platform(vision, database=None):
     return platform_api.Platform(Store(database) if database else Store(), vision=vision, **services)
 
 
+def load_agent(platform, evidence, papers, groq=None):
+    """The agent needs LangGraph, which only the agent environment installs. Without it the application is unchanged."""
+    try:
+        from src.agent.llm import from_environment
+        from src.agent.service import Agent
+    except ModuleNotFoundError as exc:
+        if exc.name and exc.name.partition(".")[0] in ("langgraph", "pydantic"):
+            return None
+        raise
+    return Agent(platform, evidence, papers, from_environment(groq))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
@@ -259,6 +339,8 @@ def main():
     parser.add_argument("--vision-archive", type=Path, help="owner-local pinned Kaggle ZIP")
     parser.add_argument("--scania-train-dir", type=Path, help="original SCANIA Version 2 training-data directory")
     parser.add_argument("--database", type=Path, help="decision database, default data/processed/app/maintenance.sqlite3")
+    parser.add_argument("--container", action="store_true",
+                        help="listen inside a container. Publish the port on 127.0.0.1 only, as compose.yaml does")
     args = parser.parse_args()
     if (args.ai4i_package is None) != (args.ai4i_integrity_sha256 is None) or (args.ai4i_explain and not args.ai4i_package):
         parser.error("supply both the AI4I package directory and trusted integrity SHA-256")
@@ -294,7 +376,14 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         parser.error(f"A registered model package failed verification: {exc}")
     try:
-        server = DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform)
+        platform.agent = load_agent(platform, evidence, documents, models.get("text"))
+    except (ValueError, PermissionError) as exc:
+        parser.error(f"The agent language model is not configured correctly: {exc}")
+    if platform.agent:
+        print(f"Maintenance agent: {platform.agent.status()['mode']}", flush=True)
+    try:
+        server = DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform,
+                                 address="0.0.0.0" if args.container else "127.0.0.1")
     except OSError as exc:
         parser.error(f"Port {args.port} is not available. Close the other window that uses it, or choose another --port. ({exc})")
     with server:
@@ -303,6 +392,8 @@ def main():
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            platform.telemetry.flush()
 
 
 if __name__ == "__main__":

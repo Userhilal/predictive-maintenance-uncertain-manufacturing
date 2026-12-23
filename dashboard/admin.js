@@ -1,7 +1,8 @@
 /* Administration: services, models, measured evaluation, data provenance and audit.
    Original dataset names belong here, next to the evidence they describe. */
-import {byId, el, empty, FAILURES, factList, facts, guarded, moment, number, onShow, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole} from "./core.js";
+import {byId, el, empty, FAILURES, factList, facts, guarded, link, moment, number, onShow, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole} from "./core.js";
 import {lineChart, SERIES} from "./chart.js";
+import {showMonitoring} from "./monitoring.js";
 
 const MODELS = {ai4i_modes: ["Diagnostic industriel", "Cinq défaillances, chacune vérifiée séparément", "manufacturing"],
   vision_defects: ["Analyse d'image", "Anomalie visible sur une photo", "inspection"],
@@ -13,16 +14,53 @@ let list = [];
 
 /* System state */
 async function showHealth() {
-  const {monitoring} = await request("/api/platform"), groq = state.status?.groq || {};
-  const counted = values => Object.entries(values).map(([key, count]) => say(key).toLowerCase() + " : " + count).join(", ") || "Rien pour l'instant";
+  const [{monitoring, operations}, agent] = await Promise.all([request("/api/platform"), request("/api/agent/status")]), groq = state.status?.groq || {};
+  const counted = (values, labels = {}) => Object.entries(values).map(([key, count]) => (labels[key] || say(key)).toLowerCase() + " : " + count).join(", ") || "Rien pour l'instant";
   const outside = kind => groq[kind]?.state === "MODEL_AVAILABLE" ? tag("Disponible", "ok") : tag("Non configuré");
   byId("health-view").replaceChildren(table("Lu au démarrage de la page", ["Service", "État", "Rôle"], [
     ...list.map(([name, up, role]) => [name, up ? tag("Disponible", "ok") : tag("Non installé", "warn"), role]),
+    ["Agent de maintenance", agent.mode ? tag(say(agent.mode), agent.mode === "DEGRADED" ? "warn" : "ok") : tag("Non installé"), "Facultatif. Il appelle les services ci-dessus, sans rien approuver."],
+    ["Modèle de langage de l'agent", agent.llm ? tag(agent.llm.available ? "Disponible" : "Ne répond pas", agent.llm.available ? "ok" : "warn") : tag("Non configuré"),
+      agent.llm ? agent.llm.model + (agent.llm.local ? ", sur cet ordinateur" : ", service externe " + agent.llm.provider) : "Facultatif. Sans lui, l'agent suit des règles fixes."],
     ["Rédaction de réponses (Groq)", outside("text"), "Facultative. La recherche locale fonctionne sans elle."],
     ["Observation d'image (Groq)", outside("vision"), "Facultative. Exige un accord pour chaque image."]]));
   facts(byId("activity-view"), [["Analyses", counted(monitoring.predictions)], ["Résultats des diagnostics", counted(monitoring.manufacturing_outcomes)],
-    ["Résultats de la flotte", counted(monitoring.fleet_levels)], ["Propositions", counted(monitoring.proposals)],
-    ["Ordres de travail", counted(monitoring.work_orders)], ["Comptes", String(monitoring.users)]]);
+    ["Résultats de la flotte", counted(monitoring.fleet_levels)], ["Propositions", counted(monitoring.proposals)], ["Décisions humaines", counted(monitoring.decisions)],
+    ["Ordres de travail", counted(monitoring.work_orders)], ["Demandes à l'agent", counted(monitoring.agent_runs, {ANSWERED: "Réponse complète"})], ["Modes de l'agent", counted(monitoring.agent_modes)], ["Comptes", String(monitoring.users)]]);
+  showOperations(operations);
+}
+
+/* Software figures only: no question, reading or vehicle is stored with them. */
+function showOperations({requests, refused, errors, routes, limits_ms: limit, since, abstention}) {
+  if (!requests) {
+    byId("operations-view").replaceChildren(empty("Aucune requête mesurée pour l'instant."));
+    return;
+  }
+  byId("operations-view").replaceChildren(factList([["Requêtes depuis le " + new Date(since).toLocaleDateString("fr"), whole.format(requests)],
+    ["Refusées ou modèle absent", whole.format(refused)], ["Erreurs du serveur", whole.format(errors)],
+    ["Diagnostics sans réponse ferme", abstention.rate === null ? "Aucun diagnostic" : abstention.without_firm_answer + " sur " + abstention.diagnoses + ", soit " + rate(abstention.rate)],
+    ["Mesures hors du domaine", String(abstention.out_of_distribution)]]),
+  table("Les adresses les plus demandées", ["Adresse", "Requêtes", "Refus", "Erreurs", "Moyenne", "Maximum", "Plus de " + number(limit[1]) + " ms"],
+    routes.slice(0, 12).map(row => [row.route, whole.format(row.requests), String(row.refused), String(row.errors), number(row.mean_ms, 1) + " ms",
+      number(row.max_ms, 0) + " ms", String(row.buckets.slice(2).reduce((sum, count) => sum + count, 0))])));
+}
+
+/* MLflow runs, read from the file its import script exported */
+const STAGES = {EXPERIMENTAL: ["Expérimental", ""], VALIDATED_IN_DEVELOPMENT: ["Validé en développement", "ok"],
+  RELEASE_BLOCKED: ["Mise en service bloquée", "warn"], ARCHIVED: ["Archivé", ""]};
+const ORIGINS = {HISTORICAL_IMPORT: "Import historique", MEASURED_HERE: "Mesuré sur cet ordinateur"};
+async function showExperiments() {
+  const data = await request("/api/experiments"), stage = code => tag(...(STAGES[code] || [code]));
+  if (data.status === "NOT_IMPORTED") {
+    byId("experiments-view").replaceChildren(empty("Le suivi n'est pas encore importé. Lancez scripts\\start_mlflow.ps1 -Import."));
+    return;
+  }
+  byId("experiments-view").replaceChildren(panel("Serveur MLflow", el("p", [tag(data.server_running ? "En marche" : "Arrêté", data.server_running ? "ok" : ""), " ",
+    data.server_running ? link("Ouvrir MLflow", data.address) : "Lancez scripts\\start_mlflow.ps1 pour l'ouvrir."]), el("p", "Résumé exporté le " + moment(data.exported) + ".", "hint")),
+  panel("Modèles et statuts", table("Aucun modèle n'est promu automatiquement", ["Modèle", "Version", "Statut", "Raison", "SHA-256"],
+    data.models.map(row => [row.name, row.version, stage(row.stage), row.reason, digest(row.sha256)]))),
+  ...data.experiments.map(item => panel(item.name, table("", ["Exécution", "Origine", "Statut", "Mesures", "Preuve"], item.runs.map(row => [row.name, ORIGINS[row.origin] || row.origin,
+    stage(row.stage), Object.entries(row.metrics).map(([name, value]) => name + " " + number(value, 4)).join(", "), row.evidence])))));
 }
 
 /* Loaded models, with the limits measured for each */
@@ -54,7 +92,19 @@ function panel(title, ...nodes) {
   return node;
 }
 
-function ai4iPanels({comparison, status}) {
+/* One hue for a size, one small group for each failure. */
+function importancePanel(shares) {
+  const groups = Object.entries(shares.modes).map(([mode, row]) => el("div", [el("h3", FAILURES[mode][0]), el("div", Object.values(row.loss).map((item) => {
+    const bar = Object.assign(el("progress"), {max: 1, value: Math.max(item.mean, 0)});
+    bar.setAttribute("aria-label", item.label + " : " + number(item.mean, 2));
+    return el("div", [el("span", item.label), bar, el("span", number(item.mean, 2) + " ± " + number(item.sd, 2))]);
+  }), "bars wide-label"), el("p", "Précision moyenne de départ " + number(row.average_precision, 2) + ", " + row.positives + " cas.", "hint")]));
+  return panel("Diagnostic industriel : importance globale des mesures", el("p", "Perte de précision moyenne quand une mesure est mélangée au hasard, sur " + whole.format(shares.rows) +
+    " lignes de validation, 20 répétitions. Une barre vide signifie que le modèle n'utilise pas cette mesure pour cette défaillance."), el("div", groups, "importance"),
+  el("p", "Des mesures liées entre elles, comme la vitesse et le couple, se partagent leur importance. Pour l'usure de l'outil, le score de départ est déjà très faible : ses barres n'expliquent pas une bonne prédiction.", "minor"));
+}
+
+function ai4iPanels({comparison, status, importance}) {
   const checked = status.validation, nodes = [panel("Diagnostic industriel : défaillances (AI4I 2020)", table(
     "Validation, " + whole.format(checked.rows) + " lignes", ["Mode", "Cas", "Précision (IC 95 %)", "Rappel (IC 95 %)", "F1", "AP", "ROC-AUC"],
     Object.entries(checked.per_mode).map(([mode, row]) => [FAILURES[mode][0] + " (" + mode + ")", String(row.positives),
@@ -64,6 +114,7 @@ function ai4iPanels({comparison, status}) {
       number(checked.hamming_loss, 4) + ". Lignes en panne entièrement correctes : " + rate(checked.exact_match_ratio_failed_rows) + ". " +
       "Sans aucun modèle, prédire « aucune panne » donne déjà " + rate(checked.all_negative_exact_match_baseline) + " de lignes exactes.", "message"),
     el("p", "HDF, PWF et OSF suivent des formules publiées que le modèle retrouve. Pour TWF, neuf alertes sur dix sont fausses. RNF n'a pas assez d'exemples pour entraîner un modèle.", "minor"))];
+  if (importance) nodes.push(importancePanel(importance));
   if (comparison) {
     const rows = Object.entries(comparison.comparison.candidates).sort((a, b) => b[1].macro_oof_pr_auc - a[1].macro_oof_pr_auc);
     nodes.push(panel("Diagnostic industriel : modèles comparés", table("Précision moyenne hors pli, entraînement seulement",
@@ -125,12 +176,14 @@ function fleetPanels({c1, survival}) {
   return nodes;
 }
 
-function documentPanel({sets}) {
-  return panel("Assistant : documents industriels", table("Questions écrites à l'avance", ["Jeu", "Page attendue en 1er", "Dans les 5 premiers", "Hors sujet refusés", "Extraits conformes à la page"],
-    Object.entries(sets).map(([name, row]) => [name === "fresh" ? "Neuf, lu une fois" : "Réglage", rate(row.retrieval.hit_at_1), rate(row.retrieval.hit_at_5),
+const SETS = {development: "Réglage", fresh: "Neuf, lu une fois", development_fr: "Réglage", fresh_fr: "Deuxième jeu, vu ensuite", independent_fr: "Troisième jeu, vu ensuite",
+  control_fr: "Quatrième jeu, vu ensuite", final_fr: "Jamais vu : chiffre à retenir"};
+function documentPanel({sets}, language, warning) {
+  return panel("Assistant : documents industriels, questions en " + language, table("Questions écrites à l'avance", ["Jeu", "Page attendue en 1er", "Dans les 5 premiers", "Hors sujet refusés", "Extraits conformes à la page"],
+    Object.entries(sets).map(([name, row]) => [SETS[name] || name, rate(row.retrieval.hit_at_1), rate(row.retrieval.hit_at_5),
       row.retrieval.unsupported_correctly_refused + " sur " + row.retrieval.unsupported_questions,
       row.citations.excerpts_found_on_cited_page + " sur " + row.citations.excerpts_checked])),
-    el("p", "Petit jeu écrit par le développeur, sans panel d'experts.", "minor"));
+    ...(warning ? [el("p", warning, "message")] : []), el("p", "Petit jeu écrit par le développeur, sans panel d'experts.", "minor"));
 }
 
 async function showEvaluation() {
@@ -140,7 +193,8 @@ async function showEvaluation() {
   if (data.vision) nodes.push(visionPanel(data.vision));
   if (data.vision_validation) nodes.push(visionValidationPanel(data.vision_validation));
   if (data.scania) nodes.push(...fleetPanels(data.scania));
-  if (data.documents) nodes.push(documentPanel(data.documents));
+  if (data.documents) nodes.push(documentPanel(data.documents, "anglais"));
+  if (data.documents_fr) nodes.push(documentPanel(data.documents_fr, "français", "Les manuels sont en anglais. Un petit vocabulaire écrit à la main traduit la question : il ne suffit pas pour des questions nouvelles. En cas d'échec, posez la question en anglais."));
   byId("evaluation-view").replaceChildren(...(nodes.length ? nodes : [empty("Aucun modèle évalué n'est installé sur cet ordinateur.")]));
   byId("admin-message").textContent = "";
 }
@@ -181,7 +235,7 @@ async function showAudit() {
     audit.latest.map(row => [moment(row.created), row.actor, say(row.action), row.object])) : empty(audit.events ? "Connectez-vous pour lire le détail des événements." : "Rien n'est encore enregistré."));
 }
 
-const VIEWS = {health: showHealth, models: showModels, evaluation: showEvaluation, data: showData, audit: showAudit};
+const VIEWS = {health: showHealth, models: showModels, experiments: showExperiments, evaluation: showEvaluation, monitoring: showMonitoring, data: showData, audit: showAudit};
 onShow.admin = guarded(async (view) => {
   byId("admin-message").textContent = "";
   await VIEWS[view]?.();

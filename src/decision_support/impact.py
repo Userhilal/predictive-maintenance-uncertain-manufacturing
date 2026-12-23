@@ -5,16 +5,18 @@ import re
 ACTIONS = ("inspection", "monitoring", "repair", "replacement", "expert_escalation")
 INPUTS = (
     "production_units_per_hour", "failure_downtime_hours", "downtime_cost_per_hour",
-    "failure_direct_cost", "inspection_slots", "repair_hours", "replacement_hours",
+    "failure_direct_cost", "failure_indirect_cost", "inspection_slots", "repair_hours", "replacement_hours",
 )
 ACTION_NAMES = {"inspection": "inspection", "monitoring": "surveillance", "repair": "réparation",
                 "replacement": "remplacement", "expert_escalation": "avis d'expert"}
 FIELD_NAMES = {"production_units_per_hour": "unités par heure", "failure_downtime_hours": "arrêt en cas de panne",
                "downtime_cost_per_hour": "coût d'une heure d'arrêt", "failure_direct_cost": "coût direct de la panne",
+               "failure_indirect_cost": "coûts indirects de la panne",
                "inspection_slots": "créneaux d'inspection"}
 FORMULAS = {
     "lost_production_units": "unités par heure × heures d'arrêt",
     "downtime_cost": "coût d'une heure d'arrêt × heures d'arrêt",
+    "additional_failure_consequence": "coût de l'arrêt + coût direct + coûts indirects fournis",
     "planned_cost": "coût direct de l'action + coût de son arrêt",
     "expected_total": "coût planifié + probabilité résiduelle × conséquence de la panne",
 }
@@ -58,6 +60,12 @@ def show(levels, decimals=2):
     if levels is None:
         return None
     return {key: round(val, decimals) for key, val in zip(("low", "base", "high"), levels, strict=True)}
+
+
+def figure(value, separator="\u202f"):
+    """An amount in French, never in scientific notation."""
+    text = f"{value:,.2f}".rstrip("0").rstrip(".")
+    return text.replace(",", separator).replace(".", ",")
 
 
 def add(left, right):
@@ -132,7 +140,9 @@ def compare(payload):
     hourly = values["downtime_cost_per_hour"]
     failure_hours = values["failure_downtime_hours"]
     failure_downtime = multiply(failure_hours, hourly)
-    failure_cost = add(failure_downtime, values["failure_direct_cost"])
+    failure_cost, indirect = add(failure_downtime, values["failure_direct_cost"]), values["failure_indirect_cost"]
+    if indirect is not None:
+        failure_cost = add(failure_cost, indirect)
     rows = []
     for action, parameters in options.items():
         checked_object(parameters, ("direct_cost", "duration_hours", "residual_probability"), action)
@@ -181,7 +191,9 @@ def compare(payload):
         "policy": policy, "probability_evidence": probability,
         "inputs": {key: show(value, 3) for key, value in values.items()},
         "failure_impact": {"lost_production_units": show(multiply(rate, failure_hours), 3),
-                           "downtime_cost": show(failure_downtime), "additional_failure_consequence": show(failure_cost)},
+                           "downtime_cost": show(failure_downtime), "additional_failure_consequence": show(failure_cost),
+                           # Never counted as zero in silence: the reader is told that the total leaves them out.
+                           "indirect_costs_included": indirect is not None},
         "missing_inputs": [key for key, value in values.items() if value is None],
         "alternatives": rows, "ranking": ranking, "ranking_stable_over_ranges": stable, "formulas": FORMULAS,
         "requires_technical_confirmation": True, "operational_action_authorized": False,

@@ -182,3 +182,15 @@ def test_remote_llm_cannot_receive_internal_evidence():
 
     with pytest.raises(PermissionError, match="not approved for remote"):
         answer_question("What does the maintenance procedure say?", chunks, RemoteFake())
+
+
+def test_a_french_question_becomes_english_ideas_and_names_the_words_it_does_not_know():
+    from src.rag import french
+
+    vocabulary = {"motor", "cause", "plus", "bearing", "drill", "bit"}
+    assert french.concepts("What causes motor failure?", vocabulary) is None
+    assert french.concepts("Comment vérifier les purgeurs de vapeur ?", vocabulary) == [("steam trap",)]
+    ideas = french.concepts("Pourquoi un foret usé chauffe-t-il ?", vocabulary)
+    assert ("drill bit", "drill") in ideas and ("worn", "dull") in ideas and any("overheat" in idea for idea in ideas)
+    assert french.concepts("La tension de la courroie", vocabulary) == [("tension",), ("belt",)]
+    assert french.unlisted(french.concepts("Quel vérin pour ce moteur ?", vocabulary), vocabulary) == ["verin"]
