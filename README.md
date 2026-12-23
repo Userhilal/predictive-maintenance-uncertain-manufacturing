@@ -2,16 +2,20 @@
 
 **Maintenance Lab** is an academic application for studying predictive maintenance when the evidence is incomplete. It runs on one computer, in French, and never acts on its own.
 
+**Status, 2026-12-23:** the final version is in `main`. No release is published yet, because the license is not chosen.
+
 It has two independent contexts:
 
-- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page. With the user's own values, it estimates the impact, routes the case to maintenance, repair or purchase, or human review, and prepares a planned proposal. A what-if simulation and exact contributions explain each score.
+- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page. With the user's own values, it estimates the impact, routes the case to maintenance, repair or purchase, or human review, and prepares a planned proposal. The schedule reports conflicts and missing parts. A what-if simulation and exact contributions explain each score.
 - **SCANIA fleet.** Replays real truck histories, scores the risk of a recorded repair, shows survival curves, and sends inspection proposals to a human approver.
+
+Only an approver account can accept or refuse a proposal, and never the author's own proposal for industrial equipment. A chained journal keeps every decision. Visitors without an account do not see who proposed, planned or decided, nor their comments.
 
 ```powershell
 .\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
 ```
 
-Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md).
+Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md). The application then opens at http://127.0.0.1:8765/. It is not made to be exposed on a network.
 
 ## Results in short
 
@@ -23,11 +27,11 @@ Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so
 | SCANIA survival | C-index 0.75 | Not calibrated: 0 of 4 candidates passed, so the official Test stays closed |
 | Documents | All 25 quotations are on their cited page. 10 of 10 unrelated questions refused on a fresh set | Only 2 of 10 new questions in French get the right page. Small question sets, written by the developer |
 
-[Thirty of 31 acceptance scenarios passed](docs/acceptance/README.md), and one was not observed. **This is a research prototype. It is not validated for industrial use.**
+[Thirty of 31 acceptance scenarios passed](docs/acceptance/README.md), and one was not observed. All 26 interface checks and 17 decision steps passed in the [final validation](docs/finalisation/FINAL_E2E_VALIDATION.md), in French. **This is a research prototype. It is not validated for industrial use.**
 
 ## Documentation
 
-**State of the project before the defense:** [release readiness](docs/finalisation/FINAL_RELEASE_READINESS.md), [demo guide](docs/finalisation/FINAL_DEMO_GUIDE.md) and [limits](docs/finalisation/FINAL_LIMITATIONS.md), in French, in [docs/finalisation](docs/finalisation/).
+**For the defense:** [release readiness](docs/finalisation/FINAL_RELEASE_READINESS.md), [demo guide](docs/finalisation/FINAL_DEMO_GUIDE.md) and [limits](docs/finalisation/FINAL_LIMITATIONS.md), in French, in [docs/finalisation](docs/finalisation/).
 
 | To | Read |
 | --- | --- |
@@ -45,11 +49,13 @@ Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so
 | Follow experiments and statuses | [MLflow and monitoring](docs/architecture/mlops.md), in French |
 | Read the scientific audit | [Audit scientifique](docs/modeling/scientific_audit.md), in French |
 | See the complete run on a second Windows computer | [Complete acceptance](docs/acceptance/README.md#complete-acceptance) and [Validation Windows](docs/acceptance/windows_validation.md), in French |
+| Install, back up, restore and fix common problems | [Guide de déploiement](docs/finalisation/FINAL_DEPLOYMENT_GUIDE.md), in French |
+| Run the tests | [Test commands](tests/README.md) |
 | Start with Docker | [Docker](docs/architecture/docker.md), in French |
 | Restore the private model packages | [Artefacts locaux](docs/progress/artifacts.md), in French |
-| Resume the work | [Checkpoint](docs/progress/ASMAA_CHECKPOINT.md) and [compliance matrix](docs/progress/COMPLIANCE_MATRIX.md), in French |
+| Resume the work | [Suivi des tâches](docs/finalisation/FINAL_TASK_TRACKER.md) and [compliance matrix](docs/progress/COMPLIANCE_MATRIX.md), in French |
 | Trace each dataset | [Dataset usage matrix](docs/datasets/usage_matrix.md) |
-| Follow the earlier sprints | [Sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md) |
+| Follow the earlier sprints | [Sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md) and [checkpoint before the final merge](docs/progress/ASMAA_CHECKPOINT.md) |
 
 ## Datasets
 
@@ -69,6 +75,8 @@ See [dataset notes](docs/datasets/README.md) for audit status and data handling 
 data/                   # Data download instructions (raw data not committed)
 docs/datasets/          # Data provenance and quality notes
 docs/architecture/      # System design and evidence boundaries
+docs/finalisation/      # Final audit, validation, guides and evidence
+configs/                # Model registry, rules and pinned sources
 AI4I_Kaggle_corrected/  # Authoritative AI4I–Kaggle exploratory view
 Three_Source_Integration/ # Independent-evidence catalog and verification
 src/preprocessing/      # Original-source preparation and historical utilities
@@ -79,6 +87,8 @@ src/decision_support/   # Impact, routing, repair or replacement, planning
 src/manufacturing/      # AI4I failure modes and evidence rules
 src/fleet.py            # SCANIA fleet replay
 src/store.py            # Accounts, proposals, work orders and audit log
+src/monitoring.py       # Drift of the entered readings against the training data
+src/backup.py           # Verified backup and restore
 src/agent/              # Optional LangGraph maintenance agent
 src/mlops/              # Local MLflow history and statuses
 agent_env/, mlops_env/  # Their locked environments

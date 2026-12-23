@@ -1,11 +1,15 @@
 # Suivi des tâches
 
-Ce fichier permet de reprendre le travail. Mise à jour : 2026-12-23, branche `hind/finalisation-soutenance`.
+Ce fichier permet de reprendre le travail. Mise à jour : 2026-12-23, après la fusion de la demande 100 dans `main`.
 
 ## Reprendre
 
 ```powershell
-git switch hind/finalisation-soutenance
+git switch main
+```
+
+```powershell
+git pull
 ```
 
 ```powershell
@@ -33,13 +37,13 @@ Les commandes de test sont dans [tests/README.md](../../tests/README.md).
 | 12. Documentation | Fait | Ce dossier et le [guide utilisateur](../guide_utilisateur.md) |
 | 13. Contributions | Fait | [HIND_HILAL_CONTRIBUTIONS.md](HIND_HILAL_CONTRIBUTIONS.md) |
 | 14. Quotas gratuits | Fait | Aucun appel payant, aucun modèle génératif local |
-| 15. Publication | En attente d'une relecture | [FINAL_RELEASE_READINESS.md](FINAL_RELEASE_READINESS.md) |
+| 15. Publication | Fusionné dans `main`. Version `v1.0.0` non publiée, faute de licence | [FINAL_RELEASE_READINESS.md](FINAL_RELEASE_READINESS.md) |
 
 ## Reste à faire, par une personne
 
 | # | Action | Qui |
 |---|---|---|
-| 1 | Confirmer l'accord sur la version finale de la demande 100, puis fusionner dans `main` | Asmaa et Hind |
+| 1 | Relire la dernière correction de confidentialité, `ff9577a`, et confirmer son accord | Asmaa |
 | 2 | Répéter la démonstration sur l'ordinateur de la soutenance | Asmaa et Hind |
 | 3 | Valider les seuils d'orientation | Encadrante |
 | 4 | Décider de la recherche multilingue | Asmaa et Hind |

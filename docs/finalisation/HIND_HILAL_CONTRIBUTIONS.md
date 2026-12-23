@@ -1,12 +1,12 @@
 # Contributions de Hind HILAL
 
-Relevé fait le 2026-12-23 dans l'historique Git et les demandes de fusion. Le projet est un travail à deux : la dernière partie décrit celui d'Asmaa EL RHERARI.
+Relevé fait le 2026-12-23, après la fusion de la demande 100, dans l'historique Git et les demandes de fusion. Le projet est un travail à deux : la dernière partie décrit celui d'Asmaa EL RHERARI.
 
 ## En chiffres
 
 | Source | Hind HILAL | Asmaa EL RHERARI |
 |---|---:|---:|
-| Demandes de fusion acceptées | 57 | 14, plus la 99 en relecture |
+| Demandes de fusion acceptées | 58 | 15 |
 | Demandes fermées sans fusion | 15 | 0 |
 
 **Le nombre de commits ne mesure pas la valeur d'un travail.** Les découpages sont très différents. Les 15 demandes fermées de Hind sont surtout des études SCANIA, regroupées ensuite dans les demandes 84, 95 et 97.
