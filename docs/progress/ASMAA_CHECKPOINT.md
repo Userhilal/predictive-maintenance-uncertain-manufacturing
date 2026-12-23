@@ -27,7 +27,7 @@ git switch asmaa/agentic-maintenance-mlops
 | 3. Audit scientifique | Terminée, sans entraînement | [scientific_audit.md](../modeling/scientific_audit.md) |
 | 4. Agent | Terminée. Rejoué avec les vrais modèles, les manuels et les documents SCANIA | [agent.md](../architecture/agent.md) |
 | 5. MLflow et suivi | Terminée | [mlops.md](../architecture/mlops.md) |
-| 6. Finalisation | Terminée. Recette complète : `COMPLETE`. Reste la relecture de Hind | [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), en brouillon |
+| 6. Finalisation | Terminée. Recette complète : `COMPLETE`. Reste la relecture de Hind | [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), relecture demandée |
 | 7. Exigences de l'encadrante | Rejouées avec les vrais modèles : diagnostic, photo, impact, orientation, réparer ou acheter, planning, documents, rapport | [COMPLIANCE_MATRIX.md](COMPLIANCE_MATRIX.md) |
 | 8. Livrables | Terminés | [Comparatif](../benchmark.md), [planning](planning.md), [diagrammes](../architecture/uml.md), [Docker](../architecture/docker.md) |
 
@@ -35,7 +35,7 @@ git switch asmaa/agentic-maintenance-mlops
 
 | Ordre | Action | Qui |
 |---|---|---|
-| 1 | Sortir la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99) du brouillon et demander la relecture de Hind | Asmaa |
+| 1 | Répondre aux remarques de relecture de la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99) | Asmaa |
 | 2 | Relire et fusionner | Hind |
 | 3 | Décider de l'affichage de la zone d'usure à la place d'une alerte TWF | Les deux |
 | 4 | Faire valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante |

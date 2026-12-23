@@ -36,7 +36,7 @@ Aucune date n'est fixée : la date de soutenance n'est pas dans le dépôt. Asma
 
 | Ordre | Tâche | Qui | Dépend de |
 |---:|---|---|---|
-| 1 | Sortir la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99) du brouillon et demander la relecture | Asmaa | — |
+| 1 | Répondre aux remarques de relecture de la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99) | Asmaa | — |
 | 2 | Valider les seuils de `configs/decision_routing.json` | Les deux, avec l'encadrante | — |
 | 3 | Relire et fusionner | Hind | 1 |
 | 4 | Répéter la soutenance avec les vrais modèles | Les deux | 3 |

@@ -60,7 +60,7 @@ D'après les schémas et la vidéo transmis par Asmaa.
 | Groq | Non exécuté | Aucune clé, et l'envoi externe demande un accord |
 | MLflow | Vérifié | 8 expériences, 43 exécutions, chacune reliée à sa preuve |
 | Recette de bout en bout | Vérifié | [Verdict `COMPLETE`](../acceptance/README.md#complete-acceptance) avec les vrais modèles. Preuve de Hind inchangée |
-| CI sur GitHub | Vérifié | 13 contrôles. État à jour dans la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), en brouillon et non fusionnée |
+| CI sur GitHub | Vérifié | 13 contrôles. État à jour dans la [demande de fusion](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99), en relecture et non fusionnée |
 
 ## 4. Tests exécutés
 
