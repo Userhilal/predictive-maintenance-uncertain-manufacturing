@@ -1,10 +1,13 @@
 """Serve the academic evidence dashboard on IPv4 loopback."""
 import argparse
 import json
+import logging
 import os
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from time import perf_counter
+from threading import Lock
+from time import monotonic, perf_counter
 from urllib.parse import parse_qs
 from zipfile import BadZipFile
 from src.decision_support.impact import compare
@@ -19,7 +22,7 @@ from src.store import Store
 
 from . import platform_api
 
-SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
+SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "simulate.js", "resources.js", "monitoring.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
            "agent.js", "assessment.js", "planning.js", "library.js", "reports.js", "admin.js", "research.js", "report.js")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -28,6 +31,8 @@ ASSETS = {
     **{f"/{name}": (name, "text/javascript; charset=utf-8") for name in SCRIPTS},
 }
 HERE = Path(__file__).resolve().parent
+# Requests that compute or write, by address and by minute. Far above a person's use: they stop a loop, not a user.
+MAXIMUM_POSTS, MAXIMUM_LOGINS = 600, 30
 ROUTES = platform_api.GET | platform_api.POST | {
     "/api/health", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
     "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"}
@@ -39,6 +44,26 @@ def route(path):
     return (path if path in ROUTES else "interface" if path in ASSETS else "/reports" if path.startswith("/reports/") else "inconnue")
 
 
+class RateLimit:
+    """Count the recent requests of each address in one sliding minute."""
+
+    def __init__(self, seconds=60):
+        self.seconds, self._lock, self._recent = seconds, Lock(), {}
+
+    def accept(self, address, maximum):
+        moment = monotonic()
+        with self._lock:
+            recent = self._recent.setdefault(address, deque())
+            while recent and moment - recent[0] >= self.seconds:
+                recent.popleft()
+            if len(recent) >= maximum:
+                return False
+            recent.append(moment)
+            if len(self._recent) > 1000:
+                self._recent = {key: value for key, value in self._recent.items() if value and moment - value[-1] < self.seconds}
+            return True
+
+
 class DashboardServer(ThreadingHTTPServer):
     # A page opens many connections at once. The default queue of 5 refuses some on a busy computer.
     request_queue_size = 128
@@ -47,6 +72,7 @@ class DashboardServer(ThreadingHTTPServer):
 
     def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None, address="127.0.0.1"):
         super().__init__((address, port), Handler)
+        self.posts, self.logins = RateLimit(), RateLimit()
         self.evidence = evidence
         self.documents = documents
         self.groq_status = groq_status or {}
@@ -94,6 +120,14 @@ class Handler(BaseHTTPRequestHandler):
         started, self.answered = perf_counter(), None
         try:
             action()
+        except (ConnectionError, TimeoutError):
+            raise  # The browser left. Nobody waits for an answer.
+        except Exception:
+            # The person gets an answer, without any detail. The detail is for the log of the server.
+            logging.getLogger(__name__).exception("Unexpected error on %s", route(self.path))
+            if self.answered is None:
+                self.close_connection = True
+                self.json_reply(500, {"error": "Une erreur interne est survenue. Actualisez la page pour voir ce qui a été enregistré, puis réessayez."})
         finally:
             if self.server.platform:
                 self.server.platform.telemetry.record(route(self.path), self.answered or 500, (perf_counter() - started) * 1000)
@@ -172,6 +206,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return
         path, _, query = self.path.partition("?")
+        address = self.client_address[0]
+        if not self.server.posts.accept(address, MAXIMUM_POSTS) or (path == "/api/login" and not self.server.logins.accept(address, MAXIMUM_LOGINS)):
+            self.close_connection = True  # The body was not read.
+            self.json_reply(429, {"error": "Trop de demandes en une minute. Attendez un peu, puis recommencez."}, {"Retry-After": "60"})
+            return
         if self.server.platform and path in platform_api.POST:
             self.server.platform.dispatch(self, "POST", path, query)
             return

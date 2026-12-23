@@ -5,7 +5,7 @@ from http.cookies import CookieError, SimpleCookie
 from urllib.parse import parse_qs
 from zipfile import ZipFile
 
-from src import registry, reports, telemetry
+from src import monitoring, registry, reports, telemetry
 from src.decision_support import labels, routing
 from src.decision_support.case import assess
 from src.integration.vision import FORMATS, MAX_IMAGE_BYTES, prepare_image
@@ -16,17 +16,18 @@ from src.registry import Unavailable
 from src.mlops import summary
 from src.store import ACTIONS, SESSION_HOURS, VISITOR, Conflict, PlanConflict
 
-GET = {"/api/evaluations", "/api/session", "/api/platform", "/api/manufacturing/examples", "/api/fleet/vehicles",
-       "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run",
+GET = {"/api/evaluations", "/api/monitoring", "/api/resources", "/api/session", "/api/platform", "/api/manufacturing/examples",
+       "/api/fleet/vehicles", "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run",
        "/api/experiments", "/api/manufacturing/diagnosis", "/api/decision/rules",
        "/api/documents", "/api/documents/file", "/api/documents/page"}
-POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufacturing/image",
+POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufacturing/simulate", "/api/manufacturing/image",
         "/api/manufacturing/image/remove", "/api/manufacturing/catalog-image", "/api/manufacturing/report",
-        "/api/manufacturing/documents", "/api/manufacturing/assessment", "/api/manufacturing/proposal", "/api/work-orders/plan",
+        "/api/manufacturing/documents", "/api/manufacturing/assessment", "/api/manufacturing/proposal", "/api/work-orders/plan", "/api/resources/save",
         "/api/documents/declare", "/api/documents/upload", "/api/documents/decide", "/api/documents/search",
         "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance",
         "/api/agent/ask"}
 COOKIE = "maintenance_session"
+NAMED = {"/api/decisions", "/api/records", "/api/fleet/vehicle", "/api/manufacturing/diagnosis"}  # Their answers hold names of people.
 LIMITS = {"/api/manufacturing/assessment": 32768, "/api/agent/ask": 32768}  # Machine links make this form longer than the others.
 
 
@@ -90,6 +91,8 @@ class Platform:
                 status, body, headers = self.post(handler, path, self.json_body(handler, LIMITS.get(path, 8192)))
             if path.startswith("/api/manufacturing/") and isinstance(body, dict):  # Every way to read a diagnosis goes through here.
                 body = library.readable(body, self.user(handler))
+            if path in NAMED and not self.user(handler):
+                body = reports.masked(body)
         except Unavailable as exc:
             status, body, headers = 503, {"error": str(exc)}, {}
         except PermissionError as exc:
@@ -149,17 +152,23 @@ class Platform:
             audit = self.store.audit()
             if not self.user(handler):
                 audit["latest"] = []
-            monitoring = self.store.monitoring()
+            counts = self.store.monitoring()
             return {"models": [{"name": name, "loaded": loaded[name] is not None, **row}
                                for name, row in registry.models().items()],
-                    "monitoring": monitoring, "audit": audit, "operations": self.telemetry.summary() | {
-                        "abstention": telemetry.abstention(monitoring["manufacturing_outcomes"])}}
+                    "monitoring": counts, "audit": audit, "operations": self.telemetry.summary() | {
+                        "abstention": telemetry.abstention(counts["manufacturing_outcomes"])}}
         if path == "/api/agent/status":
             return self.agent.status() if self.agent else {"status": "AGENT_UNAVAILABLE", "mode": None, "tools": []}
         if path == "/api/agent/run":
             if not self.user(handler):  # A question may name a person or a site.
                 raise PermissionError("Connectez-vous pour relire une demande.")
             return self.store.agent_run(integer(args.get("id"), "demande"))
+        if path == "/api/monitoring":
+            return monitoring.summary(self.store.diagnoses(), self.modes.sha256 if self.modes else None)
+        if path == "/api/resources":
+            if not self.user(handler):  # The list names people.
+                raise PermissionError("Connectez-vous pour voir les ressources.")
+            return {"resources": self.store.resources()}
         if path == "/api/experiments":
             return summary.read()
         if path == "/api/evaluations":
@@ -189,12 +198,16 @@ class Platform:
         modes, comparison = self.modes and self.modes.status(), load("ai4i_modes_summary.json")
         if modes and comparison and comparison["comparison"]["served_package_sha256"] != modes["package_sha256"]:
             comparison = None
-        modes = modes and {"comparison": comparison, "status": modes}
+        shares = load("ai4i_importance.json")
+        if modes and shares and shares["served_package_sha256"] != modes["package_sha256"]:
+            shares = None
+        modes = modes and {"comparison": comparison, "status": modes, "importance": shares}
         pictures, repeated = self.inspector and self.inspector.status(), load("vision_validation.json")
         if not pictures or not repeated or repeated["served_package_sha256"] != pictures["package_sha256"]:
             repeated = None
         return {"ai4i": modes, "vision": pictures.get("test") if pictures else None, "vision_validation": repeated,
-                "scania": fleet, "documents": documents if self.documents else None}
+                "scania": fleet, "documents": documents if self.documents else None,
+                "documents_fr": load("manufacturing_rag_evaluation_fr.json") if self.documents else None}
 
     @staticmethod
     def need(service, message):
@@ -216,6 +229,10 @@ class Platform:
             return 200, {"user": None}, {"Set-Cookie": f"{COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"}
         if path == "/api/manufacturing/predict":
             return 200, self.predict(fields(payload, ("record",))["record"], self.actor(handler), self.user(handler)), {}
+        if path == "/api/manufacturing/simulate":
+            fields(payload, ("before", "after"), ("vary",))
+            modes = self.need(self.modes, "Le modèle de diagnostic industriel n'est pas installé.")
+            return 200, modes.simulate(payload["before"], payload["after"], payload.get("vary")), {}
         if path == "/api/manufacturing/image/remove":
             identifier = integer(fields(payload, ("diagnosis",))["diagnosis"], "diagnostic")
             return 200, self.record_visual(identifier, None, "unknown", self.actor(handler)), {}
@@ -236,7 +253,7 @@ class Platform:
             return 200, self.library.decide(integer(payload["document"], "document"), payload["decision"], payload["reason"], self.user(handler)), {}
         if path == "/api/documents/search":
             fields(payload, ("question", "context"))
-            if payload["context"] not in library.BY_CONTEXT:
+            if payload["context"] not in tuple(library.BY_CONTEXT):
                 raise ValueError("Choisissez une activité.")
             return 200, self.library.query(payload["question"], payload["context"], self.user(handler)), {}
         if path == "/api/manufacturing/assessment":
@@ -250,6 +267,10 @@ class Platform:
             fields(payload, ("work_order", "version", "plan"), ("accept_conflicts",))
             return 200, self.store.plan(integer(payload["work_order"], "ordre de travail"), integer(payload["version"], "version"),
                                         payload["plan"], self.user(handler), accept_conflicts=payload.get("accept_conflicts") is True), {}
+        if path == "/api/resources/save":
+            fields(payload, ("name", "kind", "quantity", "note", "version"))
+            return 200, {"resources": self.store.save_resource(*(payload[key] for key in ("name", "kind", "quantity", "note", "version")),
+                                                               self.user(handler))}, {}
         if path == "/api/fleet/evaluate":
             fields(payload, ("vehicle", "step"))
             return 200, self.evaluate(payload["vehicle"], payload["step"], self.actor(handler)), {}

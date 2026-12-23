@@ -128,12 +128,12 @@ Ouvrez **Rapports**. Filtrez par type, véhicule, personne ou date, puis créez 
 Ouvrez **Administration** :
 
 - **État du système** : les services disponibles et le suivi technique (requêtes, erreurs, temps de réponse).
-- **Gestion des modèles** : les versions, les empreintes et les limites mesurées.
+- **Modèles** : les versions, les empreintes et les limites mesurées.
 - **Expériences** : les résultats suivis dans MLflow et le statut de chaque modèle.
-- **Évaluation scientifique** : les résultats mesurés, avec leurs intervalles et leurs échecs.
-- **Qualité des données** : les jeux d'origine, dont AI4I et SCANIA, et leurs restrictions.
+- **Évaluation** : les résultats mesurés, avec leurs intervalles et leurs échecs.
+- **Données** : les jeux d'origine, dont AI4I et SCANIA, et leurs restrictions.
 - **Journal d'audit** : chaque action, visible après connexion.
-- **Outils de recherche** : le catalogue d'images et les premières versions des modèles.
+- **Outils** : le catalogue d'images et les premières versions des modèles.
 
 ## En cas de problème
 

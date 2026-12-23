@@ -107,6 +107,7 @@ raisons de validation humaine.
 | `search_imported_documents` | Industrie, Flotte | Chercher dans les documents importés et approuvés | Non |
 | `route_decision` | Industrie | Évaluer l'impact d'un diagnostic et l'orienter | Oui |
 | `read_intervention_schedule` | Industrie, Flotte | Lire les interventions prévues et les conflits de ressources | Non |
+| `check_resources` | Industrie, Flotte | Lire les personnes, les outils et le stock de pièces déclarés, avec un compte | Non |
 | `prepare_intervention_proposal` | Industrie | Soumettre une intervention planifiée à un approbateur | Oui, à la demande |
 | `generate_diagnostic_report` | Industrie, Flotte | Créer le rapport d'une analyse enregistrée | Oui, à la demande |
 

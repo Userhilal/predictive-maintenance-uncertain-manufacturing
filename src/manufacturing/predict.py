@@ -15,6 +15,8 @@ UNITS = {"air_temperature_K": "K", "process_temperature_K": "K", "rotational_spe
 LABELS = {"product_type": "Type de produit", "air_temperature_K": "Température de l'air",
           "process_temperature_K": "Température du procédé", "rotational_speed_rpm": "Vitesse de rotation",
           "torque_Nm": "Couple", "tool_wear_min": "Usure de l'outil"}
+FULL = 2 ** len(data.FIELDS) - 1  # Every reading is kept.
+CURVE_POINTS = 41
 SEMANTICS = "Score du modèle entre 0 et 1. Il n'est pas calibré : ne le lisez pas comme une probabilité."
 
 
@@ -92,20 +94,35 @@ class ModePredictor:
                 reasons.append("Chaque relevé est dans sa plage, mais cette combinaison n'existe pas à l'entraînement.")
         return reasons
 
-    def _with_medians(self, values):
-        """The readings, then the same readings with each one replaced in turn by its training median."""
-        rows = np.tile(values, (len(data.FIELDS) + 1, 1))
-        for i, field in enumerate(data.FIELDS):
-            rows[i + 1, i] = self.support["median"][field]
-        return rows
+    def _coalitions(self, values):
+        """Every mix of the readings and of their training medians. Bit i of the row number keeps reading i."""
+        medians = [self.support["median"][field] for field in data.FIELDS]
+        kept = (np.arange(FULL + 1)[:, None] >> np.arange(len(data.FIELDS))) & 1
+        return np.where(kept == 1, values, medians)
+
+    def _named(self, i, values):
+        field = data.FIELDS[i]
+        return {"factor": LABELS[field], "value": f"{shown(values[i])} {UNITS[field]}",
+                "median": f"{shown(self.support['median'][field])} {UNITS[field]}"}
 
     def _factors(self, values, scores):
         """Score change when one reading is replaced by its training median."""
-        effects = [{"factor": LABELS[field], "value": f"{shown(values[i])} {UNITS[field]}",
-                    "median": f"{shown(self.support['median'][field])} {UNITS[field]}",
-                    "score_change": float(scores[0] - scores[i + 1])}
-                   for i, field in enumerate(data.FIELDS)]
+        effects = [self._named(i, values) | {"score_change": float(scores[FULL] - scores[FULL ^ 1 << i])} for i in range(len(data.FIELDS))]
         return sorted(effects, key=lambda item: -abs(item["score_change"]))[:3]
+
+    def _contributions(self, values, scores):
+        """Exact Shapley values of the five readings against their training medians, for the same product type.
+
+        They share the difference between this score and the score of a machine at the medians, and take into account the readings
+        that act together. They describe the model, not the cause of a failure.
+        """
+        n, result = len(data.FIELDS), []
+        for i in range(n):
+            bit = 1 << i
+            share = sum(math.factorial(size := mask.bit_count()) * math.factorial(n - size - 1) / math.factorial(n)
+                        * (scores[mask | bit] - scores[mask]) for mask in range(FULL + 1) if not mask & bit)
+            result.append(self._named(i, values) | {"contribution": float(share)})
+        return sorted(result, key=lambda item: -abs(item["contribution"]))
 
     def predict(self, record):
         missing = validate(record)
@@ -126,11 +143,11 @@ class ModePredictor:
         kind = record["product_type"]
         values = np.array([float(record[field]) for field in data.FIELDS])
         outside = self._outside(values)
-        rows = self._with_medians(values)
+        rows = self._coalitions(values)
         members = self._scores([kind] * len(rows), rows)
         modes = []
         for mode in self.package["supported_modes"]:
-            folds = members[mode][:, 0]
+            folds = members[mode][:, FULL]
             score, threshold = float(folds.mean()), self.package["thresholds"][mode]
             above = int((folds >= threshold).sum())
             quality = self.package["validation"]["per_mode"][mode]
@@ -150,7 +167,9 @@ class ModePredictor:
                     f"{shown(quality['recall'], '.0%')} sur {quality['positives']} cas. Le jeu de données simulé tire cette panne au hasard." if weak else
                     f"Validé sur {quality['positives']} cas seulement. L'étiquette du jeu est une formule de ces "
                     "mêmes mesures."),
-                "factors": self._factors(values, members[mode].mean(axis=0)) if status in ("DETECTED", "UNCERTAIN") else []})
+                "factors": self._factors(values, members[mode].mean(axis=0)) if status in ("DETECTED", "UNCERTAIN") else [],
+                "contributions": [] if outside else self._contributions(values, members[mode].mean(axis=0)),
+                "median_score": None if outside else float(members[mode].mean(axis=0)[0])})
         modes += unsupported
         detected = [row["mode"] for row in modes if row["status"] == "DETECTED"]
         uncertain = [row["mode"] for row in modes if row["status"] == "UNCERTAIN"]
@@ -163,3 +182,31 @@ class ModePredictor:
             "derived": {"temperature_gap_K": round(float(process - air), 2),
                         "mechanical_power_W": round(float(torque * speed * 2 * math.pi / 60), 1),
                         "wear_torque_minNm": round(float(wear * torque), 1)}}
+
+    def simulate(self, before, after, vary=None):
+        """Compare two sets of readings with the same model, and draw the score along one reading. Nothing is recorded.
+
+        Where the readings leave the training range, the curve has no value: the model does not answer there.
+        """
+        for record in (before, after):
+            missing = validate(record)
+            if missing:
+                raise ValueError(f"À renseigner : {', '.join(LABELS[field] for field in missing)}.")
+        if before["product_type"] != after["product_type"]:
+            raise ValueError("Gardez le même type de produit : la simulation ne change que les mesures.")
+        if vary is not None and vary not in data.FIELDS:
+            raise ValueError("Choisissez la mesure à faire varier.")
+        first, second = self.predict(before), self.predict(after)
+        result = {"before": first, "after": second, "vary": vary, "curve": None, "score_semantics": SEMANTICS, "package_sha256": self.sha256,
+                  "limit": "Le modèle est recalculé avec les mesures simulées. Ce n'est pas une preuve qu'un réglage évite une panne : "
+                           "changer une mesure sur une machine peut en modifier d'autres."}
+        if vary:
+            i = data.FIELDS.index(vary)
+            x = np.linspace(self.support["minimum"][vary], self.support["maximum"][vary], CURVE_POINTS)
+            rows = np.tile([float(after[field]) for field in data.FIELDS], (CURVE_POINTS, 1))
+            rows[:, i] = x
+            inside = [not self._outside(row) for row in rows]
+            scores = {mode: members.mean(axis=0) for mode, members in self._scores([after["product_type"]] * len(rows), rows).items()}
+            result["curve"] = {"label": LABELS[vary], "unit": UNITS[vary], "x": x.tolist(), "value": float(after[vary]), "scores": {
+                mode: [float(value) if known else None for value, known in zip(values, inside, strict=True)] for mode, values in scores.items()}}
+        return result

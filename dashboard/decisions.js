@@ -1,6 +1,7 @@
 /* Human decisions on proposals, then the work order and the schedule of each approved one. */
 import {bullets, button, byId, createReport, el, empty, factList, FAILURES, guarded, link, moment, number, onShow, post, request, say, state, table, tag, whole} from "./core.js";
-import {planFacts, planForm} from "./planning.js";
+import {forgetResources, planFacts, planForm} from "./planning.js";
+import {showResources} from "./resources.js";
 
 const VIEWS = {pending: "PENDING", approved: "APPROVED", rejected: "REJECTED", superseded: "SUPERSEDED"};
 const NOTHING = {pending: "Aucune proposition en attente. Une proposition vient d'un diagnostic dont vous avez évalué l'impact, ou d'un véhicule qui atteint le seuil de revue.",
@@ -34,6 +35,10 @@ function decisionForm(card, row) {
   reason.rows = 2;
   reason.maxLength = 500;
   label.htmlFor = reason.id;
+  reason.addEventListener("input", () => {
+    error.textContent = "";
+    reason.removeAttribute("aria-invalid");
+  });
   const decide = (decision) => () => {
     if (!reason.value.trim()) {
       error.textContent = "Écrivez le motif avant de décider.";
@@ -109,6 +114,7 @@ function proposalCard(row, rank, waiting) {
   card.append(el("div", [el("h2", heading(row)), tag(say(row.status), row.status === "APPROVED" ? "ok" : "")], "panel-head"),
     factList([...evidence(row, rank, waiting),
       ...(row.decision ? [["Décision", say(row.decision) + " par " + row.decided_by + " le " + moment(row.decided)], ["Motif de la décision", row.decision_reason]] : [])]));
+  if (row.shortages.length) card.append(el("div", el("div", [el("strong", "Stock insuffisant"), el("p", "Plus de demandes que de pièces déclarées : " + row.shortages.join(", ") + ".")]), "alert warning"));
   if (row.conflicts.length) card.append(el("div", el("div", [el("strong", "Conflit de planning"), bullets(clash(row))]), "alert warning"));
   if (row.work_order_id) card.append(orderBlock(card, row));
   if (pending && industrial(row) && row.submitted_by === state.account?.username) card.append(el("p", "Une autre personne doit valider votre proposition.", "message"));
@@ -130,7 +136,7 @@ function drawPlanning() {
     const end = current?.start ? new Date(new Date(current.start).getTime() + current.hours * 36e5) : null;
     return [link(heading(row), "#decisions/" + row.status.toLowerCase()), current?.start ? moment(current.start) : "Non planifiée", end ? moment(end) : "—",
       current ? state.rules.labels.priorities[current.priority] : "—", current ? [...current.resources, current.assignee].filter(Boolean).join(", ") || "—" : "—",
-      [tag(row.work_order_id ? say(row.work_order_status) : "À valider", row.work_order_id ? "" : "warn"), " ", row.conflicts.length ? tag("Conflit", "bad") : null,
+      [tag(row.work_order_id ? say(row.work_order_status) : "À valider", row.work_order_id ? "" : "warn"), " ", row.conflicts.length ? tag("Conflit", "bad") : null, " ", row.shortages.length ? tag("Stock insuffisant", "bad") : null,
         ...clash(row).map(text => el("p", text, "hint"))]];
   })) : empty("Aucune intervention en cours. Le planning se remplit quand une intervention est proposée."));
 }
@@ -152,6 +158,7 @@ function draw() {
 async function load() {
   const [list, {user}, {monitoring}] = await Promise.all([request("/api/decisions"), request("/api/session"), request("/api/platform")]);
   proposals = list.proposals;
+  forgetResources();
   if (!user && state.account) window.dispatchEvent(new Event("signed-out"));
   state.account = user;
   const all = Object.values(monitoring.proposals).reduce((sum, count) => sum + count, 0);
@@ -171,7 +178,8 @@ byId("decisions-refresh").addEventListener("click", guarded(async () => {
 }, "decide-message"));
 onShow.decisions = guarded(async (wanted) => {
   view = wanted;
-  byId("decisions-refresh").hidden = view === "costs";
+  byId("decisions-refresh").hidden = ["costs", "resources"].includes(view);
   byId("decide-message").textContent = "";
   await load();
+  if (view === "resources") await showResources();
 }, "decide-message");

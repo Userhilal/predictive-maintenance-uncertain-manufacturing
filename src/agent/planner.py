@@ -23,6 +23,7 @@ COST = re.compile(r"\b(?:cout\w*|cher|remplac\w*|repar(?:er|ation) ou|rentab\w*|
 PROPOSE = re.compile(r"\b(?:propos\w*|soumet\w*|planifi\w*|prepar\w*)\b")
 ROUTE = re.compile(r"\b(?:orient\w*|decisions?|que faire|priorite|repar\w* ou (?:achet|remplac)\w*)\b")
 SCHEDULE = re.compile(r"\b(?:planning|calendrier|interventions? (?:prevues?|planifiees?|en cours)|conflits? de ressources?)\b")
+STOCK = re.compile(r"\b(?:stocks?|pieces? de rechange|disponib\w*|ressources? (?:declarees?|libres?)|quels? techniciens?)\b")
 REPORT = re.compile(r"\b(?:rapport|compte rendu|report)\b")
 
 
@@ -77,6 +78,8 @@ def rules(request):
         tools = [name for name in tools if not name.startswith("retrieve_")] + ["prepare_intervention_proposal"]
     if context and SCHEDULE.search(text):
         tools = [name for name in tools if not name.startswith("retrieve_")] + ["read_intervention_schedule"]
+    if context and STOCK.search(text):
+        tools = [name for name in tools if not name.startswith("retrieve_")] + ["check_resources"]
     if context and not case and (COST.search(text) or request.get("costs")):
         tools += ["estimate_failure_impact", "compare_repair_or_replacement"]
         tools = [name for name in tools if not name.startswith("retrieve_")]

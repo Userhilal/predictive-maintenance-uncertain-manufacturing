@@ -119,7 +119,7 @@ class Library:
         """Record what the document is and why it may be used, before any file is received."""
         if not user:
             raise PermissionError("Connectez-vous pour importer un document.")
-        if values["collection"] not in COLLECTIONS or values["confidentiality"] not in CONFIDENTIALITY:
+        if values["collection"] not in tuple(COLLECTIONS) or values["confidentiality"] not in tuple(CONFIDENTIALITY):
             raise ValueError("Choisissez une collection et un niveau de confidentialité de la liste.")
         named = {key: _text(values[key], label, 200) for key, label in (
             ("title", "un titre"), ("owner", "l'auteur ou le propriétaire du document"), ("version", "la version ou la date du document"),

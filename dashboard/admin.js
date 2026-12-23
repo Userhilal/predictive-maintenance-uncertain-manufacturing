@@ -2,6 +2,7 @@
    Original dataset names belong here, next to the evidence they describe. */
 import {byId, el, empty, FAILURES, factList, facts, guarded, link, moment, number, onShow, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole} from "./core.js";
 import {lineChart, SERIES} from "./chart.js";
+import {showMonitoring} from "./monitoring.js";
 
 const MODELS = {ai4i_modes: ["Diagnostic industriel", "Cinq défaillances, chacune vérifiée séparément", "manufacturing"],
   vision_defects: ["Analyse d'image", "Anomalie visible sur une photo", "inspection"],
@@ -91,7 +92,19 @@ function panel(title, ...nodes) {
   return node;
 }
 
-function ai4iPanels({comparison, status}) {
+/* One hue for a size, one small group for each failure. */
+function importancePanel(shares) {
+  const groups = Object.entries(shares.modes).map(([mode, row]) => el("div", [el("h3", FAILURES[mode][0]), el("div", Object.values(row.loss).map((item) => {
+    const bar = Object.assign(el("progress"), {max: 1, value: Math.max(item.mean, 0)});
+    bar.setAttribute("aria-label", item.label + " : " + number(item.mean, 2));
+    return el("div", [el("span", item.label), bar, el("span", number(item.mean, 2) + " ± " + number(item.sd, 2))]);
+  }), "bars wide-label"), el("p", "Précision moyenne de départ " + number(row.average_precision, 2) + ", " + row.positives + " cas.", "hint")]));
+  return panel("Diagnostic industriel : importance globale des mesures", el("p", "Perte de précision moyenne quand une mesure est mélangée au hasard, sur " + whole.format(shares.rows) +
+    " lignes de validation, 20 répétitions. Une barre vide signifie que le modèle n'utilise pas cette mesure pour cette défaillance."), el("div", groups, "importance"),
+  el("p", "Des mesures liées entre elles, comme la vitesse et le couple, se partagent leur importance. Pour l'usure de l'outil, le score de départ est déjà très faible : ses barres n'expliquent pas une bonne prédiction.", "minor"));
+}
+
+function ai4iPanels({comparison, status, importance}) {
   const checked = status.validation, nodes = [panel("Diagnostic industriel : défaillances (AI4I 2020)", table(
     "Validation, " + whole.format(checked.rows) + " lignes", ["Mode", "Cas", "Précision (IC 95 %)", "Rappel (IC 95 %)", "F1", "AP", "ROC-AUC"],
     Object.entries(checked.per_mode).map(([mode, row]) => [FAILURES[mode][0] + " (" + mode + ")", String(row.positives),
@@ -101,6 +114,7 @@ function ai4iPanels({comparison, status}) {
       number(checked.hamming_loss, 4) + ". Lignes en panne entièrement correctes : " + rate(checked.exact_match_ratio_failed_rows) + ". " +
       "Sans aucun modèle, prédire « aucune panne » donne déjà " + rate(checked.all_negative_exact_match_baseline) + " de lignes exactes.", "message"),
     el("p", "HDF, PWF et OSF suivent des formules publiées que le modèle retrouve. Pour TWF, neuf alertes sur dix sont fausses. RNF n'a pas assez d'exemples pour entraîner un modèle.", "minor"))];
+  if (importance) nodes.push(importancePanel(importance));
   if (comparison) {
     const rows = Object.entries(comparison.comparison.candidates).sort((a, b) => b[1].macro_oof_pr_auc - a[1].macro_oof_pr_auc);
     nodes.push(panel("Diagnostic industriel : modèles comparés", table("Précision moyenne hors pli, entraînement seulement",
@@ -162,12 +176,14 @@ function fleetPanels({c1, survival}) {
   return nodes;
 }
 
-function documentPanel({sets}) {
-  return panel("Assistant : documents industriels", table("Questions écrites à l'avance", ["Jeu", "Page attendue en 1er", "Dans les 5 premiers", "Hors sujet refusés", "Extraits conformes à la page"],
-    Object.entries(sets).map(([name, row]) => [name === "fresh" ? "Neuf, lu une fois" : "Réglage", rate(row.retrieval.hit_at_1), rate(row.retrieval.hit_at_5),
+const SETS = {development: "Réglage", fresh: "Neuf, lu une fois", development_fr: "Réglage", fresh_fr: "Deuxième jeu, vu ensuite", independent_fr: "Troisième jeu, vu ensuite",
+  control_fr: "Quatrième jeu, vu ensuite", final_fr: "Jamais vu : chiffre à retenir"};
+function documentPanel({sets}, language, warning) {
+  return panel("Assistant : documents industriels, questions en " + language, table("Questions écrites à l'avance", ["Jeu", "Page attendue en 1er", "Dans les 5 premiers", "Hors sujet refusés", "Extraits conformes à la page"],
+    Object.entries(sets).map(([name, row]) => [SETS[name] || name, rate(row.retrieval.hit_at_1), rate(row.retrieval.hit_at_5),
       row.retrieval.unsupported_correctly_refused + " sur " + row.retrieval.unsupported_questions,
       row.citations.excerpts_found_on_cited_page + " sur " + row.citations.excerpts_checked])),
-    el("p", "Petit jeu écrit par le développeur, sans panel d'experts.", "minor"));
+    ...(warning ? [el("p", warning, "message")] : []), el("p", "Petit jeu écrit par le développeur, sans panel d'experts.", "minor"));
 }
 
 async function showEvaluation() {
@@ -177,7 +193,8 @@ async function showEvaluation() {
   if (data.vision) nodes.push(visionPanel(data.vision));
   if (data.vision_validation) nodes.push(visionValidationPanel(data.vision_validation));
   if (data.scania) nodes.push(...fleetPanels(data.scania));
-  if (data.documents) nodes.push(documentPanel(data.documents));
+  if (data.documents) nodes.push(documentPanel(data.documents, "anglais"));
+  if (data.documents_fr) nodes.push(documentPanel(data.documents_fr, "français", "Les manuels sont en anglais. Un petit vocabulaire écrit à la main traduit la question : il ne suffit pas pour des questions nouvelles. En cas d'échec, posez la question en anglais."));
   byId("evaluation-view").replaceChildren(...(nodes.length ? nodes : [empty("Aucun modèle évalué n'est installé sur cet ordinateur.")]));
   byId("admin-message").textContent = "";
 }
@@ -218,7 +235,7 @@ async function showAudit() {
     audit.latest.map(row => [moment(row.created), row.actor, say(row.action), row.object])) : empty(audit.events ? "Connectez-vous pour lire le détail des événements." : "Rien n'est encore enregistré."));
 }
 
-const VIEWS = {health: showHealth, models: showModels, experiments: showExperiments, evaluation: showEvaluation, data: showData, audit: showAudit};
+const VIEWS = {health: showHealth, models: showModels, experiments: showExperiments, evaluation: showEvaluation, monitoring: showMonitoring, data: showData, audit: showAudit};
 onShow.admin = guarded(async (view) => {
   byId("admin-message").textContent = "";
   await VIEWS[view]?.();

@@ -180,7 +180,8 @@ class Fleet:
 def test_evaluations_are_hidden_when_they_describe_another_package(tmp_path):
     recorded = json.loads((registry.ROOT / "docs/modeling/scania_holdout_evaluation.json").read_text(encoding="utf-8"))
     store = Store(tmp_path / "e.sqlite3")
-    assert Platform(store).evaluations() == {"ai4i": None, "vision": None, "vision_validation": None, "scania": None, "documents": None}
+    assert Platform(store).evaluations() == {"ai4i": None, "vision": None, "vision_validation": None, "scania": None,
+                                            "documents": None, "documents_fr": None}
     assert Platform(store, fleet=Fleet("0" * 64)).evaluations()["scania"] is None
     assert Platform(store, fleet=Fleet(recorded["c1_package_sha256"])).evaluations()["scania"] == recorded
     assert recorded["c1_package_sha256"] == registry.entry("scania_c1")[1]

@@ -43,10 +43,32 @@ PROVENANCE = {"c1_package_sha256": "SHA-256 du score de risque (C1)", "c1_run_id
 
 
 RESERVED = "Texte réservé aux personnes connectées"
+VISITOR, HIDDEN = "visiteur local", "Nom masqué"
+PEOPLE = ("actor", "assignee", "decided_by", "submitted_by")
+NAMED_ROWS = ("Proposée par", "Responsable")
+
+
+def masked(value):
+    """The same data without the names of the people who have an account, for somebody who has none."""
+    if isinstance(value, list):
+        return [masked(item) for item in value]
+    if isinstance(value, dict):
+        return {key: HIDDEN if key in PEOPLE and isinstance(item, str) and item != VISITOR else masked(item) for key, item in value.items()}
+    return value
+
+
+def _masked_row(section, row):
+    if section["title"].startswith("Historique") and row[1] != VISITOR:
+        return [row[0], HIDDEN, *row[2:]]
+    if len(row) == 2 and row[0] in NAMED_ROWS:
+        return [row[0], HIDDEN]
+    if len(row) == 2 and row[0] == "Décision" and " par " in row[1]:
+        return [row[0], row[1].split(" par ")[0] + ". Connectez-vous pour lire par qui et pourquoi."]
+    return row
 
 
 def readable(report, user):
-    """The report this person may read. The titles and pages of non-public documents need an account, as in the library.
+    """The report this person may read. Names of people, and titles and pages of non-public documents, need an account.
 
     A saved report never changes. The rows are left out when it is read, so reports saved earlier are covered too.
     """
@@ -57,7 +79,7 @@ def readable(report, user):
         rows = [row for row in section.get("rows", []) if len(row) < 2 or row[1] != RESERVED]
         if len(rows) < len(section.get("rows", [])):
             section = section | {"rows": rows, "notes": ["Des documents réservés ont été trouvés. Connectez-vous pour voir leurs références."] + section.get("notes", [])}
-        sections.append(section)
+        sections.append(section | {"rows": [_masked_row(section, row) for row in section["rows"]]} if section.get("rows") else section)
     return report | {"sections": sections}
 
 
@@ -182,6 +204,8 @@ def manufacturing(diagnosis, proposal=None, history=()):
               m["limitation"]] for m in prediction["modes"]]
     factors = [f"{m['name']} : {f['factor']} à {f['value']} (médiane d'entraînement {f['median']}) change le score de "
                f"{shown(f['score_change'], '+.3f')}." for m in prediction["modes"] for f in m["factors"]]
+    shares = [[m["name"], c["factor"], c["value"], c["median"], shown(c["contribution"], "+.3f")]
+              for m in prediction["modes"] if m["status"] in ("DETECTED", "UNCERTAIN") for c in m.get("contributions", [])]
     evidence = [[f"{NAMES[item['mode']]} · {ROLES[e['role']]}", e["statement"], f"« {e['quote']} »", f"{e['title']}, p. {e['page']}"]
                 for item in diagnosis["recommendations"] for e in item["evidence"]]
     missing = [f"{NAMES[item['mode']]} : {item['message']}" for item in diagnosis["recommendations"] if not item["evidence"]]
@@ -198,6 +222,9 @@ def manufacturing(diagnosis, proposal=None, history=()):
                  f"{shown(record[key])} {UNITS[key]}" if key in UNITS else record[key]] for key, label in LABELS.items()]},
             {"title": "Prédiction du modèle", "columns": ["Défaillance", "Résultat", "Score / seuil", "Fiabilité"],
              "rows": modes, "notes": prediction["reasons"] + [prediction["score_semantics"]]},
+            {"title": "Mesures qui ont le plus pesé", "columns": ["Défaillance", "Mesure", "Valeur", "Médiane d'entraînement", "Contribution au score"],
+             "rows": shares, "notes": ["Une contribution positive aggrave le score, une négative le protège. Leur somme donne l'écart avec le score "
+                                       "d'une machine aux valeurs médianes.", "Effet sur le score du modèle, pas une cause de panne."]} if shares else
             {"title": "Mesures qui ont le plus pesé", "notes": factors + ["Effet sur le score du modèle, pas une cause de panne."]
              if factors else ["Aucune défaillance prédite, donc aucun facteur à afficher."]},
             {"title": "Image", "rows": [

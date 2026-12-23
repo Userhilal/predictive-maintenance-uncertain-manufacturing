@@ -194,6 +194,22 @@ tbody th { font-weight: 600; }
 .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--signal); }
 .meter b { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
 .meter b::before { content: "Seuil"; position: absolute; bottom: 100%; left: 50%; color: var(--muted); font-size: .74rem; font-weight: 500; transform: translateX(-50%); }
+.pushes { display: grid; gap: .55rem; margin-top: .6rem; }
+.pushes > div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(4rem, 1fr) 3.6rem; align-items: center; gap: .75rem; font-size: .87rem; }
+.pushes small { display: block; color: var(--muted); font-size: .76rem; }
+.pushes > div > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.push { position: relative; height: 12px; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat; }
+.push i { position: absolute; top: 0; bottom: 0; }
+.push .up { left: 50%; border-radius: 0 4px 4px 0; background: #b4530a; }
+.push .down { right: 50%; border-radius: 4px 0 0 4px; background: var(--signal); }
+.simulation { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.simulation > summary { font-size: 1.05rem; }
+.importance, .histograms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.4rem 2rem; margin-top: 1rem; }
+.histogram { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; height: 90px; margin-top: .7rem; border-bottom: 1px solid var(--line-strong); }
+.histogram div { display: flex; align-items: flex-end; }
+.histogram i { width: 100%; border-radius: 4px 4px 0 0; background: var(--signal); }
+.histogram b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.axis { display: flex; justify-content: space-between; color: var(--muted); font-size: .78rem; }
 .dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; min-height: 210px; padding: 1.2rem; border: 2px dashed var(--line-strong); border-radius: var(--radius); background: var(--paper); text-align: center; cursor: pointer; }
 .dropzone svg { width: 2rem; height: 2rem; color: var(--accent); }
 .dropzone span { color: var(--muted); font-weight: 400; }
@@ -247,6 +263,7 @@ tbody th { font-weight: 600; }
 .legend i { display: inline-block; width: 18px; height: 3px; margin-right: .45rem; vertical-align: middle; }
 .values { margin-top: .4rem; }
 .bars { display: grid; gap: .5rem; margin-top: 1rem; }
+.bars.wide-label > div { grid-template-columns: 10rem 1fr 6rem; }
 .bars > div { display: grid; grid-template-columns: 4.5rem 1fr 4rem; align-items: center; gap: .75rem; font-size: .88rem; }
 .bars progress { appearance: none; height: 12px; margin: 0; border: 0; border-radius: 3px; background: #e7e3da; overflow: hidden; }
 .bars progress::-webkit-progress-bar { background: #e7e3da; }

@@ -391,3 +391,33 @@ def test_vehicle_list_pages_and_sorts_by_last_score():
     assert fleet.vehicles(by_risk=True, limit=2, offset=2)["vehicles"] == page["vehicles"][2:]
     first = page["vehicles"][0]
     assert fleet.evaluate(first["vehicle"], first["last_step"])["risk"]["score"] == pytest.approx(first["last_score"])
+
+
+def test_a_value_of_any_type_gets_an_answer(server):
+    """A list where a word is expected used to cut the connection without any answer."""
+    cookie = sign_in(server, "omar")
+    card = {name: "x" for name in ("title", "collection", "owner", "version", "rights", "confidentiality")}
+    for wrong in ({}, [], [1], {"a": 1}, None, 1, True):
+        assert call(server, "/api/documents/search", {"question": "x", "context": wrong}, cookie)[0] == 400
+        for name in card:
+            assert call(server, "/api/documents/declare", card | {name: wrong}, cookie)[0] == 400
+
+
+def test_an_unexpected_error_is_answered_without_its_detail(server, monkeypatch):
+    def broken(*_):
+        raise KeyError("private detail")
+    monkeypatch.setattr(server.platform.store, "records", broken)
+    status, _, body = call(server, "/api/records")
+    assert status == 500 and "interne" in body["error"] and "private" not in str(body)
+    assert call(server, "/api/health")[0] == 200
+
+
+def test_a_visitor_never_reads_the_names_of_the_people_with_an_account(server, store):
+    proposal = call(server, "/api/fleet/evaluate", {"vehicle": 7, "step": 10}, sign_in(server, "omar"))[2]["recorded_proposal"]
+    decide(store, proposal, reason="Contrôle vu avec amina")
+    report = call(server, "/api/fleet/report", {"evaluation": 1}, sign_in(server, "omar"))[2]["report"]
+    for path in ("/api/decisions", "/api/records", f"/api/reports?id={report}"):
+        assert "amina" in str(call(server, path, cookie=sign_in(server, "omar"))) or path == "/api/records"
+        shown = call(server, path)[2]
+        assert "omar" not in str(shown) and "Nom masqué" in str(shown), path
+    assert "amina" not in str(call(server, f"/api/reports?id={report}")[2])

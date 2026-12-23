@@ -96,7 +96,7 @@ véhicule dans les compteurs.
 
 | Élément | Source |
 |---|---|
-| Disponibilité et intégrité des modèles | Chargement vérifié par SHA-256, affiché aussi dans Gestion des modèles |
+| Disponibilité et intégrité des modèles | Chargement vérifié par SHA-256, affiché aussi dans Administration, onglet Modèles |
 | Requêtes, refus, erreurs, temps de réponse | Table SQLite `requests`, par jour et par adresse |
 | Diagnostics sans réponse ferme, mesures hors du domaine | États des diagnostics enregistrés |
 | Disponibilité des documents | État de chaque index |

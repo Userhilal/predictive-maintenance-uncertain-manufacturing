@@ -90,6 +90,8 @@ class ManufacturingDocuments:
                    if not {stem(word) for word in tokenize(normalize(name))} & self.vocabulary]
         ideas = french.concepts(question, self.vocabulary)
         missing = french.unlisted(ideas, self.vocabulary) if ideas and not unknown else []
+        written = {normalize(word.casefold()): word for word in re.findall(r"[^\W_]+", question)}
+        missing = [written.get(word, word) for word in missing]  # With the accents of the person.
         if ideas is None:
             ideas = [(term,) for term in dict.fromkeys(tokenize(normalize(question))) if len(term) > 2 and term not in STOP_WORDS]
             search = normalize(question)

@@ -1,0 +1,134 @@
+{
+ "schema": "ai4i-importance-v1",
+ "served_package_sha256": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
+ "partition": "validation",
+ "rows": 1497,
+ "method": "Permutation importance, 20 repetitions, seed 20261223. Loss of average precision.",
+ "limit": "Correlated readings share their importance: speed and torque move together in this simulated dataset.",
+ "modes": {
+  "TWF": {
+   "positives": 6,
+   "average_precision": 0.105,
+   "loss": {
+    "air_temperature_K": {
+     "label": "Température de l'air",
+     "mean": -0.0093,
+     "sd": 0.0408
+    },
+    "process_temperature_K": {
+     "label": "Température du procédé",
+     "mean": -0.0328,
+     "sd": 0.0463
+    },
+    "rotational_speed_rpm": {
+     "label": "Vitesse de rotation",
+     "mean": 0.0018,
+     "sd": 0.0177
+    },
+    "torque_Nm": {
+     "label": "Couple",
+     "mean": 0.0039,
+     "sd": 0.0508
+    },
+    "tool_wear_min": {
+     "label": "Usure de l'outil",
+     "mean": 0.0965,
+     "sd": 0.0053
+    }
+   }
+  },
+  "HDF": {
+   "positives": 23,
+   "average_precision": 0.9943,
+   "loss": {
+    "air_temperature_K": {
+     "label": "Température de l'air",
+     "mean": 0.9126,
+     "sd": 0.0336
+    },
+    "process_temperature_K": {
+     "label": "Température du procédé",
+     "mean": 0.5862,
+     "sd": 0.0758
+    },
+    "rotational_speed_rpm": {
+     "label": "Vitesse de rotation",
+     "mean": 0.697,
+     "sd": 0.0559
+    },
+    "torque_Nm": {
+     "label": "Couple",
+     "mean": 0.0047,
+     "sd": 0.009
+    },
+    "tool_wear_min": {
+     "label": "Usure de l'outil",
+     "mean": 0.003,
+     "sd": 0.0024
+    }
+   }
+  },
+  "PWF": {
+   "positives": 11,
+   "average_precision": 1.0,
+   "loss": {
+    "air_temperature_K": {
+     "label": "Température de l'air",
+     "mean": 0.0,
+     "sd": 0.0
+    },
+    "process_temperature_K": {
+     "label": "Température du procédé",
+     "mean": 0.0,
+     "sd": 0.0
+    },
+    "rotational_speed_rpm": {
+     "label": "Vitesse de rotation",
+     "mean": 0.5383,
+     "sd": 0.0201
+    },
+    "torque_Nm": {
+     "label": "Couple",
+     "mean": 0.9856,
+     "sd": 0.005
+    },
+    "tool_wear_min": {
+     "label": "Usure de l'outil",
+     "mean": 0.0,
+     "sd": 0.0
+    }
+   }
+  },
+  "OSF": {
+   "positives": 15,
+   "average_precision": 1.0,
+   "loss": {
+    "air_temperature_K": {
+     "label": "Température de l'air",
+     "mean": 0.0,
+     "sd": 0.0
+    },
+    "process_temperature_K": {
+     "label": "Température du procédé",
+     "mean": 0.0,
+     "sd": 0.0
+    },
+    "rotational_speed_rpm": {
+     "label": "Vitesse de rotation",
+     "mean": 0.0,
+     "sd": 0.0
+    },
+    "torque_Nm": {
+     "label": "Couple",
+     "mean": 0.93,
+     "sd": 0.0455
+    },
+    "tool_wear_min": {
+     "label": "Usure de l'outil",
+     "mean": 0.8914,
+     "sd": 0.0568
+    }
+   }
+  }
+ }
+}

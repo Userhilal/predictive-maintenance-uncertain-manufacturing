@@ -29,7 +29,7 @@ const names = {
   SIGNED_IN: "Connexion", DIAGNOSIS_RECORDED: "Diagnostic enregistré", IMAGE_EVIDENCE_ADDED: "Image ajoutée au diagnostic",
   IMAGE_EVIDENCE_REMOVED: "Image retirée du diagnostic", VEHICLE_EVALUATED: "Véhicule analysé",
   INSPECT_COMPONENT_X: "Inspecter le composant X", ON_HOLD: "En pause", WITHDRAWN: "Retiré",
-  IMPACT_ASSESSED: "Impact évalué", IMPACT_REMOVED: "Évaluation de l'impact retirée", WORK_ORDER_PLANNED: "Intervention planifiée",
+  IMPACT_ASSESSED: "Impact évalué", IMPACT_REMOVED: "Évaluation de l'impact retirée", WORK_ORDER_PLANNED: "Intervention planifiée", RESOURCE_SAVED: "Ressource déclarée",
   DOCUMENT_DECLARED: "Document déclaré", DOCUMENT_IMPORTED: "Document importé", DOCUMENT_APPROVED: "Document approuvé",
   DOCUMENT_REJECTED: "Document refusé", DOCUMENT_WITHDRAWN: "Document retiré",
   VERIFIED_REFERENCE_ANSWER: "Réponse de référence vérifiée", EVIDENCE_ONLY: "Extraits trouvés", ANSWERED: "Réponse rédigée et citée",

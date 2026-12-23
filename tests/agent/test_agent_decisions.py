@@ -129,3 +129,14 @@ def test_the_schedule_lists_only_the_asked_activity(ask, platform):
     assert called(run) == ["read_intervention_schedule"]
     assert result(run, "read_intervention_schedule")["data"] == {"pending": 2, "active": 0, "conflicts": 2}
     assert result(ask("Montre le planning des interventions", context="SCANIA"), "read_intervention_schedule")["data"]["pending"] == 1
+
+
+def test_the_agent_reads_the_declared_stock_and_never_supposes_one(ask, platform):
+    question = "Quelles pièces de rechange sont en stock pour cette machine ?"
+    nothing = ask(question, context="MANUFACTURING")
+    assert called(nothing) == ["check_resources"] and result(nothing, "check_resources")["status"] == "NO_EVIDENCE"
+    platform.store.save_resource("Roulement 6205", "PART", 0, None, 0, OPERATOR)
+    run = ask(question, context="MANUFACTURING")
+    assert "Roulement 6205 : 0 en stock" in run["answer"] and result(run, "check_resources")["data"] == {"declared": 1, "short": ["Roulement 6205"]}
+    visitor = ask(question, user=None, context="MANUFACTURING")
+    assert "Connectez-vous" in result(visitor, "check_resources")["facts"][0] and "6205" not in visitor["answer"]

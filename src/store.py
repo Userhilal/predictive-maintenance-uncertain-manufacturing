@@ -18,6 +18,7 @@ DONE = {"APPROVED": "approuvée", "REJECTED": "refusée", "SUPERSEDED": "remplac
 TRANSITIONS = {"OPEN": ("IN_PROGRESS", "ON_HOLD", "CANCELLED"), "IN_PROGRESS": ("DONE", "ON_HOLD", "CANCELLED"),
                "ON_HOLD": ("IN_PROGRESS", "CANCELLED"), "DONE": (), "CANCELLED": ()}
 SESSION_HOURS = 8
+RESOURCES = ("PERSON", "TOOL", "PART")
 VISITOR = "visiteur local"  # Name written in the journal for somebody who is not signed in. No account may take it.
 VERSION = 1
 PROPOSALS = """(id INTEGER PRIMARY KEY, prediction_id INTEGER NOT NULL REFERENCES predictions,
@@ -46,6 +47,9 @@ CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY, created TEXT NOT NULL,
   object TEXT NOT NULL, detail TEXT NOT NULL, previous TEXT NOT NULL, hash TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS agent_runs(id INTEGER PRIMARY KEY, context TEXT, status TEXT NOT NULL, mode TEXT NOT NULL,
   payload TEXT NOT NULL, created TEXT NOT NULL, actor TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS resources(id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK(kind IN ('PERSON','TOOL','PART')), quantity INTEGER NOT NULL CHECK(quantity>=0), note TEXT,
+  version INTEGER NOT NULL, updated TEXT NOT NULL, updated_by TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS requests(day TEXT NOT NULL, route TEXT NOT NULL, status INTEGER NOT NULL, count INTEGER NOT NULL,
   total_ms REAL NOT NULL, max_ms REAL NOT NULL, buckets TEXT NOT NULL, PRIMARY KEY(day, route, status));
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT, 'append only'); END;
@@ -402,8 +406,12 @@ class Store:
             own = f"work_order:{order_id}"
             others = [item for item in self._busy(db) if item[0] != own and item[0].startswith("work_order:")]
             # An overlap that was already there does not block a correction that leaves it unchanged.
-            known = {item["with"] for item in planning.conflicts([(own, before), *others]).get(own, [])}
-            clashes = [item for item in planning.conflicts([(own, plan), *others]).get(own, []) if item["with"] not in known]
+            stock = self._stock(db)
+            known = {item["with"] for item in planning.conflicts([(own, before), *others], stock).get(own, [])}
+            clashes = [item for item in planning.conflicts([(own, plan), *others], stock).get(own, []) if item["with"] not in known]
+            short = set(planning.shortages([(own, plan), *others], stock).get(own, [])) - {name.casefold() for name in before.get("resources", [])}
+            if short and not accept_conflicts:
+                raise PlanConflict(f"Stock déclaré insuffisant : {', '.join(sorted(short))}. Changez la pièce, mettez le stock à jour, ou confirmez.")
             if clashes and not accept_conflicts:
                 raise PlanConflict("Ressource déjà prise sur ce créneau : " + "; ".join(
                     f"{', '.join(item['resources'])} (ordre de travail nº {item['with'].partition(':')[2]})" for item in clashes)
@@ -412,7 +420,8 @@ class Store:
             db.execute("UPDATE work_orders SET plan=?, version=version+1 WHERE id=?", (json.dumps(plan), order_id))
             self._audit(db, user["username"], "WORK_ORDER_PLANNED", f"work_order:{order_id}",
                         {key: plan[key] for key in ("priority", "start", "hours", "resources", "assignee")}
-                        | ({"accepted_conflicts": [item["with"] for item in clashes]} if clashes else {}))
+                        | ({"accepted_conflicts": [item["with"] for item in clashes]} if clashes else {})
+                        | ({"accepted_shortages": sorted(short)} if short else {}))
         return {"work_order_id": order_id, "version": version + 1}
 
     @staticmethod
@@ -422,7 +431,49 @@ class Store:
                           "UNION ALL SELECT 'proposal:'||id, plan FROM proposals WHERE status='PENDING'").fetchall()
         return [(key, json.loads(plan)) for key, plan in rows if plan]
 
+    # People, tools and parts, declared by hand. No stock and no working hours are supposed.
+    @staticmethod
+    def _stock(db):
+        return {row["key"]: (row["kind"], row["quantity"]) for row in db.execute("SELECT key, kind, quantity FROM resources")}
+
+    def save_resource(self, name, kind, quantity, note, version, user):
+        """Declare a resource, or change it when `version` is the one that was read. A quantity of zero keeps its history."""
+        if not user:
+            raise PermissionError("Connectez-vous pour déclarer une ressource.")
+        name, note = _text(name, "un nom", 200), _text(note, "une remarque") if note else None
+        if kind not in RESOURCES:
+            raise ValueError("Choisissez une personne, un outil ou une pièce.")
+        if type(quantity) is not int or not 0 <= quantity <= 100000:
+            raise ValueError("La quantité est un nombre entier, de 0 à 100000.")
+        with self._write() as db:
+            row = db.execute("SELECT version FROM resources WHERE key=?", (name.casefold(),)).fetchone()
+            if (row["version"] if row else 0) != version:
+                raise Conflict("Cette ressource existe déjà ou a changé. Rechargez la liste." if row else "Cette ressource n'existe pas.")
+            db.execute("INSERT INTO resources(key,name,kind,quantity,note,version,updated,updated_by) VALUES(?,?,?,?,?,1,?,?) "
+                       "ON CONFLICT(key) DO UPDATE SET name=excluded.name, kind=excluded.kind, quantity=excluded.quantity, note=excluded.note, "
+                       "version=version+1, updated=excluded.updated, updated_by=excluded.updated_by",
+                       (name.casefold(), name, kind, quantity, note, now(), user["username"]))
+            self._audit(db, user["username"], "RESOURCE_SAVED", f"resource:{name}", {"kind": kind, "quantity": quantity})
+        return self.resources()
+
+    def resources(self):
+        """The declared resources with the plans that need them. A part shows what the active plans leave of the stock."""
+        with self._open() as db:
+            rows, busy = [dict(row) for row in db.execute("SELECT * FROM resources ORDER BY kind, key")], self._busy(db)
+        for row in rows:
+            row["needed_by"] = sorted(({"with": key, "start": plan["start"], "hours": plan["hours"]} for key, plan in busy
+                                       if row["key"] in planning._names(plan)), key=lambda item: item["start"] or "9")
+            row["left"] = row["quantity"] - len(row["needed_by"]) if row["kind"] == "PART" else None
+            del row["key"]
+        return rows
+
     # Views
+    def diagnoses(self, limit=2000):
+        """The latest saved diagnoses, for the follow-up of the readings and of the scores."""
+        with self._open() as db:
+            return [json.loads(row[0]) for row in db.execute(
+                "SELECT payload FROM predictions WHERE context='MANUFACTURING' ORDER BY id DESC LIMIT ?", (limit,))]
+
     def decision_center(self, prediction=None):
         """The latest proposals with their decision and work order, or those of one analysis."""
         with self._open() as db:
@@ -436,14 +487,15 @@ class Store:
                 "JOIN predictions r ON r.id=p.prediction_id LEFT JOIN decisions d ON d.proposal_id=p.id "
                 "LEFT JOIN work_orders w ON w.proposal_id=p.id WHERE ?1 IS NULL OR p.prediction_id=?1 "
                 "ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100", (prediction,)).fetchall()
-            overlaps = planning.conflicts(self._busy(db))
+            busy, stock = self._busy(db), self._stock(db)
+        overlaps, short = planning.conflicts(busy, stock), planning.shortages(busy, stock)
         rows = []
         for row in map(dict, proposals):
             for key in ("plan", "work_order_plan", "detected", "impact"):
                 row[key] = json.loads(row[key]) if row[key] else None
             subject = f"work_order:{row['work_order_id']}" if row["work_order_id"] else f"proposal:{row['id']}"
             rows.append(row | {"next_statuses": list(TRANSITIONS.get(row["work_order_status"], ())),
-                               "conflicts": overlaps.get(subject, [])})
+                               "conflicts": overlaps.get(subject, []), "shortages": short.get(subject, [])})
         return rows
 
     def records(self, limit=200):

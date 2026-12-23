@@ -267,7 +267,7 @@
           <nav class="tabs" aria-label="Propositions">
             <a href="#decisions/pending">En attente <span id="count-pending"></span></a><a href="#decisions/approved">Approuvées <span id="count-approved"></span></a>
             <a href="#decisions/rejected">Refusées <span id="count-rejected"></span></a><a href="#decisions/superseded">Remplacées <span id="count-superseded"></span></a>
-            <a href="#decisions/planning">Planning</a><a href="#decisions/costs">Comparer des coûts</a>
+            <a href="#decisions/planning">Planning</a><a href="#decisions/resources">Ressources</a><a href="#decisions/costs">Comparer des coûts</a>
           </nav>
           <div data-view="pending approved rejected superseded">
             <p class="hint" id="decisions-note"></p>
@@ -277,6 +277,20 @@
           <div data-view="planning" hidden>
             <div class="panel"><h2>Interventions planifiées</h2><p>Deux interventions en conflit demandent la même personne ou la même ressource au même moment. Le logiciel le signale sans rien déplacer.</p>
               <div id="planning-view" class="table-wrap"></div></div>
+          </div>
+          <div data-view="resources" class="stack" hidden>
+            <section class="panel table-wrap"><h2>Personnes, outils et pièces</h2><p>Déclarez ce dont vous disposez réellement. Le planning compare ces quantités aux interventions en cours. Un nom qui n'est pas déclaré compte pour une seule unité.</p><div id="resources-view"></div></section>
+            <form id="resources-form" class="panel" hidden novalidate>
+              <h2 id="resources-title">Déclarer une ressource</h2>
+              <div class="fields">
+                <div class="field"><label for="r-name">Nom</label><input id="r-name" name="name" maxlength="200" required></div>
+                <div class="field"><label for="r-kind">Type</label><select id="r-kind" name="kind" required><option value="">Choisir</option><option value="PERSON">Personne ou équipe</option><option value="TOOL">Outil</option><option value="PART">Pièce</option></select></div>
+                <div class="field"><label for="r-quantity">Quantité disponible</label><input id="r-quantity" name="quantity" type="number" min="0" max="100000" step="1" required><p class="hint">Pour une pièce : le stock. Mettez 0 si la ressource n'est plus disponible.</p></div>
+                <div class="field"><label for="r-note">Remarque (emplacement, référence, fournisseur)</label><input id="r-note" name="note" maxlength="500"></div>
+              </div>
+              <div class="actions"><button type="submit">Enregistrer</button><button type="button" id="resources-new" class="secondary" hidden>Déclarer une autre ressource</button></div>
+            </form>
+            <p class="message" id="resources-message" role="status"></p>
           </div>
           <div data-view="costs" hidden>
             <div class="panel">
@@ -401,13 +415,20 @@
 
         <section id="admin" class="page" aria-labelledby="admin-title" hidden>
           <header class="page-head"><div><h1 id="admin-title" tabindex="-1">Administration</h1><p>État des services, modèles, mesures scientifiques et origine des données.</p></div></header>
-          <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Gestion des modèles</a><a href="#admin/experiments">Expériences</a><a href="#admin/evaluation">Évaluation scientifique</a><a href="#admin/data">Qualité des données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils de recherche</a></nav>
+          <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Modèles</a><a href="#admin/experiments">Expériences</a><a href="#admin/evaluation">Évaluation</a><a href="#admin/monitoring">Suivi et dérive</a><a href="#admin/data">Données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils</a></nav>
           <p class="message" id="admin-message" role="status"></p>
           <div data-view="health" class="stack"><section class="panel table-wrap"><h2>Services</h2><div id="health-view"></div></section><section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section>
             <section class="panel table-wrap"><h2>Suivi technique du serveur</h2><p class="hint">Requêtes, erreurs et temps de réponse du logiciel. Ces chiffres ne décrivent ni un modèle ni une machine.</p><div id="operations-view"></div></section></div>
           <div data-view="models" class="stack" hidden><div id="models-view" class="stack"></div></div>
           <div data-view="experiments" class="stack" hidden><p class="hint">Suivi MLflow, en complément du registre SHA-256. Les résultats historiques sont importés depuis leurs fichiers de preuve : aucun entraînement n'a été relancé.</p><div id="experiments-view" class="stack"></div></div>
           <div data-view="evaluation" class="stack" hidden><p class="hint">Mesures sur des données réservées, avec des intervalles à 95 %. Elles ne prouvent pas une performance en exploitation.</p><div id="evaluation-view" class="stack"></div></div>
+          <div data-view="monitoring" class="stack" hidden>
+            <p class="hint">Calculé sur les diagnostics industriels enregistrés sur cet ordinateur. Un relevé répété compte une fois.</p>
+            <section class="panel table-wrap"><h2>Qualité des relevés</h2><div id="quality-view"></div></section>
+            <section class="panel table-wrap"><h2>Dérive des mesures</h2><div id="drift-view"></div></section>
+            <section class="panel"><h2>Répartition des scores</h2><div id="scores-view"></div></section>
+            <section class="panel"><h2>Qualité des prédictions en service</h2><p>Non mesurée. Il faudrait des pannes confirmées après intervention, et aucune n'est enregistrée ici. Les mesures de l'onglet Évaluation viennent de données réservées.</p></section>
+          </div>
           <div data-view="data" class="stack" hidden>
             <section class="panel table-wrap"><h2>Sources d'origine</h2><div id="sources-view"></div></section>
             <section class="panel"><h2>Suivi incomplet des véhicules</h2><p id="censoring-note"></p><div id="censoring-chart" class="bars"></div><div id="censoring-table" class="table-wrap"></div></section>

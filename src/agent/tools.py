@@ -145,6 +145,7 @@ CATALOG = {
     "search_imported_documents": (("MANUFACTURING", "SCANIA"), Question, False, "chercher dans les documents importés et approuvés"),
     "route_decision": (("MANUFACTURING",), Case, True, "évaluer l'impact d'un diagnostic et l'orienter : maintenance, réparer ou acheter, revue humaine"),
     "read_intervention_schedule": (("MANUFACTURING", "SCANIA"), Nothing, False, "lire les interventions prévues et les conflits de ressources"),
+    "check_resources": (("MANUFACTURING", "SCANIA"), Nothing, False, "lire les personnes, les outils et le stock de pièces déclarés"),
     "prepare_intervention_proposal": (("MANUFACTURING",), Intervention, True, "soumettre une intervention planifiée à un approbateur"),
     "generate_diagnostic_report": (("MANUFACTURING", "SCANIA"), Report, True, "créer le rapport d'une analyse enregistrée"),
 }
@@ -400,6 +401,23 @@ class Toolbox:
                           facts=facts if rows else ["Aucune intervention n'est enregistrée."],
                           review=[f"{len(clashes)} interventions demandent la même ressource au même moment."] if clashes else [],
                           data={"pending": len(waiting), "active": len(active), "conflicts": len(clashes)})
+
+    def _check_resources(self):
+        """What people declared, and what the active plans already hold. Nothing is supposed about working hours."""
+        if not self.user:
+            raise PermissionError("Connectez-vous pour voir les ressources.")
+        rows = self.platform.store.resources()
+        if not rows:
+            message = "Aucune ressource n'est déclarée. Ajoutez-les dans le Centre de décisions, onglet Ressources."
+            return ToolResult(tool="check_resources", status="NO_EVIDENCE", facts=[message], doubts=[Doubt(kind="MISSING_DATA", message=message)])
+        facts = [f"{row['name']} : {row['left']} en stock après les plans en cours, sur {row['quantity']}." if row["kind"] == "PART" else
+                 f"{row['name']} : {len(row['needed_by'])} intervention{'s' if len(row['needed_by']) > 1 else ''} en cours ou prévue"
+                 f"{'s' if len(row['needed_by']) > 1 else ''}, pour {row['quantity']} disponible{'s' if row['quantity'] > 1 else ''}." for row in rows[:12]]
+        short = [row["name"] for row in rows if row["kind"] == "PART" and row["left"] <= 0]
+        return ToolResult(tool="check_resources", status="OK", facts=facts,
+                          doubts=[Doubt(kind="ASSUMED_VALUES", message="Ces quantités ont été saisies par une personne. Vérifiez-les sur place.")],
+                          review=[f"Plus de stock libre : {', '.join(short)}."] if short else [],
+                          data={"declared": len(rows), "short": short})
 
     def _prepare_intervention_proposal(self, diagnosis, action, reason, plan):
         """Submit to the Decision Center under the name of the signed-in person. Somebody else approves."""

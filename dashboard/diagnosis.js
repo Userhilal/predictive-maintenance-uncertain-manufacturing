@@ -2,6 +2,7 @@
 import {bindForm, bullets, byId, createReport, el, factList, FAILURES, guarded, number, onShow, post, request, say, source, state,
   tag, VISUAL_CLASSES} from "./core.js";
 import {attach} from "./agent.js";
+import {contributionBars, simulation} from "./simulate.js";
 import {economicsPart, fillAssessment, impactPart, proposalFacts, readAssessment, routingPart, showAssessment, showProposal} from "./assessment.js";
 
 const ROLES = {possible_cause: "Cause possible, à confirmer", inspection: "Vérification recommandée",
@@ -139,7 +140,7 @@ function foundCard(mode) {
     el("p", "Score " + number(mode.score, 3) + " pour un seuil de " + number(mode.threshold, 3) + "." +
       (sure ? "" : " " + mode.members_above_threshold + " versions du modèle sur " + mode.members + " dépassent le seuil.")),
     el("h4", "Mesures qui ont le plus pesé"),
-    bullets(mode.factors.map(item => item.factor + " à " + item.value + " (médiane " + item.median + ") " +
+    contributionBars(mode) || bullets(mode.factors.map(item => item.factor + " à " + item.value + " (médiane " + item.median + ") " +
       (item.score_change >= 0 ? "augmente" : "diminue") + " le score de " + number(Math.abs(item.score_change), 3))),
     el("h4", "Limite"), el("p", mode.limitation)], sure ? "found" : "found unsure");
 }
@@ -148,6 +149,7 @@ function otherModes(modes) {
   return el("div", modes.map(mode => el("div", [
     el("div", [el("h3", title(mode)), tag(say(mode.status))], "panel-head"),
     el("p", [mode.score === null ? null : mode.status === "ABSTAINED" ? "Score non retenu hors du domaine. " : "Score " + number(mode.score, 3) + ", seuil " + number(mode.threshold, 3) + ". ", mode.limitation], "hint"),
+    mode.contributions?.length ? el("details", [el("summary", "Contribution de chaque mesure"), contributionBars(mode)]) : null,
   ], "mode guide")));
 }
 
@@ -180,6 +182,7 @@ function showResults(chosen) {
       ["Puissance mécanique", number(power) + " W"], ["Usure × couple", number(load) + " min·Nm"]]));
   }
   if (prediction.modes.length) nodes.push(el("p", prediction.score_semantics, "message"));
+  if (prediction.modes.length) nodes.push(simulation(diagnosis));
   byId("modes-view").replaceChildren(...nodes);
 }
 

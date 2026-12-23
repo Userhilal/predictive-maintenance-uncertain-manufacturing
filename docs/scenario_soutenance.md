@@ -6,7 +6,7 @@ Durée prévue : environ 20 minutes. Tout fonctionne sans connexion internet.
 
 1. Lancez l'application avec l'archive d'images. Voir le [guide Windows](../dashboard/README.md).
 2. Créez deux comptes, un opérateur et un approbateur. Une personne ne peut pas valider sa propre proposition.
-3. Ouvrez **Administration**, puis **Gestion des modèles** : les quatre modèles doivent être « Chargé, empreinte vérifiée ».
+3. Ouvrez **Administration**, puis **Modèles** : les quatre modèles doivent être « Chargé, empreinte vérifiée ».
 
 ## Déroulé
 

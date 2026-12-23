@@ -47,22 +47,52 @@ def check(plan, *, now=None, before=None, started=False):
     return {"priority": plan["priority"], "start": start, "hours": hours, "resources": named, **optional}
 
 
-def conflicts(items):
+def _names(plan):
+    """The people and resources of a plan, by their name in lower case."""
+    return {name.casefold(): name for name in [*plan["resources"], *([plan["assignee"]] if plan["assignee"] else [])]}
+
+
+def shortages(items, stock):
+    """Parts asked by more plans than the declared stock holds, by plan. A part is reserved once by each plan that names it."""
+    needs = {}
+    for key, plan in items:
+        for name in _names(plan):
+            if stock.get(name, ("", 0))[0] == "PART":
+                needs.setdefault(name, []).append(key)
+    found = {}
+    for name, keys in needs.items():
+        if len(keys) > stock[name][1]:
+            for key in keys:
+                found.setdefault(key, []).append(name)
+    return found
+
+
+def conflicts(items, stock=None):
     """Pairs of planned interventions that need the same person or resource at the same time.
 
-    `items` is a list of (key, plan). Durations are continuous hours from the start.
+    `items` is a list of (key, plan). Durations are continuous hours from the start. `stock` gives the kind and the quantity of the
+    declared resources: a team of two or two identical tools can serve two interventions, and a part has a stock, not a schedule.
     """
+    stock = stock or {}
     placed = []
     for key, plan in items:
         if plan and plan.get("start"):
             start = datetime.strptime(plan["start"], "%Y-%m-%dT%H:%M")
-            needs = {name.casefold(): name for name in [*plan["resources"], *([plan["assignee"]] if plan["assignee"] else [])]}
+            needs = {name: text for name, text in _names(plan).items() if stock.get(name, ("", 1))[0] != "PART"}
             placed.append((key, start, start + timedelta(hours=plan["hours"]), needs))
+
+    def crowded(name, low, high):
+        """Whether more interventions need this resource at one moment of the period than there are units."""
+        holders = [(start, end) for _, start, end, needs in placed if name in needs and start < high and low < end]
+        return any(sum(start <= moment < end for start, end in holders) > stock.get(name, ("", 1))[1]
+                   for moment in {max(low, start) for start, _ in holders})
     found = {}
     for i, (key, start, end, needs) in enumerate(placed):
         for other, other_start, other_end, other_needs in placed[i + 1:]:
-            shared = [needs[name] for name in needs.keys() & other_needs.keys()]
-            if shared and start < other_end and other_start < end:
+            if not (start < other_end and other_start < end):
+                continue
+            shared = [needs[name] for name in needs.keys() & other_needs.keys() if crowded(name, max(start, other_start), min(end, other_end))]
+            if shared:
                 found.setdefault(key, []).append({"with": other, "resources": sorted(shared)})
                 found.setdefault(other, []).append({"with": key, "resources": sorted(shared)})
     return found

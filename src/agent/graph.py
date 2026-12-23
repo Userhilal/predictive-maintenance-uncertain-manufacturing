@@ -214,6 +214,8 @@ def build(services, model, actor, user=None):
             results.append(call("prepare_intervention_proposal", diagnosis=diagnosis, **{name: state["request"][name] for name in ("action", "reason", "plan")}))
         if "read_intervention_schedule" in state["todo"]:
             results.append(call("read_intervention_schedule"))
+        if "check_resources" in state["todo"]:
+            results.append(call("check_resources"))
         if "generate_diagnostic_report" in state["todo"]:
             identifier = diagnosis if state["context"] == "MANUFACTURING" else evaluation
             results.append(call("generate_diagnostic_report", kind=state["context"], record_id=identifier) if identifier else ToolResult(
@@ -284,7 +286,7 @@ def build(services, model, actor, user=None):
         return "route" if planned(state, ("route_decision",)) else after_route(state)
 
     def after_route(state):
-        return "prepare" if planned(state, (*SUBMIT, "read_intervention_schedule")) else "assess_uncertainty"
+        return "prepare" if planned(state, (*SUBMIT, "read_intervention_schedule", "check_resources")) else "assess_uncertainty"
 
     graph.add_edge(START, "guard")
     graph.add_conditional_edges("guard", lambda s: "respond" if s["status"] == "REFUSED" else "understand", ["respond", "understand"])
