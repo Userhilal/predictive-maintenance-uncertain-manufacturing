@@ -44,8 +44,9 @@ PROVENANCE = {"c1_package_sha256": "SHA-256 du score de risque (C1)", "c1_run_id
 
 RESERVED = "Texte réservé aux personnes connectées"
 VISITOR, HIDDEN = "visiteur local", "Nom masqué"
-UNSAID = "Connectez-vous pour lire le motif."  # A free text may name somebody. The report already hides it.
+UNSAID = "Connectez-vous pour lire ce texte."  # A text typed by a person may name somebody.
 PEOPLE = ("actor", "assignee", "decided_by", "submitted_by")
+TYPED_ROWS = ("Motif", "Remarque")
 NAMED_ROWS = ("Proposée par", "Responsable", "Ressources")  # A resource may be a person: its list needs an account too.
 
 
@@ -54,9 +55,22 @@ def masked(value):
     if isinstance(value, list):
         return [masked(item) for item in value]
     if isinstance(value, dict):
-        return {key: HIDDEN if key in PEOPLE and isinstance(item, str) and item != VISITOR else
-                [HIDDEN] if key == "resources" and item else UNSAID if key == "decision_reason" and item else masked(item)
-                for key, item in value.items()}
+        # The software writes the reason of a fleet proposal, a person writes the others. The journal keeps the reason of a decision too.
+        typed = {"decision_reason"} | ({"reason"} if value.get("context") == "MANUFACTURING" and "submitted_by" in value else set())
+        shown = {}
+        for key, item in value.items():
+            if key in PEOPLE and isinstance(item, str) and item != VISITOR:
+                shown[key] = HIDDEN
+            elif key == "resources" and item:
+                shown[key] = [HIDDEN]
+            elif key in typed and item:
+                shown[key] = UNSAID
+            else:
+                shown[key] = masked(item)
+                inside = {"detail": "reason", "plan": "note", "work_order_plan": "note"}.get(key)
+                if inside and isinstance(item, dict) and item.get(inside):
+                    shown[key][inside] = UNSAID
+        return shown
     return value
 
 
@@ -65,6 +79,8 @@ def _masked_row(section, row):
         return [row[0], HIDDEN, *row[2:]]
     if len(row) == 2 and row[0] in NAMED_ROWS:
         return [row[0], HIDDEN]
+    if section["title"] == "Intervention proposée" and row[0] in TYPED_ROWS:
+        return [row[0], UNSAID]
     if len(row) == 2 and row[0] == "Décision" and " par " in row[1]:
         return [row[0], row[1].split(" par ")[0] + ". Connectez-vous pour lire par qui et pourquoi."]
     return row

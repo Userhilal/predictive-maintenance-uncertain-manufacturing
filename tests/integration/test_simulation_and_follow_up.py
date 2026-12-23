@@ -184,6 +184,29 @@ def test_a_visitor_reads_no_name_in_the_resources_and_the_conflicts(platform):  
     assert [row[1] for row in reports.readable(saved, None)["sections"][0]["rows"]] == ["Nom masqué", "Nom masqué", "Normale"]
 
 
+def test_a_visitor_reads_no_text_typed_by_a_person(platform):  # noqa: F811
+    case = diagnosis(platform)
+    proposal = platform.store.submit(case, "MAINTAIN", "Vu avec Nadia", plan(note="Prévenir Nadia"), OPERATOR)["proposal_id"]
+    order = platform.store.decide(proposal, 1, "APPROVED", "Accord de Nadia", APPROVER, MODEL)["work_order_id"]
+    platform.store.plan(order, 1, plan(note="Appeler Nadia", hours=5), OPERATOR)
+    row = platform.store.decision_center(case)[0]
+    read = {"proposal": row, "events": platform.store.history(prediction=case)}
+    assert str(read).count("Nadia") == 5  # Reason, two notes, decision, and the decision again in the journal.
+    assert "Nadia" not in str(reports.masked(read)) and str(read).count("Nadia") == 5
+    saved = {"sections": reports._planned(row)}
+    assert "Nadia" in str(saved) and "Nadia" not in str(reports.readable(saved, None))
+    fleet = {"context": "SCANIA", "submitted_by": "omar", "reason": "Score au-dessus du seuil"}
+    assert reports.masked(fleet)["reason"] == fleet["reason"]  # Written by the software.
+
+
+def test_a_visitor_does_not_read_who_approved_a_public_document(server, monkeypatch):  # noqa: F811
+    row = {"title": "Notice", "owner": "Éditeur", "submitted_by": "omar", "decided_by": "amina", "decision_reason": "Relu par Nadia"}
+    monkeypatch.setattr(server.platform.library, "list", lambda user: {"documents": [row]})
+    assert call(server, "/api/documents", cookie=sign_in(server, "omar"))[2]["documents"] == [row]
+    shown = call(server, "/api/documents")[2]["documents"][0]
+    assert shown["owner"] == "Éditeur" and not {"omar", "amina", "Relu par Nadia"} & set(shown.values())
+
+
 def test_resources_need_an_account_over_http(server):  # noqa: F811
     new = {"name": "Équipe B", "kind": "PERSON", "quantity": 1, "note": None, "version": 0}
     assert call(server, "/api/resources")[0] == 403 and call(server, "/api/resources/save", new)[0] == 403

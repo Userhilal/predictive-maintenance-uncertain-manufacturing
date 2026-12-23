@@ -27,7 +27,7 @@ POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufac
         "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance",
         "/api/agent/ask"}
 COOKIE = "maintenance_session"
-NAMED = {"/api/decisions", "/api/records", "/api/fleet/vehicle", "/api/manufacturing/diagnosis"}  # Their answers hold names of people.
+NAMED = {"/api/documents", "/api/decisions", "/api/records", "/api/fleet/vehicle", "/api/manufacturing/diagnosis"}  # Their answers hold names of people.
 LIMITS = {"/api/manufacturing/assessment": 32768, "/api/agent/ask": 32768}  # Machine links make this form longer than the others.
 
 

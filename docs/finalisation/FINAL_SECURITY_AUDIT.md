@@ -9,6 +9,7 @@ Mené le 2026-12-23 sur l'application locale, par relecture du code, tests autom
 | 1 | Haute | Titre, version, empreinte et adresse d'un document confidentiel lisibles sans compte, dans un diagnostic ou un rapport | Filtre sur le serveur à chaque lecture, y compris pour les enregistrements anciens | `tests/rag/test_library.py`, UI-19 |
 | 2 | Haute | Un visiteur pouvait annuler une proposition en attente en changeant l'analyse ou la photo | Auteur ou approbateur seulement. Un changement calculé sur une version ancienne est refusé | `tests/integration/test_planning.py`, `test_platform.py` |
 | 3 | Moyenne | Noms des personnes lisibles sans compte | Masqués dans les décisions, dossiers, diagnostics et rapports | `test_simulation_and_follow_up.py` |
+| 3 bis | Moyenne | Noms et textes libres encore lisibles sans compte : ressources et conflits (trouvé par Asmaa), motif gardé dans le journal, motif de la proposition, remarque du planning, approbateur d'un document public (trouvés par Hind en relisant) | Masqués au même endroit, y compris dans les rapports déjà enregistrés | `test_simulation_and_follow_up.py`, `test_platform.py` |
 | 4 | Moyenne | Une liste ou un objet à la place d'un texte coupait la connexion (8 cas) | Réponse 400. Toute erreur imprévue donne une réponse 500 sans détail, et le détail va au journal | `test_platform.py` |
 | 5 | Moyenne | Aucune limite de débit | 600 envois et 30 connexions par minute et par adresse, puis 429 | `test_simulation_and_follow_up.py` |
 
