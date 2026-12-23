@@ -30,7 +30,6 @@
 
 | Blocage | Qui | Ce qui manque |
 |---|---|---|
-| Fusion dans `main` | Asmaa et Hind | Relecture |
 | Droits des photos ([43](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/issues/43)) | Auteurs de la collection | Preuve des droits. Usage local confirmé par Hind, photos hors de GitHub |
 | Étiquettes des photos | Expert de maintenance | Relecture des images |
 | Mise en service du modèle AI4I (G2) | Asmaa et Hind | Accord écrit |

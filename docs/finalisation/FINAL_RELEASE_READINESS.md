@@ -1,6 +1,6 @@
 # Prêt pour la soutenance ?
 
-Bilan du 2026-12-23, branche `hind/finalisation-soutenance`.
+Bilan du 2026-12-23. La version finale est dans `main` depuis la demande de fusion 100.
 
 ## Verdicts
 
@@ -10,7 +10,7 @@ Bilan du 2026-12-23, branche `hind/finalisation-soutenance`.
 | Qualité scientifique | **Oui, avec des limites fortes** | Mesures honnêtes et reproductibles. TWF, type de défaut sur photo et recherche en français sont faibles. Survie non calibrée |
 | Sécurité | **Oui pour un usage local** | Aucun défaut grave connu. Pas prévue pour un réseau |
 | Déploiement | **Oui sur un poste** | Windows et Docker donnent les mêmes résultats. Les modèles se transmettent en privé |
-| Soutenance | **Prêt, après relecture d'Asmaa et répétition** | La branche n'est pas encore dans `main` |
+| Soutenance | **Prêt, après une répétition** | La démonstration n'a pas encore été répétée sur l'ordinateur de la soutenance |
 | Production industrielle | **Non** | Ni données réelles de l'usine, ni étiquettes d'experts, ni validation sur site |
 
 ## Critères d'acceptation
@@ -29,14 +29,14 @@ Bilan du 2026-12-23, branche `hind/finalisation-soutenance`.
 | Docker | Oui, avec les quatre modèles |
 | Documentation conforme au code | Oui, routes et diagrammes comparés par des tests |
 | Contributions traçables | Oui |
-| Fusion dans `main` | **Non, attend l'accord final d'Asmaa** |
+| Fusion dans `main` | Oui, le 2026-12-23, commit `016da22` |
 
-## Fusionner
+## Fusion
 
-1. Asmaa a relu la demande 100 et y a ajouté deux corrections. **Elle doit encore confirmer son accord sur la version finale.** La demande contient ses commits de la demande 99, inchangés.
-2. Les contrôles GitHub doivent être verts. Asmaa a lancé tous les tests sur son poste, où les archives H1 existent : 909 réussis, aucun échec ni test sauté, avant la dernière correction de confidentialité.
-3. Fusionner avec **Create a merge commit**, pour garder l'auteure de chaque commit. Ne pas choisir « Squash ».
-4. La demande 99 est alors fusionnée du même coup. Ne pas la fusionner une seconde fois.
+- La demande 100 a été fusionnée avec un commit de fusion : l'auteure de chaque commit est conservée. La demande 99 a été fusionnée en même temps.
+- Le contenu de `main` est identique au commit `0dfbec2`, dont les 13 contrôles GitHub étaient verts. Ces contrôles tournent sur les demandes de fusion, pas sur `main`.
+- Asmaa a relu la demande 100 et y a ajouté deux corrections. La dernière correction de confidentialité, `ff9577a`, est venue après sa relecture : **GitHub n'enregistre pas d'approbation de sa part, son accord reste à confirmer.**
+- Asmaa a lancé tous les tests sur son poste, où les archives H1 existent : 909 réussis, aucun échec ni test sauté, avant la dernière correction de confidentialité.
 
 ## Notes de version `v1.0.0`, préparées et non publiées
 
@@ -51,4 +51,4 @@ Bilan du 2026-12-23, branche `hind/finalisation-soutenance`.
 >
 > **Non validé pour un usage industriel.** Les modèles et les données ne sont pas publiés.
 
-**Ne pas publier avant :** la fusion dans `main`, les contrôles verts sur `main` et le choix d'une licence.
+**Ne pas publier avant** le choix d'une licence.
