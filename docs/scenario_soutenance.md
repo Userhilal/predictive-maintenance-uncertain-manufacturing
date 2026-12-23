@@ -14,7 +14,7 @@ Durée prévue : environ 20 minutes. Tout fonctionne sans connexion internet.
 | --- | --- | --- |
 | 1. Vue d'ensemble | Les deux contextes | Les trois jeux de données n'ont aucune machine en commun. On ne les mélange donc pas |
 | 2. Diagnostic industriel | Les cinq catégories, puis l'exemple « Surcharge mécanique » | L'opérateur ne choisit pas la panne. OSF est prédite à 0,740 pour un seuil de 0,489 |
-| 3. Facteurs | Usure de l'outil et couple | Cela explique le score du modèle, pas la cause de la panne |
+| 3. Contributions et simulation | Usure et couple, puis un couple simulé de 40 Nm | Les contributions s'additionnent jusqu'au score. La simulation passe de 0,74 à 0,002. Cela décrit le modèle, pas la cause de la panne |
 | 4. Sans image | « Non », puis le rapport | Chaque conseil cite une page vérifiée |
 | 5. Échec assumé | L'exemple « Usure de l'outil » | Le modèle la manque. AI4I tire cette panne au hasard |
 | 6. Refus | Un couple de 500 Nm | Hors de la plage connue, le modèle ne répond pas |
@@ -22,7 +22,7 @@ Durée prévue : environ 20 minutes. Tout fonctionne sans connexion internet.
 | 8. Impact et orientation | Arrêt de 6 à 10 h, coût direct, coût horaire, un lien vers une deuxième machine | Vos valeurs, notées « hypothétiques ». La page donne la raison de chaque critère |
 | 9. Réparer ou remplacer | Les deux colonnes remplies | Si les intervalles se chevauchent, l'application ne choisit pas |
 | 10. Proposition et validation | Proposition par l'opérateur, approbation avec l'autre compte | L'auteur ne peut pas s'approuver lui-même |
-| 11. Planning | Deux interventions avec le même technicien | Le conflit est signalé, une personne le règle |
+| 11. Ressources et planning | Une pièce déclarée en un exemplaire, demandée deux fois | Le conflit et le stock insuffisant sont signalés, une personne les règle |
 | 12. Bibliothèque | Import d'un PDF numérisé, approbation, recherche | Lecture locale du texte, page exacte citée |
 | 13. Surveillance de flotte | Véhicule 126, dernier pas | Score de 0,2351 pour un seuil de 0,1140, médiane de 64 pas |
 | 14. Centre de décisions | Connexion, motif, approbation | Une personne décide. Un second essai est refusé |
@@ -72,6 +72,8 @@ Lancement :
 **À quoi sert MLflow ici ?** À relier chaque résultat à sa preuve et à son statut. Il ne décide pas quel modèle se charge.
 
 **Est-ce utilisable en usine ?** Non. Il faudrait des données réelles de l'équipement, des étiquettes d'experts, une validation sur site et des règles approuvées.
+
+**Et la recherche en français ?** Les manuels sont en anglais. Sur dix questions nouvelles en français, deux seulement donnent la bonne page. L'application nomme alors les mots qu'elle ne connaît pas.
 
 **Quel est le résultat le plus faible ?** Le type de défaut sur image : 44 % d'exactitude. L'application le masque donc presque toujours.
 

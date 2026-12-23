@@ -4,7 +4,7 @@ import {lineChart, SERIES} from "./chart.js";
 
 const READINGS = {air_temperature_K: ["Température de l'air", "K"], process_temperature_K: ["Température du procédé", "K"],
   rotational_speed_rpm: ["Vitesse de rotation", "tr/min"], torque_Nm: ["Couple", "Nm"], tool_wear_min: ["Usure de l'outil", "min"]};
-const signed = (value) => (value > 0 ? "+" : value < 0 ? "−" : "") + number(Math.abs(value), 3);
+const signed = (value) => (value >= .0005 ? "+" : value <= -.0005 ? "−" : "") + number(Math.abs(value), 3);  // No sign on a value shown as 0.
 
 /* The bars start from the middle: to the right the reading raises the score, to the left it lowers it. */
 export function contributionBars(mode) {

@@ -204,7 +204,7 @@ def manufacturing(diagnosis, proposal=None, history=()):
               m["limitation"]] for m in prediction["modes"]]
     factors = [f"{m['name']} : {f['factor']} à {f['value']} (médiane d'entraînement {f['median']}) change le score de "
                f"{shown(f['score_change'], '+.3f')}." for m in prediction["modes"] for f in m["factors"]]
-    shares = [[m["name"], c["factor"], c["value"], c["median"], shown(c["contribution"], "+.3f")]
+    shares = [[m["name"], c["factor"], c["value"], c["median"], shown(round(c["contribution"], 3) + 0.0, "+.3f")]
               for m in prediction["modes"] if m["status"] in ("DETECTED", "UNCERTAIN") for c in m.get("contributions", [])]
     evidence = [[f"{NAMES[item['mode']]} · {ROLES[e['role']]}", e["statement"], f"« {e['quote']} »", f"{e['title']}, p. {e['page']}"]
                 for item in diagnosis["recommendations"] for e in item["evidence"]]

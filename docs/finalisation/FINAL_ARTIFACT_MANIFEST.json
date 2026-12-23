@@ -1,0 +1,342 @@
+{
+ "schema": "final-artifact-manifest-v1",
+ "created_utc": "2026-12-23T09:13:46+00:00",
+ "note": "Local artifacts are never in Git. The protected Test files were not opened. Tracked files are hashed with LF line endings.",
+ "local": [
+  {
+   "name": "ai4i_modes",
+   "kind": "registered model",
+   "path": "data/processed/ai4i_modes_v1/20261222T154032Z",
+   "expected_sha256": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
+   "expected_file": "package.json",
+   "restore": "python -m src.manufacturing.train_modes",
+   "status": "VERIFIED",
+   "detail": "2 files match",
+   "files": [
+    {
+     "name": "models.joblib",
+     "bytes": 2074370,
+     "sha256": "81a09a3faa11af0dc302fb91f049250b472e9de861f96f004d180f00b394e0e3"
+    },
+    {
+     "name": "package.json",
+     "bytes": 9438,
+     "sha256": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051"
+    }
+   ],
+   "trained_on": [
+    "AI4I 2020"
+   ]
+  },
+  {
+   "name": "vision_defects",
+   "kind": "registered model",
+   "path": "data/processed/vision_defects_v1/20261222T154905Z",
+   "expected_sha256": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e",
+   "expected_file": "package.json",
+   "restore": "python -m src.prediction.vision.train_defects --archive <archive.zip>",
+   "status": "VERIFIED",
+   "detail": "2 files match",
+   "files": [
+    {
+     "name": "classifier.npz",
+     "bytes": 324368,
+     "sha256": "0bb94c81525c78c61b32f7d1c6ba66e55a40a1a31c3cf413dc7acee727f23611"
+    },
+    {
+     "name": "package.json",
+     "bytes": 15299,
+     "sha256": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e"
+    }
+   ],
+   "trained_on": [
+    "Kaggle industrial fault images"
+   ]
+  },
+  {
+   "name": "scania_c1",
+   "kind": "registered model",
+   "path": "data/processed/scania_c1_v1/20261222T153633Z",
+   "expected_sha256": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37",
+   "expected_file": "package.json",
+   "restore": "python -m src.prediction.scania.c1_rebuild",
+   "status": "VERIFIED",
+   "detail": "5 files match",
+   "files": [
+    {
+     "name": "c1.joblib",
+     "bytes": 686112,
+     "sha256": "3e8380866ce6d589c86542022482c182342f36d795dadce0fb82adf82405b94e"
+    },
+    {
+     "name": "fleet_index.npz",
+     "bytes": 1737542,
+     "sha256": "552e98ce60a86cf9dac6747b5ea89c29ebe1069581c40244642f60ee367ee092"
+    },
+    {
+     "name": "fleet_sensors.npy",
+     "bytes": 91193888,
+     "sha256": "a222a179cf0f9ec337c4face482aa0218a7763bb3eb0d8bf2f99ed2b44be6062"
+    },
+    {
+     "name": "fleet_specifications.json",
+     "bytes": 355969,
+     "sha256": "6fc3559627d4784f742679917177d7ee38d905588ef83544f6ba9b361f782dcc"
+    },
+    {
+     "name": "package.json",
+     "bytes": 4608,
+     "sha256": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37"
+    }
+   ],
+   "trained_on": [
+    "SCANIA operational readouts",
+    "SCANIA TTE"
+   ]
+  },
+  {
+   "name": "scania_survival",
+   "kind": "registered model",
+   "path": "data/processed/scania_rul_random_landmark_v1/20261216T110204006015Z",
+   "expected_sha256": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669",
+   "expected_file": "survival_report.json",
+   "restore": "python -m src.prediction.scania.train_survival_random_landmark",
+   "status": "VERIFIED",
+   "detail": "2 files match",
+   "files": [
+    {
+     "name": "survival_parameters.npz",
+     "bytes": 182026,
+     "sha256": "c042f9805e2cb8b732ec1281c4da9443de444099e199cfd82c104c34b01a453d"
+    },
+    {
+     "name": "survival_report.json",
+     "bytes": 21621,
+     "sha256": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669"
+    }
+   ],
+   "trained_on": [
+    "SCANIA operational readouts",
+    "SCANIA TTE"
+   ]
+  },
+  {
+   "name": "ai4i_h1",
+   "kind": "historical model",
+   "path": "data/external/ai4i_h1_dashboard",
+   "expected_sha256": "994e1cdd8dd0fa0bd88dc9bd7b827b0edeb0d0bc3bbea92a8f7d228b3ba5e585",
+   "expected_file": "integrity.json",
+   "status": "MISSING",
+   "detail": "Missing: integrity.json"
+  },
+  {
+   "name": "scania_s5_hgb",
+   "kind": "historical model",
+   "path": "data/processed/scania_s5_v1/20261215T163803566426Z/package_20261215T164710756804Z",
+   "expected_file": "package.json",
+   "status": "MISSING",
+   "detail": "Missing: package.json"
+  },
+  {
+   "name": "openclip_v0",
+   "kind": "historical model",
+   "path": "data/processed/vision/20261215T173847Z",
+   "expected_file": "provenance.json",
+   "status": "MISSING",
+   "detail": "Missing: provenance.json"
+  },
+  {
+   "name": "clip_vit_b32",
+   "kind": "pretrained weights",
+   "path": "Hugging Face cache",
+   "expected_sha256": "99d28a652e6ec46629ab7047a0ac82c69b1fe11e0ce672c43af65d3a9a3fc05d",
+   "expected_file": "model.safetensors",
+   "status": "VERIFIED",
+   "detail": "SHA-256 matches"
+  },
+  {
+   "name": "scania_documents",
+   "kind": "document index",
+   "path": "data/processed/rag/scania-v2/index-groq-v1",
+   "expected_file": "index_manifest.json",
+   "restore": "python -m scripts.build_scania_rag",
+   "status": "VERIFIED",
+   "detail": "2 documents, 13 pages",
+   "files": [
+    {
+     "name": "chunks.jsonl",
+     "bytes": 89316,
+     "sha256": "c444ba65c89470a5e956d9b19c4e3a5742461e5cdd08e7bd7a1ab3008571f2cb"
+    },
+    {
+     "name": "index_manifest.json",
+     "bytes": 2822,
+     "sha256": "d4442b22efcb0d05bef207774c5b985e6c89bffee33b2392c3e861a590cb91de"
+    }
+   ]
+  },
+  {
+   "name": "manufacturing_documents",
+   "kind": "document index",
+   "path": "data/processed/rag/manufacturing/index",
+   "expected_file": "index_manifest.json",
+   "restore": "python -m scripts.build_manufacturing_rag --download",
+   "status": "VERIFIED",
+   "detail": "4 documents, 233 pages",
+   "files": [
+    {
+     "name": "chunks.jsonl",
+     "bytes": 1202876,
+     "sha256": "9d7a344ca89f223747b3969d444530e47308b358193c54d12eaeb95878c835a6"
+    },
+    {
+     "name": "index_manifest.json",
+     "bytes": 4861,
+     "sha256": "c3899335cd5bdf31defa9c4364fcc67102483c1c98d907d1077dc1f6469a3be4"
+    }
+   ]
+  },
+  {
+   "name": "AI4I 2020",
+   "kind": "source data",
+   "path": "data/raw/ai4i2020.csv",
+   "expected_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+   "expected_file": "ai4i2020.csv",
+   "status": "VERIFIED",
+   "detail": "SHA-256 matches",
+   "files": [
+    {
+     "name": "ai4i2020.csv",
+     "bytes": 522048,
+     "sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e"
+    }
+   ]
+  },
+  {
+   "name": "Kaggle pictures",
+   "kind": "source data",
+   "path": "data/raw/industrial_fault_images.zip",
+   "expected_sha256": "d30ffdcdcda1258ac95d89dd90539fe7ffd7b398e693ada652b4f63c073c9b28",
+   "expected_file": "industrial_fault_images.zip",
+   "status": "MISSING",
+   "detail": "Missing: industrial_fault_images.zip",
+   "note": "Same archive found outside the repository, SHA-256 checked. Rights unverified, never in Git."
+  },
+  {
+   "name": "SCANIA training readouts",
+   "kind": "source data",
+   "path": "data/raw/scania/train_operational_readouts.csv",
+   "expected_sha256": "e01cb0bd87dfab4c9dbad215d51d81282fc0d413be96d6f819ea872fb7a3c715",
+   "expected_file": "train_operational_readouts.csv",
+   "status": "MISSING",
+   "detail": "Missing: train_operational_readouts.csv"
+  },
+  {
+   "name": "SCANIA training repairs",
+   "kind": "source data",
+   "path": "data/raw/scania/train_tte.csv",
+   "expected_sha256": "d8c2379ed7c95a575dd869730b2b3b96d660317f49e57de300518ff3b08d53a5",
+   "expected_file": "train_tte.csv",
+   "status": "MISSING",
+   "detail": "Missing: train_tte.csv"
+  },
+  {
+   "name": "test_labels.csv",
+   "kind": "protected Test",
+   "path": "data/raw/scania/test_labels.csv",
+   "status": "ABSENT",
+   "detail": "Never opened by this command"
+  },
+  {
+   "name": "test_operational_readouts.csv",
+   "kind": "protected Test",
+   "path": "data/raw/scania/test_operational_readouts.csv",
+   "status": "ABSENT",
+   "detail": "Never opened by this command"
+  },
+  {
+   "name": "test_specifications.csv",
+   "kind": "protected Test",
+   "path": "data/raw/scania/test_specifications.csv",
+   "status": "ABSENT",
+   "detail": "Never opened by this command"
+  },
+  {
+   "name": "ai4i_test_features.csv",
+   "kind": "protected Test",
+   "path": "data/processed/stage6_ai4i_features/ai4i_test_features.csv",
+   "status": "PRESENT_NOT_OPENED",
+   "detail": "Never opened by this command"
+  }
+ ],
+ "tracked": [
+  {
+   "path": "configs/model_registry.json",
+   "sha256_lf": "df5fd99148746070a057336f1cdbbc17e04ea4b70e7a4198fe9556102ca0c5a9"
+  },
+  {
+   "path": "configs/decision_routing.json",
+   "sha256_lf": "7168f80dbf75e4878c6c64e05df39f0d57e81b5c5e41937c4ad2a196c759a2b0"
+  },
+  {
+   "path": "configs/ai4i_training_reference.json",
+   "sha256_lf": "20adc2dbe44a24e6659572e2ed51b67f822efd65ee91449d6603d989da30f564"
+  },
+  {
+   "path": "configs/manufacturing_rag_sources.json",
+   "sha256_lf": "3d6ad2681d40b763de148a548bfc5f9fb8463371588945427548547bb43135c5"
+  },
+  {
+   "path": "configs/scania_rag_sources.json",
+   "sha256_lf": "2b1e18331dacbd6c94c46e687dd609ed5c7071e592146cfcbb0f823b1260da83"
+  },
+  {
+   "path": "pyproject.toml",
+   "sha256_lf": "dbc3a7bca423eef62f1d4d2738be161484e3d126d7a4cf21bed0228ecc1342ce"
+  },
+  {
+   "path": "uv.lock",
+   "sha256_lf": "3978311d31146595fadc1e9d448c44a531a3e272bd01784c39c6ff520503c57f"
+  },
+  {
+   "path": "agent_env/uv.lock",
+   "sha256_lf": "7fe238dcab0e29468628aaf5e754714ca0d4ff48b6f7c701db29d86a0999201f"
+  },
+  {
+   "path": "mlops_env/uv.lock",
+   "sha256_lf": "b9e7d8b49c4fbee9bb37db948811bbdfee597c2422820acc01171e462a91b145"
+  },
+  {
+   "path": "rag_env/requirements.txt",
+   "sha256_lf": "3736b23446f38d28543e76593203f8bf09da9534b2d99b1f406efcc29dd533a6"
+  },
+  {
+   "path": "docs/modeling/ai4i_modes_summary.json",
+   "sha256_lf": "f7954bc0c020a05e40eb5f9980b237ae8124dcfcf9505f1aaee8be147acd49ac"
+  },
+  {
+   "path": "docs/modeling/ai4i_importance.json",
+   "sha256_lf": "9d696d559a9e1b76c266312bc574726f1d31b4146c22a106aec033d7c0899bbd"
+  },
+  {
+   "path": "docs/modeling/ai4i_twf_audit.json",
+   "sha256_lf": "b7f9aca129eb1e74172e2f2375291a69bc2fd90ba1b2d919c4ca937974ffc861"
+  },
+  {
+   "path": "docs/modeling/scania_holdout_evaluation.json",
+   "sha256_lf": "b1226bb28f4ff6ff45b130694e98fff027d3480893e2f877ac1a4bf731173cbb"
+  },
+  {
+   "path": "docs/modeling/vision_validation.json",
+   "sha256_lf": "f827c52047aad7c64e37b37a18d8e765da05a39562e9432be63b65432fb123f3"
+  },
+  {
+   "path": "docs/modeling/manufacturing_rag_evaluation.json",
+   "sha256_lf": "1cd9fa85ca346dfba667589857d14342de8ad187695be03f90027a75df5a4e3d"
+  },
+  {
+   "path": "docs/modeling/manufacturing_rag_evaluation_fr.json",
+   "sha256_lf": "a6d14c5dbcfe4a18fd7f36d9f860b4769d7950b49c44952dbd47ea8a2b493c93"
+  }
+ ]
+}

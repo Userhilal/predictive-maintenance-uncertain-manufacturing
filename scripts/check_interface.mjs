@@ -143,7 +143,7 @@ async function step(id, title, preconditions, inputs, expected, action, allowed 
   try {
     const observed = await action(), refused = failures.filter(item => !allowed.includes(item));
     if (problems.length || refused.length) throw new Error("Page errors: " + [...problems, ...refused].join(" | "));
-    Object.assign(row, {status: "PASSED", observed});
+    Object.assign(row, {status: "PASSED", observed: observed.replace(/Véhicule \d+/g, "Véhicule (numéro retiré)")});
   } catch (error) {
     Object.assign(row, {status: "FAILED", observed: error.message});
     row.proof = await shot(id + "-failed").catch(() => null);
@@ -250,6 +250,7 @@ if (phase === "first") {
     });
     await click("#modes-form button[type=submit]");
     const shown = await contains("#diagnosis [data-panel='2']", "Mesures qui ont le plus pesé", "contributions s'additionnent", "n'est pas calibré");
+    if (/[+−]0(\s|$)/m.test(shown)) throw new Error("A contribution shown as 0 has a sign");
     await shot("diagnostic");
     return label + " : " + shown.slice(0, 120);
   });

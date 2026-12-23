@@ -4,7 +4,7 @@
 
 It has two independent contexts:
 
-- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page. With the user's own values, it estimates the impact, routes the case to maintenance, repair or purchase, or human review, and prepares a planned proposal.
+- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page. With the user's own values, it estimates the impact, routes the case to maintenance, repair or purchase, or human review, and prepares a planned proposal. A what-if simulation and exact contributions explain each score.
 - **SCANIA fleet.** Replays real truck histories, scores the risk of a recorded repair, shows survival curves, and sends inspection proposals to a human approver.
 
 ```powershell
@@ -21,11 +21,13 @@ Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so
 | Pictures | Flags 49 of 53 damaged parts held out, and 87% in repeated validation | Defect type accuracy is 44%. Some unrelated pictures get an answer. Labels and image rights are unverified |
 | SCANIA risk | Reviewing 5% of vehicles finds 31 of 120 repairs, against 4 by age alone | Two flags in three are false at the review threshold |
 | SCANIA survival | C-index 0.75 | Not calibrated: 0 of 4 candidates passed, so the official Test stays closed |
-| Documents | All 25 quotations are on their cited page. 10 of 10 unrelated questions refused on a fresh set | Small question sets, written by the developer |
+| Documents | All 25 quotations are on their cited page. 10 of 10 unrelated questions refused on a fresh set | Only 2 of 10 new questions in French get the right page. Small question sets, written by the developer |
 
 [Thirty of 31 acceptance scenarios passed](docs/acceptance/README.md), and one was not observed. **This is a research prototype. It is not validated for industrial use.**
 
 ## Documentation
+
+**State of the project before the defense:** [release readiness](docs/finalisation/FINAL_RELEASE_READINESS.md), [demo guide](docs/finalisation/FINAL_DEMO_GUIDE.md) and [limits](docs/finalisation/FINAL_LIMITATIONS.md), in French, in [docs/finalisation](docs/finalisation/).
 
 | To | Read |
 | --- | --- |
