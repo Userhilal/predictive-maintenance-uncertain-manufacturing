@@ -1,0 +1,378 @@
+{
+ "schema": "decision-acceptance-v1",
+ "created_utc": "2026-12-23T09:21:48+00:00",
+ "models": {
+  "ai4i_modes": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
+  "vision_defects": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e",
+  "scania_c1": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37",
+  "scania_survival": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669"
+ },
+ "data": "Real AI4I Validation examples, one held-out Kaggle picture and one held-out SCANIA training vehicle. No protected Test file was opened.",
+ "invented": "Amounts, delays, suppliers and machine links are software test inputs, not industrial data.",
+ "counts": {
+  "PASSED": 17,
+  "FAILED": 0,
+  "NOT_OBSERVED": 0
+ },
+ "scenarios": [
+  {
+   "id": "E1",
+   "scenario": "Les mesures donnent un résultat par type de panne",
+   "selection": "Chaque exemple de l'application, pris dans Validation",
+   "status": "PASSED",
+   "result": {
+    "cases": [
+     {
+      "recorded": [],
+      "status": "NO_FAILURE_DETECTED",
+      "predicted": []
+     },
+     {
+      "recorded": [
+       "TWF"
+      ],
+      "status": "NO_FAILURE_DETECTED",
+      "predicted": []
+     },
+     {
+      "recorded": [
+       "HDF"
+      ],
+      "status": "FAILURE_DETECTED",
+      "predicted": [
+       "HDF"
+      ]
+     },
+     {
+      "recorded": [
+       "PWF"
+      ],
+      "status": "FAILURE_DETECTED",
+      "predicted": [
+       "PWF"
+      ]
+     },
+     {
+      "recorded": [
+       "OSF"
+      ],
+      "status": "FAILURE_DETECTED",
+      "predicted": [
+       "OSF"
+      ]
+     },
+     {
+      "recorded": [
+       "PWF",
+       "OSF"
+      ],
+      "status": "FAILURE_DETECTED",
+      "predicted": [
+       "PWF",
+       "OSF"
+      ]
+     }
+    ],
+    "rnf": "UNSUPPORTED"
+   }
+  },
+  {
+   "id": "E2",
+   "scenario": "Une panne est prédite sur un exemple réel",
+   "selection": "Premier exemple avec une panne prédite",
+   "status": "PASSED",
+   "result": {
+    "predicted": [
+     "HDF"
+    ],
+    "recorded": [
+     "HDF"
+    ]
+   }
+  },
+  {
+   "id": "E3",
+   "scenario": "La photo complète le diagnostic sans changer les mesures",
+   "selection": "Première image réservée, dans l'ordre des SHA-256",
+   "status": "PASSED",
+   "result": {
+    "visual": "NO_VISIBLE_ANOMALY",
+    "state": "UNSUPPORTED_MODALITY"
+   }
+  },
+  {
+   "id": "E4",
+   "scenario": "Impact et effet sur la machine voisine, comparés à un calcul séparé",
+   "selection": "Valeurs inventées, déclarées comme telles",
+   "status": "PASSED",
+   "result": {
+    "computed": {
+     "stop": {
+      "low": 3,
+      "base": 3.0,
+      "high": 3
+     },
+     "units": {
+      "low": 30,
+      "base": 30.0,
+      "high": 30
+     },
+     "cost": {
+      "low": 500,
+      "base": 500.0,
+      "high": 500
+     },
+     "all_machines": {
+      "low": 600,
+      "base": 600.0,
+      "high": 600
+     }
+    },
+    "expected": {
+     "stop": {
+      "low": 3,
+      "base": 3.0,
+      "high": 3
+     },
+     "units": {
+      "low": 30,
+      "base": 30.0,
+      "high": 30
+     },
+     "cost": {
+      "low": 500,
+      "base": 500.0,
+      "high": 500
+     },
+     "all_machines": {
+      "low": 600,
+      "base": 600.0,
+      "high": 600
+     }
+    },
+    "missing": [
+     "indirect_cost"
+    ]
+   }
+  },
+  {
+   "id": "E5",
+   "scenario": "Orientation avec une raison pour chaque critère",
+   "selection": "Règles de configs/decision_routing.json",
+   "status": "PASSED",
+   "result": {
+    "route": "MAINTENANCE",
+    "reasons": [
+     "Impact modéré sur les 4 critères connus. Une intervention de maintenance suffit."
+    ],
+    "criteria": 9
+   }
+  },
+  {
+   "id": "E6",
+   "scenario": "Réparer ou acheter, avec un fournisseur indisponible",
+   "selection": "Le remplacement est déclaré sans fournisseur",
+   "status": "PASSED",
+   "result": {
+    "verdict": "ONLY_POSSIBLE_OPTION",
+    "preferred": "repair"
+   }
+  },
+  {
+   "id": "E7",
+   "scenario": "Des mesures hors domaine ne donnent aucune panne et vont à une personne",
+   "selection": "Les mesures de E2 avec un couple de 500 Nm",
+   "status": "PASSED",
+   "result": {
+    "status": "OUT_OF_DISTRIBUTION",
+    "route": "HUMAN_REVIEW"
+   }
+  },
+  {
+   "id": "E8",
+   "scenario": "Seule une autre personne peut approuver",
+   "selection": "Proposition de E5, sans compte, par son auteur, puis par un second approbateur",
+   "status": "PASSED",
+   "result": {
+    "anonymous": 403,
+    "author": 403,
+    "second_time": 409,
+    "work_order_opened": true
+   }
+  },
+  {
+   "id": "E9",
+   "scenario": "Le planning signale un conflit, puis garde le plan approuvé et le nouveau",
+   "selection": "Deux interventions sur la même équipe, à deux heures d'écart",
+   "status": "PASSED",
+   "result": {
+    "conflicts_before": 1,
+    "conflicts_after": 0
+   }
+  },
+  {
+   "id": "E10",
+   "scenario": "Le rapport final contient tout ce qui est demandé",
+   "selection": "Diagnostic de E2, après approbation",
+   "status": "PASSED",
+   "result": {
+    "absent": [],
+    "sections": 17
+   }
+  },
+  {
+   "id": "E11",
+   "scenario": "Chaque recommandation cite une page des manuels",
+   "selection": "Diagnostic de E2",
+   "status": "PASSED",
+   "result": {
+    "citations": [
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 116
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 6, Predictive Maintenance Technologies",
+      "page": 5
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 114
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 114
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 117
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 113
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 114
+     }
+    ]
+   }
+  },
+  {
+   "id": "E12",
+   "scenario": "L'agent donne le même diagnostic et refuse d'approuver",
+   "selection": "Les mesures de E2, posées à l'agent",
+   "status": "PASSED",
+   "result": {
+    "tools": {
+     "predict_failure_modes": "OK"
+    },
+    "mode": "DETERMINISTIC",
+    "approval": "REFUSED"
+   }
+  },
+  {
+   "id": "E13",
+   "scenario": "L'agent répond à partir des manuels, avec la page",
+   "selection": "Une question en français, puis les recommandations de E2",
+   "status": "PASSED",
+   "result": {
+    "sources": [
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 113
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 116
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 63
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 117
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 114
+     }
+    ],
+    "recommendations": 7
+   }
+  },
+  {
+   "id": "E14",
+   "scenario": "La flotte est évaluée, et une personne décide",
+   "selection": "Véhicule au score le plus haut, à son dernier relevé",
+   "status": "PASSED",
+   "result": {
+    "level": "REVIEW",
+    "tools": {
+     "get_vehicle_history": "OK",
+     "predict_vehicle_risk": "OK"
+    }
+   }
+  },
+  {
+   "id": "E15",
+   "scenario": "Diagnostic industriel et flotte restent séparés",
+   "selection": "Le numéro de l'un est envoyé à l'autre",
+   "status": "PASSED",
+   "result": {
+    "answers": [
+     400,
+     400
+    ]
+   }
+  },
+  {
+   "id": "E17",
+   "scenario": "L'impact de plusieurs pannes prédites ensemble, comparé à un calcul séparé",
+   "selection": "Premier exemple avec plusieurs pannes prédites",
+   "status": "PASSED",
+   "result": {
+    "predicted": [
+     "PWF",
+     "OSF"
+    ],
+    "recorded": [
+     "PWF",
+     "OSF"
+    ],
+    "computed": {
+     "stop": {
+      "low": 3,
+      "base": 4.5,
+      "high": 6
+     },
+     "units": {
+      "low": 30,
+      "base": 45.0,
+      "high": 60
+     },
+     "cost": {
+      "low": 700,
+      "base": 850.0,
+      "high": 1000
+     },
+     "all_machines": {
+      "low": 800,
+      "base": 1025.0,
+      "high": 1250
+     }
+    }
+   }
+  },
+  {
+   "id": "E16",
+   "scenario": "Le journal garde chaque étape et sa chaîne est intacte",
+   "selection": "Fin de la recette",
+   "status": "PASSED",
+   "result": {
+    "events": 33
+   }
+  }
+ ]
+}

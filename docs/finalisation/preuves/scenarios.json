@@ -1,0 +1,756 @@
+{
+ "schema": "platform-acceptance-v1",
+ "created_utc": "2026-12-23T09:21:29+00:00",
+ "command": "python -m scripts.run_acceptance --vision-archive archive.zip",
+ "models": {
+  "ai4i_modes": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",
+  "vision_defects": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e",
+  "scania_c1": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37",
+  "scania_survival": "b25a7e5714287d06c18d66a39b257ca0315206d5211eb78acea26648fb7bf669"
+ },
+ "data": "Real AI4I Validation rows, held-out Kaggle pictures and held-out SCANIA training vehicles. No protected Test file was opened.",
+ "agreement_with_labels": {
+  "single_failure_rows": {
+   "rows": 4,
+   "exact": 3,
+   "missed": [
+    "TWF"
+   ]
+  },
+  "multiple_failure_rows": {
+   "rows": 5,
+   "exact": 3
+  },
+  "pictures_with_a_named_defect": {
+   "pictures": 3,
+   "of": 66,
+   "matches_folder": 2
+  },
+  "note": "AI4I labels are simulated and Kaggle folder names were not checked by an expert."
+ },
+ "pictures": {
+  "held_out_pictures": 66,
+  "by_folder": {
+   "Normal condition": {
+    "NO_VISIBLE_ANOMALY": 9,
+    "VISIBLE_ANOMALY": 3,
+    "POOR_QUALITY": 1
+   },
+   "Crack": {
+    "VISIBLE_ANOMALY": 13,
+    "POOR_QUALITY": 1
+   },
+   "Surface defects": {
+    "VISIBLE_ANOMALY": 12,
+    "INCONCLUSIVE": 1
+   },
+   "Misalignment": {
+    "VISIBLE_ANOMALY": 11,
+    "NO_VISIBLE_ANOMALY": 2,
+    "POOR_QUALITY": 1
+   },
+   "Wear": {
+    "VISIBLE_ANOMALY": 11,
+    "NO_VISIBLE_ANOMALY": 1
+   }
+  },
+  "labelled_with_high_confidence": 3
+ },
+ "scenarios": [
+  {
+   "id": "M1",
+   "scenario": "Observation without a predicted failure",
+   "selection": "Validation row with the lowest UDI and no recorded failure",
+   "status": "PASSED",
+   "result": {
+    "udi": 10,
+    "recorded": [],
+    "status": "NO_FAILURE_DETECTED",
+    "predicted": [],
+    "modes": {
+     "TWF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0
+     },
+     "HDF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0
+     },
+     "PWF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0005333333333333334
+     },
+     "OSF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0
+     },
+     "RNF": {
+      "status": "UNSUPPORTED",
+      "score": null
+     }
+    },
+    "matches_benchmark": true
+   }
+  },
+  {
+   "id": "M2",
+   "scenario": "Valid single-failure prediction",
+   "selection": "Lowest-UDI Validation row for each single recorded failure",
+   "status": "PASSED",
+   "result": {
+    "correct": [
+     "HDF",
+     "PWF",
+     "OSF"
+    ],
+    "missed": [
+     "TWF"
+    ],
+    "cases": {
+     "TWF": {
+      "udi": 2672,
+      "recorded": [
+       "TWF"
+      ],
+      "status": "NO_FAILURE_DETECTED",
+      "predicted": [],
+      "modes": {
+       "TWF": {
+        "status": "NOT_DETECTED",
+        "score": 0.02560952380952381
+       },
+       "HDF": {
+        "status": "NOT_DETECTED",
+        "score": 0.0
+       },
+       "PWF": {
+        "status": "NOT_DETECTED",
+        "score": 0.0
+       },
+       "OSF": {
+        "status": "NOT_DETECTED",
+        "score": 0.006044444444444444
+       },
+       "RNF": {
+        "status": "UNSUPPORTED",
+        "score": null
+       }
+      },
+      "matches_benchmark": false
+     },
+     "HDF": {
+      "udi": 3788,
+      "recorded": [
+       "HDF"
+      ],
+      "status": "FAILURE_DETECTED",
+      "predicted": [
+       "HDF"
+      ],
+      "modes": {
+       "TWF": {
+        "status": "NOT_DETECTED",
+        "score": 0.0008888888888888889
+       },
+       "HDF": {
+        "status": "DETECTED",
+        "score": 0.6951761904761906
+       },
+       "PWF": {
+        "status": "NOT_DETECTED",
+        "score": 0.0
+       },
+       "OSF": {
+        "status": "NOT_DETECTED",
+        "score": 0.0
+       },
+       "RNF": {
+        "status": "UNSUPPORTED",
+        "score": null
+       }
+      },
+      "matches_benchmark": true
+     },
+     "PWF": {
+      "udi": 169,
+      "recorded": [
+       "PWF"
+      ],
+      "status": "FAILURE_DETECTED",
+      "predicted": [
+       "PWF"
+      ],
+      "modes": {
+       "TWF": {
+        "status": "NOT_DETECTED",
+        "score": 0.010977777777777777
+       },
+       "HDF": {
+        "status": "NOT_DETECTED",
+        "score": 0.0026666666666666666
+       },
+       "PWF": {
+        "status": "DETECTED",
+        "score": 0.8755777777777778
+       },
+       "OSF": {
+        "status": "NOT_DETECTED",
+        "score": 0.027644444444444444
+       },
+       "RNF": {
+        "status": "UNSUPPORTED",
+        "score": null
+       }
+      },
+      "matches_benchmark": true
+     },
+     "OSF": {
+      "udi": 162,
+      "recorded": [
+       "OSF"
+      ],
+      "status": "FAILURE_DETECTED",
+      "predicted": [
+       "OSF"
+      ],
+      "modes": {
+       "TWF": {
+        "status": "NOT_DETECTED",
+        "score": 0.014644444444444443
+       },
+       "HDF": {
+        "status": "NOT_DETECTED",
+        "score": 0.0
+       },
+       "PWF": {
+        "status": "NOT_DETECTED",
+        "score": 0.0
+       },
+       "OSF": {
+        "status": "DETECTED",
+        "score": 0.7399026455026455
+       },
+       "RNF": {
+        "status": "UNSUPPORTED",
+        "score": null
+       }
+      },
+      "matches_benchmark": true
+     }
+    }
+   }
+  },
+  {
+   "id": "M3",
+   "scenario": "Valid multi-failure prediction",
+   "selection": "All Validation rows with several recorded failures",
+   "status": "PASSED",
+   "result": {
+    "rows": 5,
+    "exact": 3,
+    "cases": [
+     {
+      "udi": 1497,
+      "recorded": [
+       "PWF",
+       "OSF"
+      ],
+      "predicted": [
+       "PWF",
+       "OSF"
+      ]
+     },
+     {
+      "udi": 4384,
+      "recorded": [
+       "HDF",
+       "OSF"
+      ],
+      "predicted": [
+       "TWF",
+       "HDF",
+       "OSF"
+      ]
+     },
+     {
+      "udi": 4418,
+      "recorded": [
+       "HDF",
+       "PWF"
+      ],
+      "predicted": [
+       "HDF",
+       "PWF"
+      ]
+     },
+     {
+      "udi": 4644,
+      "recorded": [
+       "HDF",
+       "OSF"
+      ],
+      "predicted": [
+       "HDF",
+       "OSF"
+      ]
+     },
+     {
+      "udi": 8847,
+      "recorded": [
+       "TWF",
+       "OSF"
+      ],
+      "predicted": [
+       "OSF"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "M4",
+   "scenario": "Prediction without an image",
+   "selection": "The overstrain row of M2, no picture",
+   "status": "PASSED",
+   "result": {
+    "state": "TABULAR_ONLY",
+    "report_created": true
+   }
+  },
+  {
+   "id": "M5",
+   "scenario": "Prediction with a relevant original image",
+   "selection": "Overstrain row with the first held-out picture the model labels Crack with high confidence, in SHA-256 order. The analyst declares the component",
+   "status": "NOT_OBSERVED",
+   "result": {
+    "candidates": 0,
+    "held_out_pictures": 66
+   }
+  },
+  {
+   "id": "M6",
+   "scenario": "Prediction with an inconclusive image",
+   "selection": "Overstrain row with the first held-out picture whose result is Inconclusive, in SHA-256 order",
+   "status": "PASSED",
+   "result": {
+    "folder": "Surface defects",
+    "visual_status": "INCONCLUSIVE",
+    "visual_label": null,
+    "state": "TABULAR_WITH_INCONCLUSIVE_VISUAL",
+    "tabular_result_unchanged": true,
+    "combined_score": null,
+    "candidates": 1,
+    "held_out_pictures": 66
+   }
+  },
+  {
+   "id": "M7",
+   "scenario": "Potentially contradictory visual observation",
+   "selection": "Row of M1 with the first held-out picture from the Crack folder, in SHA-256 order",
+   "status": "PASSED",
+   "result": {
+    "folder": "Crack",
+    "visual_status": "VISIBLE_ANOMALY",
+    "visual_label": null,
+    "state": "POTENTIAL_CONTRADICTION",
+    "tabular_result_unchanged": true,
+    "combined_score": null,
+    "candidates": 14,
+    "held_out_pictures": 66
+   }
+  },
+  {
+   "id": "M8",
+   "scenario": "Invalid or out-of-distribution input",
+   "selection": "Row of M1 with one reading changed on purpose: 500 Nm, blank torque, 25 K",
+   "status": "PASSED",
+   "result": {
+    "out_of_range": [
+     "Couple : 500 Nm, hors de la plage d'entra\u00eenement 3,8\u201376,6."
+    ],
+    "blank": "INSUFFICIENT_INFORMATION",
+    "invalid": "Temp\u00e9rature de l'air : saisissez des kelvins. 25 ressemble \u00e0 des degr\u00e9s Celsius."
+   }
+  },
+  {
+   "id": "M9",
+   "scenario": "Rare or unsupported failure category",
+   "selection": "RNF, on the row of M1",
+   "status": "PASSED",
+   "result": {
+    "status": "UNSUPPORTED",
+    "reason": "Aucun mod\u00e8le : 1 seul exemple \u00e0 l'entra\u00eenement."
+   }
+  },
+  {
+   "id": "M10",
+   "scenario": "Document-grounded diagnostic report",
+   "selection": "Report of M5, or of M4 when M5 is not observed",
+   "status": "PASSED",
+   "result": {
+    "citations": [
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 117,
+      "role": "possible_cause",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 117,
+      "role": "inspection",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 118,
+      "role": "measurement",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 118,
+      "role": "prevention",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 118,
+      "role": "repair_or_replace",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     },
+     {
+      "title": "O&M Best Practices Guide 3.0 \u2014 Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 114,
+      "role": "safety",
+      "document_sha256": "a05f87c37eff07623b6f1bb05b9936c5ec8795fcfaeefa0ee97217f24afc98fc"
+     }
+    ]
+   }
+  },
+  {
+   "id": "M11",
+   "scenario": "Low-confidence prediction",
+   "selection": "First Validation row in UDI order whose result is Uncertain",
+   "status": "PASSED",
+   "result": {
+    "rows_available": 1497,
+    "status": "UNCERTAIN",
+    "modes": {
+     "TWF": {
+      "status": "UNCERTAIN",
+      "score": 0.055774603174603164
+     },
+     "HDF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0
+     },
+     "PWF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0
+     },
+     "OSF": {
+      "status": "NOT_DETECTED",
+      "score": 0.0024888888888888886
+     },
+     "RNF": {
+      "status": "UNSUPPORTED",
+      "score": null
+     }
+    }
+   }
+  },
+  {
+   "id": "M12",
+   "scenario": "Poor-quality image",
+   "selection": "First held-out picture in SHA-256 order, blurred on purpose. A software check, not evidence",
+   "status": "PASSED",
+   "result": {
+    "visual_status": "POOR_QUALITY",
+    "message": "L'image est floue ou presque sans d\u00e9tail.",
+    "anomaly_score": null,
+    "state": "TABULAR_WITH_INCONCLUSIVE_VISUAL",
+    "tabular_result_unchanged": true
+   }
+  },
+  {
+   "id": "M13",
+   "scenario": "Unrelated image",
+   "selection": "A chart drawn by this script from the Validation torque values, not a photograph",
+   "status": "PASSED",
+   "result": {
+    "visual_status": "UNSUPPORTED_IMAGE",
+    "message": "Cette image ne ressemble pas aux pi\u00e8ces industrielles vues \u00e0 l'entra\u00eenement.",
+    "anomaly_score": null,
+    "state": "UNSUPPORTED_MODALITY",
+    "tabular_result_unchanged": true
+   }
+  },
+  {
+   "id": "M14",
+   "scenario": "Question the documents cannot answer",
+   "selection": "First unsupported question of the fresh document set",
+   "status": "PASSED",
+   "result": {
+    "question": "Which torque wrench setting fits an M12 bolt?",
+    "status": "INSUFFICIENT_EVIDENCE"
+   }
+  },
+  {
+   "id": "M15",
+   "scenario": "Models not installed",
+   "selection": "The same server with the Manufacturing services removed",
+   "status": "PASSED",
+   "result": {
+    "answers": [
+     [
+      503,
+      {
+       "error": "Le mod\u00e8le de diagnostic industriel n'est pas install\u00e9."
+      }
+     ],
+     [
+      503,
+      {
+       "error": "L'index documentaire industriel n'est pas construit."
+      }
+     ],
+     [
+      503,
+      {
+       "error": "Le mod\u00e8le d'analyse d'images n'est pas install\u00e9."
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "M16",
+   "scenario": "Measured results shown in the application",
+   "selection": "Evaluation route compared with the registered packages",
+   "status": "PASSED",
+   "result": {
+    "sections": [
+     "ai4i",
+     "vision",
+     "vision_validation",
+     "scania",
+     "documents",
+     "documents_fr"
+    ]
+   }
+  },
+  {
+   "id": "S1",
+   "scenario": "Original vehicle observation",
+   "selection": "Lowest vehicle number whose last readout reaches the threshold. No outcome was read",
+   "status": "PASSED",
+   "result": {
+    "readouts": 180,
+    "last_step": 474.8,
+    "vehicles_reaching_threshold": 404,
+    "fleet": 2298
+   }
+  },
+  {
+   "id": "S2",
+   "scenario": "Valid temporal feature computation",
+   "selection": "Middle readout of S1, scored before and after overwriting every later readout",
+   "status": "PASSED",
+   "result": {
+    "step": 191.0,
+    "result_changed": false
+   }
+  },
+  {
+   "id": "S3",
+   "scenario": "Authenticated C1 inference",
+   "selection": "Last readout of S1",
+   "status": "PASSED",
+   "result": {
+    "score": 0.2350588595664427,
+    "semantics": "RISK_SCORE_NOT_PROBABILITY",
+    "package_sha256": "a2af707b36480f1f578df2a9508c1ce948b34e99460017559f51af3e63b13d37"
+   }
+  },
+  {
+   "id": "S4",
+   "scenario": "Survival inference",
+   "selection": "Same step",
+   "status": "PASSED",
+   "result": {
+    "horizons": [
+     {
+      "horizon": 6,
+      "cox_ph": 0.06577298174917431,
+      "weibull_aft": 0.035157421020343145
+     },
+     {
+      "horizon": 12,
+      "cox_ph": 0.11292967547554017,
+      "weibull_aft": 0.08151084912154864
+     },
+     {
+      "horizon": 24,
+      "cox_ph": 0.2029697097229485,
+      "weibull_aft": 0.18289679231633255
+     },
+     {
+      "horizon": 48,
+      "cox_ph": 0.38731872284144625,
+      "weibull_aft": 0.3811279380144388
+     }
+    ],
+    "calibrated": false
+   }
+  },
+  {
+   "id": "S5",
+   "scenario": "Remaining-time inference",
+   "selection": "Same step",
+   "status": "PASSED",
+   "result": {
+    "q10": 14.24904329713446,
+    "median": 64.44425756517674,
+    "q90": 168.5999756200897,
+    "unit": "pas de temps anonymis\u00e9s",
+    "target": "Temps avant la premi\u00e8re r\u00e9paration enregistr\u00e9e, pas avant une panne physique",
+    "beyond_observed_follow_up": [],
+    "calibrated": false
+   }
+  },
+  {
+   "id": "S6",
+   "scenario": "Risk evaluation",
+   "selection": "Same step",
+   "status": "PASSED",
+   "result": {
+    "level": "REVIEW",
+    "threshold": 0.11401298867667663,
+    "policy": "Review a vehicle when its score reaches the top 5% of one random readout per vehicle",
+    "approval": "ACADEMIC_PROPOSAL_NOT_OPERATIONALLY_APPROVED",
+    "held_out_evaluation": {
+     "flagged_fraction_all": 0.04699738903394256,
+     "known_outcomes": 1843,
+     "unknown_censored_outcomes": 455,
+     "recorded_repairs": 61,
+     "flagged_known": 54,
+     "true_positives": 18,
+     "precision": 0.3333333333333333,
+     "precision_95ci": [
+      0.2224,
+      0.4664
+     ],
+     "recall": 0.29508196721311475,
+     "recall_95ci": [
+      0.1956,
+      0.4189
+     ]
+    }
+   }
+  },
+  {
+   "id": "S7",
+   "scenario": "Maintenance proposal when justified",
+   "selection": "S1, compared with the lowest vehicle number below the threshold",
+   "status": "PASSED",
+   "result": {
+    "above_threshold": "PENDING",
+    "below_threshold": null
+   }
+  },
+  {
+   "id": "S8",
+   "scenario": "Human approval",
+   "selection": "The proposal of S7, tried without sign-in, as operator, then as approver",
+   "status": "PASSED",
+   "result": {
+    "anonymous": 403,
+    "operator": 403,
+    "approver": 200,
+    "note": "The script signs in with a temporary approver account to exercise the flow."
+   }
+  },
+  {
+   "id": "S9",
+   "scenario": "Work order creation",
+   "selection": "Created by S8",
+   "status": "PASSED",
+   "result": {
+    "created": "OPEN",
+    "then": "IN_PROGRESS"
+   }
+  },
+  {
+   "id": "S10",
+   "scenario": "Duplicate approval prevention",
+   "selection": "S8 sent again, and S3 evaluated again",
+   "status": "PASSED",
+   "result": {
+    "second_approval": 409,
+    "message": "Cette proposition est d\u00e9j\u00e0 approuv\u00e9e. Rien n'a \u00e9t\u00e9 modifi\u00e9.",
+    "work_orders": {
+     "IN_PROGRESS": 1
+    }
+   }
+  },
+  {
+   "id": "S11",
+   "scenario": "Database persistence",
+   "selection": "Restart the server on the same file",
+   "status": "PASSED",
+   "result": {
+    "proposals": 2,
+    "rejected_opened_work_order": false,
+    "audit_events": 37,
+    "chain_intact": true
+   }
+  },
+  {
+   "id": "S13",
+   "scenario": "Vehicle search",
+   "selection": "First two digits of the vehicle of S1, then a prefix no vehicle has",
+   "status": "PASSED",
+   "result": {
+    "matching": 79,
+    "unknown_prefix": 0
+   }
+  },
+  {
+   "id": "S14",
+   "scenario": "Survival curves",
+   "selection": "Same step as S3, compared with the horizon table of S4",
+   "status": "PASSED",
+   "result": {
+    "steps": [
+     0,
+     150
+    ],
+    "never_rises": true,
+    "agrees_with_horizons": true
+   }
+  },
+  {
+   "id": "S15",
+   "scenario": "Human rejection",
+   "selection": "Proposal of the second flagged vehicle, refused, then approved again on purpose",
+   "status": "PASSED",
+   "result": {
+    "decision": "REJECTED",
+    "work_order": null,
+    "approval_after_rejection": 409
+   }
+  },
+  {
+   "id": "S12",
+   "scenario": "Frontend and backend consistency",
+   "selection": "S3 in the API response, the database and the report page",
+   "status": "PASSED",
+   "result": {
+    "api_equals_database": true,
+    "report_shows_same_values": true,
+    "browser": "Checked separately, see the acceptance document."
+   }
+  }
+ ]
+}

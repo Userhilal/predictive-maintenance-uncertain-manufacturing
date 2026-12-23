@@ -25,7 +25,7 @@ Bilan du 2026-12-23, branche `hind/finalisation-soutenance`.
 | Limites visibles | Oui, dans l'application et dans [FINAL_LIMITATIONS.md](FINAL_LIMITATIONS.md) |
 | Citations vérifiées | Oui, contrôle au démarrage |
 | Décisions protégées | Oui, sur le serveur |
-| Tests | Oui. Un test sauté, faute du paquet H1 |
+| Tests | 877 réussis. **9 échecs, 7 erreurs et 13 tests sautés sur ce poste**, faute des archives H1 d'Asmaa. Les 14 contrôles GitHub sont verts |
 | Docker | Oui, avec les quatre modèles |
 | Documentation conforme au code | Oui, routes et diagrammes comparés par des tests |
 | Contributions traçables | Oui |
@@ -34,7 +34,7 @@ Bilan du 2026-12-23, branche `hind/finalisation-soutenance`.
 ## Fusionner
 
 1. Asmaa relit la demande de fusion de cette branche. Elle contient ses commits de la demande 99, inchangés.
-2. Les contrôles GitHub doivent être verts.
+2. Les contrôles GitHub doivent être verts. Asmaa peut lancer `tests/prediction` sur son poste, où les archives H1 existent.
 3. Fusionner avec **Create a merge commit**, pour garder l'auteure de chaque commit. Ne pas choisir « Squash ».
 4. La demande 99 est alors fusionnée du même coup. Ne pas la fusionner une seconde fois.
 
