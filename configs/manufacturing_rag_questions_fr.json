@@ -81,7 +81,7 @@
    ]
   },
   "control_fr": {
-   "use": "Written after the synonyms were fixed, by reading the manuals. Measured once, and nothing was changed afterwards.",
+   "use": "Written after the first synonyms. Its result, 3 of 10, led to a softer rule on unknown words and to more ordinary words, so it is no longer an independent test.",
    "answerable": [
     {"id": "L01", "question": "Quels sont les signes d'une pompe surdimensionnée ?", "pages": {"OM_9.pdf": [100, 101, 102, 103]}},
     {"id": "L02", "question": "À quoi servent les détecteurs de présence pour l'éclairage ?", "pages": {"OM_9.pdf": [140, 141, 144, 153, 156, 157]}},
@@ -101,6 +101,29 @@
     {"id": "Z04", "question": "Quelle est la vitesse maximale d'un tramway ?"},
     {"id": "Z05", "question": "Comment programmer la maintenance dans SAP ?"},
     {"id": "Z06", "question": "Quel vernis appliquer sur un meuble en bois ?"}
+   ]
+  },
+  "final_fr": {
+   "use": "Written after the last change, by reading the manuals. Measured once, and nothing was changed afterwards: this is the figure to quote.",
+   "answerable": [
+    {"id": "M01", "question": "Que faire si une lampe au mercure se casse ?", "pages": {"OM_9.pdf": [147]}},
+    {"id": "M02", "question": "Comment prélever un échantillon d'huile ?", "pages": {"OM_6.pdf": [12, 16]}},
+    {"id": "M03", "question": "Quel est l'effet des démarrages fréquents sur un moteur ?", "pages": {"OM_9.pdf": [116]}},
+    {"id": "M04", "question": "Comment se débarrasser des algues dans une tour de refroidissement ?", "pages": {"OM_9.pdf": [64, 67, 68]}},
+    {"id": "M05", "question": "Que faut-il noter dans le journal de la chaudière ?", "pages": {"OM_9.pdf": [12, 15, 24, 28]}},
+    {"id": "M06", "question": "Comment fonctionne la détection des fuites par ultrasons ?", "pages": {"OM_6.pdf": [19, 20, 21, 22], "OM_9.pdf": [128]}},
+    {"id": "M07", "question": "Pourquoi la lumière de mes luminaires baisse-t-elle avec l'âge ?", "pages": {"OM_9.pdf": [148, 149]}},
+    {"id": "M08", "question": "Comment mesurer le taux de fuite d'un réseau d'air comprimé ?", "pages": {"OM_9.pdf": [126]}},
+    {"id": "M09", "question": "Quelles vibrations sont dangereuses pour un roulement ?", "pages": {"OM_6.pdf": [25, 26, 27, 28, 29]}},
+    {"id": "M10", "question": "Que surveiller sur un moteur chaque semaine ?", "pages": {"OM_9.pdf": [117, 118]}}
+   ],
+   "unsupported": [
+    {"id": "N01", "question": "Comment recruter un technicien ?"},
+    {"id": "N02", "question": "Quelle est la température de fusion du cuivre ?"},
+    {"id": "N03", "question": "Comment installer un logiciel de paie ?"},
+    {"id": "N04", "question": "Quel est le rayon de braquage du chariot élévateur ?"},
+    {"id": "N05", "question": "Comment recycler des palettes en bois ?"},
+    {"id": "N06", "question": "Quelle heure est-il à Rabat ?"}
    ]
   }
  }

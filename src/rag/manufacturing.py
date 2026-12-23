@@ -90,9 +90,6 @@ class ManufacturingDocuments:
                    if not {stem(word) for word in tokenize(normalize(name))} & self.vocabulary]
         ideas = french.concepts(question, self.vocabulary)
         missing = french.unlisted(ideas, self.vocabulary) if ideas and not unknown else []
-        if missing:  # The rest of the question could match a passage that says nothing about this word.
-            return {"status": "INSUFFICIENT_EVIDENCE", "citations": [], "evidence": [], "unknown_names": missing, "answer":
-                    NO_RECOMMENDATION + " Reformulez la question sans le mot indiqué, ou posez-la en anglais."}
         if ideas is None:
             ideas = [(term,) for term in dict.fromkeys(tokenize(normalize(question))) if len(term) > 2 and term not in STOP_WORDS]
             search = normalize(question)
@@ -100,8 +97,9 @@ class ManufacturingDocuments:
             search = " ".join(dict.fromkeys(" ".join(english for idea in ideas for english in idea).split()))
         # Each idea is held by a passage when all the words of one of its equivalents are there.
         wanted = {frozenset(frozenset(stem(word) for word in english.split()) for english in idea) for idea in ideas}
-        # At least 60% of the question's ideas, and two of them when it has two, must be in a passage.
-        needed = max(min(2, len(wanted)), ceil(0.6 * len(wanted)))
+        # At least 60% of the question's ideas, and two of them when it has two, must be in a passage. A word that the search
+        # cannot understand counts twice, because it may be the real subject of the question.
+        needed = max(min(2, len(wanted)), ceil(0.6 * (len(wanted) + len(missing))))
 
         def held(row):
             words = {stem(word) for word in tokenize(row["text"])}
@@ -110,8 +108,9 @@ class ManufacturingDocuments:
         matches = [] if unknown or not wanted else [row for row in self.index.search(search, top_k=TOP) if held(row) >= needed][:5]
         if not matches:
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": NO_RECOMMENDATION, "citations": [], "evidence": [],
-                    "unknown_names": unknown}
+                    "unknown_names": unknown + missing}
         return {"status": "EVIDENCE_ONLY", "answer": "Consultez les pages correspondantes ci-dessous.", "citations": [],
+                "unknown_names": missing,
                 "evidence": [{field: row[field] for field in
                               ("chunk_id", "title", "source_reference", "page", "license")}
                              | {"snippet": snippet(row["text"], terms)} for row in matches]}
