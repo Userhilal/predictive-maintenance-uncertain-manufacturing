@@ -4,7 +4,7 @@
  "suites": [
   {
    "suite": "tests/integration, tests/rag",
-   "passed": 277,
+   "passed": 282,
    "failed": 0,
    "errors": 0,
    "skipped": 0
@@ -22,7 +22,8 @@
    "passed": 10,
    "failed": 0,
    "errors": 0,
-   "skipped": 0
+   "skipped": 0,
+   "reason": "Run on this computer on commit 6824672, then by the CI on the final commit. src/mlops has not changed since"
   },
   {
    "suite": "tests/prediction, tests/preprocessing",
@@ -30,7 +31,7 @@
    "failed": 9,
    "errors": 7,
    "skipped": 12,
-   "reason": "All 16 are FileNotFoundError on the original H1 archives in reports/ai4i, held by Asmaa only. Same result before this branch, see tests/README.md",
+   "reason": "All 16 are FileNotFoundError on the original H1 archives in reports/ai4i, held by Asmaa only. On her computer the 541 tests of this group pass after the fix 1608159",
    "includes": {
     "run_ai4i_profiles public": 79,
     "run_scania_public": 182
@@ -38,21 +39,21 @@
   }
  ],
  "total": {
-  "passed": 877,
+  "passed": 882,
   "failed": 9,
   "errors": 7,
   "skipped": 13
  },
  "journeys": {
   "interface": {
-   "commit": "77be194fedf81b120b128275429853bece5b72c7",
-   "started": "2026-12-23T09:22:12+00:00",
-   "duration_s": 79,
+   "commit": "ff9577ad951b526213424d9f39da48555284dfdf",
+   "started": "2026-12-23T12:57:10+00:00",
+   "duration_s": 90,
    "PASSED": 26,
    "FAILED": 0
   },
   "scenarios": {
-   "created_utc": "2026-12-23T09:21:29+00:00",
+   "created_utc": "2026-12-23T13:00:29+00:00",
    "PASSED": 30,
    "FAILED": 0,
    "NOT_OBSERVED": 1

@@ -51,6 +51,7 @@ Le développement récent a été fait avec l'assistant Claude Code, chez les de
 | Photos | Recherche OpenCLIP hors ligne et sensibilité | Demande 77 |
 | Agent et MLOps | Agent LangGraph, historique MLflow, suivi technique, Docker | Demande 99, `33d8c0e`, `6d2dc8d` |
 | Décision | Impact, propagation, orientation, réparer ou remplacer, planning, bibliothèque de documents | Demande 99, `aaf1cb4` |
+| Relecture finale | Conflit avec le modèle H1 gelé trouvé et corrigé, noms des ressources masqués, conflits de planning mieux signalés | Demande 100, `1608159`, `9d7294d` |
 | Validation | Audit scientifique, recette complète sur un second ordinateur | `docs/modeling/scientific_audit.md`, `docs/acceptance/final/` |
 
 La branche finale contient ces commits sans les modifier.

@@ -1,6 +1,6 @@
 {
  "schema": "platform-acceptance-v1",
- "created_utc": "2026-12-23T09:21:29+00:00",
+ "created_utc": "2026-12-23T13:00:29+00:00",
  "command": "python -m scripts.run_acceptance --vision-archive archive.zip",
  "models": {
   "ai4i_modes": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051",

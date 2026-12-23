@@ -39,7 +39,7 @@ Les commandes de test sont dans [tests/README.md](../../tests/README.md).
 
 | # | Action | Qui |
 |---|---|---|
-| 1 | Relire la demande de fusion, puis fusionner dans `main` | Asmaa, puis Hind |
+| 1 | Confirmer l'accord sur la version finale de la demande 100, puis fusionner dans `main` | Asmaa et Hind |
 | 2 | Répéter la démonstration sur l'ordinateur de la soutenance | Asmaa et Hind |
 | 3 | Valider les seuils d'orientation | Encadrante |
 | 4 | Décider de la recherche multilingue | Asmaa et Hind |

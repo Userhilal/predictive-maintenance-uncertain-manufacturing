@@ -37,6 +37,5 @@
 | Nouvelle calibration SCANIA | Asmaa et Hind | Protocole approuvé avant tout calcul |
 | Recherche multilingue | Asmaa et Hind | Accord pour un nouveau modèle, ou une clé Groq gratuite |
 | Seuils d'orientation | Encadrante ou exploitant | Validation |
-| 16 tests des anciens modèles AI4I | Asmaa | Ses archives H1, absentes du poste de Hind |
 | Licence du dépôt | Asmaa et Hind | Choix |
 | Scénario M5 | Données | Aucune photo de fissure n'est reconnue avec assez de confiance |
