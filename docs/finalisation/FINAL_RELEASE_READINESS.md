@@ -25,7 +25,7 @@ Bilan du 2026-12-23. La version finale est dans `main` depuis la demande de fusi
 | Limites visibles | Oui, dans l'application et dans [FINAL_LIMITATIONS.md](FINAL_LIMITATIONS.md) |
 | Citations vérifiées | Oui, contrôle au démarrage |
 | Décisions protégées | Oui, sur le serveur |
-| Tests | 882 réussis sur le poste de Hind. **9 échecs, 7 erreurs et 13 tests sautés sur ce poste**, faute des archives H1 d'Asmaa. Sur le poste d'Asmaa, les 541 tests de `tests/prediction` et `tests/preprocessing` réussissent après une correction. Les contrôles GitHub sont verts |
+| Tests | 882 réussis sur le poste de Hind. **9 échecs, 7 erreurs et 13 tests sautés sur ce poste**, faute des archives H1 d'Asmaa. Sur le poste d'Asmaa, où ces archives existent, 911 réussis, aucun échec ni test sauté. Les contrôles GitHub sont verts |
 | Docker | Oui, avec les quatre modèles |
 | Documentation conforme au code | Oui, routes et diagrammes comparés par des tests |
 | Contributions traçables | Oui |
@@ -34,9 +34,9 @@ Bilan du 2026-12-23. La version finale est dans `main` depuis la demande de fusi
 ## Fusion
 
 - La demande 100 a été fusionnée avec un commit de fusion : l'auteure de chaque commit est conservée. La demande 99 a été fusionnée en même temps.
-- Le contenu de `main` est identique au commit `0dfbec2`, dont les 13 contrôles GitHub étaient verts. Ces contrôles tournent sur les demandes de fusion, pas sur `main`.
-- Asmaa a relu la demande 100 et y a ajouté deux corrections. La dernière correction de confidentialité, `ff9577a`, est venue après sa relecture : **GitHub n'enregistre pas d'approbation de sa part, son accord reste à confirmer.**
-- Asmaa a lancé tous les tests sur son poste, où les archives H1 existent : 909 réussis, aucun échec ni test sauté, avant la dernière correction de confidentialité.
+- Le commit de fusion `016da22` a le même contenu que `0dfbec2`, dont les 13 contrôles GitHub étaient verts. Ces contrôles ne démarrent pas seuls après une fusion : Asmaa a lancé les cinq workflows à la main sur `016da22`, et les 13 contrôles sont verts. Depuis, seule la documentation a changé.
+- Asmaa a relu la demande 100 et y a ajouté deux corrections. La dernière correction de confidentialité, `ff9577a`, est venue après sa relecture : elle a confirmé son accord après la fusion, dans [un commentaire de la demande 100](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/100#issuecomment-7994323355). GitHub n'enregistre donc pas d'approbation avant la fusion.
+- Asmaa a lancé tous les tests sur son poste, où les archives H1 existent, sur la version finale `0dfbec2` : 911 réussis, aucun échec ni test sauté.
 
 ## Notes de version `v1.0.0`, préparées et non publiées
 

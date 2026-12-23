@@ -43,11 +43,10 @@ Les commandes de test sont dans [tests/README.md](../../tests/README.md).
 
 | # | Action | Qui |
 |---|---|---|
-| 1 | Relire la dernière correction de confidentialité, `ff9577a`, et confirmer son accord | Asmaa |
-| 2 | Répéter la démonstration sur l'ordinateur de la soutenance | Asmaa et Hind |
-| 3 | Valider les seuils d'orientation | Encadrante |
-| 4 | Décider de la recherche multilingue | Asmaa et Hind |
-| 5 | Choisir une licence, puis publier `v1.0.0` | Asmaa et Hind |
+| 1 | Répéter la démonstration sur l'ordinateur de la soutenance | Asmaa et Hind |
+| 2 | Valider les seuils d'orientation | Encadrante |
+| 3 | Décider de la recherche multilingue | Asmaa et Hind |
+| 4 | Choisir une licence, puis publier `v1.0.0` | Asmaa et Hind |
 
 ## À ne pas refaire
 
