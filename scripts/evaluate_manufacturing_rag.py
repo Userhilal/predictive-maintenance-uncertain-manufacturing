@@ -2,13 +2,14 @@
 
 The questions and their expected pages are fixed in configs/manufacturing_rag_questions.json, and in
 configs/manufacturing_rag_questions_fr.json for full French sentences (--french).
-Page recall is limited to five pages, because a search returns five passages at most.
+Recall@5 divides relevant pages retrieved in the first five passages by all judged relevant pages.
 Every excerpt and guidance quotation is compared with the text extracted from the cited page.
 
-    python -m scripts.evaluate_manufacturing_rag [--french]
+    python -m scripts.evaluate_manufacturing_rag --questions QUESTIONS.json --output NEW_REPORT.json [--index INDEX]
 """
 import argparse
 import json
+from datetime import datetime, timezone
 from math import log2
 from pathlib import Path
 
@@ -21,26 +22,32 @@ OUTPUT = ROOT / "docs/modeling/manufacturing_rag_evaluation.json"
 FRENCH = ROOT / "configs/manufacturing_rag_questions_fr.json", ROOT / "docs/modeling/manufacturing_rag_evaluation_fr.json"
 
 
-def evaluate(documents, questions):
+def evaluate(documents, questions, index_dir=DEFAULT_INDEX):
+    if not questions.get("answerable"):
+        raise ValueError("An evaluation set needs at least one answerable question.")
+    if any(not item.get("pages") or not any(item["pages"].values()) for item in questions["answerable"]):
+        raise ValueError("Every answerable question needs judged relevant pages.")
     paths = {row["title"]: row["path"] for row in documents.sources}
-    chunks, _ = load_chunks(DEFAULT_INDEX)
+    chunks, _ = load_chunks(index_dir)
     text = {row["chunk_id"]: flat(row["text"]) for row in chunks}
     place = {row["chunk_id"]: (row["title"], row["page"]) for row in chunks}
     answered, excerpts, faithful = [], 0, 0
     for item in questions["answerable"] + questions["unsupported"]:
-        found = documents.query(item["question"])["evidence"]
+        found = documents.query(item["question"])["evidence"][:5]
         for row in found:
             excerpts += 1
-            faithful += (row["snippet"].strip("…") in text[row["chunk_id"]]
-                         and place[row["chunk_id"]] == (row["title"], row["page"]))
-        pages = [(paths[row["title"]], row["page"]) for row in found]
+            quotation = row["snippet"].strip("…")
+            faithful += bool(quotation and row["chunk_id"] in text
+                             and quotation in text[row["chunk_id"]]
+                             and place[row["chunk_id"]] == (row["title"], row["page"]))
+        pages = [(paths.get(row["title"], row["title"]), row["page"]) for row in found]
         expected = {(name, page) for name, rows in item.get("pages", {}).items() for page in rows}
         rank = next((i for i, page in enumerate(pages, 1) if page in expected), None)
         ordered = list(dict.fromkeys(pages))  # Two passages of one page count once.
         gain = sum(1 / log2(i + 1) for i, page in enumerate(ordered, 1) if page in expected)
         best = sum(1 / log2(i + 1) for i in range(1, min(5, len(expected)) + 1))
         answered.append({"id": item["id"], "returned": [f"{name} p.{page}" for name, page in pages],
-                         "first_expected_rank": rank, **({"recall_at_5": round(len(expected & set(pages)) / min(5, len(expected)), 4),
+                         "first_expected_rank": rank, **({"recall_at_5": round(len(expected & set(pages)) / len(expected), 4),
                                                           "ndcg_at_5": round(gain / best, 4)} if expected else {})})
     n = len(questions["answerable"])
     known, unknown = answered[:n], answered[n:]
@@ -65,21 +72,38 @@ def evaluate(documents, questions):
     }
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--french", action="store_true")
-    if parser.parse_args().french:
-        QUESTIONS, OUTPUT = FRENCH
-    documents = ManufacturingDocuments()
-    sets = json.loads(QUESTIONS.read_text(encoding="utf-8"))["sets"]
+    parser.add_argument("--questions", type=Path, help="Independent, predeclared page judgments")
+    parser.add_argument("--output", type=Path, help="New report path; default is a timestamped v2 report, never the historical file")
+    parser.add_argument("--index", type=Path, default=DEFAULT_INDEX)
+    args = parser.parse_args(argv)
+    questions = args.questions or (FRENCH[0] if args.french else QUESTIONS)
+    if args.output is None:
+        historical = FRENCH[1] if args.french else OUTPUT
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        args.output = historical.with_name(f"{historical.stem}-v2-{stamp}.json")
+    if args.output.exists():
+        parser.error("The output already exists. Choose a new path to preserve prior evidence.")
+    documents = ManufacturingDocuments(args.index)
+    sets = json.loads(questions.read_text(encoding="utf-8"))["sets"]
     result = {
-        "schema": "manufacturing-rag-evaluation-v1",
-        "questions_sha256": sha256_file(QUESTIONS), "method": "BM25 and TF-IDF with reciprocal rank fusion",
+        "schema": "manufacturing-rag-evaluation-v2",
+        "questions_sha256": sha256_file(questions), "method": "BM25 and TF-IDF with reciprocal rank fusion",
+        "index_path": str(args.index), "index_chunks_sha256": sha256_file(args.index / "chunks.jsonl"),
+        "metric_definition": "First five passages; recall denominator is ALL judged relevant pages, not min(5, relevant pages). Duplicate pages count once for recall and nDCG; reciprocal rank uses passage rank.",
         "language_model": None, "relevance": "Binary, by page. A page is relevant when it was listed before the measure.",
         "limits": "Small set written by the developer. Expected pages were chosen by reading, not by an expert panel.",
-        "sets": {name: {"use": rows["use"], **evaluate(documents, rows)} for name, rows in sets.items()}}
-    OUTPUT.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        "sets": {name: {"use": rows["use"], **evaluate(documents, rows, args.index)} for name, rows in sets.items()}}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
     for name, block in result["sets"].items():
         print(name, json.dumps({k: block[k] for k in ("retrieval", "citations")}, indent=1))
         for row in block["questions"]:
             print(row["id"], row["first_expected_rank"], row["returned"])
+
+
+if __name__ == "__main__":
+    main()
