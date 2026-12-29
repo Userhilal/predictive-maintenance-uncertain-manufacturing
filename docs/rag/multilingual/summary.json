@@ -1,0 +1,179 @@
+{
+  "lexical": {
+    "final_fr": {
+      "hit5": 0.08333333333333333,
+      "recall5": 0.08333333333333333,
+      "mrr": 0.08333333333333333,
+      "precision5": 0.016666666666666666,
+      "citations": {
+        "exact": 2,
+        "checked": 2,
+        "faithfulness": 1.0,
+        "judged_page_relevant": 1,
+        "snippet_semantic_relevance": "NOT_HUMAN_ANNOTATED"
+      },
+      "refusals": {
+        "correct": 6,
+        "total": 6,
+        "false_refusals": 10
+      },
+      "median_ms": 7.203250075690448,
+      "p95_ms": 9.906349855009465,
+      "rss_parent_plus_worker_bytes": 52486144
+    },
+    "final_en": {
+      "hit5": 0.16666666666666666,
+      "recall5": 0.16666666666666666,
+      "mrr": 0.16666666666666666,
+      "precision5": 0.05,
+      "citations": {
+        "exact": 5,
+        "checked": 5,
+        "faithfulness": 1.0,
+        "judged_page_relevant": 3,
+        "snippet_semantic_relevance": "NOT_HUMAN_ANNOTATED"
+      },
+      "refusals": {
+        "correct": 6,
+        "total": 6,
+        "false_refusals": 9
+      },
+      "median_ms": 11.665700003504753,
+      "p95_ms": 15.621739986818282,
+      "rss_parent_plus_worker_bytes": 53817344
+    }
+  },
+  "e5_fr_lexical_en": {
+    "final_fr": {
+      "hit5": 0.75,
+      "recall5": 0.6666666666666666,
+      "mrr": 0.4708333333333333,
+      "precision5": 0.18333333333333335,
+      "citations": {
+        "exact": 80,
+        "checked": 80,
+        "faithfulness": 1.0,
+        "judged_page_relevant": 11,
+        "snippet_semantic_relevance": "NOT_HUMAN_ANNOTATED"
+      },
+      "refusals": {
+        "correct": 2,
+        "total": 6,
+        "false_refusals": 0
+      },
+      "median_ms": 47.62340011075139,
+      "p95_ms": 441.0241450066643,
+      "rss_parent_plus_worker_bytes": 738308096
+    },
+    "final_en": {
+      "hit5": 0.16666666666666666,
+      "recall5": 0.16666666666666666,
+      "mrr": 0.16666666666666666,
+      "precision5": 0.05,
+      "citations": {
+        "exact": 5,
+        "checked": 5,
+        "faithfulness": 1.0,
+        "judged_page_relevant": 3,
+        "snippet_semantic_relevance": "NOT_HUMAN_ANNOTATED"
+      },
+      "refusals": {
+        "correct": 6,
+        "total": 6,
+        "false_refusals": 9
+      },
+      "median_ms": 15.764549956656992,
+      "p95_ms": 26.610014925245192,
+      "rss_parent_plus_worker_bytes": 738308096
+    }
+  },
+  "hybrid_fr_lexical_en": {
+    "final_fr": {
+      "hit5": 0.8333333333333334,
+      "recall5": 0.75,
+      "mrr": 0.6875,
+      "precision5": 0.26666666666666666,
+      "citations": {
+        "exact": 80,
+        "checked": 80,
+        "faithfulness": 1.0,
+        "judged_page_relevant": 16,
+        "snippet_semantic_relevance": "NOT_HUMAN_ANNOTATED"
+      },
+      "refusals": {
+        "correct": 2,
+        "total": 6,
+        "false_refusals": 0
+      },
+      "median_ms": 48.99070004466921,
+      "p95_ms": 62.202745047397904,
+      "rss_parent_plus_worker_bytes": 738926592
+    },
+    "final_en": {
+      "hit5": 0.16666666666666666,
+      "recall5": 0.16666666666666666,
+      "mrr": 0.16666666666666666,
+      "precision5": 0.05,
+      "citations": {
+        "exact": 5,
+        "checked": 5,
+        "faithfulness": 1.0,
+        "judged_page_relevant": 3,
+        "snippet_semantic_relevance": "NOT_HUMAN_ANNOTATED"
+      },
+      "refusals": {
+        "correct": 6,
+        "total": 6,
+        "false_refusals": 9
+      },
+      "median_ms": 16.634550062008202,
+      "p95_ms": 25.66924494458362,
+      "rss_parent_plus_worker_bytes": 738594816
+    }
+  },
+  "rerank_fr_lexical_en": {
+    "final_fr": {
+      "hit5": 0.4166666666666667,
+      "recall5": 0.3333333333333333,
+      "mrr": 0.375,
+      "precision5": 0.08333333333333334,
+      "citations": {
+        "exact": 10,
+        "checked": 10,
+        "faithfulness": 1.0,
+        "judged_page_relevant": 5,
+        "snippet_semantic_relevance": "NOT_HUMAN_ANNOTATED"
+      },
+      "refusals": {
+        "correct": 6,
+        "total": 6,
+        "false_refusals": 5
+      },
+      "median_ms": 2669.387900037691,
+      "p95_ms": 4579.004235006865,
+      "rss_parent_plus_worker_bytes": 1200951296
+    },
+    "final_en": {
+      "hit5": 0.16666666666666666,
+      "recall5": 0.16666666666666666,
+      "mrr": 0.16666666666666666,
+      "precision5": 0.05,
+      "citations": {
+        "exact": 5,
+        "checked": 5,
+        "faithfulness": 1.0,
+        "judged_page_relevant": 3,
+        "snippet_semantic_relevance": "NOT_HUMAN_ANNOTATED"
+      },
+      "refusals": {
+        "correct": 6,
+        "total": 6,
+        "false_refusals": 9
+      },
+      "median_ms": 26.702700066380203,
+      "p95_ms": 35.509620024822645,
+      "rss_parent_plus_worker_bytes": 1200566272
+    }
+  },
+  "english_exact_status_and_passages_preserved": true
+}

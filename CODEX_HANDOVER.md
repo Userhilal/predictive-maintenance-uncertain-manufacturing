@@ -7,10 +7,22 @@
 | Diagnostic FR | COMPLETED | docs/rag/multilingual/baseline_failure_diagnosis.json ; mots non traduits et couverture lexicale bloquante, aucun enrichissement sur anciennes questions |
 | Encodeurs et index | COMPLETED | E5 et reranker non génératifs déjà en cache, empreintes LFS officielles vérifiées ; nouvel index e5-small-v2,592 passages/593 fenêtres, anciens index conservés |
 | Développement comparatif | COMPLETED | development_comparison_v1/v2.json ; rerank10 choisi sur développement :FR5/6 contre3/6 baseline, refus6/6, anglais inchangé, médianeFR2,44s contre4,13s avec20 candidats |
-| Configuration et source finales | IN PROGRESS | configs/manufacturing_rag_multilingual_frozen.json ; à committer avant ouverture du final interne |
-| Final interne aveugle | IN PROGRESS | Sceau committé747d27c ; agent annotateur isolé, aucune indépendance humaine revendiquée ; principal ne l'a pas encore ouvert |
+| Configuration et source finales | COMPLETED | Code b1aa616 et config b3d6419 committés avant ouverture ; configs/manufacturing_rag_multilingual_frozen.json, paramètres inchangés depuis |
+| Final interne aveugle | COMPLETED | FR1/12→5/12, EN2/12→2/12 avec mêmes passages/statuts, refus12/12, citations candidat15/15 ; agent annotateur isolé, aucune indépendance humaine revendiquée ; final désormais exposé, interdit pour réglage |
 | Annotation humaine externe | BLOCKED | Kit docs/rag/independent_annotation_kit.md pour Hind/Asmaa/expert ; jeu humain non fourni |
-| Dashboard et LangGraph | IN PROGRESS | Opt-in MANUFACTURING_RAG_CONFIG ; défaut lexical préservé, dégradation visible et propagée aux doutes de l'agent ; essai réel à terminer |
+| Dashboard et LangGraph | COMPLETED | Instance réelle8766, API et Edge ;3 passages, refus sans passages,3 sources agent avec avertissement expérimental visible ; défaut8765 préservé |
+| Non-régression ciblée | COMPLETED |304 tests RAG/intégration,80 agent, aucun échec ni saut. Ancien exploratoire après gel :FR1/6→4/6, EN6/6 inchangé,8/8 refus ; aucun réglage après lecture |
+| CI du code multilingue | COMPLETED | Cinq workflows publics réussis sur644be8b, instantané docs/rag/multilingual/ci_source_validation.json ; lire les derniers contrôles documentaires dans la PR104 |
+
+Rapport de cette mission : `docs/rag/multilingual/RESULTS.md`. Choix : hybride+rerank10, environ2,67s médiane FR et1,12Gio RSS parent+worker lors du final ; opt-in expérimental, aucune promotion de la baseline. Index/versionné `data/processed/rag/manufacturing/e5-small-v2` ; poids déjà en cache, aucun environnement réinstallé. API8766 sur base dédiée ; instances8765 et5000 intactes. Activer par `MANUFACTURING_RAG_CONFIG=configs/manufacturing_rag_multilingual_frozen.json` avant un nouveau processus.
+
+### Prochaines tâches exactes RAG
+
+1. Faire annoter un **nouveau** final humain via docs/rag/independent_annotation_kit.md : pages, fragments et pertinence des citations ; ne pas réutiliser le final interne désormais exposé pour choisir paramètres.
+2. Conserver configs/manufacturing_rag_multilingual_frozen.json et le moteur lexical. Toute évolution de classement ou seuil réclame un nouveau protocole/développement/final et un nouvel index si l'encodage change.
+3. Le dense/hybride sans reranker accepte4/6 questions FR hors corpus du final : ne pas l'activer en production malgré son rappel supérieur.
+4. Le score anglais2/12 sur le nouveau final est un problème préexistant, pas une régression : la politique préserve exactement la baseline ; une amélioration anglaise nécessite une expérience séparée, pas un réglage sur ce final.
+5. Lire la CI de la PR104 au dernier SHA ; ne pas fusionner. Les modèles prédictifs, leurs seuils, verrous racine et Test protégés sont inchangés.
 
 Ne pas régler sur le final après sa première ouverture. Les anciennes mesures923 tests et30/31 ci-dessous restent historiques, ne pas les annoncer comme réexécutées pour cette mission ciblée.
 

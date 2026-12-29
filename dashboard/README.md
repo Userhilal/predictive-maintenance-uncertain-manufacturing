@@ -39,6 +39,10 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 
 ## Maintenance agent
 
+### Recherche multilingue locale, option expérimentale
+
+L'instance d'essai sur ce poste utilise `MANUFACTURING_RAG_CONFIG=configs/manufacturing_rag_multilingual_frozen.json`. Définissez cette variable avant un nouveau lancement `-Agent` (ou dans le fichier passé à `-EnvFile`). Une valeur vide préserve le moteur lexical. Le candidat utilise des encodeurs non génératifs locaux déjà installés, sans Ollama ni transfert de documents ; le dashboard indique son caractère expérimental et un éventuel retour lexical. [Résultats, coûts RAM/latence, index versionné et procédure](../docs/rag/multilingual/RESULTS.md). La bibliothèque de documents privés et la collection de flotte ne sont pas modifiées.
+
 ```powershell
 .\scripts\start_dashboard.ps1 -Agent
 ```

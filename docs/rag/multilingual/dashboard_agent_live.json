@@ -1,0 +1,203 @@
+{
+  "scope": "REAL_SERVICES_DEVELOPMENT_QUERY_NO_MOCKS",
+  "url": "http://127.0.0.1:8766",
+  "retrieval": {
+    "method": "hybrid_rerank",
+    "experimental": true,
+    "english_policy": "lexical",
+    "model": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "index_version": "data/processed/rag/manufacturing/e5-small-v2",
+    "degraded": false,
+    "score_semantics": "Uncalibrated relevance scores, not probabilities"
+  },
+  "documents": {
+    "status": "EVIDENCE_ONLY",
+    "answer": "Consultez les pages correspondantes ci-dessous.",
+    "citations": [],
+    "untranslated": [],
+    "retrieval": {
+      "method": "hybrid_rerank",
+      "experimental": true,
+      "scores_are_probabilities": false
+    },
+    "evidence": [
+      {
+        "chunk_id": "35acc236363eebeacb3c8a64a99e204faea1cec8467d6b99c717dc66931f936a",
+        "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+        "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+        "page": 48,
+        "license": "US Department of Energy publication, publicly distributed. Local indexing and short quotation only.",
+        "snippet": "…Major Equipment Types 9.4 Chillers 9.4.1 Introduction A chiller can be generally classified as a refrigeration system that cools water. Similar to an air conditioner, a chiller uses either a vapor-compression or absorption cycle to cool. Once cooled, chilled…",
+        "relevance_score": 2.200218439102173
+      },
+      {
+        "chunk_id": "65101f4e636a37151f143dec0e6eac223e1984236aff4013ebef1a99f5969a82",
+        "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+        "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+        "page": 49,
+        "license": "US Department of Energy publication, publicly distributed. Local indexing and short quotation only.",
+        "snippet": "…for the heat rejection process. In the mechanical compression cycle, the energy is supplied in the form of work to the compressor whereas in the absorption cycle, heat is added (usually steam) to raise the refrigerant temperature. The absorption cycle…",
+        "relevance_score": 1.7901816368103027
+      },
+      {
+        "chunk_id": "8c64815eb5d7a7fbdc125466ce0eec5ca2802a8a601f9fd26c90a39a430917b3",
+        "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+        "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+        "page": 49,
+        "license": "US Department of Energy publication, publicly distributed. Local indexing and short quotation only.",
+        "snippet": "…temperature) to that of the evaporator. 9.4.3.2 Absorption Chiller The absorption cycle is made up of four basic components: • Evaporator – Where evaporation of the liquid refrigerant takes place. • Absorber – Where concentrated absorbent is sprayed through…",
+        "relevance_score": 0.47527119517326355
+      }
+    ]
+  },
+  "agent": {
+    "question": "Quels éléments principaux composent le cycle frigorifique d'un groupe froid à compression ?",
+    "context": "MANUFACTURING",
+    "status": "ANSWERED",
+    "mode": "DETERMINISTIC",
+    "mode_description": "Orchestration par règles : aucun modèle de langage n'a servi à cette réponse.",
+    "answer": "3 passages trouvés dans les documents approuvés. Le premier : O&M Best Practices Guide 3.0, p. 48.",
+    "author": "RULES",
+    "plan": {
+      "tools": [
+        "retrieve_manufacturing_documents"
+      ],
+      "planner": "RULES"
+    },
+    "llm": {
+      "planned": false,
+      "wrote": false,
+      "problem": null
+    },
+    "results": [
+      {
+        "tool": "retrieve_manufacturing_documents",
+        "status": "OK",
+        "facts": [
+          "3 passages trouvés dans les documents approuvés. Le premier : O&M Best Practices Guide 3.0, p. 48."
+        ],
+        "sources": [
+          {
+            "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+            "page": 48,
+            "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+            "text": "…Major Equipment Types 9.4 Chillers 9.4.1 Introduction A chiller can be generally classified as a refrigeration system that cools water. Similar to an air conditioner, a chiller uses either a vapor-compression or absorption cycle to cool. Once cooled, chilled…",
+            "exact_quote": false
+          },
+          {
+            "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+            "page": 49,
+            "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+            "text": "…for the heat rejection process. In the mechanical compression cycle, the energy is supplied in the form of work to the compressor whereas in the absorption cycle, heat is added (usually steam) to raise the refrigerant temperature. The absorption cycle…",
+            "exact_quote": false
+          },
+          {
+            "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+            "page": 49,
+            "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+            "text": "…temperature) to that of the evaporator. 9.4.3.2 Absorption Chiller The absorption cycle is made up of four basic components: • Evaporator – Where evaporation of the liquid refrigerant takes place. • Absorber – Where concentrated absorbent is sprayed through…",
+            "exact_quote": false
+          }
+        ],
+        "doubts": [
+          {
+            "kind": "SCORE_NOT_PROBABILITY",
+            "message": "Le classement documentaire multilingue est expérimental ; ses scores ne sont pas des probabilités de pertinence."
+          }
+        ],
+        "review": [],
+        "data": {
+          "retrieval_status": "EVIDENCE_ONLY",
+          "withheld": 0,
+          "retrieval": {
+            "method": "hybrid_rerank",
+            "experimental": true,
+            "scores_are_probabilities": false
+          }
+        },
+        "calibrated": false,
+        "duration_ms": 2737
+      }
+    ],
+    "sources": [
+      {
+        "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+        "page": 48,
+        "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+        "text": "…Major Equipment Types 9.4 Chillers 9.4.1 Introduction A chiller can be generally classified as a refrigeration system that cools water. Similar to an air conditioner, a chiller uses either a vapor-compression or absorption cycle to cool. Once cooled, chilled…",
+        "exact_quote": false
+      },
+      {
+        "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+        "page": 49,
+        "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+        "text": "…for the heat rejection process. In the mechanical compression cycle, the energy is supplied in the form of work to the compressor whereas in the absorption cycle, heat is added (usually steam) to raise the refrigerant temperature. The absorption cycle…",
+        "exact_quote": false
+      },
+      {
+        "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+        "page": 49,
+        "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+        "text": "…temperature) to that of the evaporator. 9.4.3.2 Absorption Chiller The absorption cycle is made up of four basic components: • Evaporator – Where evaporation of the liquid refrigerant takes place. • Absorber – Where concentrated absorbent is sprayed through…",
+        "exact_quote": false
+      }
+    ],
+    "uncertainty": {
+      "level": "MODERATE",
+      "rule": "Modérée : des résultats existent, avec les limites indiquées.",
+      "items": [
+        {
+          "kind": "SCORE_NOT_PROBABILITY",
+          "message": "Le classement documentaire multilingue est expérimental ; ses scores ne sont pas des probabilités de pertinence."
+        }
+      ]
+    },
+    "missing": [],
+    "human_review": {
+      "required": false,
+      "reasons": []
+    },
+    "links": {
+      "diagnosis": null,
+      "evaluation": null,
+      "vehicle": null,
+      "report": null,
+      "proposal": null
+    },
+    "trace": [
+      {
+        "node": "guard_request",
+        "ms": 0,
+        "note": ""
+      },
+      {
+        "node": "understand",
+        "ms": 0,
+        "note": "RULES : retrieve_manufacturing_documents"
+      },
+      {
+        "node": "collect",
+        "ms": 0,
+        "note": ""
+      },
+      {
+        "node": "documents",
+        "ms": 2740,
+        "note": "retrieve_manufacturing_documents=OK"
+      },
+      {
+        "node": "uncertainty",
+        "ms": 0,
+        "note": "MODERATE"
+      },
+      {
+        "node": "answer",
+        "ms": 0,
+        "note": "RULES"
+      }
+    ],
+    "acted_on_equipment": false,
+    "id": 1
+  }
+}

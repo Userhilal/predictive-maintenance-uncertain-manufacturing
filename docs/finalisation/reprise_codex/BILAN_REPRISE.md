@@ -4,6 +4,8 @@ Reprise du 29 décembre 2026, depuis `67b363b5e4c27116c10c8e9a92e1e1c3872973d5`.
 
 ## Verdict
 
+**Actualisation — mission ciblée multilingue :** le [rapport RAG détaillé](../../rag/multilingual/RESULTS.md) documente un candidat réellement implémenté et testé, sans remplacer le lexical par défaut. Après gel préalable, final interne : bonnes pages FR1/12→5/12, anglais2/12 inchangé, refus12/12 et citations exactes15/15 pour le candidat. Ancien exploratoire, contrôle après gel seulement :FR1/6→4/6 etEN6/6 inchangé,8/8 refus. Ces ensembles sont distincts ; aucun score n'est comparé entre jeux comme gain scientifique. Validation humaine indépendante et pertinence des fragments encore requises.304 tests RAG/intégration et80 tests agent réussissent ; API et navigateur réels sur8766. Aucune nouvelle validation prédictive globale n'a été exécutée pour cette mission ciblée. Les sections datées ci-dessous décrivent la première reprise et restent historiques.
+
 **Le prototype local fonctionne et ses parcours vérifiés sont présentables. La mission scientifique complète reste partielle.** Les corrections de cette reprise concernent la mesure documentaire, la robustesse des validations et le lancement. Aucune amélioration prédictive ni amélioration de la recherche française n'est démontrée. Le fournisseur distant et Docker ne sont pas validés localement. Aucune release n'est publiée.
 
 ## Audit initial
@@ -104,7 +106,7 @@ La sauvegarde réelle `data/backups/maintenance-20261229-221011-478774.zip` a é
 |---|---|---|
 | Application, modèles opérationnels, parcours, monitoring | COMPLETED | Résultats logiciels dans les preuves ci-dessus ; qualification industrielle exclue |
 | Évaluation RAG reproductible | COMPLETED | Correctif métrique et nouveau résultat publiés, qualité française insuffisante |
-| RAG français amélioré et validation indépendante | BLOCKED | Nouvel ensemble expert non exposé et expérience multilingue déclarée ; aucune amélioration démontrée |
+| RAG français amélioré et validation indépendante | IN PROGRESS | Candidat hybride+reranker implémenté, gain interne mesuré ; voir actualisation et rapport multilingue. Annotation humaine indépendante encore BLOCKED, lexical par défaut conservé |
 | LLM distant réellement validé | BLOCKED | Clé privée dans l'environnement, modèle accessible, consentement, compte gratuit et quotas vérifiés ; ne jamais envoyer la clé dans Git ou le chat |
 | Docker local | BLOCKED | Docker Desktop a été lancé, mais aucun moteur Linux accessible, y compris hors bac à sable ; pas de reconstruction locale sans moteur |
 | Calibration, TWF, RNF et vision | BLOCKED | Protocole et accords des auteures avant entraînement ; vérité terrain/permissions nécessaires |

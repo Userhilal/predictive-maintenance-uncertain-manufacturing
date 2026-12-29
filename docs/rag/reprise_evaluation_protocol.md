@@ -28,3 +28,9 @@ Les citations sont vérifiées séparément : extrait non vide, identifiant de p
 ## Règle de décision
 
 Une amélioration ne peut être revendiquée qu'avec résultats observés, conservation de la fidélité des citations et du refus hors corpus, et limites d'échantillonnage explicites. Une régression ou l'absence de données est publiée telle quelle. Aucun statut scientifique des modèles de maintenance n'est changé par cette évaluation documentaire.
+
+## Expérience multilingue réalisée
+
+Le [protocole ciblé](multilingual/EXPERIMENT_PROTOCOL.md), la [sélection sur développement](multilingual/SELECTION.md) et les [résultats](multilingual/RESULTS.md) tracent la mission suivante. Sceau final interne committé avant gel, auteur agent isolé sans accès au développement ; ce procédé ne remplace pas un évaluateur humain indépendant. Source et configuration committées avant la mesure finale, puis inchangées. Les anciens jeux exposés servent uniquement au diagnostic initial et à la non-régression après gel.
+
+Le nouveau comparateur mesure K=1,3,5, MRR, précision des passages par jugement binaire de page, refus, fidélité textuelle, latence et RSS Windows. Les cases de Precision@K non remplies comptent0. Les citations peuvent être exactes sans être pertinentes ; pertinence des fragments et annotations graduées restent à faire avec le [kit humain indépendant](independent_annotation_kit.md). Une seule exécution finale complète ; son jeu est désormais exposé et retiré de toute future optimisation. Aucun seuil n'a été ajusté sur ce final.

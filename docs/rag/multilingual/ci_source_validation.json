@@ -1,0 +1,56 @@
+{
+  "commit": "644be8bcbdded3cb4f328e1bf9419ef950aeb82e",
+  "scope": "Source and frozen configuration validated; later delivery commit changes documentation and measured evidence only.",
+  "workflow_runs": [
+    {
+      "id": 52635238121,
+      "name": "SCANIA public verification",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 88,
+      "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238121/jobs",
+      "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238121/logs",
+      "workflow_id": 455406662
+    },
+    {
+      "id": 52635238035,
+      "name": "Local multimodal RAG public tests",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 40,
+      "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238035/jobs",
+      "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238035/logs",
+      "workflow_id": 455809389
+    },
+    {
+      "id": 52635238216,
+      "name": "AI4I v1 public verification",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 91,
+      "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238216/jobs",
+      "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238216/logs",
+      "workflow_id": 454949615
+    },
+    {
+      "id": 52635238031,
+      "name": "Agent and MLOps public tests",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 12,
+      "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238031/jobs",
+      "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238031/logs",
+      "workflow_id": 464614066
+    },
+    {
+      "id": 52635238018,
+      "name": "Project integration public tests",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 40,
+      "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238018/jobs",
+      "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52635238018/logs",
+      "workflow_id": 456501272
+    }
+  ]
+}
