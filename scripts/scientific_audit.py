@@ -37,6 +37,26 @@ def f1(target, predicted):
     return round(float(2 * hits / (target.sum() + predicted.sum())), 4) if target.sum() + predicted.sum() else 0.0
 
 
+def selective_validation(target, folds, threshold, outside):
+    """Replay the deployed unanimous-vote policy without changing its threshold."""
+    votes = (folds >= threshold).sum(axis=0)
+    predicted = votes == len(folds)
+    accepted = ~outside & ((votes == 0) | predicted)
+    tp = int((accepted & predicted & target).sum())
+    fp = int((accepted & predicted & ~target).sum())
+    fn = int((accepted & ~predicted & target).sum())
+    tn = int((accepted & ~predicted & ~target).sum())
+    # Coverage is reported by true class because aggregate coverage masks abstentions on rare failures.
+    positives = int(target.sum())
+    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn,
+            "abstained_positive": positives - tp - fn, "abstained_negative": len(target) - positives - fp - tn,
+            "coverage": share(tp + fp + fn + tn, len(target)),
+            "positive_coverage": share(tp + fn, positives),
+            "precision_on_alerts": share(tp, tp + fp),
+            "recall_among_accepted_positives": share(tp, tp + fn),
+            "recall_over_all_positives": share(tp, positives)}
+
+
 def ai4i():
     blocks, modes = ai4i_data.load(), list(ai4i_data.MODES)
     train, validation = blocks["train"], blocks["validation"]
@@ -54,16 +74,22 @@ def ai4i():
         field: round(float(np.corrcoef(train["values"][order][:-1, i], train["values"][order][1:, i])[0, 1]), 3) for i, field in enumerate(ai4i_data.FIELDS)}
     predictor = ModePredictor(*entry("ai4i_modes"))
     scores = predictor._scores(validation["type"], validation["values"])
-    counts, abstained = {}, {}
+    counts, abstained, selective, sensitivity = {}, {}, {}, {}
     outside = np.array([bool(predictor._outside(row)) for row in validation["values"]])
     for mode, folds in scores.items():
         target = validation["labels"][:, modes.index(mode)] == 1
         threshold = predictor.package["thresholds"][mode]
         predicted = folds.mean(axis=0) >= threshold
         counts[mode] = tuple(int(mask.sum()) for mask in (target & predicted, ~target & predicted, target & ~predicted))
-        votes = (folds >= threshold).sum(axis=0)
-        split_votes = (votes > 0) & (votes < len(folds))
-        abstained[mode] = int((outside | split_votes).sum())
+        result_at_threshold = selective_validation(target, folds, threshold, outside)
+        selective[mode] = result_at_threshold | {"threshold": threshold}
+        abstained[mode] = result_at_threshold["abstained_positive"] + result_at_threshold["abstained_negative"]
+        sensitivity[mode] = []
+        for factor in (0.9, 1.1):
+            perturbed = min(1.0, threshold * factor)
+            changed = selective_validation(target, folds, perturbed, outside)
+            sensitivity[mode].append({"relative_factor": factor, "threshold": perturbed,
+                                      **{key: changed[key] for key in ("tp", "fp", "fn", "tn", "abstained_positive", "abstained_negative")}})
     single = {mode: 2 * hit / (2 * hit + false + missed) for mode, (hit, false, missed) in counts.items()}
     hits, wrong = sum(row[0] for row in counts.values()), sum(row[1] + row[2] for row in counts.values())
     wear_hit, wear_false, wear_missed = counts["TWF"]
@@ -74,6 +100,12 @@ def ai4i():
         "counts": counts, "f1": {mode: round(value, 3) for mode, value in single.items()}, "macro_f1": round(sum(single.values()) / len(counts), 3),
         "micro_f1": round(2 * hits / (2 * hits + wrong), 3), "hamming_loss": round(wrong / (len(counts) * len(validation["udi"])), 4),
         "precision_TWF": share(wear_hit, wear_hit + wear_false), "recall_TWF": share(wear_hit, wear_hit + wear_missed)}
+    result["selective_validation"] = {
+        "rule": "Reject rows outside training support, then defer a mode when its members disagree. "
+                "The sensitivity scenarios perturb the pinned threshold by 10% in either direction for diagnosis only.",
+        "interval_warning": "Wilson intervals describe binomial sampling only. Neighbouring rows in this benchmark are dependent.",
+        "deployed": selective, "sensitivity_not_for_selection": sensitivity,
+    }
     result["published_rules"] = {name: {mode: f1(block["labels"][:, modes.index(mode)] == 1, rule) for mode, rule in
                                         ai4i_data.published_rules(block["type"], block["values"]).items()} for name, block in blocks.items()}
     result["positives"] = {name: dict(zip(modes, map(int, block["labels"].sum(axis=0)), strict=True)) for name, block in blocks.items()}
@@ -165,7 +197,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "data/processed/scientific_audit.json")
     args = parser.parse_args()
     repairs = args.scania_train_dir / "train_tte.csv" if args.scania_train_dir else None
-    report = {"schema": "scientific-audit-v2", "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "models_trained": 0,
+    report = {"schema": "scientific-audit-v3", "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "models_trained": 0,
               "protected_test_opened": False, "command": "python -m scripts.scientific_audit --archive <archive.zip>",
               "ai4i": ai4i(), "pictures": pictures(args.archive), "scania": fleet(repairs)}
     with args.output.open("x", encoding="utf-8", newline="\n") as stream:

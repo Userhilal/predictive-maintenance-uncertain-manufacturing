@@ -17,7 +17,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def restore(archive, output):
+def verified_files(archive):
     with archive.open("rb") as stream:
         data = stream.read(SIZE + 1)
     if len(data) != SIZE or digest(data) != ARCHIVE:
@@ -39,6 +39,11 @@ def restore(archive, output):
             if digest(member) != expected:
                 raise ValueError("H1 file fingerprint mismatch.")
             decoded[name] = member
+    return decoded
+
+
+def restore(archive, output):
+    decoded = verified_files(archive)
     if output.exists():
         raise FileExistsError("Choose a new H1 extraction directory.")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -55,10 +60,16 @@ def restore(archive, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, nargs="?")
+    parser.add_argument("--check", action="store_true", help="verify the archive without extracting any file")
     args = parser.parse_args()
+    if args.check == (args.output is not None):
+        parser.error("specify either --check or an output directory")
     try:
-        restore(args.archive, args.output)
+        if args.check:
+            verified_files(args.archive)
+        else:
+            restore(args.archive, args.output)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     print("Verified original H1 archive and files. Integrity SHA-256:", INTEGRITY)
