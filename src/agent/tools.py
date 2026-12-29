@@ -134,6 +134,7 @@ CATALOG = {
     "predict_binary_failure": (("MANUFACTURING",), Readings, False, "modèle historique : panne ou absence de panne, sans dire laquelle"),
     "inspect_component_image": (("MANUFACTURING",), Picture, True, "lire l'analyse de la photo d'une pièce"),
     "compare_evidence": (("MANUFACTURING",), Diagnosis, False, "comparer les mesures et la photo"),
+    "explain_diagnosis": (("MANUFACTURING",), Diagnosis, False, "expliquer le score avec les contributions des mesures enregistrées"),
     "retrieve_manufacturing_documents": (("MANUFACTURING",), Search, False, "chercher dans les manuels de maintenance"),
     "get_vehicle_history": (("SCANIA",), Vehicle, False, "lire l'historique d'un véhicule"),
     "predict_vehicle_risk": (("SCANIA",), Observation, False, "lire le score de risque d'un véhicule"),
@@ -260,6 +261,30 @@ class Toolbox:
             review=["Une personne qualifiée doit inspecter la machine."] if fusion["human_inspection_recommended"] else [],
             data={"state": fusion["state"], "combined_score": None})
 
+    def _explain_diagnosis(self, diagnosis):
+        prediction = self.platform.store.prediction(diagnosis, "MANUFACTURING")["prediction"]
+        available = [{"mode": row["mode"], "name": row["name"], "score": row["score"],
+                      "threshold": row["threshold"], "median_score": row["median_score"], "contributions": row["contributions"]}
+                     for row in prediction["modes"] if row.get("contributions")]
+        if not available:
+            outside = prediction["status"] == "OUT_OF_DISTRIBUTION"
+            message = ("Aucune explication de score retenue hors du domaine du modèle." if outside else
+                       "Ce diagnostic ne contient pas de contributions calculées.")
+            return ToolResult(tool="explain_diagnosis", status="NO_EVIDENCE", facts=[message],
+                              doubts=[Doubt(kind="OUT_OF_DISTRIBUTION" if outside else "MISSING_DATA", message=message)],
+                              review=["Un expert doit examiner les mesures hors du domaine du modèle."] if outside else [])
+        facts = ["Les contributions de Shapley répartissent l'écart au score de référence aux médianes. "
+                 "Elles décrivent le modèle et ne démontrent pas la cause d'une défaillance."]
+        for row in available:
+            leader = next((factor for factor in row["contributions"] if factor["contribution"] != 0), None)
+            effect = (f" Contribution principale : {leader['factor']} ({shown(leader['contribution'], '+.3f')})."
+                      if leader else " Contributions nulles.")
+            facts.append(f"{row['name']} : score {shown(row['score'], '.3f')}, référence {shown(row['median_score'], '.3f')}." + effect)
+        return ToolResult(tool="explain_diagnosis", status="OK", facts=facts,
+                          doubts=[Doubt(kind="SCORE_NOT_PROBABILITY", message=prediction["score_semantics"])],
+                          data={"diagnosis": diagnosis, "method": "Valeurs exactes de Shapley", "modes": available,
+                                "package_sha256": prediction["package_sha256"]})
+
     def _documents(self, name, answer):
         found = [row for row in answer["evidence"] if not guard.injected(row["snippet"])]
         cited = {row["chunk_id"] for row in answer["citations"]}
@@ -344,7 +369,7 @@ class Toolbox:
 
     def _retrieve_scania_documents(self, question):
         papers = need(self.papers, "L'index des documents de flotte n'est pas construit sur cet ordinateur.")
-        return self._documents("retrieve_scania_documents", papers.query(question))
+        return self._documents("retrieve_scania_documents", papers.query(question, use_cloud=False))
 
     def _search_imported_documents(self, question):
         """Passages of the documents this person may read. Their titles and text never reach the language model."""

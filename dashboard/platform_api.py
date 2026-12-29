@@ -160,9 +160,10 @@ class Platform:
         if path == "/api/agent/status":
             return self.agent.status() if self.agent else {"status": "AGENT_UNAVAILABLE", "mode": None, "tools": []}
         if path == "/api/agent/run":
-            if not self.user(handler):  # A question may name a person or a site.
+            user = self.user(handler)
+            if not user:
                 raise PermissionError("Connectez-vous pour relire une demande.")
-            return self.store.agent_run(integer(args.get("id"), "demande"))
+            return self.store.agent_run(integer(args.get("id"), "demande"), user["username"])
         if path == "/api/monitoring":
             return monitoring.summary(self.store.diagnoses(), self.modes.sha256 if self.modes else None)
         if path == "/api/resources":

@@ -567,11 +567,13 @@ class Store:
                         {"status": run["status"], "mode": run["mode"], "tools": [[row["tool"], row["status"]] for row in run["results"]]})
         return identifier
 
-    def agent_run(self, identifier):
+    def agent_run(self, identifier, reader):
+        """An authenticated author can reopen their own conversation, including existing records."""
         with self._open() as db:
-            row = db.execute("SELECT * FROM agent_runs WHERE id=?", (identifier,)).fetchone()
+            row = (db.execute("SELECT * FROM agent_runs WHERE id=? AND actor=?", (identifier, reader)).fetchone()
+                   if self._role(db, reader) else None)
         if row is None:
-            raise ValueError("Cette demande à l'agent n'existe pas.")
+            raise PermissionError("Cette demande à l'agent n'est pas accessible pour ce compte.")
         return json.loads(row["payload"]) | {"id": row["id"], "created": row["created"], "actor": row["actor"]}
 
     # Software monitoring

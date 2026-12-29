@@ -10,6 +10,8 @@ from .llm import NoRedirect
 
 BASE_URL = "https://api.groq.com/openai/v1"
 MAX_REPLY_BYTES = 1024 * 1024
+QUOTA_HEADERS = ("x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
+                 "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens")
 
 
 class GroqError(RuntimeError):
@@ -27,6 +29,12 @@ class GroqClient:
         self._key = key
         self.timeout = timeout
         self._opener = build_opener(NoRedirect())
+        self.quota = {}
+
+    def _record_quota(self, headers):
+        if headers is not None:
+            self.quota = {key: int(value) for key in QUOTA_HEADERS
+                          if (value := headers.get(key, "")).isascii() and value.isdigit() and len(value) <= 12}
 
     def request(self, path, payload=None):
         body = json.dumps(payload, allow_nan=False).encode() if payload is not None else None
@@ -36,12 +44,14 @@ class GroqClient:
         for attempt in range(3):
             try:
                 with self._opener.open(request, timeout=self.timeout) as response:
+                    self._record_quota(getattr(response, "headers", None))
                     data = response.read(MAX_REPLY_BYTES + 1)
                 if len(data) > MAX_REPLY_BYTES:
                     raise GroqError("Groq returned an oversized response.", 502)
                 return json.loads(data)
             except HTTPError as exc:
                 status = exc.code
+                self._record_quota(exc.headers)
                 retry_after = exc.headers.get("Retry-After", "")
                 exc.close()
                 if status in (401, 403):
@@ -76,10 +86,13 @@ class GroqClient:
             raise GroqError("Groq returned an invalid model inventory.", 502)
         return {row["id"] for row in rows if row.get("active", True) is True}
 
-    def complete(self, model, messages, output_tokens):
+    def complete(self, model, messages, output_tokens, *, schema=None):
+        format_ = {"type": "json_object"} if schema is None else {"type": "json_schema", "json_schema": {
+            "name": "maintenance_reply", "strict": True, "schema": schema}}
         payload = self.request("/chat/completions", {
             "model": model, "messages": messages, "temperature": 0,
-            "max_completion_tokens": output_tokens, "response_format": {"type": "json_object"},
+            "max_completion_tokens": output_tokens, "response_format": format_,
+            **({"reasoning_effort": "low", "include_reasoning": False} if schema is not None else {}),
         })
         try:
             choice = payload["choices"][0]

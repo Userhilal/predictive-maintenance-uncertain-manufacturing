@@ -279,13 +279,16 @@ class Handler(BaseHTTPRequestHandler):
             self.json_reply(422, {"error": "Envoyez une image fixe JPEG, PNG ou WebP valide de moins de 20 mégapixels."})
 
     def query_documents(self, payload):
-        if not isinstance(payload, dict) or "question" not in payload or set(payload) - {"question", "document", "page"}:
+        if not isinstance(payload, dict) or "question" not in payload or set(payload) - {"question", "document", "page", "cloud_consent"}:
             raise ValueError("Fournissez une question, avec un filtre de document ou de page si besoin.")
+        cloud_consent = payload.get("cloud_consent", False)
+        if type(cloud_consent) is not bool:
+            raise ValueError("Le consentement à l'envoi externe doit être explicite.")
         if not self.server.documents:
             self.json_reply(503, {"error": "Construisez l'index documentaire de la flotte pour activer la recherche."})
             return
         filters = {key: payload[key] for key in ("document", "page") if key in payload}
-        self.json_reply(200, self.server.documents.query(payload["question"], **filters))
+        self.json_reply(200, self.server.documents.query(payload["question"], use_cloud=cloud_consent, **filters))
 
 
 def load_platform(vision, database=None):
@@ -318,7 +321,7 @@ def load_platform(vision, database=None):
     return platform_api.Platform(Store(database) if database else Store(), vision=vision, **services)
 
 
-def load_agent(platform, evidence, papers, groq=None):
+def load_agent(platform, evidence, papers):
     """The agent needs LangGraph, which only the agent environment installs. Without it the application is unchanged."""
     try:
         from src.agent.llm import from_environment
@@ -327,7 +330,7 @@ def load_agent(platform, evidence, papers, groq=None):
         if exc.name and exc.name.partition(".")[0] in ("langgraph", "pydantic"):
             return None
         raise
-    return Agent(platform, evidence, papers, from_environment(groq))
+    return Agent(platform, evidence, papers, from_environment())
 
 
 def main():
@@ -376,7 +379,7 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         parser.error(f"A registered model package failed verification: {exc}")
     try:
-        platform.agent = load_agent(platform, evidence, documents, models.get("text"))
+        platform.agent = load_agent(platform, evidence, documents)
     except (ValueError, PermissionError) as exc:
         parser.error(f"The agent language model is not configured correctly: {exc}")
     if platform.agent:

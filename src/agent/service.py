@@ -7,9 +7,15 @@ from .graph import build
 from .tools import CATALOG, ON_REQUEST
 
 MODES = {
-    "LLM_AGENT": "Agent avec modèle de langage : il complète le plan ou rédige, les règles vérifient.",
+    "LLM_AGENT": "Agent assisté par Groq. Les résultats et la réponse sont assemblés sur ce poste.",
     "DETERMINISTIC": "Orchestration par règles : aucun modèle de langage n'a servi à cette réponse.",
     "DEGRADED": "Le modèle de langage n'a pas répondu correctement. Les règles ont pris le relais.",
+}
+UNAVAILABLE_MODEL = {
+    "FREE_PLAN_NOT_CONFIRMED": "Le plan gratuit Groq doit être confirmé pour activer l'assistance distante.",
+    "CREDENTIALS_MISSING": "La clé du compte Groq n'est pas configurée sur le serveur.",
+    "MODEL_NOT_AVAILABLE_TO_ACCOUNT": "Le modèle Groq sélectionné est absent du catalogue de ce compte.",
+    "PROVIDER_UNAVAILABLE": "Le serveur n'a pas pu consulter le catalogue de Groq.",
 }
 LABELS = {"question": "la question", "record": "les mesures", "vehicle": "le numéro du véhicule", "step": "le pas", "costs": "les coûts",
           "assessment": "les valeurs d'impact", "action": "l'intervention", "reason": "le motif", "plan": "la planification"}
@@ -48,7 +54,8 @@ class Agent:
                  "retrieve_manufacturing_documents": platform.documents, "retrieve_scania_documents": papers,
                  **dict.fromkeys(("get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time",
                                   "prepare_maintenance_proposal"), platform.fleet)}
-        return {"status": "AGENT_AVAILABLE", "mode": mode, "description": MODES[mode], "llm": model, "framework": "LangGraph", "tools": [
+        description = MODES[mode] if mode != "DEGRADED" else UNAVAILABLE_MODEL[model["state"]] + " Les règles locales restent disponibles."
+        return {"status": "AGENT_AVAILABLE", "mode": mode, "description": description, "llm": model, "framework": "LangGraph", "tools": [
             {"name": name, "contexts": contexts, "purpose": purpose, "available": ready.get(name, True) is not None,
              "writes_a_record": writes, "only_on_request": name in ON_REQUEST}
             for name, (contexts, _, writes, purpose) in CATALOG.items()]}
@@ -66,7 +73,7 @@ class Agent:
             {"request": request.model_dump(), "results": [], "trace": [], "missing": []}, {"recursion_limit": 16})
         llm, results = state["llm"], state["results"]
         # What really ran for this request, not what is configured.
-        mode = "LLM_AGENT" if llm["planned"] or llm["wrote"] else "DEGRADED" if llm["problem"] else "DETERMINISTIC"
+        mode = "LLM_AGENT" if llm["planned"] or llm["ordered"] else "DEGRADED" if llm["problem"] else "DETERMINISTIC"
         reasons = list(dict.fromkeys(reason for row in results for reason in row.review))
         run = {
             "question": request.question, "context": state.get("context"), "status": state["status"], "mode": mode, "mode_description": MODES[mode],

@@ -31,7 +31,7 @@ def platform(store):  # noqa: F811
 @pytest.fixture
 def ask(platform):
     def run(question, user=OPERATOR, llm=None, **fields):
-        model = LanguageModel(llm, "simulated", "scripted", True) if llm else None
+        model = LanguageModel(llm) if llm else None
         return Agent(platform, model=model).ask({"question": question, **fields}, user["username"] if user else "visiteur local", user)
     return run
 
@@ -90,8 +90,26 @@ def test_a_proposal_needs_an_account_and_complete_choices(ask, platform):
 def test_the_language_model_is_never_offered_the_submission(ask, platform):
     assert "prepare_intervention_proposal" in ON_REQUEST and CATALOG["prepare_intervention_proposal"][0] == ("MANUFACTURING",)
     model = Scripted({"context": "MANUFACTURING", "tools": ["prepare_intervention_proposal", "retrieve_manufacturing_documents"]}, {"answer": "x"})
-    run = ask("Bonjour, tu peux aider ?", llm=model)
+    run = ask("Quel est le risque de panne ?", llm=model)
     assert "prepare_intervention_proposal" not in called(run) and platform.store.decision_center() == []
+
+
+def test_explain_saved_diagnosis_reads_contributions_without_running_the_model(ask, platform, monkeypatch):
+    prediction = platform.modes.predict(RECORD)
+    mode = next(row for row in prediction["modes"] if row["mode"] == "OSF")
+    mode.update(median_score=.5, contributions=[{"factor": "Couple", "contribution": .4}])
+    monkeypatch.setattr(platform.modes, "predict", lambda record: prediction)
+    diagnosis = platform.predict(RECORD, "omar", OPERATOR)["id"]
+
+    def must_not_repredict(record):
+        pytest.fail("A saved explanation must not run the model again")
+
+    monkeypatch.setattr(platform.modes, "predict", must_not_repredict)
+    run = ask("Explique ce diagnostic", diagnosis=diagnosis)
+    explanation = result(run, "explain_diagnosis")
+    assert called(run) == ["explain_diagnosis"] and run["status"] == "ANSWERED"
+    assert explanation["data"]["modes"][0]["contributions"] == mode["contributions"]
+    assert "Couple (+0,400)" in run["answer"] and "SCORE_NOT_PROBABILITY" in kinds(run)
 
 
 def import_document(platform, text, **card):

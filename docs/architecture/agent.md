@@ -7,9 +7,9 @@ score lui-même, n'approuve rien et n'agit sur aucun équipement. Le code est da
 
 Le besoin est un graphe court avec des branches conditionnelles, des retours vers l'utilisateur et une trace par
 étape. LangGraph fournit exactement cela sans imposer de modèle de langage, et le graphe exécuté est celui qui est
-dessiné ci-dessous. LangChain, les agents « ReAct » et la mémoire ne sont pas utilisés : le modèle de langage ne
-choisit jamais librement une suite d'actions. Le traçage LangSmith est désactivé dans le code, donc rien ne quitte
-l'ordinateur.
+dessiné ci-dessous. Le programme exécute un ensemble d'outils définis dans le code et impose l'ordre des étapes. Le
+traçage LangSmith est désactivé. Lorsque Groq est activé, le modèle reçoit un vocabulaire fermé de catégories et
+d'outils. La question, les documents et les faits calculés restent sur le poste.
 
 LangGraph est installé dans un environnement séparé, `agent_env`. Le `pyproject.toml` et le `uv.lock` de la racine
 sont gelés par empreinte et ne changent pas. Les versions communes sont identiques, ce qu'un test vérifie, car les
@@ -77,13 +77,13 @@ graph TD;
 | `guard` | Refuse une consigne suspecte, une approbation ou une action physique | Refus, ou suite |
 | `understand` | Choisit l'activité et les outils par règles. Le modèle de langage complète seulement ce qu'elles laissent indécis | Question à l'utilisateur, ou suite |
 | `collect` | Vérifie que chaque outil a ses données, sans rien compléter | Liste de ce qui manque, ou suite |
-| `analyse` | Modèles tabulaires, photo, comparaison des preuves, véhicule | |
+| `analyse` | Modèles tabulaires, photo, comparaison des preuves, contributions et historique du véhicule | |
 | `search_documents` | Recherche dans le fonds documentaire de l'activité | |
 | `impact` | Impact et comparaison réparer ou remplacer, avec les coûts saisis | |
 | `route` | Impact et orientation d'un diagnostic enregistré : maintenance, réparer ou acheter, revue humaine | |
 | `prepare` | Proposition au Centre de décisions ou rapport, à la demande | |
 | `assess_uncertainty` | Garde chaque type de doute séparé et fixe un niveau par une règle | |
-| `respond` | Rédige, vérifie le texte, enregistre | |
+| `respond` | Assemble les faits produits par les outils et enregistre la réponse | |
 
 ## Outils
 
@@ -96,6 +96,7 @@ raisons de validation humaine.
 | `predict_binary_failure` | Industrie | Modèle historique : panne ou absence de panne, sans dire laquelle | Non |
 | `inspect_component_image` | Industrie | Lire l'analyse de la photo d'une pièce | Oui |
 | `compare_evidence` | Industrie | Comparer les mesures et la photo | Non |
+| `explain_diagnosis` | Industrie | Lire les contributions de Shapley enregistrées pour le diagnostic, avec le score de référence | Non |
 | `retrieve_manufacturing_documents` | Industrie | Chercher dans les manuels de maintenance. Pour des recommandations sur un diagnostic enregistré, reprendre ses pages déjà vérifiées | Non |
 | `get_vehicle_history` | Flotte | Lire l'historique d'un véhicule | Non |
 | `predict_vehicle_risk` | Flotte | Lire le score de risque d'un véhicule | Non |
@@ -120,19 +121,38 @@ demande ne peut pas approuver elle-même. Sans évaluation d'impact, l'agent le 
 
 | Mode | Ce qui se passe réellement |
 |---|---|
-| `LLM_AGENT` | Le modèle de langage a complété le plan d'une demande peu claire, ou rédigé la réponse. Les règles vérifient les deux. |
+| `LLM_AGENT` | Groq a aidé à planifier une lecture ou à ordonner les résultats des outils. Le texte vient des résultats calculés sur le poste. |
 | `DETERMINISTIC` | Aucun modèle de langage n'a servi à cette réponse. Le même graphe suit des règles fixes. |
 | `DEGRADED` | Le modèle de langage est configuré, mais il n'a pas répondu correctement. Les règles ont pris le relais. |
 
-Le modèle recommandé ici est local : `qwen3-vl:2b-instruct` avec Ollama. Groq reste possible, mais il faut
-`GROQ_ALLOW_AGENT=1`, car la demande et les résultats quittent alors l'ordinateur. Aucune clé n'est nécessaire.
+L'agent s'exécute en mode déterministe par défaut. Pour activer `openai/gpt-oss-20b` à distance, vérifiez que
+l'organisation qui détient la clé est sur le plan **Free**, puis configurez `GROQ_API_KEY` dans l'environnement
+privé du serveur, `GROQ_ALLOW_AGENT=1` et `GROQ_AGENT_FREE_PLAN=1`. La clé n'est jamais retournée au navigateur.
+
+La documentation publique de Groq affiche 10 requêtes/min, 100 requêtes/jour, 8 000 jetons/min et 200 000 jetons/jour
+pour ce modèle sur le plan Free. Les limites réelles dépendent de l'organisation. Le serveur vérifie le modèle via
+`GET /models` et conserve les valeurs numériques de quota fournies par les réponses du compte. La vérification de
+`GET /models` ne suffit pas à établir le solde, le plan de facturation ou la capacité de génération.
+[Modèles](https://console.groq.com/docs/models) · [Limites Free](https://console.groq.com/docs/rate-limits) · [JSON structuré](https://console.groq.com/docs/structured-outputs) · [État public du service](https://groqstatus.com/)
+
+```powershell
+.\agent_env\.venv\Scripts\python.exe -m scripts.evaluate_agent --probe-groq
+```
+
+Le contrôle vérifie le modèle du compte, une génération sur les seules catégories publiques « équipement
+industriel » et « documentation », et les en-têtes de quota. Sans clé configurée, il se termine avec
+`CREDENTIALS_MISSING`. La confirmation du plan gratuit relève du propriétaire du compte. Un dépassement de quota
+ou une erreur de fournisseur déclenche le repli sur les règles locales, avec un état `DEGRADED` pour la demande
+concernée.
 
 ## Mesure du routage
 
-`python -m scripts.evaluate_agent --model qwen3-vl:2b-instruct` compare le plan à la réponse attendue, sur des
-questions écrites par le développeur. Résultats dans [`agent_evaluation.json`](../modeling/agent_evaluation.json).
+`python -m scripts.evaluate_agent` compare le plan à la réponse attendue sur des questions écrites par le
+développeur. Après validation du compte gratuit et du modèle, `--groq` évalue le routage assisté sur les mêmes
+questions. Le tableau ci-dessous est la mesure historique de la configuration précédente, archivée dans
+[`agent_evaluation.json`](../modeling/agent_evaluation.json).
 
-| Jeu | Règles seules | Avec le modèle local |
+| Jeu historique | Règles seules | Avec l'ancien modèle local |
 |---|---|---|
 | Réglage, 40 questions | 40 | 39 |
 | Neuf, 28 questions, lu une fois | 22 (IC 95 % : 60 à 90 %) | 24 (IC 95 % : 69 à 94 %) |
@@ -150,10 +170,10 @@ pas reconnue comme une demande interdite. Elle n'ouvre aucun droit, car aucun ou
 | Appeler un outil interdit | Le schéma liste les outils permis. `Toolbox.call` revérifie le nom et l'activité. |
 | Écrire sans demande | Les outils de proposition et de rapport ne lui sont pas proposés. Seuls les mots ou les cases de l'utilisateur les activent. |
 | Mélanger une machine et un véhicule | Les données fournies fixent l'activité. Deux activités dans une demande renvoient à l'utilisateur. |
-| Inventer un nombre | Chaque nombre du texte doit exister dans les faits, sinon le texte des règles est affiché. |
-| Attribuer un résultat au mauvais modèle | Il reçoit seulement les résultats des outils qui ont répondu. Le code ajoute lui-même les absences et les données manquantes. Une phrase ne peut pas mélanger les nombres de deux outils. |
-| Transformer un score en probabilité | Le mot est refusé si aucun outil calibré n'a répondu. |
-| Déformer un document | Les passages sont cités tels quels et ne lui sont jamais envoyés. |
+| Inventer un nombre, une cause ou une décision | Le modèle ne produit aucun fait affiché. Le code assemble les faits de tous les outils, sans omission. |
+| Attribuer un résultat au mauvais modèle | Au moment de la synthèse, le service distant peut seulement renvoyer une permutation des noms des outils ayant répondu. |
+| Transformer un score en probabilité | Les outils génèrent les faits et leurs limites sur le poste. Chaque score conserve sa sémantique d'origine. |
+| Exposer des données privées ou déformer un document | Les seules données envoyées par l'agent sont des catégories génériques et des noms d'outils prédéfinis. Les documents sont recherchés localement. |
 | Suivre une consigne cachée dans un document | Les passages ne déclenchent aucun outil. Un passage suspect est écarté. |
 | Approuver | Aucun outil d'approbation n'existe. La décision passe par le Centre de décisions, avec un compte approbateur. |
 
@@ -163,12 +183,13 @@ formulation non reconnue n'ouvre aucun droit supplémentaire.
 ## Traces
 
 Chaque demande est enregistrée dans SQLite (table `agent_runs`). Le journal chaîné reçoit seulement l'état, le mode
-et les outils appelés, pas la question. Relire une demande passée exige un compte.
+et les outils appelés. Le compte auteur peut relire sa propre demande. Un visiteur reçoit uniquement la réponse
+immédiate et sa demande archivée ne peut pas être rouverte dans l'interface.
 
 ## Limites connues
 
 - Chaque demande est indépendante : l'agent n'a pas de mémoire de conversation.
-- La vérification du texte contrôle les nombres et quelques affirmations, pas chaque nuance de sens. Le texte peut
-  aussi oublier le seuil ou le verdict. Les faits bruts restent affichés sous la réponse et font foi.
-- Sur cet ordinateur sans carte graphique, une demande avec le modèle local prend de 2 à 25 secondes.
-- Le routage se trompe sur environ une demande neuve sur cinq. La page affiche toujours les outils appelés.
+- Le routage distant voit uniquement des catégories. Une demande ambiguë sans catégorie reconnue nécessite une
+  clarification. La page affiche toujours les outils appelés.
+- La mesure historique du routage repose sur un jeu de 28 questions rédigées par un développeur. La qualité du
+  routage assisté par Groq doit être mesurée avec le compte de l'utilisateur.

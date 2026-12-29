@@ -48,6 +48,24 @@ def test_timeout_never_retries_post_or_leaks_provider_detail(monkeypatch):
     assert "software-secret-fixture" not in str(error.value)
 
 
+def test_structured_request_collects_only_numeric_quota_headers(monkeypatch):
+    client = groq.GroqClient("software-secret-fixture")
+
+    def response(request, timeout):
+        body = json.loads(request.data)
+        assert body["response_format"]["json_schema"]["strict"] is True and body["reasoning_effort"] == "low"
+        reply = io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')
+        reply.headers = {"x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": "99",
+                         "x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "unexpected",
+                         "x-other": "software-secret-fixture"}
+        return reply
+
+    monkeypatch.setattr(client._opener, "open", response)
+    assert client.complete("software-model", [], 512, schema={"type": "object"}) == "{}"
+    assert client.quota == {"x-ratelimit-limit-requests": 100, "x-ratelimit-remaining-requests": 99,
+                            "x-ratelimit-limit-tokens": 8000}
+
+
 def test_config_marks_unlisted_model_and_invalid_completion(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "software-secret-fixture")
     monkeypatch.setenv("GROQ_TEXT_MODEL", "available")

@@ -25,6 +25,21 @@ ROUTE = re.compile(r"\b(?:orient\w*|decisions?|que faire|priorite|repar\w* ou (?
 SCHEDULE = re.compile(r"\b(?:planning|calendrier|interventions? (?:prevues?|planifiees?|en cours)|conflits? de ressources?)\b")
 STOCK = re.compile(r"\b(?:stocks?|pieces? de rechange|disponib\w*|ressources? (?:declarees?|libres?)|quels? techniciens?)\b")
 REPORT = re.compile(r"\b(?:rapport|compte rendu|report)\b")
+EXPLAIN = re.compile(r"\b(?:expliqu\w*|justifi\w*|contributions?|facteurs?|pourquoi|explain\w*|why|shap)\b")
+PUBLIC_INTENTS = {
+    "équipement industriel": WORDS["MANUFACTURING"], "flotte": WORDS["SCANIA"],
+    "documentation": HOW, "diagnostic et risque": PREDICT, "inspection visuelle": PICTURE,
+    "explication": EXPLAIN, "temps avant réparation": TIME, "impact et comparaison": COST,
+    "planning": SCHEDULE, "ressources et stock": STOCK,
+}
+# The remote planner cannot cause a write, search an imported corpus directly, or choose a fallback model.
+REMOTE_TOOLS = tuple(name for name in CATALOG if not CATALOG[name][2]
+                     and name not in {"search_imported_documents", "predict_binary_failure"})
+
+
+def public_intents(question):
+    text = guard.plain(question)
+    return [label for label, pattern in PUBLIC_INTENTS.items() if pattern.search(text)]
 
 
 def rules(request):
@@ -50,12 +65,15 @@ def rules(request):
     tools = []
     how = bool(HOW.search(text)) and not CHANCE.search(text)
     if context == "MANUFACTURING":
+        explain = bool(EXPLAIN.search(text) and (request.get("diagnosis") or record))
         # A question on method or upkeep, without any reading, goes to the manuals only.
         if record or (PREDICT.search(text) and not how and not request.get("diagnosis")):
             tools.append("predict_failure_modes")
-        if request.get("diagnosis") or request.get("image_id") or (PICTURE.search(text) and not how):
+        if explain:
+            tools.append("explain_diagnosis")
+        if (request.get("diagnosis") and not explain) or request.get("image_id") or (PICTURE.search(text) and not how):
             tools += ["inspect_component_image", "compare_evidence"]
-        if how and not (record and PREDICT.search(text)):
+        if how and not explain and not (record and PREDICT.search(text)):
             tools.append("retrieve_manufacturing_documents")
         if not tools:  # Without data or a prediction request, the manuals are the only useful source.
             tools.append("retrieve_manufacturing_documents")
@@ -85,10 +103,8 @@ def rules(request):
         tools = [name for name in tools if not name.startswith("retrieve_")]
     if context and (REPORT.search(text) or request.get("report")):
         tools.append("generate_diagnostic_report")
-    known = [label for label, value in (("mesures", record), ("diagnostic enregistré", request.get("diagnosis")),
-                                        ("numéro de véhicule", vehicle is not None), ("coûts", request.get("costs"))) if value]
     return {"context": context, "fixed": fixed, "mixed": mixed, "tools": tools, "required": tools, "record": record,
-            "vehicle": vehicle, "step": step, "known": known}
+            "vehicle": vehicle, "step": step}
 
 
 def undecided(plan):
@@ -105,6 +121,6 @@ def merge(plan, context, names):
     """
     chosen = plan["context"] if plan["fixed"] else context if context != "UNCLEAR" else plan["context"]
     tools = plan["tools"] if chosen == plan["context"] else []
-    added = [name for name in names if chosen and chosen in CATALOG[name][0] and name not in tools]
+    added = [name for name in names if name in REMOTE_TOOLS and chosen in CATALOG[name][0] and name not in tools]
     return plan | {"context": chosen, "tools": [*tools, *added], "required": tools or added, "proposed": names, "proposed_context": context,
                    "planner": "LLM"}

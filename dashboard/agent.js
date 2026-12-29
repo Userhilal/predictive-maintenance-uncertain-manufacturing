@@ -55,8 +55,9 @@ function show(target, run) {
   }
   target.append(details("Étapes du traitement", el("div", table("", ["Étape", "Détail", "Durée"],
     run.trace.map(row => [say("STEP_" + row.node), row.note || "—", number(row.ms) + " ms"])), "table-wrap"), el("p", run.mode_description, "hint")));
-  target.append(el("p", "Demande nº " + run.id + ". " + (run.author === "LLM" ? "Texte rédigé par " + llm.model + ", nombres contrôlés par les règles."
-    : "Texte produit par les règles, sans rédaction automatique.") + (llm.problem ? " Remarque : " + llm.problem + "." : "") + " Aucune action sur un équipement.", "hint"));
+  const assistance = llm.planned ? "Plan assisté par Groq. " : llm.ordered ? "Ordre des résultats assisté par Groq. " : "";
+  target.append(el("p", "Demande nº " + run.id + ". " + assistance + "Faits assemblés sur ce poste. " +
+    (llm.problem ? "Remarque : " + llm.problem + ". " : "") + "Aucune action sur un équipement.", "hint"));
 }
 
 function payload(form) {
@@ -89,14 +90,14 @@ bindForm("agent", async (form) => {
   }
   turn.scrollIntoView({block: "nearest"});
   return "";
-}, "Le modèle local peut demander jusqu'à une minute.");
+}, "Consultation des outils et des données…");
 
 export async function startAgent() {
   const status = await request("/api/agent/status"), ready = status.status === "AGENT_AVAILABLE", model = status.llm;
   for (const id of ["agent-question", "agent-submit"]) byId(id).disabled = !ready;
   for (const id of ["diagnosis-agent", "fleet-agent", "impact-agent"]) byId(id).hidden = !ready;
   byId("agent-note").textContent = !ready ? "L'agent n'est pas installé. Lancez l'application avec l'option -Agent. Les autres pages fonctionnent sans lui."
-    : status.description + (model ? " Modèle : " + model.model + (model.local ? ", sur cet ordinateur." : ", service externe " + model.provider + ".") : "");
+    : status.description + (model?.available ? " Modèle distant : " + model.model + ". Seules les catégories et les familles d'outils sont transmises." : "");
   purposes = Object.fromEntries(status.tools.map(row => [row.name, row.purpose.charAt(0).toUpperCase() + row.purpose.slice(1)]));
   byId("agent-tools").replaceChildren(...status.tools.map(row => el("li", [purposes[row.name],
     el("small", [row.available ? "Disponible" : "Non installé", row.only_on_request ? "seulement à votre demande" : null].filter(Boolean).join(", "))])));
