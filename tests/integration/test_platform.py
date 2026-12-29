@@ -374,6 +374,10 @@ def test_replay_does_not_use_later_readouts():
     start, stop = fleet.rows[vehicle]
     step = float(fleet.times[start + 5])
     before = fleet.evaluate(vehicle, step)
+    cox = before["survival"]["cox_explanation"]
+    assert sum(item["contribution"] for item in cox["drivers"]) + cox["other_contributions"] == pytest.approx(cox["log_relative_hazard"])
+    assert all(row["spread"] == pytest.approx(abs(row["cox_ph"] - row["weibull_aft"])) for row in before["survival"]["horizons"])
+    assert not before["survival"]["calibrated"]
     changed = fleet.x[:stop].copy()
     changed[start + 6:stop] = -1
     fleet.x = changed

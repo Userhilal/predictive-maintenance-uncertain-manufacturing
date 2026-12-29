@@ -301,6 +301,7 @@ def scania(evaluation, proposal, history):
     risk, remaining = evaluation["risk"], evaluation["remaining_time"]
     measured = risk["policy_evaluation"]
     order = proposal["work_order_id"] if proposal else None
+    explanation = evaluation["survival"].get("cox_explanation")
     return {
         "title": "Rapport de flotte", "context": "Surveillance de flotte, relecture historique",
         "headline": f"Véhicule {evaluation['vehicle']} au pas {shown(evaluation['observation_step'])}",
@@ -319,10 +320,15 @@ def scania(evaluation, proposal, history):
                 ["Mesuré sur des véhicules réservés", f"{measured['true_positives']} véhicules signalés sur "
                  f"{measured['flagged_known']} ont eu une réparation, et {measured['true_positives']} réparations sur "
                  f"{measured['recorded_repairs']} ont été signalées"]]},
-            {"title": "Modèles de survie", "columns": ["Horizon (pas)", "Cox PH", "Weibull AFT"],
-             "rows": [[str(row["horizon"]), shown(row["cox_ph"], ".2%"), shown(row["weibull_aft"], ".2%")]
+            {"title": "Modèles de survie", "columns": ["Horizon (pas)", "Cox PH", "Weibull AFT", "Écart"],
+             "rows": [[str(row["horizon"]), shown(row["cox_ph"], ".2%"), shown(row["weibull_aft"], ".2%"),
+                       shown(row.get("spread", abs(row["cox_ph"] - row["weibull_aft"])), ".2%")]
                       for row in evaluation["survival"]["horizons"]],
-             "notes": ["Estimations non calibrées d'une première réparation enregistrée avant chaque horizon."]},
+             "notes": ["Estimations non calibrées d'une première réparation enregistrée avant chaque horizon. L'écart est descriptif."]},
+            *([{"title": "Contributions Cox PH", "columns": ["Entrée", "Contribution"],
+                "rows": [[item["feature"] + (" (valeur manquante)" if item["missing"] else ""), shown(item["contribution"], "+.4f")]
+                         for item in explanation["drivers"]] + [["Autres entrées", shown(explanation["other_contributions"], "+.4f")]],
+                "notes": [explanation["interpretation"]]}] if explanation else []),
             {"title": "Temps restant avant une réparation enregistrée", "rows": [
                 [label, f"{remaining[key]:.0f} {remaining['unit']}"
                  + (" (au-delà de tout suivi observé)" if key in remaining["beyond_observed_follow_up"] else "")]

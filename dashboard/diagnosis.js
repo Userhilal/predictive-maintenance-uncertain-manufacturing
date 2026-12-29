@@ -390,7 +390,8 @@ function showSummary() {
       : [el("p", "Aucune défaillance prédite, donc aucune documentation recherchée.")])),
     importedPart(diagnosis.documents),
     ...(assessment ? [impactPart(assessment), economicsPart(assessment), routingPart(assessment)]
-      : [part("Impact et orientation", el("p", "Non évalués. Vous pouvez les ajouter à l'étape 4."))]),
+      : [part("Impact et orientation", el("p", diagnosis.assessment_restricted ? "Connectez-vous pour consulter les valeurs d’exploitation." :
+        "Non évalués. Vous pouvez les ajouter à l'étape 4."))]),
     assessment ? part("Intervention proposée", proposal ? factList(proposalFacts(proposal)) : el("p", "Aucune intervention n'est proposée.")) : null,
     part("Incertitudes et limites", bullets([prediction.score_semantics, ...found.map(mode => mode.name + " : " + mode.limitation),
       ...(visual ? [visual.limitation] : []), fusion.method, "Modèle entraîné sur un banc d'essai simulé, non validé sur des machines d'usine."]))].filter(Boolean));

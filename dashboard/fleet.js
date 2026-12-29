@@ -100,7 +100,7 @@ function showRisk({risk, warnings, ...result}) {
     ...(warnings.length ? [el("h3", "Avertissements"), bullets(warnings)] : []));
 }
 function showSurvival({survival, remaining_time: left}) {
-  const plot = el("div"), beyond = left.beyond_observed_follow_up;
+  const plot = el("div"), beyond = left.beyond_observed_follow_up, cox = survival.cox_explanation;
   byId("survival-view").replaceChildren(
     survival.extrapolated ? el("p", "Entrées inhabituelles : ces estimations sont extrapolées. Ne les utilisez pas.", "alert warning")
       : factList([["Temps médian avant une réparation enregistrée", number(left.median) + " pas"],
@@ -108,8 +108,13 @@ function showSurvival({survival, remaining_time: left}) {
     el("p", "Ce n'est pas un temps avant panne, et ces valeurs ne sont pas calibrées." +
       (beyond.length ? " Aucun suivi n'a été observé au-delà de " + number(left.observed_follow_up) + " pas." : ""), "message"),
     el("h3", "Part estimée sans réparation enregistrée"), plot,
-    el("div", table("Réparation estimée avant chaque horizon", ["Pas à venir", "Cox PH", "Weibull AFT"],
-      survival.horizons.map(row => [String(row.horizon), rate(row.cox_ph), rate(row.weibull_aft)])), "table-wrap"));
+    el("div", table("Réparation estimée avant chaque horizon", ["Pas à venir", "Cox PH", "Weibull AFT", "Écart"],
+      survival.horizons.map(row => [String(row.horizon), rate(row.cox_ph), rate(row.weibull_aft), rate(row.spread ?? Math.abs(row.cox_ph - row.weibull_aft))])), "table-wrap"),
+    el("p", "L’écart compare les deux estimations non calibrées. Il ne donne pas un intervalle de confiance.", "hint"));
+  if (cox) byId("survival-view").append(el("details", [el("summary", "Pourquoi l’estimation Cox PH varie"), el("p", cox.interpretation, "hint"),
+    el("div", table("Contributions au prédicteur Cox PH", ["Entrée", "Contribution"], [
+      ...cox.drivers.map(row => [row.feature + (row.missing ? " (valeur manquante)" : ""), number(row.contribution, 4)]),
+      ["Autres entrées", number(cox.other_contributions, 4)], ["Somme avant plafonnement", number(cox.log_relative_hazard, 4)]]), "table-wrap")]));
   lineChart(plot, {x: survival.curve.steps, label: "Part estimée sans réparation enregistrée selon le nombre de pas",
     series: [{name: "Cox PH", color: SERIES[0], values: survival.curve.cox_ph}, {name: "Weibull AFT", color: SERIES[1], values: survival.curve.weibull_aft}],
     format: rate, xLabel: "Pas après l'observation"});

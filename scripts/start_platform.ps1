@@ -4,17 +4,23 @@ param(
     [ValidateRange(1, 65535)][int]$MlflowPort = 5000,
     [string]$VisionArchive,
     [string]$ScaniaTrainDir,
+    [string]$Ai4iPackage,
+    [string]$Ai4iIntegritySha256,
+    [switch]$Ai4iExplain,
     [string]$EnvFile,
     [string]$Database
 )
 
 $ErrorActionPreference = 'Stop'
 if ($Port -eq $MlflowPort) { throw 'Choisissez deux ports différents pour Maintenance Lab et MLflow.' }
+if ([bool]$Ai4iPackage -ne [bool]$Ai4iIntegritySha256 -or ($Ai4iExplain -and !$Ai4iPackage)) {
+    throw 'Pour charger H1, fournissez son dossier et son empreinte SHA-256.'
+}
 
 $dashboardArgs = @{ Port = $Port; Agent = $true }
 $defaultArchive = Join-Path (Split-Path -Parent $PSScriptRoot) 'data/raw/industrial_fault_images.zip'
 if (!$VisionArchive -and (Test-Path -LiteralPath $defaultArchive -PathType Leaf)) { $VisionArchive = $defaultArchive }
-foreach ($name in @('VisionArchive', 'ScaniaTrainDir', 'EnvFile', 'Database')) {
+foreach ($name in @('VisionArchive', 'ScaniaTrainDir', 'Ai4iPackage', 'Ai4iIntegritySha256', 'Ai4iExplain', 'EnvFile', 'Database')) {
     $value = Get-Variable -Name $name -ValueOnly
     if ($value) { $dashboardArgs[$name] = $value }
 }

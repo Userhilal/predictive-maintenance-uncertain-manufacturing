@@ -21,6 +21,23 @@ OBSERVED_FOLLOW_UP = 496.4  # Longest gap between a training landmark and its en
 UNIT = "pas de temps anonymisés"
 
 
+def cox_explanation(values, params, sensors):
+    """Decompose the frozen Cox predictor, grouping each sensor with its missingness indicator."""
+    terms = values * params["cox_coefficients"]
+    count = len(sensors)
+    groups = np.r_[terms[:count] + terms[count + 1:], terms[count]]
+    names = [f"Capteur {sensor}" for sensor in sensors] + ["Temps au relevé"]
+    main = np.argsort(-np.abs(groups), kind="stable")[:5]
+    eta = float(values @ params["cox_coefficients"])
+    return {"method": "COX_LOG_HAZARD_ADDITIVE", "log_relative_hazard": eta,
+            "clipped_log_relative_hazard": float(np.clip(eta, -50.0, 50.0)),
+            "drivers": [{"feature": names[i], "contribution": float(groups[i]),
+                         "missing": bool(values[count + 1 + i]) if i < count else False} for i in main],
+            "other_contributions": float(groups.sum() - groups[main].sum()),
+            "interpretation": "Contributions au log du risque relatif Cox PH, par rapport aux entrées standardisées à zéro. "
+                              "Chaque capteur inclut son indicateur de valeur manquante. Ces contributions ne décrivent ni le score C1 ni une cause physique."}
+
+
 class Fleet:
     def __init__(self, folder, package_sha256, survival, survival_report_sha256):
         import joblib
@@ -139,13 +156,15 @@ class Fleet:
                      "policy": policy["rule"], "policy_approval": policy["approval"],
                      "policy_evaluation": policy["evaluation"]},
             "survival": {"horizons": [{"horizon": h, "cox_ph": float(risks["cox_ph"][i]),
-                                       "weibull_aft": float(risks["weibull_aft"][i])}
+                                       "weibull_aft": float(risks["weibull_aft"][i]),
+                                       "spread": float(abs(risks["cox_ph"][i] - risks["weibull_aft"][i]))}
                                       for i, h in enumerate(HORIZONS)],
                          "curve": {"steps": list(CURVE_STEPS), **{
                              name: values[0].tolist() for name, values in
                              survival_curves(matrix, self.params, CURVE_STEPS).items()}},
                          "target": "Première réparation enregistrée du composant X", "calibrated": False,
-                         "extrapolated": bool(unusual)},
+                         "extrapolated": bool(unusual),
+                         "cox_explanation": cox_explanation(matrix[0], self.params, self.package["sensors"])},
             "remaining_time": {"unit": UNIT, "target": "Temps avant la première réparation enregistrée, pas avant une panne physique",
                                "model": "Weibull AFT", "calibrated": False,
                                **{name: float(value) for name, value in quantiles.items()},
