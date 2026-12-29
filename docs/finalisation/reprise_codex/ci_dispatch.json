@@ -1,0 +1,37 @@
+{
+  "scope": "Public software checks only; no protected Test. Source audit excluded.",
+  "workflows": [
+    {
+      "workflow": "ai4i-kaggle-integrity.yml",
+      "http_status": 204
+    },
+    {
+      "workflow": "ai4i-step511-protocol.yml",
+      "http_status": 204
+    },
+    {
+      "workflow": "ai4i-v1-public.yml",
+      "http_status": 204
+    },
+    {
+      "workflow": "scania-public.yml",
+      "http_status": 204
+    },
+    {
+      "workflow": "scania-survival-public.yml",
+      "http_status": 204
+    },
+    {
+      "workflow": "three-source-integrity.yml",
+      "http_status": 204
+    },
+    {
+      "workflow": "vision-public.yml",
+      "http_status": 204
+    },
+    {
+      "workflow": "agent-mlops-public.yml",
+      "http_status": 204
+    }
+  ]
+}

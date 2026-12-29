@@ -1,0 +1,6 @@
+{
+  "8792": true,
+  "5002": true,
+  "original_services_preserved": true,
+  "scope": "Health and cleanup of launcher test; no inference or provider validation."
+}

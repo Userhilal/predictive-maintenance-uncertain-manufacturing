@@ -1,0 +1,1517 @@
+{
+  "observed_utc": "2026-12-29T22:22:46.817940+00:00",
+  "source": "https://api.osv.dev/v1/querybatch",
+  "method_documentation": "https://google.github.io/osv.dev/post-v1-querybatch/",
+  "scope": "Installed distributions, version matching against OSV; not a penetration test. No advisories returned does not prove safety or registry coverage. No package upgraded.",
+  "unique_package_versions": 144,
+  "errors": [],
+  "environments": {
+    "application": {
+      "state": "QUERIED",
+      "packages": [
+        {
+          "name": "Pygments",
+          "version": "2.21.0",
+          "advisories": []
+        },
+        {
+          "name": "cloudpickle",
+          "version": "3.1.3",
+          "advisories": []
+        },
+        {
+          "name": "colorama",
+          "version": "0.4.6",
+          "advisories": []
+        },
+        {
+          "name": "contourpy",
+          "version": "1.3.3",
+          "advisories": []
+        },
+        {
+          "name": "cycler",
+          "version": "0.12.1",
+          "advisories": []
+        },
+        {
+          "name": "fonttools",
+          "version": "4.69.1",
+          "advisories": []
+        },
+        {
+          "name": "iniconfig",
+          "version": "2.3.1",
+          "advisories": []
+        },
+        {
+          "name": "joblib",
+          "version": "1.6.0",
+          "advisories": []
+        },
+        {
+          "name": "kiwisolver",
+          "version": "1.5.1",
+          "advisories": []
+        },
+        {
+          "name": "llvmlite",
+          "version": "0.50.0",
+          "advisories": []
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "advisories": []
+        },
+        {
+          "name": "narwhals",
+          "version": "2.29.0",
+          "advisories": []
+        },
+        {
+          "name": "numba",
+          "version": "0.68.1",
+          "advisories": []
+        },
+        {
+          "name": "numpy",
+          "version": "2.4.6",
+          "advisories": []
+        },
+        {
+          "name": "packaging",
+          "version": "26.4",
+          "advisories": []
+        },
+        {
+          "name": "pandas",
+          "version": "3.1.1",
+          "advisories": []
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "advisories": [
+            {
+              "id": "GHSA-rr9w-vmjp-9cg9",
+              "modified": "2026-12-22T00:45:13.627279Z"
+            }
+          ]
+        },
+        {
+          "name": "pluggy",
+          "version": "1.7.0",
+          "advisories": []
+        },
+        {
+          "name": "pyparsing",
+          "version": "3.3.3",
+          "advisories": []
+        },
+        {
+          "name": "pytest",
+          "version": "9.2.0",
+          "advisories": []
+        },
+        {
+          "name": "python-dateutil",
+          "version": "4.0.0",
+          "advisories": []
+        },
+        {
+          "name": "scikit-learn",
+          "version": "1.9.1",
+          "advisories": []
+        },
+        {
+          "name": "scipy",
+          "version": "1.17.1",
+          "advisories": []
+        },
+        {
+          "name": "shap",
+          "version": "0.51.0",
+          "advisories": []
+        },
+        {
+          "name": "slicer",
+          "version": "0.0.8",
+          "advisories": []
+        },
+        {
+          "name": "threadpoolctl",
+          "version": "3.8.0",
+          "advisories": []
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1",
+          "advisories": []
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0",
+          "advisories": []
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.6",
+          "advisories": []
+        }
+      ],
+      "packages_with_advisories": 1
+    },
+    "agent": {
+      "state": "QUERIED",
+      "packages": [
+        {
+          "name": "PyYAML",
+          "version": "6.0.5",
+          "advisories": []
+        },
+        {
+          "name": "Pygments",
+          "version": "2.21.0",
+          "advisories": []
+        },
+        {
+          "name": "annotated-types",
+          "version": "0.8.0",
+          "advisories": []
+        },
+        {
+          "name": "anyio",
+          "version": "4.16.0",
+          "advisories": []
+        },
+        {
+          "name": "certifi",
+          "version": "2026.11.20",
+          "advisories": []
+        },
+        {
+          "name": "charset-normalizer",
+          "version": "3.5.3",
+          "advisories": []
+        },
+        {
+          "name": "cloudpickle",
+          "version": "3.1.3",
+          "advisories": []
+        },
+        {
+          "name": "colorama",
+          "version": "0.4.6",
+          "advisories": []
+        },
+        {
+          "name": "contourpy",
+          "version": "1.3.3",
+          "advisories": []
+        },
+        {
+          "name": "cycler",
+          "version": "0.12.1",
+          "advisories": []
+        },
+        {
+          "name": "distro",
+          "version": "1.9.0",
+          "advisories": []
+        },
+        {
+          "name": "fonttools",
+          "version": "4.69.1",
+          "advisories": []
+        },
+        {
+          "name": "h11",
+          "version": "0.16.0",
+          "advisories": []
+        },
+        {
+          "name": "httpcore",
+          "version": "1.0.9",
+          "advisories": []
+        },
+        {
+          "name": "httpcore2",
+          "version": "2.18.1",
+          "advisories": []
+        },
+        {
+          "name": "httpx",
+          "version": "0.29.0",
+          "advisories": []
+        },
+        {
+          "name": "httpx2",
+          "version": "2.18.1",
+          "advisories": []
+        },
+        {
+          "name": "idna",
+          "version": "3.22",
+          "advisories": []
+        },
+        {
+          "name": "iniconfig",
+          "version": "2.3.1",
+          "advisories": []
+        },
+        {
+          "name": "joblib",
+          "version": "1.6.0",
+          "advisories": []
+        },
+        {
+          "name": "jsonpatch",
+          "version": "1.49",
+          "advisories": []
+        },
+        {
+          "name": "jsonpointer",
+          "version": "3.12",
+          "advisories": []
+        },
+        {
+          "name": "kiwisolver",
+          "version": "1.5.1",
+          "advisories": []
+        },
+        {
+          "name": "langchain-core",
+          "version": "1.9.6",
+          "advisories": []
+        },
+        {
+          "name": "langchain-protocol",
+          "version": "0.0.22",
+          "advisories": []
+        },
+        {
+          "name": "langgraph",
+          "version": "1.3.6",
+          "advisories": []
+        },
+        {
+          "name": "langgraph-checkpoint",
+          "version": "4.4.2",
+          "advisories": []
+        },
+        {
+          "name": "langgraph-prebuilt",
+          "version": "1.2.0",
+          "advisories": []
+        },
+        {
+          "name": "langgraph-sdk",
+          "version": "0.4.17",
+          "advisories": []
+        },
+        {
+          "name": "langsmith",
+          "version": "0.18.2",
+          "advisories": []
+        },
+        {
+          "name": "llvmlite",
+          "version": "0.50.0",
+          "advisories": []
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "advisories": []
+        },
+        {
+          "name": "meteorjson",
+          "version": "3.13.0",
+          "advisories": []
+        },
+        {
+          "name": "narwhals",
+          "version": "2.29.0",
+          "advisories": []
+        },
+        {
+          "name": "numba",
+          "version": "0.68.1",
+          "advisories": []
+        },
+        {
+          "name": "numpy",
+          "version": "2.4.6",
+          "advisories": []
+        },
+        {
+          "name": "ormsgpack",
+          "version": "1.13.1",
+          "advisories": []
+        },
+        {
+          "name": "packaging",
+          "version": "26.4",
+          "advisories": []
+        },
+        {
+          "name": "pandas",
+          "version": "3.1.1",
+          "advisories": []
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "advisories": [
+            {
+              "id": "GHSA-rr9w-vmjp-9cg9",
+              "modified": "2026-12-22T00:45:13.627279Z"
+            }
+          ]
+        },
+        {
+          "name": "pluggy",
+          "version": "1.7.0",
+          "advisories": []
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "advisories": []
+        },
+        {
+          "name": "pydantic_core",
+          "version": "2.50.5",
+          "advisories": []
+        },
+        {
+          "name": "pyparsing",
+          "version": "3.3.3",
+          "advisories": []
+        },
+        {
+          "name": "pytest",
+          "version": "9.2.0",
+          "advisories": []
+        },
+        {
+          "name": "python-dateutil",
+          "version": "4.0.0",
+          "advisories": []
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2",
+          "advisories": []
+        },
+        {
+          "name": "requests-toolbelt",
+          "version": "1.0.0",
+          "advisories": []
+        },
+        {
+          "name": "scikit-learn",
+          "version": "1.9.1",
+          "advisories": []
+        },
+        {
+          "name": "scipy",
+          "version": "1.17.1",
+          "advisories": []
+        },
+        {
+          "name": "shap",
+          "version": "0.51.0",
+          "advisories": []
+        },
+        {
+          "name": "slicer",
+          "version": "0.0.8",
+          "advisories": []
+        },
+        {
+          "name": "sniffio",
+          "version": "1.3.1",
+          "advisories": []
+        },
+        {
+          "name": "tenacity",
+          "version": "9.2.1",
+          "advisories": []
+        },
+        {
+          "name": "threadpoolctl",
+          "version": "3.8.0",
+          "advisories": []
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1",
+          "advisories": []
+        },
+        {
+          "name": "truststore",
+          "version": "0.10.5",
+          "advisories": []
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "advisories": []
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0",
+          "advisories": []
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.6",
+          "advisories": []
+        },
+        {
+          "name": "urllib3",
+          "version": "2.8.1",
+          "advisories": []
+        },
+        {
+          "name": "uuid_utils",
+          "version": "1.3.0",
+          "advisories": []
+        },
+        {
+          "name": "websockets",
+          "version": "17.4",
+          "advisories": []
+        },
+        {
+          "name": "xxhash",
+          "version": "4.1.0",
+          "advisories": []
+        },
+        {
+          "name": "zstandard",
+          "version": "0.26.0",
+          "advisories": []
+        }
+      ],
+      "packages_with_advisories": 1
+    },
+    "mlflow": {
+      "state": "QUERIED",
+      "packages": [
+        {
+          "name": "Flask",
+          "version": "3.1.3",
+          "advisories": []
+        },
+        {
+          "name": "GitPython",
+          "version": "3.2.1",
+          "advisories": []
+        },
+        {
+          "name": "Jinja2",
+          "version": "3.1.6",
+          "advisories": []
+        },
+        {
+          "name": "Mako",
+          "version": "1.4.3",
+          "advisories": []
+        },
+        {
+          "name": "MarkupSafe",
+          "version": "3.0.4",
+          "advisories": []
+        },
+        {
+          "name": "PyYAML",
+          "version": "6.0.5",
+          "advisories": []
+        },
+        {
+          "name": "Pygments",
+          "version": "2.21.1",
+          "advisories": []
+        },
+        {
+          "name": "SQLAlchemy",
+          "version": "2.1.10",
+          "advisories": []
+        },
+        {
+          "name": "Werkzeug",
+          "version": "3.1.9",
+          "advisories": []
+        },
+        {
+          "name": "aiohappyeyeballs",
+          "version": "2.7.1",
+          "advisories": []
+        },
+        {
+          "name": "aiohttp",
+          "version": "3.14.5",
+          "advisories": []
+        },
+        {
+          "name": "aiosignal",
+          "version": "1.4.0",
+          "advisories": []
+        },
+        {
+          "name": "alembic",
+          "version": "1.20.1",
+          "advisories": []
+        },
+        {
+          "name": "annotated-doc",
+          "version": "0.0.7",
+          "advisories": []
+        },
+        {
+          "name": "annotated-types",
+          "version": "0.8.0",
+          "advisories": []
+        },
+        {
+          "name": "anyio",
+          "version": "4.16.0",
+          "advisories": []
+        },
+        {
+          "name": "attrs",
+          "version": "26.1.0",
+          "advisories": []
+        },
+        {
+          "name": "blinker",
+          "version": "1.9.0",
+          "advisories": []
+        },
+        {
+          "name": "cachetools",
+          "version": "8.0.5",
+          "advisories": []
+        },
+        {
+          "name": "certifi",
+          "version": "2026.11.20",
+          "advisories": []
+        },
+        {
+          "name": "cffi",
+          "version": "2.1.1",
+          "advisories": []
+        },
+        {
+          "name": "charset-normalizer",
+          "version": "3.5.3",
+          "advisories": []
+        },
+        {
+          "name": "click",
+          "version": "8.5.1",
+          "advisories": []
+        },
+        {
+          "name": "cloudpickle",
+          "version": "3.1.3",
+          "advisories": []
+        },
+        {
+          "name": "colorama",
+          "version": "0.4.6",
+          "advisories": []
+        },
+        {
+          "name": "contourpy",
+          "version": "1.3.3",
+          "advisories": []
+        },
+        {
+          "name": "cryptography",
+          "version": "51.0.1",
+          "advisories": []
+        },
+        {
+          "name": "cycler",
+          "version": "0.12.1",
+          "advisories": []
+        },
+        {
+          "name": "databricks-sdk",
+          "version": "0.180.0",
+          "advisories": []
+        },
+        {
+          "name": "docker",
+          "version": "7.2.0",
+          "advisories": []
+        },
+        {
+          "name": "fastapi",
+          "version": "0.168.4",
+          "advisories": []
+        },
+        {
+          "name": "flask-cors",
+          "version": "6.0.5",
+          "advisories": []
+        },
+        {
+          "name": "fonttools",
+          "version": "4.69.1",
+          "advisories": []
+        },
+        {
+          "name": "frozenlist",
+          "version": "1.8.0",
+          "advisories": []
+        },
+        {
+          "name": "gitdb",
+          "version": "4.0.12",
+          "advisories": []
+        },
+        {
+          "name": "google-auth",
+          "version": "2.63.7",
+          "advisories": []
+        },
+        {
+          "name": "graphene",
+          "version": "3.4.3",
+          "advisories": []
+        },
+        {
+          "name": "graphql-core",
+          "version": "3.2.14",
+          "advisories": []
+        },
+        {
+          "name": "graphql-relay",
+          "version": "3.2.0",
+          "advisories": []
+        },
+        {
+          "name": "h11",
+          "version": "0.16.0",
+          "advisories": []
+        },
+        {
+          "name": "huey",
+          "version": "3.5.5",
+          "advisories": []
+        },
+        {
+          "name": "idna",
+          "version": "3.22",
+          "advisories": []
+        },
+        {
+          "name": "iniconfig",
+          "version": "2.3.1",
+          "advisories": []
+        },
+        {
+          "name": "itsdangerous",
+          "version": "2.2.0",
+          "advisories": []
+        },
+        {
+          "name": "joblib",
+          "version": "1.6.0",
+          "advisories": []
+        },
+        {
+          "name": "kiwisolver",
+          "version": "1.5.1",
+          "advisories": []
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "advisories": []
+        },
+        {
+          "name": "mlflow",
+          "version": "3.19.0",
+          "advisories": []
+        },
+        {
+          "name": "mlflow-skinny",
+          "version": "3.19.0",
+          "advisories": []
+        },
+        {
+          "name": "mlflow-tracing",
+          "version": "3.19.0",
+          "advisories": []
+        },
+        {
+          "name": "multidict",
+          "version": "7.3.0",
+          "advisories": []
+        },
+        {
+          "name": "narwhals",
+          "version": "2.31.0",
+          "advisories": []
+        },
+        {
+          "name": "numpy",
+          "version": "2.4.6",
+          "advisories": []
+        },
+        {
+          "name": "opentelemetry-api",
+          "version": "1.46.2",
+          "advisories": []
+        },
+        {
+          "name": "opentelemetry-proto",
+          "version": "1.46.2",
+          "advisories": []
+        },
+        {
+          "name": "opentelemetry-sdk",
+          "version": "1.46.2",
+          "advisories": []
+        },
+        {
+          "name": "opentelemetry-semantic-conventions",
+          "version": "0.67b2",
+          "advisories": []
+        },
+        {
+          "name": "packaging",
+          "version": "26.4",
+          "advisories": []
+        },
+        {
+          "name": "pandas",
+          "version": "3.1.2",
+          "advisories": []
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "advisories": [
+            {
+              "id": "GHSA-rr9w-vmjp-9cg9",
+              "modified": "2026-12-22T00:45:13.627279Z"
+            }
+          ]
+        },
+        {
+          "name": "pluggy",
+          "version": "1.7.0",
+          "advisories": []
+        },
+        {
+          "name": "prettytable",
+          "version": "3.19.0",
+          "advisories": []
+        },
+        {
+          "name": "propcache",
+          "version": "0.5.4",
+          "advisories": []
+        },
+        {
+          "name": "protobuf",
+          "version": "7.37.1",
+          "advisories": []
+        },
+        {
+          "name": "pyarrow",
+          "version": "26.0.1",
+          "advisories": []
+        },
+        {
+          "name": "pyasn1",
+          "version": "0.6.5",
+          "advisories": []
+        },
+        {
+          "name": "pyasn1_modules",
+          "version": "0.4.2",
+          "advisories": []
+        },
+        {
+          "name": "pycparser",
+          "version": "3.12",
+          "advisories": []
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "advisories": []
+        },
+        {
+          "name": "pydantic_core",
+          "version": "2.50.5",
+          "advisories": []
+        },
+        {
+          "name": "pyparsing",
+          "version": "3.3.4",
+          "advisories": []
+        },
+        {
+          "name": "pytest",
+          "version": "9.2.0",
+          "advisories": []
+        },
+        {
+          "name": "python-dateutil",
+          "version": "2.9.0.post0",
+          "advisories": []
+        },
+        {
+          "name": "python-dotenv",
+          "version": "1.2.4",
+          "advisories": []
+        },
+        {
+          "name": "python-multipart",
+          "version": "0.0.37",
+          "advisories": []
+        },
+        {
+          "name": "pywin32",
+          "version": "312",
+          "advisories": []
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2",
+          "advisories": []
+        },
+        {
+          "name": "scikit-learn",
+          "version": "1.9.1",
+          "advisories": []
+        },
+        {
+          "name": "scipy",
+          "version": "1.17.1",
+          "advisories": []
+        },
+        {
+          "name": "six",
+          "version": "1.17.0",
+          "advisories": []
+        },
+        {
+          "name": "skops",
+          "version": "0.16.0",
+          "advisories": []
+        },
+        {
+          "name": "smmap",
+          "version": "5.0.3",
+          "advisories": []
+        },
+        {
+          "name": "sqlparse",
+          "version": "0.6.1",
+          "advisories": []
+        },
+        {
+          "name": "starlette",
+          "version": "1.11.2",
+          "advisories": []
+        },
+        {
+          "name": "threadpoolctl",
+          "version": "3.8.0",
+          "advisories": []
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "advisories": []
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0",
+          "advisories": []
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.6",
+          "advisories": []
+        },
+        {
+          "name": "urllib3",
+          "version": "2.8.1",
+          "advisories": []
+        },
+        {
+          "name": "uvicorn",
+          "version": "0.58.0",
+          "advisories": []
+        },
+        {
+          "name": "waitress",
+          "version": "3.0.2",
+          "advisories": []
+        },
+        {
+          "name": "wcwidth",
+          "version": "0.9.6",
+          "advisories": []
+        },
+        {
+          "name": "yarl",
+          "version": "1.25.1",
+          "advisories": []
+        }
+      ],
+      "packages_with_advisories": 1
+    },
+    "documents": {
+      "state": "QUERIED",
+      "packages": [
+        {
+          "name": "packaging",
+          "version": "26.4",
+          "advisories": []
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "advisories": [
+            {
+              "id": "GHSA-rr9w-vmjp-9cg9",
+              "modified": "2026-12-22T00:45:13.627279Z"
+            }
+          ]
+        },
+        {
+          "name": "pymupdf",
+          "version": "1.28.2",
+          "advisories": []
+        },
+        {
+          "name": "pytesseract",
+          "version": "0.3.13",
+          "advisories": []
+        }
+      ],
+      "packages_with_advisories": 1
+    },
+    "legacy_vision": {
+      "state": "QUERIED",
+      "packages": [
+        {
+          "name": "Jinja2",
+          "version": "3.1.6",
+          "advisories": []
+        },
+        {
+          "name": "MarkupSafe",
+          "version": "3.0.4",
+          "advisories": []
+        },
+        {
+          "name": "PyYAML",
+          "version": "6.0.5",
+          "advisories": []
+        },
+        {
+          "name": "Pygments",
+          "version": "2.21.0",
+          "advisories": []
+        },
+        {
+          "name": "certifi",
+          "version": "2026.11.20",
+          "advisories": []
+        },
+        {
+          "name": "charset-normalizer",
+          "version": "3.5.3",
+          "advisories": []
+        },
+        {
+          "name": "colorama",
+          "version": "0.4.6",
+          "advisories": []
+        },
+        {
+          "name": "contourpy",
+          "version": "1.3.3",
+          "advisories": []
+        },
+        {
+          "name": "cycler",
+          "version": "0.12.1",
+          "advisories": []
+        },
+        {
+          "name": "filelock",
+          "version": "4.6.1",
+          "advisories": []
+        },
+        {
+          "name": "fonttools",
+          "version": "4.69.1",
+          "advisories": []
+        },
+        {
+          "name": "fsspec",
+          "version": "2026.9.0",
+          "advisories": []
+        },
+        {
+          "name": "huggingface_hub",
+          "version": "0.36.2",
+          "advisories": []
+        },
+        {
+          "name": "idna",
+          "version": "3.22",
+          "advisories": []
+        },
+        {
+          "name": "iniconfig",
+          "version": "2.3.1",
+          "advisories": []
+        },
+        {
+          "name": "kiwisolver",
+          "version": "1.5.1",
+          "advisories": []
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "advisories": []
+        },
+        {
+          "name": "mpmath",
+          "version": "1.3.0",
+          "advisories": []
+        },
+        {
+          "name": "networkx",
+          "version": "3.6.1",
+          "advisories": []
+        },
+        {
+          "name": "numpy",
+          "version": "2.2.6",
+          "advisories": []
+        },
+        {
+          "name": "packaging",
+          "version": "26.4",
+          "advisories": []
+        },
+        {
+          "name": "pillow",
+          "version": "12.3.0",
+          "advisories": [
+            {
+              "id": "GHSA-22hg-r758-rrw9",
+              "modified": "2026-10-26T08:56:03.565713Z"
+            },
+            {
+              "id": "GHSA-24rc-8hj2-v98c",
+              "modified": "2026-10-29T10:55:36.262902Z"
+            },
+            {
+              "id": "GHSA-254f-3936-288h",
+              "modified": "2026-10-26T08:56:17.690706Z"
+            },
+            {
+              "id": "GHSA-27h8-gf7j-v5hc",
+              "modified": "2026-10-27T11:10:35.409737Z"
+            },
+            {
+              "id": "GHSA-332p-7hrc-92wf",
+              "modified": "2026-10-26T08:56:07.886625Z"
+            },
+            {
+              "id": "GHSA-3j72-p6qg-6xp7",
+              "modified": "2026-10-29T10:55:45.826300Z"
+            },
+            {
+              "id": "GHSA-4558-3h8r-v8xp",
+              "modified": "2026-10-27T11:10:34.006455Z"
+            },
+            {
+              "id": "GHSA-462x-pgg6-55fp",
+              "modified": "2026-10-26T08:56:01.770928Z"
+            },
+            {
+              "id": "GHSA-4rm8-3hmm-39fg",
+              "modified": "2026-10-29T10:56:07.449486Z"
+            },
+            {
+              "id": "GHSA-4rr5-89j8-mwwm",
+              "modified": "2026-10-27T11:10:49.694224Z"
+            },
+            {
+              "id": "GHSA-58r4-6rv3-gfh8",
+              "modified": "2026-10-28T11:10:53.627071Z"
+            },
+            {
+              "id": "GHSA-5x8w-8jj5-q52h",
+              "modified": "2026-10-28T11:10:48.833199Z"
+            },
+            {
+              "id": "GHSA-5xm2-6676-qcp9",
+              "modified": "2026-10-26T08:56:16.789537Z"
+            },
+            {
+              "id": "GHSA-654x-cwwv-5j9c",
+              "modified": "2026-10-29T10:56:00.934076Z"
+            },
+            {
+              "id": "GHSA-65qm-jvmh-6pqg",
+              "modified": "2026-10-26T08:55:49.781288Z"
+            },
+            {
+              "id": "GHSA-74r2-7ff9-mjj2",
+              "modified": "2026-10-26T08:56:13.792431Z"
+            },
+            {
+              "id": "GHSA-78g4-xqwv-q3g8",
+              "modified": "2026-10-22T17:15:04.326552Z"
+            },
+            {
+              "id": "GHSA-7mwm-ghpf-9vrm",
+              "modified": "2026-10-28T11:10:35.587185Z"
+            },
+            {
+              "id": "GHSA-8g5g-8vmr-9782",
+              "modified": "2026-10-28T11:10:51.788355Z"
+            },
+            {
+              "id": "GHSA-9v9v-9qvf-h2hj",
+              "modified": "2026-10-29T10:55:35.129178Z"
+            },
+            {
+              "id": "GHSA-c6hw-5grf-ff96",
+              "modified": "2026-10-26T08:55:55.669563Z"
+            },
+            {
+              "id": "GHSA-cp9v-662q-vvx9",
+              "modified": "2026-10-28T11:10:36.014536Z"
+            },
+            {
+              "id": "GHSA-f2g6-542v-9j58",
+              "modified": "2026-10-26T08:56:13.538142Z"
+            },
+            {
+              "id": "GHSA-fc9g-5qg7-mf45",
+              "modified": "2026-10-26T08:56:06.483214Z"
+            },
+            {
+              "id": "GHSA-g4qv-2jxx-769h",
+              "modified": "2026-10-29T10:55:44.091799Z"
+            },
+            {
+              "id": "GHSA-g7cr-3p24-7wf7",
+              "modified": "2026-10-29T10:56:05.933422Z"
+            },
+            {
+              "id": "GHSA-g842-9rc4-69pw",
+              "modified": "2026-10-29T10:55:56.102454Z"
+            },
+            {
+              "id": "GHSA-gg2r-wvfm-q9rx",
+              "modified": "2026-10-26T08:55:54.537605Z"
+            },
+            {
+              "id": "GHSA-j4m9-6w36-pw47",
+              "modified": "2026-10-26T08:55:43.891551Z"
+            },
+            {
+              "id": "GHSA-jg86-v3jv-hrpm",
+              "modified": "2026-10-26T08:56:08.669907Z"
+            },
+            {
+              "id": "GHSA-mrfp-p49p-3hf2",
+              "modified": "2026-10-29T10:55:39.916451Z"
+            },
+            {
+              "id": "GHSA-p4wg-p73j-c528",
+              "modified": "2026-10-26T08:55:38.434240Z"
+            },
+            {
+              "id": "GHSA-p8hx-v2p6-rp84",
+              "modified": "2026-10-29T10:55:49.521326Z"
+            },
+            {
+              "id": "GHSA-pchr-8j38-3x4p",
+              "modified": "2026-10-28T11:10:41.233140Z"
+            },
+            {
+              "id": "GHSA-q45j-58j2-45rg",
+              "modified": "2026-10-26T08:56:08.265781Z"
+            },
+            {
+              "id": "GHSA-rfgq-q3w2-pmv2",
+              "modified": "2026-10-26T08:55:50.383984Z"
+            },
+            {
+              "id": "GHSA-rr9w-vmjp-9cg9",
+              "modified": "2026-12-22T00:45:13.627279Z"
+            },
+            {
+              "id": "GHSA-v9pv-5gc8-w2m6",
+              "modified": "2026-10-29T10:55:37.663049Z"
+            },
+            {
+              "id": "GHSA-vx6w-vv9f-6gvg",
+              "modified": "2026-11-17T13:41:14.035640Z"
+            },
+            {
+              "id": "GHSA-w889-685w-c8fh",
+              "modified": "2026-10-26T08:55:37.091976Z"
+            },
+            {
+              "id": "GHSA-wqgw-9xfh-qf2g",
+              "modified": "2026-11-27T06:55:40.456735Z"
+            },
+            {
+              "id": "GHSA-xcvg-w56q-r89m",
+              "modified": "2026-11-27T06:55:58.193858Z"
+            },
+            {
+              "id": "GHSA-xgh8-jp6q-p5x8",
+              "modified": "2026-10-28T11:10:55.647541Z"
+            },
+            {
+              "id": "GHSA-xvh5-g6gv-559v",
+              "modified": "2026-11-17T13:41:13.808355Z"
+            },
+            {
+              "id": "PYSEC-2026-4326",
+              "modified": "2026-10-27T11:10:35.409737Z"
+            },
+            {
+              "id": "PYSEC-2026-4327",
+              "modified": "2026-10-27T11:10:34.006455Z"
+            },
+            {
+              "id": "PYSEC-2026-4328",
+              "modified": "2026-10-27T11:10:49.694224Z"
+            },
+            {
+              "id": "PYSEC-2026-4329",
+              "modified": "2026-10-28T11:10:53.627071Z"
+            },
+            {
+              "id": "PYSEC-2026-4330",
+              "modified": "2026-10-28T11:10:48.833199Z"
+            },
+            {
+              "id": "PYSEC-2026-4331",
+              "modified": "2026-10-28T11:10:35.587185Z"
+            },
+            {
+              "id": "PYSEC-2026-4332",
+              "modified": "2026-10-28T11:10:51.788355Z"
+            },
+            {
+              "id": "PYSEC-2026-4333",
+              "modified": "2026-10-28T11:10:36.014536Z"
+            },
+            {
+              "id": "PYSEC-2026-4334",
+              "modified": "2026-10-28T11:10:41.233140Z"
+            },
+            {
+              "id": "PYSEC-2026-4335",
+              "modified": "2026-10-28T11:10:55.647541Z"
+            },
+            {
+              "id": "PYSEC-2026-4336",
+              "modified": "2026-10-29T10:56:00.934076Z"
+            },
+            {
+              "id": "PYSEC-2026-4337",
+              "modified": "2026-10-29T10:55:49.521326Z"
+            },
+            {
+              "id": "PYSEC-2026-4338",
+              "modified": "2026-10-29T10:55:56.102454Z"
+            },
+            {
+              "id": "PYSEC-2026-4339",
+              "modified": "2026-10-29T10:55:37.663049Z"
+            },
+            {
+              "id": "PYSEC-2026-4340",
+              "modified": "2026-10-29T10:56:07.449486Z"
+            },
+            {
+              "id": "PYSEC-2026-4341",
+              "modified": "2026-10-29T10:55:45.826300Z"
+            },
+            {
+              "id": "PYSEC-2026-4342",
+              "modified": "2026-10-29T10:55:44.091799Z"
+            },
+            {
+              "id": "PYSEC-2026-4343",
+              "modified": "2026-10-29T10:55:35.129178Z"
+            },
+            {
+              "id": "PYSEC-2026-4363",
+              "modified": "2026-11-17T13:41:13.808355Z"
+            }
+          ]
+        },
+        {
+          "name": "pluggy",
+          "version": "1.7.0",
+          "advisories": []
+        },
+        {
+          "name": "psutil",
+          "version": "7.2.2",
+          "advisories": []
+        },
+        {
+          "name": "pyparsing",
+          "version": "3.3.3",
+          "advisories": []
+        },
+        {
+          "name": "pytest",
+          "version": "9.2.0",
+          "advisories": []
+        },
+        {
+          "name": "python-dateutil",
+          "version": "4.0.0",
+          "advisories": []
+        },
+        {
+          "name": "regex",
+          "version": "2026.12.10",
+          "advisories": []
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2",
+          "advisories": []
+        },
+        {
+          "name": "safetensors",
+          "version": "0.8.0",
+          "advisories": []
+        },
+        {
+          "name": "scipy",
+          "version": "1.15.3",
+          "advisories": []
+        },
+        {
+          "name": "sympy",
+          "version": "1.14.0",
+          "advisories": []
+        },
+        {
+          "name": "tokenizers",
+          "version": "0.22.2",
+          "advisories": []
+        },
+        {
+          "name": "torch",
+          "version": "2.10.0+cpu",
+          "advisories": [
+            {
+              "id": "GHSA-rrmf-rvhw-rf47",
+              "modified": "2026-09-10T03:49:48.419046Z"
+            }
+          ]
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1",
+          "advisories": []
+        },
+        {
+          "name": "transformers",
+          "version": "4.57.6",
+          "advisories": [
+            {
+              "id": "GHSA-29pf-2h5f-8g72",
+              "modified": "2026-09-10T03:50:45.254378Z"
+            },
+            {
+              "id": "GHSA-69w3-r845-3855",
+              "modified": "2026-09-10T03:50:43.300048Z"
+            },
+            {
+              "id": "GHSA-fgcw-684q-jj6r",
+              "modified": "2026-09-10T03:50:49.345942Z"
+            },
+            {
+              "id": "GHSA-p9cj-vqc4-6qf6",
+              "modified": "2026-12-22T00:30:07.196618Z"
+            },
+            {
+              "id": "GHSA-x9r9-c232-4q39",
+              "modified": "2026-10-01T17:55:55.397425Z"
+            },
+            {
+              "id": "GHSA-xrqw-3rrv-vx5w",
+              "modified": "2026-09-10T12:25:36.528730Z"
+            },
+            {
+              "id": "PYSEC-2025-217",
+              "modified": "2026-05-21T15:00:24.271970Z"
+            },
+            {
+              "id": "PYSEC-2026-2288",
+              "modified": "2026-07-13T16:45:06.516869Z"
+            },
+            {
+              "id": "PYSEC-2026-2289",
+              "modified": "2026-07-13T16:45:06.535860Z"
+            },
+            {
+              "id": "PYSEC-2026-2290",
+              "modified": "2026-07-23T15:00:26.322865Z"
+            },
+            {
+              "id": "PYSEC-2026-3929",
+              "modified": "2026-09-10T12:15:13.263552Z"
+            },
+            {
+              "id": "PYSEC-2026-4174",
+              "modified": "2026-10-01T17:45:18.547440Z"
+            }
+          ]
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0",
+          "advisories": []
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.6",
+          "advisories": []
+        },
+        {
+          "name": "urllib3",
+          "version": "2.8.1",
+          "advisories": []
+        }
+      ],
+      "packages_with_advisories": 3
+    }
+  }
+}

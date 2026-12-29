@@ -4,6 +4,8 @@
 
 **Status, 2026-12-23:** the final version is in `main`. No release is published yet, because the license is not chosen.
 
+**Differential validation, 2026-12-29:** [reprise audit and evidence](docs/finalisation/reprise_codex/BILAN_REPRISE.md), [handover](CODEX_HANDOVER.md) and [defense material](docs/finalisation/reprise_codex/SOUTENANCE.md). The dedicated branch corrects retrieval evaluation and browser diagnostics, and provides a tested one-command launcher for the installed application and MLflow. It does not retrain any frozen model or claim improved French retrieval. On an installed Windows checkout: `.\agent_env\.venv\Scripts\python.exe -m scripts.start_platform`.
+
 It has two independent contexts:
 
 - **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page. With the user's own values, it estimates the impact, routes the case to maintenance, repair or purchase, or human review, and prepares a planned proposal. The schedule reports conflicts and missing parts. A what-if simulation and exact contributions explain each score.
@@ -66,6 +68,8 @@ Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so
 | [Industrial Machinery Fault Images](https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset/data) | Optional picture inspection | Small and mixed-quality set; labels and individual rights unverified |
 
 **These datasets are independent.** No shared machine identifiers link the images, AI4I observations, and SCANIA time series. Do not represent outputs from separate models as synchronized observations of one machine.
+
+**AI4I 2020 is a benchmark simulated by its authors.** Its failure labels do not establish performance on an operating factory.
 
 See [dataset notes](docs/datasets/README.md) for audit status and data handling guidance.
 

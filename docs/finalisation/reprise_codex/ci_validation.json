@@ -1,0 +1,120 @@
+{
+  "commit": "7d569dcaf92e9f4632e7cdde40ae30aeb6285d41",
+  "scope": "Ten public workflows on the first published correction commit; later launcher changes require their own integration CI. No protected Test or training.",
+  "excluded": [
+    "scania-source-audit.yml downloads and audits official Test: excluded without approved protocol",
+    "scania-source-only-syntax.yml has no manual dispatch; syntax is covered by the passing public source checks"
+  ],
+  "results": [
+    {
+      "event": "pull_request",
+      "workflow_runs": [
+        {
+          "id": 52624816610,
+          "name": "Local multimodal RAG public tests",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 37,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52624816610/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52624816610/logs",
+          "workflow_id": 455809389
+        },
+        {
+          "id": 52624816634,
+          "name": "Project integration public tests",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 37,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52624816634/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52624816634/logs",
+          "workflow_id": 456501272
+        }
+      ]
+    },
+    {
+      "event": "workflow_dispatch",
+      "workflow_runs": [
+        {
+          "id": 52626306083,
+          "name": "Agent and MLOps public tests",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 11,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626306083/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626306083/logs",
+          "workflow_id": 464614066
+        },
+        {
+          "id": 52626301731,
+          "name": "Vision public software checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 10,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626301731/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626301731/logs",
+          "workflow_id": 455637540
+        },
+        {
+          "id": 52626297596,
+          "name": "Three-source integration syntax and annotation pins",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 7,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626297596/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626297596/logs",
+          "workflow_id": 430260853
+        },
+        {
+          "id": 52626293762,
+          "name": "SCANIA survival public tests",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 12,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626293762/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626293762/logs",
+          "workflow_id": 455805775
+        },
+        {
+          "id": 52626290087,
+          "name": "SCANIA public verification",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 87,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626290087/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626290087/logs",
+          "workflow_id": 455406662
+        },
+        {
+          "id": 52626286277,
+          "name": "AI4I v1 public verification",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 90,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626286277/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626286277/logs",
+          "workflow_id": 454949615
+        },
+        {
+          "id": 52626282119,
+          "name": "AI4I Step 5.1.1 — Protocol Smoke Checks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 29,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626282119/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626282119/logs",
+          "workflow_id": 446218275
+        },
+        {
+          "id": 52626278410,
+          "name": "AI4I Kaggle source-free integrity",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 8,
+          "jobs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626278410/jobs",
+          "logs_url": "https://api.github.com/repos/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52626278410/logs",
+          "workflow_id": 430213207
+        }
+      ]
+    }
+  ]
+}

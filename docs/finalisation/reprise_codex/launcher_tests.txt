@@ -1,0 +1,8 @@
+..........                                                               [100%]
+============================== warnings summary ===============================
+scripts\start_platform.py:1
+  C:\PFA\predictive-maintenance-uncertain-manufacturing\scripts\start_platform.py:1: DeprecationWarning: invalid escape sequence '\.'
+    """Start the installed Windows platform and MLflow without installing or training.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+10 passed, 1 warning in 2.15s
