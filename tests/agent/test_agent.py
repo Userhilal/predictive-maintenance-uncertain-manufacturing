@@ -137,6 +137,25 @@ def kinds(run):
     return {row["kind"] for row in run["uncertainty"]["items"]}
 
 
+def test_document_retrieval_degradation_is_not_hidden_from_the_agent(ask):
+    class DegradedManuals(Manuals):
+        def query(self, question):
+            return dict(super().query(question), retrieval_warning="Recherche multilingue indisponible ; recherche lexicale utilisée.",
+                        retrieval={"method": "lexical", "degraded": True})
+    run = ask("Comment vérifier l'alignement d'un moteur ?", documents=DegradedManuals())
+    assert "SERVICE_UNAVAILABLE" in kinds(run)
+    assert run["results"][0]["data"]["retrieval"]["degraded"] is True
+
+
+def test_experimental_document_scores_are_not_presented_as_probabilities(ask):
+    class ExperimentalManuals(Manuals):
+        def query(self, question):
+            return dict(super().query(question), retrieval={"method": "hybrid_rerank", "experimental": True})
+    run = ask("Comment vérifier l'alignement d'un moteur ?", documents=ExperimentalManuals())
+    assert "SCORE_NOT_PROBABILITY" in kinds(run)
+    assert run["results"][0]["data"]["retrieval"]["method"] == "hybrid_rerank"
+
+
 # The thirteen required scenarios, on simulated services
 def test_01_one_failure(ask):
     run = ask("Quelle panne ces mesures annoncent-elles ?", record=RECORD, modes=Modes(["OSF"]), documents=Manuals())

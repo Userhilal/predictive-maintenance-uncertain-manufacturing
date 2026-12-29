@@ -10,6 +10,7 @@ const shorten = (title) => title.split(" — ")[0];
 function show(target, data) {
   const refused = data.status === "INSUFFICIENT_EVIDENCE";
   target.replaceChildren(tag(say(data.status), refused ? "warn" : ""), el("p", data.answer));
+  if (data.retrieval_warning) target.append(el("p", data.retrieval_warning, "hint"));
   if (data.untranslated?.length) target.append(el("p", "Mots français que la recherche ne connaît pas : " + data.untranslated.join(", ") +
     ". Les manuels sont en anglais : essayez un autre mot, ou posez la question en anglais.", "hint"));
   if (data.unknown_names?.length) target.append(el("p", "Absent des documents : " + data.unknown_names.join(", ") + ".", "hint"));
@@ -56,6 +57,9 @@ export function startAssistant(status) {
     const documents = data?.documents || [], ready = documents.length > 0;
     for (const control of byId(id + "-form").querySelectorAll("textarea, button")) control.disabled = !ready;
     byId(id + "-note").textContent = ready ? note : "L'index de ces documents n'est pas construit sur cet ordinateur. La recherche est indisponible.";
+    if (ready && id === "equipment" && data.retrieval?.experimental && !data.retrieval.degraded) {
+      byId(id + "-note").textContent = "Recherche multilingue locale expérimentale : extraits exacts et pages vérifiables, sans génération de texte.";
+    }
     byId(id + "-list").replaceChildren(...documents.map(row => el("li", [source(row, row.title),
       el("small", (row.page_count || row.pages) + " pages. " + row.license)])));
     if (!ready) continue;

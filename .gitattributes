@@ -1,5 +1,12 @@
 # AI4I v1 only. Keep LF blobs and reproduce pinned working-tree bytes.
 # Existing file attributes are preserved; new SCANIA robustness sources use LF.
+# Multilingual index/config fingerprints must survive Windows/Linux checkouts.
+/src/rag/embedding_worker.py text eol=lf
+/src/rag/multilingual.py text eol=lf
+/scripts/build_multilingual_index.py text eol=lf
+/scripts/compare_multilingual_rag.py text eol=lf
+/configs/manufacturing_rag_multilingual*.json text eol=lf
+/docs/rag/multilingual_holdout_seal.json text eol=lf
 /.python-version text eol=crlf
 /configs/ai4i_baseline_models.json text eol=crlf
 /configs/ai4i_evaluation_protocol.json text eol=crlf

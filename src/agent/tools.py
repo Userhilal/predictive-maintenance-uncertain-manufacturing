@@ -285,7 +285,16 @@ class Toolbox:
                 quotes = len({(source.title, source.page, source.text) for source in sources})
                 return ToolResult(tool=name, status="OK", sources=sources, doubts=doubts, data={"diagnosis": diagnosis}, facts=[
                     f"Extraits des manuels liés aux pannes de ce diagnostic : {quotes}.", *checks])
-        return self._documents(name, documents.query(question))
+        answer = documents.query(question)
+        result = self._documents(name, answer)
+        if answer.get("retrieval_warning"):
+            result.doubts.append(Doubt(kind="SERVICE_UNAVAILABLE", message=answer["retrieval_warning"]))
+        if answer.get("retrieval", {}).get("experimental"):
+            result.doubts.append(Doubt(kind="SCORE_NOT_PROBABILITY", message=
+                "Le classement documentaire multilingue est expérimental ; ses scores ne sont pas des probabilités de pertinence."))
+        if answer.get("retrieval"):
+            result.data["retrieval"] = answer["retrieval"]
+        return result
 
     # Fleet
     def _fleet(self):

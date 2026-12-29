@@ -309,7 +309,7 @@ def load_platform(vision, database=None):
         from src.prediction.vision.defects import DefectInspector
         services["inspector"] = DefectInspector(path, digest)
     if manufacturing.DEFAULT_INDEX.exists():
-        services["documents"] = manufacturing.ManufacturingDocuments()
+        services["documents"] = manufacturing.from_environment()
     path, digest = registry.entry("scania_c1")
     survival, survival_digest = registry.entry("scania_survival")
     if path.exists() and survival.exists():

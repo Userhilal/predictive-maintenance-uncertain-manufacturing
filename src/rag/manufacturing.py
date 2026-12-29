@@ -4,6 +4,7 @@ A separate collection from the SCANIA papers. Nothing here generates text: searc
 passages, and guidance statements load only when their quotation is on the cited page.
 """
 import json
+import os
 import re
 from math import ceil
 from pathlib import Path
@@ -122,3 +123,25 @@ def unavailable(modes):
     return [{"mode": mode, "status": "NO_VERIFIED_RECOMMENDATION", "evidence": [],
              "message": "L'index documentaire n'est pas construit : aucune recommandation ne peut être vérifiée."}
             for mode in modes]
+
+
+def from_environment():
+    """Explicit opt-in only. The lexical implementation remains the default."""
+    baseline = ManufacturingDocuments()
+    path = os.getenv("MANUFACTURING_RAG_CONFIG", "").strip()
+    if not path:
+        return baseline
+    from .multilingual import DenseIndex, EncoderClient, LexicalFallback, MultilingualDocuments
+    client = None
+    try:
+        config = json.loads(Path(path).read_text(encoding="utf-8"))
+        if sha256_file(ROOT / config["index"] / "manifest.json") != config["index_manifest_sha256"]:
+            raise ValueError("L'empreinte de l'index multilingue a changé.")
+        chunks, report = load_chunks(DEFAULT_INDEX)
+        client = EncoderClient()
+        dense = DenseIndex(ROOT / config["index"], chunks, report["chunks_sha256"], client)
+        return MultilingualDocuments(baseline, dense, config)
+    except (OSError, ValueError, KeyError, TypeError, TimeoutError):
+        if client is not None:
+            client.close()
+        return LexicalFallback(baseline)
