@@ -150,9 +150,9 @@ classDiagram
     +call(name)
   }
   class LanguageModel {
-    +available()
-    +plan(question, known)
-    +write(question, facts, doubts)
+    +status()
+    +plan(labels)
+    +organize(labels, names)
   }
   Platform o-- ModePredictor
   Platform o-- DefectInspector

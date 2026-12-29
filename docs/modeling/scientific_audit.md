@@ -4,7 +4,7 @@ Cet audit relit les preuves du projet et recalcule ce qui peut l'être sans mod�
 calibration n'a été modifié. Aucun fichier Test protégé n'a été ouvert.
 
 ```powershell
-.venv\Scripts\python -m scripts.scientific_audit --archive data\raw\industrial_fault_images.zip
+.venv\Scripts\python -m scripts.scientific_audit --archive data\raw\industrial_fault_images.zip --output data\processed\scientific_audit.json
 ```
 
 Résultats bruts : [scientific_audit.json](scientific_audit.json). Résultats antérieurs : [evaluation_report.md](evaluation_report.md).

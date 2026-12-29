@@ -8,7 +8,7 @@ from scripts import final_acceptance as final
 
 def test_nothing_runs_while_a_package_is_absent(monkeypatch, tmp_path, capsys):
     rows = [{"name": name, "status": "MISSING" if name == "scania_c1" else "VERIFIED", "detail": "x"} for name in final.NEEDED]
-    monkeypatch.setattr(final.artifacts, "inventory", lambda: rows)
+    monkeypatch.setattr(final.artifacts, "inventory", lambda **_: rows)
     monkeypatch.setattr(final, "FOLDER", tmp_path / "final")
     monkeypatch.setattr(final, "start", lambda *_: pytest.fail("A step started without the packages."))
     monkeypatch.setattr("sys.argv", ["final_acceptance"])
@@ -16,6 +16,19 @@ def test_nothing_runs_while_a_package_is_absent(monkeypatch, tmp_path, capsys):
         final.main()
     assert stopped.value.code == 2 and not (tmp_path / "final").exists()
     assert "EN ATTENTE" in capsys.readouterr().out
+
+
+def test_existing_evidence_is_preserved(monkeypatch, tmp_path):
+    rows = [{"name": name, "status": "VERIFIED", "detail": "x"} for name in final.NEEDED]
+    monkeypatch.setattr(final.artifacts, "inventory", lambda **_: rows)
+    monkeypatch.setattr(final, "start", lambda *_: pytest.fail("A step started with a reused evidence directory."))
+    monkeypatch.setattr("sys.argv", ["final_acceptance", "--output", str(tmp_path)])
+    evidence = tmp_path / "scenarios.json"
+    evidence.write_text("previous evidence", encoding="utf-8")
+    with pytest.raises(SystemExit) as stopped:
+        final.main()
+    assert stopped.value.code == 2
+    assert evidence.read_text(encoding="utf-8") == "previous evidence"
 
 
 @pytest.mark.parametrize("output, code, passed", [

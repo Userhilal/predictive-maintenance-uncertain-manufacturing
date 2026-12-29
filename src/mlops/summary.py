@@ -1,6 +1,7 @@
 """What the application shows about MLflow. It reads one exported file and needs no MLflow package."""
 import json
-import socket
+import os
+from http.client import HTTPConnection, HTTPException
 
 from src.registry import ROOT
 
@@ -9,16 +10,29 @@ STORAGE = ROOT / "data/processed/mlflow"
 SUMMARY = STORAGE / "summary.json"
 
 
-def running(timeout=.3):
+def port():
+    configured = os.getenv("MAINTENANCE_LAB_MLFLOW_PORT", "")
+    if configured.isascii() and configured.isdecimal() and len(configured) <= 5 and 1 <= int(configured) <= 65535:
+        return int(configured)
+    return PORT
+
+
+def running(timeout=.3, *, server_port=None):
+    connection = HTTPConnection(HOST, server_port or port(), timeout=timeout)
     try:
-        with socket.create_connection((HOST, PORT), timeout):
-            return True
-    except OSError:
+        connection.request("GET", "/health")
+        response = connection.getresponse()
+        return response.status == 200 and response.read(16).strip() == b"OK"
+    except (OSError, HTTPException):
         return False
+    finally:
+        connection.close()
 
 
 def read(path=SUMMARY):
+    server_port = port()
+    server = {"server_running": running(server_port=server_port), "address": f"http://{HOST}:{server_port}"}
     if not path.exists():
-        return {"status": "NOT_IMPORTED", "server_running": running(), "address": f"http://{HOST}:{PORT}", "experiments": [], "models": []}
+        return {"status": "NOT_IMPORTED", **server, "experiments": [], "models": []}
     data = json.loads(path.read_text(encoding="utf-8"))
-    return {"status": "AVAILABLE", "server_running": running(), "address": f"http://{HOST}:{PORT}", **data}
+    return {**data, "status": "AVAILABLE", **server}

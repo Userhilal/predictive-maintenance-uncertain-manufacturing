@@ -1,6 +1,7 @@
 """Independent source contracts for the local academic dashboard."""
 import csv
 import re
+import sys
 from pathlib import Path
 
 from src.decision_support.review import review_ai4i
@@ -98,6 +99,13 @@ class Evidence:
         if not isinstance(record, dict) or set(record) != {"product_type", *AI4I_FIELDS}:
             raise ValueError("Fournissez uniquement les six relevés physiques AI4I")
         if self.ai4i is None:
+            if record["product_type"] not in ("L", "M", "H"):
+                raise ValueError("Le type de produit doit être L, M ou H.")
+            for field in AI4I_FIELDS:
+                value = record[field]
+                if (type(value) not in (int, float) or not 0 <= value <= sys.float_info.max
+                        or (value == 0 and field != "tool_wear_min")):
+                    raise ValueError(f"Le relevé {field} doit être un nombre physique valide.")
             return {"source": "AI4I", "context_id": context, "status": "MODEL_PACKAGE_UNAVAILABLE"}
         prediction = self.ai4i.predict(record, explain=True) if self.explain_ai4i else self.ai4i.predict(record)
         return {

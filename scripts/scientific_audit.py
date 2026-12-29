@@ -18,11 +18,13 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
+from src.artifacts import SOURCES
 from src.manufacturing import ai4i_data
+from src.manufacturing.predict import ModePredictor
 from src.prediction.scania.c1_rebuild import wilson
-from src.registry import ROOT
+from src.rag.ingest import sha256_file
+from src.registry import ROOT, entry
 
-OUTPUT = ROOT / "docs/modeling/scientific_audit.json"
 WEAR_BINS = (0, 100, 180, 200, 210, 220, 230, 240, 260)
 
 
@@ -50,14 +52,28 @@ def ai4i():
     order = np.argsort(train["udi"])
     result["leakage"]["correlation_between_consecutive_train_rows"] = {
         field: round(float(np.corrcoef(train["values"][order][:-1, i], train["values"][order][1:, i])[0, 1]), 3) for i, field in enumerate(ai4i_data.FIELDS)}
-    # The served package is not needed: its documented counts must reproduce its documented scores.
-    counts = {"TWF": (2, 18, 4), "HDF": (23, 3, 0), "PWF": (11, 0, 0), "OSF": (15, 0, 0)}  # true positives, false alarms, misses
+    predictor = ModePredictor(*entry("ai4i_modes"))
+    scores = predictor._scores(validation["type"], validation["values"])
+    counts, abstained = {}, {}
+    outside = np.array([bool(predictor._outside(row)) for row in validation["values"]])
+    for mode, folds in scores.items():
+        target = validation["labels"][:, modes.index(mode)] == 1
+        threshold = predictor.package["thresholds"][mode]
+        predicted = folds.mean(axis=0) >= threshold
+        counts[mode] = tuple(int(mask.sum()) for mask in (target & predicted, ~target & predicted, target & ~predicted))
+        votes = (folds >= threshold).sum(axis=0)
+        split_votes = (votes > 0) & (votes < len(folds))
+        abstained[mode] = int((outside | split_votes).sum())
     single = {mode: 2 * hit / (2 * hit + false + missed) for mode, (hit, false, missed) in counts.items()}
     hits, wrong = sum(row[0] for row in counts.values()), sum(row[1] + row[2] for row in counts.values())
-    result["documented_scores_from_counts"] = {
-        "counts": counts, "f1": {mode: round(value, 3) for mode, value in single.items()}, "macro_f1": round(sum(single.values()) / 4, 3),
-        "micro_f1": round(2 * hits / (2 * hits + wrong), 3), "hamming_loss": round(wrong / (4 * len(validation["udi"])), 4),
-        "precision_TWF": share(2, 20), "recall_TWF": share(2, 6)}
+    wear_hit, wear_false, wear_missed = counts["TWF"]
+    result["frozen_validation"] = {
+        "package_sha256": predictor.sha256, "rows": len(validation["udi"]),
+        "rule": "Mean member score at the pinned threshold, matching the archived validation protocol. Counts are TP, FP, FN.",
+        "out_of_distribution_rows": int(outside.sum()), "served_abstentions_by_mode": abstained,
+        "counts": counts, "f1": {mode: round(value, 3) for mode, value in single.items()}, "macro_f1": round(sum(single.values()) / len(counts), 3),
+        "micro_f1": round(2 * hits / (2 * hits + wrong), 3), "hamming_loss": round(wrong / (len(counts) * len(validation["udi"])), 4),
+        "precision_TWF": share(wear_hit, wear_hit + wear_false), "recall_TWF": share(wear_hit, wear_hit + wear_missed)}
     result["published_rules"] = {name: {mode: f1(block["labels"][:, modes.index(mode)] == 1, rule) for mode, rule in
                                         ai4i_data.published_rules(block["type"], block["values"]).items()} for name, block in blocks.items()}
     result["positives"] = {name: dict(zip(modes, map(int, block["labels"].sum(axis=0)), strict=True)) for name, block in blocks.items()}
@@ -83,7 +99,7 @@ def ai4i():
         "best_wear_only_rule_on_train": {"wear_from": int(best), "train_f1": sweep[best], "validation_f1_read_once": f1(target["validation"], wear["validation"] >= int(best))},
         "standardized_gap_of_other_readings_among_worn_tools": gaps,
         "failures_among_worn_tools": share(target["train"][worn].sum(), worn.sum()),
-        "reading": "Among tools worn 200 minutes or more, most rows do not fail and the label is a random draw. No model can reach a high F1 on this label."}
+        "reading": "The benchmark uses a random threshold for wear failure. Its unobserved draw limits what can be inferred from the supplied fields."}
     return result
 
 
@@ -93,6 +109,8 @@ def difference_hash(image):
 
 
 def pictures(archive):
+    if sha256_file(archive) != SOURCES["Kaggle pictures"][1]:
+        raise ValueError("The Kaggle archive differs from the pinned file.")
     rows, seen = [], defaultdict(set)
     with ZipFile(archive) as source:
         for info in source.infolist():
@@ -125,11 +143,9 @@ def pictures(archive):
                        "in docs/modeling/vision_defects.md come from CLIP similarity, which also links different pictures of one scene."}
 
 
-def fleet():
-    from src.artifacts import SOURCES
-
+def fleet(repairs=None):
     path, digest = SOURCES["SCANIA training repairs"]
-    data = (ROOT / path).read_bytes()
+    data = (repairs or ROOT / path).read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("The SCANIA training outcomes differ from the pinned file.")
     rows = [(float(row["length_of_study_time_step"]), int(row["in_study_repair"])) for row in csv.DictReader(io.StringIO(data.decode("utf-8-sig")))]
@@ -145,11 +161,16 @@ def fleet():
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--scania-train-dir", type=Path)
+    parser.add_argument("--output", type=Path, default=ROOT / "data/processed/scientific_audit.json")
     args = parser.parse_args()
-    report = {"schema": "scientific-audit-v1", "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "models_trained": 0,
+    repairs = args.scania_train_dir / "train_tte.csv" if args.scania_train_dir else None
+    report = {"schema": "scientific-audit-v2", "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "models_trained": 0,
               "protected_test_opened": False, "command": "python -m scripts.scientific_audit --archive <archive.zip>",
-              "ai4i": ai4i(), "pictures": pictures(args.archive), "scania": fleet()}
-    OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+              "ai4i": ai4i(), "pictures": pictures(args.archive), "scania": fleet(repairs)}
+    with args.output.open("x", encoding="utf-8", newline="\n") as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=1)
+        stream.write("\n")
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
 

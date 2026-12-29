@@ -73,6 +73,8 @@ def test_predict_reports_unavailable_and_validates_requests(server):
     assert status == 503
     assert json.loads(body)["status"] == "MODEL_PACKAGE_UNAVAILABLE"
     assert request(server, "POST", "/api/ai4i", body="{", headers=headers)[0] == 400
+    invalid = json.dumps({"context_id": "ai4i:local-case", "record": record | {"torque_Nm": None}})
+    assert request(server, "POST", "/api/ai4i", body=invalid, headers=headers)[0] == 400
     assert request(server, "POST", "/api/ai4i", body=payload)[0] == 415
 
 

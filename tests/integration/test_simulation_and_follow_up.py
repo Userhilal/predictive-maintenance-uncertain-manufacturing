@@ -223,14 +223,16 @@ def test_a_backup_gives_the_same_records_and_never_overwrites(platform, tmp_path
     store.login("amina", PASSWORD)
     (store.path.parent / "documents").mkdir()
     (store.path.parent / "documents/a.txt").write_text("consigne", encoding="utf-8")
-    saved = backup.create(store.path, tmp_path / "backups")
-    result = backup.restore(saved, tmp_path / "again")
+    folder = tmp_path / "sauvegardes #1"
+    restored = tmp_path / "restauration #1"
+    saved = backup.create(store.path, folder)
+    result = backup.restore(saved, restored)
     copy = Store(result["database"])
     assert copy.decision_center() == store.decision_center() and copy.audit() == store.audit() and result["rows"]["sessions"] == 0
-    assert (tmp_path / "again/documents/a.txt").read_text(encoding="utf-8") == "consigne" and copy.login("amina", PASSWORD)
+    assert (restored / "documents/a.txt").read_text(encoding="utf-8") == "consigne" and copy.login("amina", PASSWORD)
     with pytest.raises(ValueError, match="écrase"):
-        backup.restore(saved, tmp_path / "again")
-    assert [path.name for path in (tmp_path / "backups").iterdir()] == [saved.name]
+        backup.restore(saved, restored)
+    assert [path.name for path in folder.iterdir()] == [saved.name]
     for command, code in ((["verify", saved], 0), (["restore", saved, tmp_path / "third"], 0), (["restore", saved, tmp_path / "third"], 1)):
         assert subprocess.run([sys.executable, "-m", "src.backup", *map(str, command)], cwd=registry.ROOT, capture_output=True).returncode == code
 
