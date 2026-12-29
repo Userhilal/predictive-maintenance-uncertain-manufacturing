@@ -7,6 +7,11 @@
 /scripts/compare_multilingual_rag.py text eol=lf
 /configs/manufacturing_rag_multilingual*.json text eol=lf
 /docs/rag/multilingual_holdout_seal.json text eol=lf
+/src/rag/embedding_worker_v2.py text eol=lf
+/src/rag/round2.py text eol=lf
+/scripts/compare_rag_round2.py text eol=lf
+/configs/manufacturing_rag_round2*.json text eol=lf
+/docs/rag/round2/final_seal.json text eol=lf
 /.python-version text eol=crlf
 /configs/ai4i_baseline_models.json text eol=crlf
 /configs/ai4i_evaluation_protocol.json text eol=crlf
