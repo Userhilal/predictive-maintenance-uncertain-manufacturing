@@ -1,5 +1,12 @@
 # Journal des changements
 
+## `v1.0.0` · notes de version préparées
+
+- Lanceur Windows commun à Maintenance Lab, LangGraph et MLflow. Vérification des artefacts et preuves de recette enregistrées dans un dossier par exécution.
+- Recherche documentaire avec citations vérifiées, audit multilingue indépendant et consentement par requête pour la rédaction distante facultative.
+- Aide à la décision avec explications, abstention, contrôle des ressources et approbation humaine. Interface claire et vérifiée sur trois tailles d’écran.
+- Dossier de soutenance, verrou scientifique sur le Test et limites de validation documentées. Publication en attente du choix de licence et de la revue.
+
 ## Branche `asmaa/agentic-maintenance-mlops`, 2026-12-22
 
 ### Ajouté, d'après les exigences de l'encadrante

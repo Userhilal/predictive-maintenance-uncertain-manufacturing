@@ -10,7 +10,7 @@ You need Windows 10 or 11, [Git](https://git-scm.com/) and [uv](https://docs.ast
 .\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765/) when the terminal prints the address. Press Ctrl+C to stop. Without `-VisionArchive`, everything works except the picture catalog.
+Pour démarrer l’application, son agent et le suivi des expériences ensemble, utilisez `.\scripts\start_platform.ps1`. Ce lanceur utilise `data/raw/industrial_fault_images.zip` si ce fichier est installé. L’interface est accessible sur [127.0.0.1:8765](http://127.0.0.1:8765/) et MLflow sur [127.0.0.1:5000](http://127.0.0.1:5000/). `Ctrl+C` arrête le lancement. `-Port` et `-MlflowPort` permettent de choisir d’autres ports. Sans archive, le catalogue d’images est indisponible. L’analyse d’une photo importée dépend du modèle et des poids CLIP vérifiés.
 
 If PowerShell refuses to run the script, start the server directly:
 
@@ -35,13 +35,7 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 .\scripts\start_dashboard.ps1 -Agent
 ```
 
-The agent opens in **Assistant documentaire**, tab **Agent de maintenance**. Without a language model, fixed rules choose the tools and write the answer. To add a local model, install [Ollama](https://ollama.com/), get a model, then name it:
-
-```powershell
-.\scripts\start_dashboard.ps1 -Agent -AgentLlm 'qwen3-vl:2b-instruct'
-```
-
-Nothing leaves the computer in either case. Tools, modes, limits and measurements: [the agent document](../docs/architecture/agent.md).
+L’agent est dans **Assistant documentaire**, onglet **Agent de maintenance**. Par défaut, LangGraph orchestre localement les outils et restitue les preuves. L’option Groq est réservée à un compte gratuit vérifié, configuré par l’opérateur. Les réponses métier restent assemblées sur ce poste. Les réglages, le contrôle du quota et la portée exacte des échanges sont décrits dans la [documentation de l’agent](../docs/architecture/agent.md).
 
 ## MLflow
 
@@ -169,7 +163,7 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 | `GET /api/vision/search?q=wear`, `GET /api/vision?image_id=<sha256>` | Retained Kaggle metadata search and exact lookup |
 | `GET /api/vision/preview?image_id=<sha256>` | Sanitized local JPEG from the authenticated ZIP |
 | `POST /api/vision/upload`, `POST /api/vision/analyze` | Raw still image with matching MIME type, up to 4 MiB. Cloud analysis also needs `X-Image-Cloud-Consent: yes` |
-| `POST /api/rag` | JSON `question`, optional approved `document` filename and physical `page`; grounded answer or refusal and cited evidence |
+| `POST /api/rag` | `question`, filtres facultatifs `document` et `page`. La rédaction Groq, si elle est configurée, exige `cloud_consent: true` pour chaque question publique. La recherche locale renvoie les citations ou motive son refus. |
 | `POST /api/decision/impact` | Equipment/context/provenance, currency, optional inputs, action costs/durations and business rule. Returns partial impact, constraints, calculation trace and review status |
 
 ### Platform routes
@@ -200,7 +194,7 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`, optional `accept_conflicts`. Needs sign-in. Answers 409 for a conflict or a stock shortage |
 | `GET /api/resources`, `POST /api/resources/save` | Declared people, tools and parts. Needs sign-in |
 | `GET /api/monitoring` | Data quality, drift of the readings and score distribution, or the reason why there is none |
-| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/run?id=<id>` | Agent state, a request, and a saved request. Reading one back needs sign-in |
+| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/run?id=<id>` | État et requête de l’agent. La relecture d’une requête enregistrée est réservée à son auteur connecté. |
 | `GET /api/experiments` | Summary of the MLflow history |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/records` | The latest 200 analyses with their newest report |
