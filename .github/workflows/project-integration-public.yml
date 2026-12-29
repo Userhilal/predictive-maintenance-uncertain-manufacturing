@@ -14,6 +14,9 @@ on:
       - "src/decision_support/**"
       - "agent_env/**"
       - "scripts/check_interface.mjs"
+      - "scripts/browser_protocol.mjs"
+      - "scripts/run_interface_check.py"
+      - "scripts/evaluate_manufacturing_rag.py"
       - "scripts/local_packages.py"
       - "src/agent/**"
       - "src/integration/**"
@@ -56,5 +59,7 @@ jobs:
         shell: bash  # Windows runners default to PowerShell
         run: |
           for file in dashboard/*.js scripts/*.mjs; do node --check "$file"; done
+      - name: Check browser transport failures without a browser or private assets
+        run: node --test tests/integration/browser_protocol.test.mjs
       - name: Run source contracts, loopback HTTP smoke tests and RAG refusal tests
         run: uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/integration tests/rag tests/prediction/test_scania_train_only_comparison.py

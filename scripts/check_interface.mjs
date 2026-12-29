@@ -5,6 +5,7 @@ import {spawn} from "node:child_process";
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {connectProtocol} from "./browser_protocol.mjs";
 
 const options = JSON.parse(readFileSync(process.argv[2], "utf8")), {url, phase, shots, accounts, picture, document: paper} = options;
 const BROWSERS = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
@@ -13,31 +14,40 @@ const program = BROWSERS.find(existsSync);
 if (!program) throw new Error("No Edge or Chrome was found. Set BROWSER_PATH.");
 const profile = mkdtempSync(join(tmpdir(), "interface-")), sleep = ms => new Promise(done => setTimeout(done, ms));
 mkdirSync(shots, {recursive: true});
-const browser = spawn(program, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--disable-gpu", "about:blank"], {stdio: ["ignore", "ignore", "pipe"]});
+const browser = spawn(program, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--disable-gpu", "about:blank"], {stdio: ["ignore", "ignore", "pipe"], windowsHide: true});
+let protocol;
+try {
 const address = await new Promise((done, fail) => {
   let text = "";
-  browser.stderr.on("data", (chunk) => {
+  const finish = (error, address) => {
+    clearTimeout(timeout);
+    browser.stderr.off("data", onData);
+    browser.off("error", onError);
+    browser.off("exit", onExit);
+    if (error) fail(error); else done(address);
+  };
+  const onError = error => finish(new Error("The browser could not start.", {cause: error}));
+  const onExit = code => finish(new Error(`The browser exited before exposing CDP (code ${code}).`));
+  const onData = chunk => {
     text += chunk;
     const found = text.match(/ws:\/\/\S+/);
-    if (found) done(found[0]);
-  });
-  setTimeout(() => fail(new Error("The browser did not start.")), 20000);
+    if (found) finish(null, found[0]);
+  };
+  const timeout = setTimeout(() => finish(new Error("The browser did not expose CDP within 20 s.")), 20000);
+  browser.stderr.on("data", onData);
+  browser.once("error", onError);
+  browser.once("exit", onExit);
 });
-const page = (await (await fetch("http://" + new URL(address).host + "/json/list")).json()).find(item => item.type === "page");
-const socket = new WebSocket(page.webSocketDebuggerUrl);
-await new Promise(done => { socket.onopen = done; });
+const response = await fetch("http://" + new URL(address).host + "/json/list", {signal: AbortSignal.timeout(10000)});
+if (!response.ok) throw new Error(`CDP target discovery returned HTTP ${response.status}.`);
+const page = (await response.json()).find(item => item.type === "page");
+if (!page?.webSocketDebuggerUrl) throw new Error("CDP did not expose a browser page target.");
 
 /* Protocol */
-let last = 0, problems = [], failures = [], flying = new Set(), quiet = Date.now();
-const waiting = new Map(), called = new Map();
-socket.onmessage = ({data}) => {
-  const {id, result, error, method, params} = JSON.parse(data);
-  if (id) {
-    const {done, fail} = waiting.get(id);
-    waiting.delete(id);
-    if (error) fail(new Error(error.message));
-    else done(result);
-  } else if (method === "Runtime.exceptionThrown") problems.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
+let problems = [], failures = [], flying = new Set(), quiet = Date.now();
+const called = new Map();
+protocol = await connectProtocol(page.webSocketDebuggerUrl, {onEvent: ({method, params}) => {
+  if (method === "Runtime.exceptionThrown") problems.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
   else if (method === "Log.entryAdded" && params.entry.level === "error" && params.entry.source !== "network") problems.push(params.entry.text);
   else if (method === "Runtime.consoleAPICalled" && params.type === "error") problems.push(params.args.map(item => item.value || item.description).join(" "));
   else if (method === "Network.requestWillBeSent") {
@@ -48,11 +58,8 @@ socket.onmessage = ({data}) => {
     flying.delete(params.requestId);
     quiet = Date.now();
   }
-};
-const send = (method, params = {}) => new Promise((done, fail) => {
-  waiting.set(++last, {done, fail});
-  socket.send(JSON.stringify({id: last, method, params}));
-});
+}});
+const send = (method, params = {}) => protocol.send(method, params);
 const run = async (action, ...values) => {
   const {result, exceptionDetails} = await send("Runtime.evaluate", {expression: "(" + action + ")(" + values.map(value => JSON.stringify(value)).join(",") + ")", awaitPromise: true, returnByValue: true});
   if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
@@ -495,16 +502,17 @@ if (phase === "first") {
     return "11 vues sans défaut";
   });
 }
-await send("Browser.close").catch(() => {});
-await new Promise((done) => {
-  if (browser.exitCode !== null) done();
-  browser.once("exit", done);
-  setTimeout(() => {
-    browser.kill();
-    done();
-  }, 5000);
-});
-await sleep(500);
-try { rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); } catch { /* The system cleans its temporary folder. */ }
+await protocol.send("Browser.close", {}, 5000).catch(() => {});
 console.log(JSON.stringify(results));
-process.exit(0);
+} finally {
+  protocol?.close();
+  await new Promise(done => {
+    if (browser.exitCode !== null || browser.signalCode !== null || !browser.pid) { done(); return; }
+    const finish = () => { clearTimeout(timeout); browser.off("exit", finish); done(); };
+    const timeout = setTimeout(() => { browser.kill(); finish(); }, 5000);
+    browser.once("exit", finish);
+    browser.kill();
+  });
+  await sleep(500);
+  try { rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); } catch { /* The system cleans its temporary folder. */ }
+}
