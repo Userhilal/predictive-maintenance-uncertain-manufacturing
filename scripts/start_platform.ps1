@@ -19,9 +19,11 @@ foreach ($name in @('VisionArchive', 'ScaniaTrainDir', 'EnvFile', 'Database')) {
     if ($value) { $dashboardArgs[$name] = $value }
 }
 
-# Check before importing. Do not mistake an unrelated service for the MLflow instance started here.
-$probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $MlflowPort)
-try { $probe.Start() } catch { throw "Le port $MlflowPort est déjà utilisé. Utilisez -MlflowPort." } finally { $probe.Stop() }
+# Fail before MLflow imports anything if either requested port is taken.
+foreach ($binding in @(@{ Port = $Port; Option = '-Port' }, @{ Port = $MlflowPort; Option = '-MlflowPort' })) {
+    $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $binding.Port)
+    try { $probe.Start() } catch { throw "Le port $($binding.Port) est déjà utilisé. Utilisez $($binding.Option)." } finally { $probe.Stop() }
+}
 
 $env:OPENBLAS_NUM_THREADS = '2'
 $env:OMP_NUM_THREADS = '2'
@@ -39,7 +41,8 @@ try {
     $ready = $false
     while ([DateTime]::UtcNow -lt $deadline -and $mlflow.State -eq 'Running') {
         try {
-            $ready = (Invoke-WebRequest -UseBasicParsing -Uri $health -TimeoutSec 2).StatusCode -eq 200
+            $response = Invoke-WebRequest -UseBasicParsing -Uri $health -TimeoutSec 2
+            $ready = $response.StatusCode -eq 200 -and $response.Content -eq 'OK'
         } catch { }
         if ($ready) { break }
         Start-Sleep -Seconds 1

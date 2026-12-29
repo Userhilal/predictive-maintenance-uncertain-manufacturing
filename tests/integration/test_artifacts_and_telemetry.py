@@ -1,5 +1,6 @@
 """Transfer of the private packages, server figures and the MLflow summary reader. Packages here are fake."""
 import json
+from sqlite3 import OperationalError
 from zipfile import ZipFile
 
 import pytest
@@ -123,6 +124,23 @@ def test_the_monitored_name_never_holds_the_address():
 
     assert route("/api/fleet/vehicle?id=1234") == "/api/fleet/vehicle"
     assert route("/reports/12") == "/reports" and route("/secret/name") == "inconnue" and route("/") == "interface"
+
+
+def test_a_busy_database_does_not_lose_request_counters(tmp_path, monkeypatch):
+    store = Store(tmp_path / "t.sqlite3")
+    meter = telemetry.Telemetry(store)
+    save = store.add_requests
+
+    def busy(_):
+        raise OperationalError("database is locked")
+
+    monkeypatch.setattr(store, "add_requests", busy)
+    meter.record("/api/status", 200, 20)
+    assert meter.summary()["pending_requests"] == 1
+    meter.record("/api/status", 200, 40)
+    monkeypatch.setattr(store, "add_requests", save)
+    result = meter.summary()
+    assert (result["requests"], result["pending_requests"], result["routes"][0]["mean_ms"]) == (2, 0, 30)
 
 
 def test_abstention_counts_only_recorded_outcomes():

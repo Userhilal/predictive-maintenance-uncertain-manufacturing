@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 # Requests that compute or write, by address and by minute. Far above a person's use: they stop a loop, not a user.
 MAXIMUM_POSTS, MAXIMUM_LOGINS = 600, 30
 ROUTES = platform_api.GET | platform_api.POST | {
-    "/api/health", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
+    "/api/health", "/api/readiness", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
     "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"}
 
 
@@ -122,9 +122,8 @@ class Handler(BaseHTTPRequestHandler):
             action()
         except (ConnectionError, TimeoutError):
             raise  # The browser left. Nobody waits for an answer.
-        except Exception:
-            # The person gets an answer, without any detail. The detail is for the log of the server.
-            logging.getLogger(__name__).exception("Unexpected error on %s", route(self.path))
+        except Exception as exc:
+            logging.getLogger(__name__).error("Unexpected error on %s (%s)", route(self.path), type(exc).__name__)
             if self.answered is None:
                 self.close_connection = True
                 self.json_reply(500, {"error": "Une erreur interne est survenue. Actualisez la page pour voir ce qui a été enregistré, puis réessayez."})
@@ -157,6 +156,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200, page.encode(), "text/html; charset=utf-8")
         elif path == "/api/health":
             self.json_reply(200, {"status": "READY", "groq": self.server.groq_status})
+        elif path == "/api/readiness":
+            platform = self.server.platform
+            ready = {"ai4i_modes": bool(platform and platform.modes), "vision_defects": bool(platform and platform.inspector),
+                     "scania_fleet": bool(platform and platform.fleet), "manufacturing_documents": bool(platform and platform.documents),
+                     "scania_documents": bool(self.server.documents), "agent": bool(platform and platform.agent)}
+            unavailable = [name for name, available in ready.items() if not available]
+            self.json_reply(503 if unavailable else 200, {"status": "DEGRADED" if unavailable else "READY",
+                                                         "modules": ready, "unavailable": unavailable})
         elif path == "/api/status":
             statuses = self.server.evidence.status()
             if self.server.documents:

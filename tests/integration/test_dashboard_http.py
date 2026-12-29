@@ -78,6 +78,14 @@ def test_predict_reports_unavailable_and_validates_requests(server):
     assert request(server, "POST", "/api/ai4i", body=payload)[0] == 415
 
 
+def test_liveness_and_local_module_readiness_are_distinct(server):
+    assert request(server, "GET", "/api/health")[0] == 200
+    status, _, body = request(server, "GET", "/api/readiness")
+    result = json.loads(body)
+    assert status == 503 and result["status"] == "DEGRADED"
+    assert set(result["unavailable"]) == set(result["modules"])
+
+
 @pytest.mark.parametrize("headers", [
     {"Host": "other.example"}, {"Origin": "https://other.example"},
 ])

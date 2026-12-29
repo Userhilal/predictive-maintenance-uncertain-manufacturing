@@ -157,7 +157,8 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 
 | Request | Contract |
 | --- | --- |
-| `GET /api/health`, `GET /api/status` | Readiness, account model state and source contracts |
+| `GET /api/health`, `GET /api/status` | Réponse du serveur, état des fournisseurs et provenance scientifique. |
+| `GET /api/readiness` | État des six modules locaux. Code 503 et liste des modules indisponibles en mode dégradé. |
 | `POST /api/ai4i` | JSON with `ai4i:` context and six physical fields |
 | `POST /api/scania/predict` | JSON with one listed original holdout `context_id`; uncalibrated risks, model spread and hashes |
 | `GET /api/vision/search?q=wear`, `GET /api/vision?image_id=<sha256>` | Retained Kaggle metadata search and exact lookup |
@@ -182,7 +183,7 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `POST /api/manufacturing/documents` | JSON `question`; matching manual pages |
 | `GET /api/manufacturing/diagnosis?id=<id>` | A saved diagnosis with its impact and proposal |
 | `GET /api/decision/rules` | Routing rules in use, with version and SHA-256 |
-| `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. Impact, spread, routing and options. `values: null` removes the assessment |
+| `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. `values: null` retire l’évaluation. Les valeurs d’exploitation exigent un compte pour la lecture et la modification. Le scénario hypothétique reste disponible en démonstration. |
 | `POST /api/manufacturing/proposal` | JSON `diagnosis`, `action`, `reason`, `plan`. Needs sign-in |
 | `GET /api/documents`, `GET /api/documents/page?id=<id>&page=<n>`, `GET /api/documents/file?id=<id>` | Imported documents the reader may see |
 | `POST /api/documents/declare`, `POST /api/documents/upload?document=<id>`, `POST /api/documents/decide` | Declaration, file, then decision by another person. Needs sign-in |

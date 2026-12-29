@@ -113,6 +113,16 @@ def test_no_drift_is_given_for_a_few_demonstrations(tmp_path):
     assert found["performance"]["status"] == "NO_CONFIRMED_FAILURE"
 
 
+def test_monitoring_deduplicates_after_selecting_the_served_model():
+    row = saved_row({"product_type": "L", **FIELDS})
+    digest = registry.entry("ai4i_modes")[1]
+    current = row | {"prediction": row["prediction"] | {"package_sha256": digest}}
+    result = monitoring.summary([current, row], digest)
+    assert result["quality"]["distinct"] == 1
+    assert result["scores"]["OSF"]["counts"][1] == 1
+    assert result["score_scope"]["excluded_diagnoses"] == 1
+
+
 def test_drift_compares_the_recorded_values_with_the_training_tenths(tmp_path):
     edges = list(range(1, 10))
     path = tmp_path / "reference.json"
