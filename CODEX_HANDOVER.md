@@ -1,5 +1,19 @@
 # Reprise différentielle Maintenance Lab
 
+## Mission prioritaire RAG multilingue (reprise depuis05aaf4a)
+
+| Travail | Statut | Preuve |
+|---|---|---|
+| Diagnostic FR | COMPLETED | docs/rag/multilingual/baseline_failure_diagnosis.json ; mots non traduits et couverture lexicale bloquante, aucun enrichissement sur anciennes questions |
+| Encodeurs et index | COMPLETED | E5 et reranker non génératifs déjà en cache, empreintes LFS officielles vérifiées ; nouvel index e5-small-v2,592 passages/593 fenêtres, anciens index conservés |
+| Développement comparatif | COMPLETED | development_comparison_v1/v2.json ; rerank10 choisi sur développement :FR5/6 contre3/6 baseline, refus6/6, anglais inchangé, médianeFR2,44s contre4,13s avec20 candidats |
+| Configuration et source finales | IN PROGRESS | configs/manufacturing_rag_multilingual_frozen.json ; à committer avant ouverture du final interne |
+| Final interne aveugle | IN PROGRESS | Sceau committé747d27c ; agent annotateur isolé, aucune indépendance humaine revendiquée ; principal ne l'a pas encore ouvert |
+| Annotation humaine externe | BLOCKED | Kit docs/rag/independent_annotation_kit.md pour Hind/Asmaa/expert ; jeu humain non fourni |
+| Dashboard et LangGraph | IN PROGRESS | Opt-in MANUFACTURING_RAG_CONFIG ; défaut lexical préservé, dégradation visible et propagée aux doutes de l'agent ; essai réel à terminer |
+
+Ne pas régler sur le final après sa première ouverture. Les anciennes mesures923 tests et30/31 ci-dessous restent historiques, ne pas les annoncer comme réexécutées pour cette mission ciblée.
+
 Référence : `67b363b5e4c27116c10c8e9a92e1e1c3872973d5`, branche `codex/finalisation-pfa`.
 
 ## Contraintes conservées
