@@ -19,6 +19,7 @@ from src.prediction.scania.holdout_evaluation import dynamic_auc, grouped_nll, r
 from src.prediction.scania.interval_calibration import _predict_base_hazards
 from src.prediction.scania.survival import kaplan_meier
 from src.rag import manufacturing
+from src.rag.chunking import chunk_page
 from src.store import Store
 
 ASSETS = server.HERE
@@ -60,17 +61,19 @@ def test_survival_curves_equal_the_validated_horizon_estimates():
 @pytest.fixture
 def documents(monkeypatch, tmp_path):
     text = "Check motor bearings for wear. Clean ventilation openings to limit motor overheating."
-    source = {"path": "guide.pdf", "content_sha256": "d" * 64, "page_count": 1, "title": "Guide", "source_reference": "https://example.org"}
+    source = {"path": "guide.pdf", "content_sha256": "d" * 64, "page_count": 1, "title": "Guide",
+              "source_reference": "https://example.org", "license": "test"}
     guide = {"scope": "Test", "modes": {"HDF": [{"role": "prevention", "statement": "Nettoyez.", "document": "guide.pdf",
                                                  "page": 1, "quote": "Clean ventilation openings"}], "RNF": []}}
     for name, value in (("SOURCES", {"documents": [source]}), ("GUIDANCE", guide)):
         path = tmp_path / f"{name}.json"
         path.write_text(json.dumps(value), encoding="utf-8")
         monkeypatch.setattr(manufacturing, name, path)
-    chunk = {"chunk_id": "c1", "document_id": "d" * 64, "page": 1, "text": text, "title": "Guide",
-             "source_reference": "https://example.org", "license": "test"}
+    chunks = chunk_page(text, document_id=source["content_sha256"], page=1, title=source["title"],
+                        source_reference=source["source_reference"],
+                        metadata={"content_sha256": source["content_sha256"], "license": source["license"]})
     monkeypatch.setattr(manufacturing, "load_chunks", lambda _: (
-        [chunk], {"source_manifest_sha256": manufacturing.sha256_file(manufacturing.SOURCES)}))
+        chunks, {"source_manifest_sha256": manufacturing.sha256_file(manufacturing.SOURCES)}))
     return manufacturing.ManufacturingDocuments
 
 
@@ -93,6 +96,13 @@ def test_guidance_needs_its_quotation_on_the_cited_page(documents):
     path = manufacturing.GUIDANCE
     path.write_text(path.read_text(encoding="utf-8").replace("Clean ventilation openings", "Replace the motor"), encoding="utf-8")
     with pytest.raises(ValueError, match="quotation not found"):
+        documents()
+
+
+def test_manufacturing_passage_cannot_claim_a_different_source(documents):
+    chunks, _ = manufacturing.load_chunks(None)
+    chunks[0]["source_reference"] = "https://example.invalid"
+    with pytest.raises(ValueError, match="unapproved passage"):
         documents()
 
 
