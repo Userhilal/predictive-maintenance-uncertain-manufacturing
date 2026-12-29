@@ -32,7 +32,9 @@ function collection(id, path) {
     const answer = el("div", "Recherche dans les pages approuvées…", "answer"), turn = el("article", [el("p", question, "query"), answer]);
     byId(id + "-chat").append(turn);
     try {
-      show(answer, await post(path, {question}));
+      const consent = form.has("cloud_consent");
+      if (consent) byId("method-cloud").checked = false;
+      show(answer, await post(path, consent ? {question, cloud_consent: true} : {question}));
     } catch (error) {
       answer.textContent = error.message;
       return "";
@@ -48,9 +50,11 @@ collection("method", "/api/rag");
 
 export function startAssistant(status) {
   const drafting = status.rag.model;
+  byId("method-cloud-label").hidden = !drafting;
+  byId("method-cloud").disabled = !drafting;
   for (const [id, data, note] of [
     ["equipment", status.platform?.manufacturing_documents, "Recherche locale : la page affiche des extraits exacts, sans texte rédigé par un modèle."],
-    ["method", status.rag, drafting ? "Réponses rédigées par " + drafting + ", chacune avec ses pages." :
+    ["method", status.rag, drafting ? "Recherche locale par défaut. La rédaction par " + drafting + " est facultative." :
       "Rédaction automatique inactive. La recherche locale affiche des extraits exacts et des réponses de référence vérifiées."],
   ]) {
     const documents = data?.documents || [], ready = documents.length > 0;

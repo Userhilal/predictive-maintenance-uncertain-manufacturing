@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1d2424">
+  <meta name="theme-color" content="#f7f5f0">
   <title>Maintenance Lab</title>
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/app.css">
@@ -33,6 +33,7 @@
         <img src="/logo.svg" alt="" width="36" height="36">
         <span class="label"><strong>Maintenance Lab</strong><small>Intelligence industrielle et maintenance prédictive</small></span>
       </a>
+      <button type="button" class="icon-button rail-close" id="menu-close" aria-label="Fermer le menu"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       <nav aria-label="Navigation principale">
         <a href="#overview" title="Vue d'ensemble"><svg><use href="#i-overview"/></svg><span class="label">Vue d'ensemble</span></a>
         <a href="#diagnosis" title="Diagnostic industriel"><svg><use href="#i-diagnosis"/></svg><span class="label">Diagnostic industriel</span></a>
@@ -345,7 +346,9 @@
           </div>
           <div class="split wide-left" data-view="method" hidden>
             <div class="panel chat-panel"><div id="method-chat" class="chat" role="log" aria-label="Questions sur les données de flotte"></div>
-              <form id="method-form" class="composer"><label for="method-question">Votre question, en français ou en anglais</label><textarea id="method-question" name="question" rows="2" maxlength="600" required disabled></textarea><button type="submit" disabled>Interroger</button></form>
+              <form id="method-form" class="composer"><label for="method-question">Votre question, en français ou en anglais</label><textarea id="method-question" name="question" rows="2" maxlength="600" required disabled></textarea>
+                <label class="check" id="method-cloud-label" hidden><input type="checkbox" id="method-cloud" name="cloud_consent" disabled>Autoriser Groq à traiter cette question sans données privées, avec les extraits du corpus public.</label>
+                <button type="submit" disabled>Interroger</button></form>
               <p class="message" id="method-message" role="status"></p></div>
             <aside class="aside"><h2>Documents approuvés</h2><p id="method-note"></p><ul id="method-list" class="sources"></ul></aside>
           </div>

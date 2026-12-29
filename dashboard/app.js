@@ -13,17 +13,22 @@ import {startResearch} from "./research.js";
 
 /* Navigation frame */
 const shell = byId("shell");
-function menu(open) {
+const mobileNavigation = matchMedia("(max-width: 900px)");
+function menu(open, restoreFocus = false) {
   shell.classList.toggle("menu-open", open);
+  shell.querySelector(".surface").inert = open;
   byId("menu").setAttribute("aria-expanded", String(open));
-  if (open) document.querySelector(".rail nav a").focus();
+  if (open) byId("menu-close").focus();
+  if (restoreFocus) byId("menu").focus();
 }
-byId("menu").addEventListener("click", () => {
-  menu(true);
-  document.querySelector("#rail nav a").focus();
-});
+byId("menu").addEventListener("click", () => menu(true));
+byId("menu-close").addEventListener("click", () => menu(false, true));
+mobileNavigation.addEventListener("change", ({matches}) => { if (!matches) menu(false); });
 document.addEventListener("click", (event) => {
-  if (shell.classList.contains("menu-open") && !event.target.closest("#menu") && (!event.target.closest("#rail") || event.target.closest("a"))) menu(false);
+  if (shell.classList.contains("menu-open") && !event.target.closest("#menu")) {
+    const link = event.target.closest("#rail a");
+    if (link || !event.target.closest("#rail")) menu(false, !link || link.hash === location.hash);
+  }
   if (event.target.closest(".skip")) {
     event.preventDefault();
     byId("workspace").focus();
@@ -31,8 +36,7 @@ document.addEventListener("click", (event) => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && shell.classList.contains("menu-open")) {
-    menu(false);
-    byId("menu").focus();
+    menu(false, true);
   }
 });
 function collapse(on) {

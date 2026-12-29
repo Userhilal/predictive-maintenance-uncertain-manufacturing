@@ -155,7 +155,13 @@ async function step(id, title, preconditions, inputs, expected, action, allowed 
 }
 const check = (condition, message) => { if (!condition) throw new Error(message); };
 const contains = async (selector, ...words) => {
-  const shown = (await text(selector)).replace(/\s+/g, " ");
+  const deadline = Date.now() + 8000;
+  let shown;
+  do {
+    shown = (await text(selector)).replace(/\s+/g, " ");
+    if (words.every(word => shown.includes(word))) return shown;
+    await sleep(80);
+  } while (Date.now() < deadline);
   for (const word of words) check(shown.includes(word), "« " + word + " » not shown in " + selector + ": " + shown.slice(0, 400));
   return shown;
 };
@@ -215,7 +221,13 @@ if (phase === "first") {
         for (const route of routes) {
           await go(route);
           wrong.push(...(await run(inspect)).map(item => route + ": " + item));
-          if (width !== 768) await shot("page-" + width + "-" + route.replace("/", "-"));
+          await shot("page-" + width + "-" + route.replace("/", "-"));
+        }
+        if (width === 390) {
+          await click("#menu");
+          check(await run(() => document.activeElement?.id === "menu-close" && document.querySelector(".surface").inert), "Le menu ne reçoit pas le focus ou le contenu reste interactif.");
+          await click("#menu-close");
+          check(await run(() => document.activeElement?.id === "menu" && !document.querySelector(".surface").inert), "Le menu fermé ne rend pas l’accès au contenu.");
         }
         await size(1440);
         check(!wrong.length, wrong.join(" | "));

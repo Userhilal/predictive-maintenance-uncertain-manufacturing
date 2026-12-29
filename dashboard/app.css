@@ -1,11 +1,11 @@
-/* Maintenance Lab: warm paper, graphite navigation, one emerald accent. Orange and red mark real warnings only. */
+/* Maintenance Lab */
 :root {
   color-scheme: light;
   --paper: #f7f5f0; --surface: #fff; --sunk: #f1eee7; --line: #dfdad0; --line-strong: #b9b3a6;
-  --ink: #1d2424; --muted: #586060; --graphite: #1d2424; --graphite-2: #2c3535; --rail-text: #d5d8d3;
+  --ink: #1d2424; --muted: #586060; --rail-paper: #f1efe9; --rail-text: #434d4a;
   --accent: #00705a; --accent-dark: #00594a; --accent-soft: #e4f1ec; --signal: #008a70;
   --warn: #8a4a05; --warn-soft: #fcf1e0; --warn-line: #ecc995; --danger: #9b2c1c; --danger-soft: #fbece8; --danger-line: #e5b5aa;
-  --radius: 8px; --rail: 256px;
+  --radius: 10px; --rail: 256px;
   --display: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   font: 15px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper);
 }
@@ -27,19 +27,18 @@ svg { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentCo
 .skip:focus { transform: none; }
 
 /* Frame */
-.shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100vh; background: linear-gradient(var(--graphite) 0 0) left / var(--rail) 100% no-repeat; }
-.rail { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 1rem .75rem; background: var(--graphite); color: var(--rail-text); overflow-y: auto; }
-.brand { display: flex; align-items: center; gap: .7rem; padding: .25rem .35rem 1.25rem; color: #fff; text-decoration: none; }
-.brand img { flex: none; border-radius: 8px; box-shadow: 0 0 0 1px #465050; }
+.shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100vh; }
+.rail { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 1.2rem .75rem .85rem; border-right: 1px solid var(--line); background: var(--rail-paper); color: var(--rail-text); overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: .7rem; padding: .25rem .4rem 1.25rem; color: var(--ink); text-decoration: none; }
+.brand img { flex: none; border-radius: 8px; }
 .brand strong { display: block; font-size: 1.12rem; line-height: 1.2; }
-.brand small { display: block; margin-top: .15rem; color: #aab2ad; font-size: .73rem; line-height: 1.35; }
-.rail nav { display: grid; gap: .15rem; }
-.rail nav a, .collapse { display: flex; align-items: center; gap: .75rem; min-height: 42px; padding: .5rem .65rem; border: 0; border-radius: 6px; background: none; color: var(--rail-text); font: inherit; font-size: .93rem; text-align: left; text-decoration: none; cursor: pointer; }
-.rail nav a:hover, .collapse:hover { background: var(--graphite-2); color: #fff; }
-.rail nav a[aria-current] { background: var(--graphite-2); color: #fff; font-weight: 600; }
-.rail nav a[aria-current] svg { color: #4fd3b4; }
+.brand small { display: block; margin-top: .15rem; color: var(--muted); font-size: .73rem; line-height: 1.35; }
+.rail nav { display: grid; gap: .2rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+.rail nav a, .collapse { display: flex; align-items: center; gap: .7rem; min-height: 44px; padding: .5rem .65rem; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--rail-text); font: inherit; font-size: .93rem; text-align: left; text-decoration: none; cursor: pointer; }
+.rail nav a:hover, .rail .collapse:hover { background: var(--surface); color: var(--ink); }
+.rail nav a[aria-current] { border-color: #b3d8cc; background: var(--accent-soft); color: var(--accent-dark); font-weight: 650; }
 .count { margin-left: auto; min-width: 1.4rem; padding: 0 .4rem; border-radius: 99px; background: #e8b25a; color: #2b1c05; font-size: .78rem; font-weight: 700; line-height: 1.4rem; text-align: center; }
-.collapse { justify-content: flex-start; margin-top: auto; color: #aab2ad; }
+.collapse { justify-content: flex-start; margin-top: auto; color: var(--muted); }
 #overview .split, #evaluation .split { align-items: stretch; }
 .page > .message:not(:empty), [data-view] > .message:not(:empty), [data-view] > .hint:not(:empty) { margin-bottom: .75rem; }
 .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .9rem; min-height: 58px; padding: .5rem clamp(1rem, 3vw, 2.25rem); border-bottom: 1px solid var(--line); background: var(--surface); }
@@ -50,7 +49,7 @@ svg { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentCo
 .connection.online::before { background: var(--signal); }
 .connection.partial::before { background: #c97a12; }
 .connection.offline::before { background: var(--danger); }
-.menu-button { display: none; }
+.menu-button, .rail-close { display: none; }
 main { max-width: 1480px; margin-inline: auto; padding: clamp(1.1rem, 2.6vw, 2.1rem) clamp(1rem, 3vw, 2.25rem) 2rem; }
 .foot { max-width: 1480px; margin-inline: auto; padding: 0 clamp(1rem, 3vw, 2.25rem) 1.5rem; color: var(--muted); font-size: .82rem; }
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.4rem; }
@@ -152,11 +151,10 @@ tbody th { font-weight: 600; }
 .tabs a:focus-visible { outline-offset: -3px; }
 
 /* Overview */
-.workflows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.workflow { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; padding: clamp(1.1rem, 2.4vw, 1.8rem); }
-.workflow + .workflow { border-left: 1px solid var(--line); }
+.workflows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+.workflow { display: flex; flex-direction: column; align-items: flex-start; gap: .85rem; padding: clamp(1.1rem, 2.4vw, 1.8rem); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
 .workflow-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
-.workflow-head svg { width: 1.7rem; height: 1.7rem; color: var(--accent); }
+.workflow-head svg { width: 2.3rem; height: 2.3rem; padding: .38rem; border-radius: 7px; background: var(--accent-soft); color: var(--accent-dark); }
 .workflow h2 { font-size: 1.35rem; }
 .workflow p { max-width: 56ch; color: var(--muted); }
 .workflow .button { margin-top: auto; }
@@ -258,7 +256,7 @@ tbody th { font-weight: 600; }
 .plot .chosen { stroke: var(--ink); stroke-width: 2; }
 .plot .hit { fill: transparent; }
 .plot .pick { cursor: pointer; }
-.tip { position: absolute; top: 0; padding: .3rem .55rem; border-radius: 5px; background: var(--graphite); color: #fff; font-size: .8rem; white-space: nowrap; pointer-events: none; }
+.tip { position: absolute; top: 0; padding: .3rem .55rem; border-radius: 5px; background: var(--ink); color: #fff; font-size: .8rem; white-space: nowrap; pointer-events: none; }
 .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .7rem; font-size: .85rem; }
 .legend i { display: inline-block; width: 18px; height: 3px; margin-right: .45rem; vertical-align: middle; }
 .values { margin-top: .4rem; }
@@ -339,6 +337,8 @@ dialog form { display: grid; gap: 1rem; margin-top: 1.2rem; }
   .rail { position: fixed; z-index: 10; inset: 0 auto 0 0; width: min(290px, 85vw); visibility: hidden; transform: translateX(-100%); transition: transform .18s, visibility .18s; }
   .menu-open .rail { visibility: visible; transform: none; transition: transform .18s; box-shadow: 0 0 0 100vmax #1d242499; }
   .menu-button { display: inline-flex; }
+  .rail-close { position: absolute; top: .85rem; right: .75rem; display: inline-flex; }
+  .rail .brand { padding-right: 3rem; }
   .collapse { display: none; }
   .fleet-layout { grid-template-columns: 1fr; }
   .vehicle-panel { position: static; }
@@ -347,7 +347,6 @@ dialog form { display: grid; gap: 1rem; margin-top: 1.2rem; }
 @media (max-width: 720px) {
   .who { display: none; }
   .split, .workflows, .picture-input, .visual { grid-template-columns: 1fr; }
-  .workflow + .workflow { border-top: 1px solid var(--line); border-left: 0; }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 0; }
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Listings become labelled blocks so that no column is cut. */
