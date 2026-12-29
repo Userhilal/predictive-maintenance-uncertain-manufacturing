@@ -30,7 +30,7 @@ Le fallback PPTX local autorisé par la compétence a utilisé uniquement le mot
 | 8 | Agent LangGraph et outils, LLM absent | `agent_tests.txt`, `decision_acceptance.json` |
 | 9 | Parcours décisionnel et planning | `decision_acceptance.json` |
 | 10 | Tests et recettes réels | `final_root_tests.txt`, `agent_tests.txt`, `mlops_tests.txt`, `browser_protocol_tests.txt`, recettes et interface |
-| 11 | Démonstration et blocages du poste | `windows_validation.json`, inventaire, `interface_final.log` |
+| 11 | Démonstration et blocages du poste | `windows_validation.json`, inventaire, `interface_check_final.json` |
 | 12 | Contributions et prochaines validations | Rapport scientifique et preuves de reprise |
 
 Sauf chemins explicites, les preuves du tableau se trouvent dans le présent dossier. Le rapport interface source est `data/processed/reprise_codex/interface_final/interface_check.json`.

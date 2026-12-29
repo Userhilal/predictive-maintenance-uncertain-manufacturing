@@ -24,7 +24,7 @@ Aucun entraînement, recalibrage, changement de seuil, accès au Test protégé 
 | Lancement unique | COMPLETED | scripts/start_platform.py démarre les deux services sans installation. --check validé en Windows normal sur8792/5002 ; arrêt des enfants et préservation8765/5000 vérifiés. |
 | Sauvegarde | COMPLETED | data/backups/maintenance-20261229-221011-478774.zip créée et restaurée à blanc, reste privée hors Git. |
 | Audit dépendances connecté | COMPLETED | Cinq environnements interrogés via OSV, aucune erreur de pagination. Avis Pillow13.0.0 confirmé sans version corrigée publiée ; legacy vision comporte d'autres avis. Aucun upgrade ni déclaration d'absence de vulnérabilité. |
-| PR finale | IN PROGRESS | PR104 en brouillon, commits publiés, CI déclenchée ; ajouter bilan et preuves finales puis vérifier dernier SHA. PR103 non fusionnée, merge-tree sans conflit. |
+| PR finale | COMPLETED | PR104 en brouillon, commits et preuves publiés. Dix workflows publics réussis sur7d569dc ; snapshots dans ci_validation.json. Le contrôle d'intégration du dernier commit est à lire dans GitHub (les changements du lanceur sont postérieurs à cet instantané). PR103 non fusionnée, merge-tree sans conflit. Aucun merge/release. |
 | Supports de soutenance | COMPLETED | Complément académique et scénario vidéo dans docs/finalisation/reprise_codex/SOUTENANCE.md. Vraie présentation12 slides data/processed/reprise_codex/defense/output/Maintenance_Lab_Soutenance_v2.pptx ; SHA et contrôles dans PRESENTATION.md. Mémoire institutionnel intégral et vidéo enregistrée restent à produire. |
 | Réentraînement / calibration | BLOCKED | Accord écrit des deux auteures requis par CLAUDE.md ; aucun entraînement lancé. |
 | Release | BLOCKED | Choix de licence requis ; ne pas publier. |
@@ -33,7 +33,7 @@ Aucun entraînement, recalibrage, changement de seuil, accès au Test protégé 
 
 1. Consulter docs/finalisation/reprise_codex/BILAN_REPRISE.md et les preuves avant toute nouvelle exploration.
 2. Relire les supports académiques, ouvrir le PPTX dans PowerPoint et répéter sur le poste exact de soutenance. Le support est généré et inspecté, pas encore ouvert nativement.
-3. Publier les derniers commits de preuves, vérifier CI sur le SHA final et mettre à jour PR104 sans fusion.
+3. Lire le statut de la PR104 et de sa CI sur le dernier SHA avant revue ; ne pas fusionner sans accords. Les preuves livrées correspondent à leurs commits indiqués, pas à une future modification.
 4. Pour une nouvelle expérience RAG, obtenir un ensemble expert non exposé ; ne régler ni vocabulaire ni seuil sur le jeu exploratoire désormais lu.
 5. Configurer Groq uniquement en environnement privé après vérification du compte gratuit/quotas et consentement ; aucune clé dans le chat ni Git.
 6. Pour Docker, rétablir le moteur Linux ; ne pas déclencher scania-source-audit.yml : il télécharge et audite les Test officiels. Garder cette action exclue sans protocole approuvé.
@@ -46,6 +46,7 @@ Aucun entraînement, recalibrage, changement de seuil, accès au Test protégé 
 - `1218f3a` : guide agent distant et configuration d'exemple.
 - `7d569dc` : environnement correct pour validation navigateur.
 - `1c78b06` : lanceur unique, tests et documentation.
+- `933753f` : bilan, preuves de validation et supports académiques.
 
 L'identité Git locale était celle d'Asmaa ; les commits de cette reprise utilisent explicitement Codex sans changer sa configuration. Les contributions antérieures sont intactes. Le rapport initial cite parfois un commit de mesure antérieur aux changements purement documentaires ; les preuves gardent leur contexte d'origine.
 

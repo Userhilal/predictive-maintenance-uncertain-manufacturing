@@ -21,6 +21,7 @@ docs/finalisation/reprise_codex/final_root_tests.txt
 docs/finalisation/reprise_codex/interface_check_final.json
 docs/finalisation/reprise_codex/interface_check_initial_agent_missing.json
 docs/finalisation/reprise_codex/launcher_cleanup.json
+docs/finalisation/reprise_codex/launcher_readiness.json
 docs/finalisation/reprise_codex/launcher_tests.txt
 docs/finalisation/reprise_codex/launcher_tests_final.txt
 docs/finalisation/reprise_codex/ml_preprocessing_tests.txt
