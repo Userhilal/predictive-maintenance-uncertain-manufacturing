@@ -177,6 +177,22 @@ def test_a_visitor_changes_only_a_visitor_analysis_without_proposal(platform):
         platform.store.add_user("Visiteur local", PASSWORD, "approver")
 
 
+def test_real_operating_values_require_an_account_and_stay_out_of_visitor_reports(platform):
+    original = platform.store.prediction(diagnosis(platform, values=None), "MANUFACTURING")
+    identifier = platform.store.record_diagnosis({key: value for key, value in original.items() if key not in ("id", "created", "actor")}, VISITOR)
+    real = VALUES | {"context": "OWNER_OPERATING_INPUT"}
+    with pytest.raises(PermissionError, match="valeurs d'exploitation"):
+        platform.assess(identifier, real, VISITOR)
+    platform.assess(identifier, real, OPERATOR["username"])
+    with pytest.raises(PermissionError, match="valeurs d'exploitation"):
+        platform.assess(identifier, None, VISITOR)
+    record = platform.store.prediction(identifier, "MANUFACTURING")
+    assert reports.masked(record)["assessment"] is None and reports.masked(record)["assessment_restricted"]
+    saved = {"sections": reports._case(record["assessment"])}
+    assert len(reports.readable(saved, OPERATOR)["sections"]) == 4
+    assert reports.readable(saved, None)["sections"] == [{"title": "Impact de la panne", "notes": ["Connectez-vous pour lire les valeurs d'exploitation."]}]
+
+
 def test_a_change_computed_from_an_older_record_is_refused(platform):
     identifier = diagnosis(platform)
     old = platform.store.prediction(identifier, "MANUFACTURING")

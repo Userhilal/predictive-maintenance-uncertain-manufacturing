@@ -57,10 +57,12 @@ byId("service-retry").addEventListener("click", () => window.location.reload());
 
 /* Account */
 function showAccount(user) {
+  const changed = state.account?.username !== user?.username;
   state.account = user;
   byId("account-name").hidden = !user;
   byId("account-name").textContent = user ? user.username + ", " + (user.role === "approver" ? "approbateur" : "opérateur") : "";
   byId("account-action").textContent = user ? "Se déconnecter" : "Se connecter";
+  if (changed) window.dispatchEvent(new Event("account-changed"));
 }
 window.addEventListener("signed-out", () => showAccount(null));
 byId("account").addEventListener("click", async () => {

@@ -52,7 +52,8 @@ def assess(prediction, fusion, payload, rules=None):
     hourly = quantity(payload.get("downtime_cost_per_hour"), "coût d'une heure d'arrêt")
     day = quantity(payload.get("operating_hours_per_day"), "heures de production par jour", maximum=24)
     budget, limit = quantity(payload.get("budget"), "budget"), quantity(payload.get("max_downtime_hours"), "arrêt maximal")
-    rows, stop, direct = _failures(prediction, payload.get("failures") or {}, rate, hourly)
+    supplied = payload.get("failures")
+    rows, stop, direct = _failures(prediction, {} if supplied is None else supplied, rate, hourly)
     impact = compare({**{key: payload.get(key) for key in ("equipment_id", "context", "provenance", "currency", "criticality")},
                       "inputs": {"production_units_per_hour": show(rate, 6), "failure_downtime_hours": show(stop, 6),
                                  "downtime_cost_per_hour": show(hourly, 6), "failure_direct_cost": show(direct, 6),
@@ -61,10 +62,11 @@ def assess(prediction, fusion, payload, rules=None):
     own = _levels(impact["failure_impact"]["additional_failure_consequence"])
     total = own if spreading["status"] == "NO_LINK_DECLARED" else add(own, _levels(spreading["total_cost"]))
     ratio = None
-    if own and budget and budget[0] > 0:
-        cost = total or own  # A partial cost is a floor, so it can only raise the level.
-        ratio = {"low": cost[0] / budget[2], "high": cost[2] / budget[0]}
-    options = payload.get("options") or {}
+    if total and budget and budget[0] > 0:
+        ratio = {"low": total[0] / budget[2], "high": total[2] / budget[0]}
+    options = payload.get("options")
+    if options is not None:
+        checked_object(options, ("repair", "replacement"), "options d'intervention")
     economics = compare_options(options, hourly_cost=hourly, day=day, budget=budget, limit=limit,
                                 weights=payload.get("weights") or rules["option_weights"]) if options else None
     if economics:

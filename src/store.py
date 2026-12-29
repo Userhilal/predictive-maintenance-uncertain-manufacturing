@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from src.decision_support import planning
+from src.decision_support.labels import OWNER_INPUT
 
 DEFAULT = Path(__file__).resolve().parents[1] / "data/processed/app/maintenance.sqlite3"
 ROLES = ("operator", "approver")
@@ -241,7 +242,10 @@ class Store:
                 raise Conflict("Une intervention est déjà approuvée pour cette analyse. Lancez une nouvelle analyse.")
             if active and role != "approver" and active["submitted_by"] != actor:
                 raise PermissionError("Une proposition attend une décision. Seuls son auteur ou un approbateur peuvent modifier cette analyse.")
-            if before is not None and json.loads(row["payload"]) != {key: before[key] for key in before if key not in ("id", "created", "actor")}:
+            saved = json.loads(row["payload"])
+            if role is None and any((item.get("assessment") or {}).get("context") == OWNER_INPUT for item in (saved, payload)):
+                raise PermissionError("Connectez-vous avec un compte habilité pour modifier des valeurs d'exploitation.")
+            if before is not None and saved != {key: before[key] for key in before if key not in ("id", "created", "actor")}:
                 raise Conflict("Cette analyse a changé entre-temps. Rechargez-la et recommencez.")
             db.execute("UPDATE predictions SET payload=? WHERE id=?", (json.dumps(payload), identifier))
             visual, case = payload["visual"], payload.get("assessment")

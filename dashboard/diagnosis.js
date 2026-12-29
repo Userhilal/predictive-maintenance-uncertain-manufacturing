@@ -330,8 +330,9 @@ function showVisual() {
 /* Step 4: impact and direction. The form is drawn again only when another diagnosis is shown. */
 function showDecision(form) {
   if (form) fillAssessment(diagnosis);
+  byId("assessment-form").hidden = Boolean(diagnosis.assessment_restricted);
   byId("assessment-clear").hidden = !diagnosis.assessment;
-  showAssessment(diagnosis.assessment);
+  showAssessment(diagnosis.assessment, diagnosis.assessment_restricted);
   showProposal(diagnosis, refreshProposal);
 }
 async function refreshProposal() {
@@ -425,6 +426,19 @@ onShow.diagnosis = (detail) => {
   if (/^\d+$/.test(detail) && Number(detail) !== diagnosis?.id) reopen(detail);
   else if (diagnosis) showDecision(false);
 };
+
+window.addEventListener("account-changed", () => {
+  if (!diagnosis) return;
+  if (state.account && diagnosis.assessment_restricted) {
+    reopen(diagnosis.id);
+    return;
+  }
+  if (!state.account && diagnosis.assessment?.context === "OWNER_OPERATING_INPUT") {
+    diagnosis = {...diagnosis, assessment: null, assessment_restricted: true};
+  }
+  showDecision(true);
+  if (step === 5) showSummary();
+});
 
 /* Start with what the server really has. */
 export function startDiagnosis(status) {

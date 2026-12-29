@@ -48,6 +48,7 @@ UNSAID = "Connectez-vous pour lire ce texte."  # A text typed by a person may na
 PEOPLE = ("actor", "assignee", "decided_by", "submitted_by")
 TYPED_ROWS = ("Motif", "Remarque")
 NAMED_ROWS = ("Proposée par", "Responsable", "Ressources")  # A resource may be a person: its list needs an account too.
+OPERATING_SECTIONS = ("Impact de la panne", "Effet sur les autres machines", "Analyse économique : réparer ou acheter", "Orientation de la décision")
 
 
 def masked(value):
@@ -55,6 +56,9 @@ def masked(value):
     if isinstance(value, list):
         return [masked(item) for item in value]
     if isinstance(value, dict):
+        case = value.get("assessment")
+        if isinstance(case, dict) and case.get("context") == labels.OWNER_INPUT:
+            value = value | {"assessment": None, "assessment_restricted": True}
         # The software writes the reason of a fleet proposal, a person writes the others. The journal keeps the reason of a decision too.
         typed = {"decision_reason"} | ({"reason"} if value.get("context") == "MANUFACTURING" and "submitted_by" in value else set())
         shown = {}
@@ -94,7 +98,14 @@ def readable(report, user):
     if user:
         return report
     sections = []
+    operating = any(section["title"] == "Impact de la panne" and
+                    ["Origine des valeurs", labels.CONTEXTS[labels.OWNER_INPUT]] in section.get("rows", [])
+                    for section in report["sections"])
     for section in report["sections"]:
+        if operating and section["title"] in OPERATING_SECTIONS:
+            if section["title"] == "Impact de la panne":
+                sections.append({"title": section["title"], "notes": ["Connectez-vous pour lire les valeurs d'exploitation."]})
+            continue
         rows = [row for row in section.get("rows", []) if len(row) < 2 or row[1] != RESERVED]
         if len(rows) < len(section.get("rows", [])):
             section = section | {"rows": rows, "notes": ["Des documents réservés ont été trouvés. Connectez-vous pour voir leurs références."] + section.get("notes", [])}
@@ -178,7 +189,7 @@ def _case(case):
     return sections
 
 
-def _doubts(prediction, visual, fusion, case):
+def _doubts(prediction, visual, fusion, case, recommendations):
     """What limits this diagnosis, gathered in one place."""
     notes = [prediction["score_semantics"]]
     notes += [f"{row['name']} : {row['members_above_threshold']} versions du modèle sur {row['members']} dépassent le seuil."
@@ -188,8 +199,17 @@ def _doubts(prediction, visual, fusion, case):
     unsupported = [row["name"].lower() for row in prediction["modes"] if row["status"] == "UNSUPPORTED"]
     notes += [f"Non pris en charge, faute de modèle : {', '.join(unsupported)}."] if unsupported else []
     notes += ["Aucune photo n'a été fournie. Elle est facultative."] if visual is None else []
-    notes += ["Les mesures et la photo se contredisent."] if fusion["state"] == "POTENTIAL_CONTRADICTION" else []
+    if visual and visual["status"] in ("POOR_QUALITY", "INCONCLUSIVE", "UNSUPPORTED_IMAGE"):
+        notes.append("L'observation visuelle est écartée pour la décision. " + visual["message"])
+    notes += ["Désaccord possible entre les mesures et la photo. Vérifiez le composant et la provenance."] if fusion["state"] == "POTENTIAL_CONTRADICTION" else []
+    if recommendations and not any(item["evidence"] for item in recommendations):
+        notes.append("Aucune recommandation ne dispose d'une citation vérifiée pour ce diagnostic. Demandez une référence approuvée.")
     notes += ["L'impact et les coûts reposent sur les seules valeurs saisies."] if case else []
+    evidence = case and case["routing"].get("evidence_assessment")
+    if evidence:
+        status = {"INDETERMINATE": "orientation indéterminée", "LIMITED": "éléments limités", "CONSISTENT": "critères concordants"}
+        notes.append(f"{status[evidence['status']].capitalize()}. {evidence['known_impact_criteria']}/"
+                     f"{evidence['total_impact_criteria']} critères d'impact renseignés. La validation reste humaine.")
     return notes
 
 
@@ -254,7 +274,7 @@ def manufacturing(diagnosis, proposal=None, history=()):
                    ["Limite", visual["limitation"]]] if visual else [])]},
             {"title": "Accord entre les mesures et l'image", "rows": [["Situation", words(fusion["state"])]],
              "notes": fusion["notes"] + [fusion["method"]]},
-            {"title": "Incertitude", "notes": _doubts(prediction, visual, fusion, case)},
+            {"title": "Incertitude", "notes": _doubts(prediction, visual, fusion, case, diagnosis["recommendations"])},
             *_case(case),
             {"title": "Recommandations documentées", "columns": ["Sujet", "Conseil", "Texte source", "Source"],
              "rows": evidence, "notes": missing + sorted({item["message"] for item in diagnosis["recommendations"]
