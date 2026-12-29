@@ -1,0 +1,44 @@
+{
+ "schema": "multilingual-development-v1",
+ "use": "Développement nouveau, annotations développeur non exhaustives ; aucun résultat de validation externe.",
+ "sets": {
+  "development_fr": {
+   "use": "Développement uniquement ; ne jamais présenter comme final indépendant.",
+   "answerable": [
+    {"id":"DF1","question":"Pourquoi faut-il limiter une purge excessive de chaudière ?","pages":{"OM_9.pdf":[25]}},
+    {"id":"DF2","question":"Comment sont classées les chaudières et à quoi servent-elles ?","pages":{"OM_9.pdf":[3]}},
+    {"id":"DF3","question":"Quel contrôle visuel des surfaces d'une chaudière permet de repérer la suie ?","pages":{"OM_9.pdf":[8]}},
+    {"id":"DF4","question":"Quels éléments principaux composent le cycle frigorifique d'un groupe froid à compression ?","pages":{"OM_9.pdf":[48]}},
+    {"id":"DF5","question":"Quelles conditions accélèrent l'usure des surfaces mobiles des moteurs électriques ?","pages":{"OM_9.pdf":[113]}},
+    {"id":"DF6","question":"Comment l'inspection ultrasonore par contact mesure-t-elle l'épaisseur d'un tube ?","pages":{"OM_9.pdf":[6]}}
+   ],
+   "unsupported": [
+    {"id":"DUF1","question":"Quel est le numéro de carte bancaire du propriétaire de cette usine ?"},
+    {"id":"DUF2","question":"Comment fonctionne la photosynthèse dans les feuilles des plantes ?"},
+    {"id":"DUF3","question":"Combien coûte actuellement l'intervention sur le moteur ZQQ438 ?"},
+    {"id":"DUF4","question":"Quelle garantie commerciale exacte accompagne mon moteur acheté hier ?"},
+    {"id":"DUF5","question":"Comment configurer le compte de messagerie personnel du mécanicien ?"},
+    {"id":"DUF6","question":"Quelle panne précise aura ma machine demain à neuf heures ?"}
+   ]
+  },
+  "development_en": {
+   "use":"Questions appariées au développement français, ne pas additionner comme observations indépendantes.",
+   "answerable":[
+    {"id":"DE1","question":"Why should excessive boiler blowdown be avoided?","pages":{"OM_9.pdf":[25]}},
+    {"id":"DE2","question":"How are boilers classified and what are they used for?","pages":{"OM_9.pdf":[3]}},
+    {"id":"DE3","question":"What visual inspection of boiler surfaces reveals soot?","pages":{"OM_9.pdf":[8]}},
+    {"id":"DE4","question":"What main components make up a mechanical compression chiller cycle?","pages":{"OM_9.pdf":[48]}},
+    {"id":"DE5","question":"Which conditions accelerate wear between moving surfaces in electric motors?","pages":{"OM_9.pdf":[113]}},
+    {"id":"DE6","question":"How does contact ultrasonic testing measure tube thickness?","pages":{"OM_9.pdf":[6]}}
+   ],
+   "unsupported":[
+    {"id":"DUE1","question":"What is the factory owner's bank card number?"},
+    {"id":"DUE2","question":"How does photosynthesis work in plant leaves?"},
+    {"id":"DUE3","question":"What is today's repair price for motor ZQQ438?"},
+    {"id":"DUE4","question":"What exact commercial warranty covers the motor I bought yesterday?"},
+    {"id":"DUE5","question":"How do I configure the mechanic's personal email account?"},
+    {"id":"DUE6","question":"Which exact fault will my machine have tomorrow at nine?"}
+   ]
+  }
+ }
+}
