@@ -62,6 +62,8 @@ The only output is an aggregate JSON in the Git-ignored directory:
 It includes partition and horizon counts, original training hashes and
 explicit no-test/no-model flags. Keep real data and generated reports local.
 
+The [dashboard evidence](scania_academic_evidence.json) exports only the `all_training_vehicles` totals for recorded repairs and short-censored outcomes per horizon. It names the pinned report from which these counts were extracted and the separately authenticated one-shot gate used for the candidate totals.
+
 ## Next scientific modeling gate
 
 Review the resulting **train_fit versus internal_holdout** count and

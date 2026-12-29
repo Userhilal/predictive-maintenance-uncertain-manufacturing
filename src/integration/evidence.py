@@ -1,5 +1,6 @@
 """Independent source contracts for the local academic dashboard."""
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -12,17 +13,7 @@ CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 PHOTO_ID = re.compile(r"[0-9a-f]{64}")
 AI4I_FIELDS = ("air_temperature_K", "process_temperature_K", "rotational_speed_rpm",
                "torque_Nm", "tool_wear_min")
-SCANIA_AUDIT = {
-    "vehicles": 23550,
-    "horizons": [
-        {"step": 6, "repairs": 112, "unknown": 822},
-        {"step": 12, "repairs": 194, "unknown": 1422},
-        {"step": 24, "repairs": 346, "unknown": 2553},
-        {"step": 48, "repairs": 678, "unknown": 5007},
-    ],
-    "report_sha256": "60ac517665f0a44017423fb8f18cac89ece7f7497e2cf8e968a9ee1d5657bcdb",
-    "provenance": "docs/modeling/scania_train_only_interval_feasibility.md",
-}
+SCANIA_EVIDENCE = ROOT / "docs/modeling/scania_academic_evidence.json"
 
 
 class Evidence:
@@ -43,6 +34,7 @@ class Evidence:
         return cls(predictor, ai4i_integrity_sha256=trusted_sha256, explain_ai4i=explain)
 
     def status(self):
+        scania = json.loads(SCANIA_EVIDENCE.read_text(encoding="utf-8"))
         return {
             "ai4i": {
                 "status": "ACADEMIC_INFERENCE_AVAILABLE" if self.ai4i else "MODEL_PACKAGE_UNAVAILABLE",
@@ -64,11 +56,11 @@ class Evidence:
                 "target": "Time to recorded Component X repair proxy",
                 "horizons": [6, 12, 24, 48],
                 "unit": "anonymized time steps",
-                "release_check": {"passing_candidates": 0, "compared_candidates": 4},
+                "release_check": scania["release_check"],
                 "uncertainty": "Validation exploratoire uniquement. La calibration n'est pas acceptée.",
                 "protected_test": "UNOPENED_FOR_MODEL_EVALUATION",
-                "provenance": "docs/modeling/scania_one_shot_release_gates.md",
-                "training_audit": SCANIA_AUDIT,
+                "provenance": scania["release_provenance"],
+                "training_audit": scania["training_audit"],
             },
             "vision": {
                 "status": "CATALOG_METADATA_ONLY",
