@@ -4,6 +4,14 @@ The application runs on this computer only, at `127.0.0.1`. Its interface is in 
 
 ## Quick start
 
+Sur ce poste déjà installé, une commande démarre l'application avec LangGraph et MLflow, sans installation ni entraînement :
+
+```powershell
+.\agent_env\.venv\Scripts\python.exe -m scripts.start_platform
+```
+
+Elle exige les environnements existants, l'archive authentique `data/raw/industrial_fault_images.zip` et l'historique MLflow déjà importé. Les services sont accessibles sur `127.0.0.1:8765` et `127.0.0.1:5000`. `Ctrl+C` arrête uniquement les processus de ce lancement ; un port occupé provoque un refus sans arrêter le service existant. `--check` vérifie les deux services puis les arrête. Les logs et la preuve de disponibilité restent dans `data/processed/app/runtime/`, hors Git. Sans clé distante, l'agent fonctionne explicitement par règles.
+
 You need Windows 10 or 11, [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). uv installs Python 3.11.9 and the locked packages on first launch. From the repository root:
 
 ```powershell

@@ -16,6 +16,7 @@ on:
       - "scripts/check_interface.mjs"
       - "scripts/browser_protocol.mjs"
       - "scripts/run_interface_check.py"
+      - "scripts/start_platform.py"
       - "scripts/evaluate_manufacturing_rag.py"
       - "scripts/local_packages.py"
       - "src/agent/**"
