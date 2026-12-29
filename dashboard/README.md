@@ -35,13 +35,11 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 .\scripts\start_dashboard.ps1 -Agent
 ```
 
-The agent opens in **Assistant documentaire**, tab **Agent de maintenance**. Without a language model, fixed rules choose the tools and write the answer. To add a local model, install [Ollama](https://ollama.com/), get a model, then name it:
+L'agent ouvre **Assistant documentaire**, onglet **Agent de maintenance**. Sans fournisseur distant, les règles choisissent les outils et rédigent la réponse ; l'interface signale ce mode explicitement.
 
-```powershell
-.\scripts\start_dashboard.ps1 -Agent -AgentLlm 'qwen3-vl:2b-instruct'
-```
+Pour cette finalisation, utiliser uniquement le connecteur Groq existant, après vérification du compte gratuit, du modèle et des quotas. Renseigner `GROQ_API_KEY`, `GROQ_TEXT_MODEL` et `GROQ_ALLOW_AGENT=1` dans un environnement privé, puis lancer `-Agent -EnvFile .env`. Laisser `AGENT_LLM_MODEL` vide. Aucun modèle génératif local n'est nécessaire.
 
-Nothing leaves the computer in either case. Tools, modes, limits and measurements: [the agent document](../docs/architecture/agent.md).
+Avec `GROQ_ALLOW_AGENT=1`, les questions et les résultats sélectionnés quittent cet ordinateur pour Groq. Sans clé, l'application reste en mode règles ; ce fonctionnement ne valide pas la génération distante. L'API de liste des modèles ne prouve ni la gratuité du compte ni son quota restant. Vérifier ces conditions dans la console du fournisseur avant tout appel de génération. Outils, modes, limites et mesures : [documentation de l'agent](../docs/architecture/agent.md).
 
 ## MLflow
 
