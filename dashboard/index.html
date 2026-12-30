@@ -376,6 +376,7 @@
               <div id="agent-chat" class="chat" role="log" aria-label="Demandes à l'agent"></div>
               <form id="agent-form" class="composer"><p id="agent-attached" class="attached" hidden></p>
                 <label for="agent-question">Votre demande</label><textarea id="agent-question" name="question" rows="2" maxlength="600" required disabled></textarea>
+                <label><input id="agent-cloud-consent" name="cloud_consent" type="checkbox"> Pour cette demande uniquement, j’autorise l’envoi de ma question et des faits métier sélectionnés à Groq. Les documents et photos restent locaux.</label>
                 <details id="agent-data"><summary>Ajouter des données</summary>
                   <div class="fields three">
                     <div class="field"><label for="a-context">Activité</label><select id="a-context" name="context"><option value="">Selon la demande</option><option value="MANUFACTURING">Équipement industriel</option><option value="SCANIA">Flotte</option></select></div>

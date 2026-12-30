@@ -7,7 +7,7 @@ from .graph import build
 from .tools import CATALOG, ON_REQUEST
 
 MODES = {
-    "LLM_AGENT": "Agent avec modèle de langage : il complète le plan ou rédige, les règles vérifient.",
+    "LLM_AGENT": "Agent avec modèle de langage : il complète le plan ou organise les faits, sous contrôle des règles.",
     "DETERMINISTIC": "Orchestration par règles : aucun modèle de langage n'a servi à cette réponse.",
     "DEGRADED": "Le modèle de langage n'a pas répondu correctement. Les règles ont pris le relais.",
 }
@@ -18,6 +18,7 @@ LABELS = {"question": "la question", "record": "les mesures", "vehicle": "le num
 class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     question: str = Field(min_length=1, max_length=600)
+    cloud_consent: bool = False
     context: Literal["MANUFACTURING", "SCANIA"] | None = None
     record: dict[str, Any] | None = None
     diagnosis: int | None = Field(default=None, ge=1)
@@ -62,9 +63,14 @@ class Agent:
             raise ValueError("Vérifiez " + (", ".join(sorted(LABELS.get(name, name) for name in fields)) or "la demande") + ".") from None
         if request is None or not request.question.strip():
             raise ValueError("Écrivez une question.")
-        state = build(self.services, self.model, actor, user).invoke(
+        # A configured key is not permission to send a person's question or tool facts.
+        remote_blocked = self.model is not None and not self.model.local and not request.cloud_consent
+        active_model = None if remote_blocked else self.model
+        state = build(self.services, active_model, actor, user).invoke(
             {"request": request.model_dump(), "results": [], "trace": [], "missing": []}, {"recursion_limit": 16})
         llm, results = state["llm"], state["results"]
+        llm["cloud_consent"] = request.cloud_consent
+        llm["remote_blocked"] = remote_blocked
         # What really ran for this request, not what is configured.
         mode = "LLM_AGENT" if llm["planned"] or llm["wrote"] else "DEGRADED" if llm["problem"] else "DETERMINISTIC"
         reasons = list(dict.fromkeys(reason for row in results for reason in row.review))
@@ -72,7 +78,8 @@ class Agent:
             "question": request.question, "context": state.get("context"), "status": state["status"], "mode": mode, "mode_description": MODES[mode],
             "answer": state["answer"], "author": state["author"],
             "plan": {key: value for key, value in state.get("plan", {}).items() if key in ("planner", "tools", "proposed", "proposed_context")},
-            "llm": llm | ({"provider": self.model.provider, "model": self.model.model} if self.model else {}),
+            "llm": llm | ({"provider": self.model.provider, "model": self.model.model,
+                           "response_policy": "legacy_checked_text" if self.model.local else "extractive_fact_selection"} if self.model else {}),
             "results": [row.model_dump() for row in results],
             "sources": [source.model_dump() for row in results for source in row.sources][:12],
             "uncertainty": state.get("uncertainty") or {"level": "NOT_ASSESSED", "rule": "Aucun résultat n'a été produit.", "items": []},

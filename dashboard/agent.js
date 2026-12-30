@@ -55,12 +55,13 @@ function show(target, run) {
   }
   target.append(details("Étapes du traitement", el("div", table("", ["Étape", "Détail", "Durée"],
     run.trace.map(row => [say("STEP_" + row.node), row.note || "—", number(row.ms) + " ms"])), "table-wrap"), el("p", run.mode_description, "hint")));
-  target.append(el("p", "Demande nº " + run.id + ". " + (run.author === "LLM" ? "Texte rédigé par " + llm.model + ", nombres contrôlés par les règles."
+  target.append(el("p", "Demande nº " + run.id + ". " + (run.author === "LLM" ? (llm.response_policy === "extractive_fact_selection"
+    ? "Faits sélectionnés par " + llm.model + ", texte conservé depuis les outils." : "Texte rédigé par " + llm.model + ", nombres contrôlés par les règles.")
     : "Texte produit par les règles, sans rédaction automatique.") + (llm.problem ? " Remarque : " + llm.problem + "." : "") + " Aucune action sur un équipement.", "hint"));
 }
 
 function payload(form) {
-  const data = {question: form.get("question").trim()}, record = {};
+  const data = {question: form.get("question").trim(), cloud_consent: form.has("cloud_consent")}, record = {};
   if (!data.question) throw new Error("Écrivez une question.");
   if (form.get("context")) data.context = form.get("context");
   if (form.get("product_type")) record.product_type = form.get("product_type");
@@ -76,6 +77,7 @@ function payload(form) {
 }
 bindForm("agent", async (form) => {
   const data = payload(form);
+  byId("agent-cloud-consent").checked = false;
   samples?.remove();
   const answer = el("div", "Analyse en cours…", "answer"), turn = el("article", [el("p", data.question, "query"), answer]);
   byId("agent-chat").append(turn);

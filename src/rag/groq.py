@@ -27,6 +27,15 @@ class GroqClient:
         self._key = key
         self.timeout = timeout
         self._opener = build_opener(NoRedirect())
+        self.observed_limits = {}
+
+    def _limits(self, headers):
+        # Only numeric quota headers, never arbitrary provider content or credentials.
+        for name in ("x-ratelimit-limit-requests", "x-ratelimit-limit-tokens",
+                     "x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens"):
+            value = headers.get(name, "")
+            if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 16:
+                self.observed_limits[name] = int(value)
 
     def request(self, path, payload=None):
         body = json.dumps(payload, allow_nan=False).encode() if payload is not None else None
@@ -36,12 +45,14 @@ class GroqClient:
         for attempt in range(3):
             try:
                 with self._opener.open(request, timeout=self.timeout) as response:
+                    self._limits(getattr(response, "headers", {}))
                     data = response.read(MAX_REPLY_BYTES + 1)
                 if len(data) > MAX_REPLY_BYTES:
                     raise GroqError("Groq returned an oversized response.", 502)
                 return json.loads(data)
             except HTTPError as exc:
                 status = exc.code
+                self._limits(exc.headers)
                 retry_after = exc.headers.get("Retry-After", "")
                 exc.close()
                 if status in (401, 403):
@@ -76,11 +87,15 @@ class GroqClient:
             raise GroqError("Groq returned an invalid model inventory.", 502)
         return {row["id"] for row in rows if row.get("active", True) is True}
 
-    def complete(self, model, messages, output_tokens):
-        payload = self.request("/chat/completions", {
+    def complete(self, model, messages, output_tokens, *, schema=None):
+        request = {
             "model": model, "messages": messages, "temperature": 0,
             "max_completion_tokens": output_tokens, "response_format": {"type": "json_object"},
-        })
+        }
+        if schema is not None:
+            request["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "maintenance_agent", "strict": True, "schema": schema}}
+        payload = self.request("/chat/completions", request)
         try:
             choice = payload["choices"][0]
             content = choice["message"]["content"]
@@ -101,6 +116,9 @@ class GroqModel:
 
     def generate(self, messages):
         return self.client.complete(self.model, messages, 360)
+
+    def generate_structured(self, messages, schema, max_tokens):
+        return self.client.complete(self.model, messages, max(768, max_tokens), schema=schema)
 
 
 def configure_groq():
