@@ -1,5 +1,6 @@
 import io
 import json
+from http.client import BadStatusLine, IncompleteRead
 from urllib.error import HTTPError
 
 import pytest
@@ -122,3 +123,21 @@ def test_exact_quotation_required_and_private_excerpt_never_sent():
     with pytest.raises(PermissionError):
         grounded_answer("Question?", [row | {"remote_processing_allowed": False}], model, False)
     assert model.calls == 2
+
+
+@pytest.mark.parametrize("reply", [IncompleteRead(b"{"), BadStatusLine("garbage"), b"[" * 200000, b"\xff\xfe", b"[]", b"null",
+                                   b'{"choices":[{"finish_reason":"stop","message":null}]}'], ids=lambda reply: type(reply).__name__)
+def test_a_broken_reply_is_always_a_groq_error(monkeypatch, reply):
+    """Every caller falls back on the local rules after a GroqError. Another exception would stop the request of the user."""
+    client = groq.GroqClient("software-fixture")
+
+    class Response(io.BytesIO):
+        def read(self, *size):
+            if isinstance(reply, Exception):
+                raise reply
+            return super().read(*size)
+
+    monkeypatch.setattr(client._opener, "open", lambda *args, **kwargs: Response(b"" if isinstance(reply, Exception) else reply))
+    with pytest.raises(groq.GroqError) as error:
+        client.complete("example", [], 32, schema={})
+    assert error.value.status == 502

@@ -2,6 +2,7 @@
 import json
 import math
 import os
+from http.client import HTTPException
 from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -98,7 +99,7 @@ class GroqClient:
                 if body is not None:
                     self._cooldown(5, 503)
                 raise GroqError("Could not reach Groq within the configured timeout.") from None
-            except (ValueError, UnicodeError):
+            except (ValueError, RecursionError, HTTPException):  # Unreadable, endlessly nested or cut reply.
                 raise GroqError("Groq returned invalid JSON.", 502) from None
 
     def models(self):

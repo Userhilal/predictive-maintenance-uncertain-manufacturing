@@ -1,8 +1,10 @@
 """Submission, approval by another person, schedule and database upgrade. The model output is written by hand."""
 import json
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta
+from threading import Barrier
 
 import pytest
 
@@ -321,6 +323,28 @@ def test_an_older_database_is_upgraded_without_losing_a_row(tmp_path):
     assert copy.execute("SELECT COUNT(*) FROM work_orders").fetchone() == (1,)
     copy.close()
     Store(path).advance(9, "DONE", OPERATOR, note="Composant inspecté.")
+
+
+def test_two_programs_may_add_the_closing_column_at_the_same_time(tmp_path, monkeypatch):
+    path, together = tmp_path / "old.sqlite3", Barrier(2, timeout=20)
+    Store(path)
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("ALTER TABLE work_orders DROP COLUMN closing")
+    look, seen = Store._has_closing, []
+
+    def look_together(db):
+        present = look(db)
+        if not db.in_transaction:  # Both see the column missing before either adds it.
+            seen.append(present)
+            together.wait()
+        return present
+
+    monkeypatch.setattr(Store, "_has_closing", staticmethod(look_together))
+    with ThreadPoolExecutor(2) as pool:
+        assert len([store.decision_center() for store in pool.map(Store, [path, path])]) == 2
+    assert seen == [False, False]
+    with closing(sqlite3.connect(path)) as db:
+        assert [row[1] for row in db.execute("PRAGMA table_info(work_orders)")].count("closing") == 1
 
 
 def test_a_broken_older_database_is_left_as_it_was(tmp_path):

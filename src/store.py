@@ -91,11 +91,17 @@ class Store:
             db.executescript(SCHEMA)
             if "context" not in {row["name"] for row in db.execute("PRAGMA table_info(proposals)")}:
                 self._upgrade(db)
-            if "closing" not in {row["name"] for row in db.execute("PRAGMA table_info(work_orders)")}:
-                db.execute("ALTER TABLE work_orders ADD COLUMN closing TEXT")  # Older orders keep an empty closing note.
+            if not self._has_closing(db):
+                with self._write() as alone:  # Another program may have added the column in the meantime.
+                    if not self._has_closing(alone):
+                        alone.execute("ALTER TABLE work_orders ADD COLUMN closing TEXT")  # Older orders keep an empty closing note.
             # One proposal at a time for an analysis. A refused or replaced one allows a new submission.
             db.executescript("CREATE UNIQUE INDEX IF NOT EXISTS one_active_proposal ON proposals(prediction_id) "
                              f"WHERE status IN ('PENDING','APPROVED'); PRAGMA user_version={VERSION};")
+
+    @staticmethod
+    def _has_closing(db):
+        return "closing" in {row["name"] for row in db.execute("PRAGMA table_info(work_orders)")}
 
     def _upgrade(self, db):
         """Rebuild two tables of an older database, after a full copy beside it. Every row is kept."""
