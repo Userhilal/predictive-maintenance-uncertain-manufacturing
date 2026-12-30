@@ -286,6 +286,8 @@ def test_too_many_requests_get_a_clear_answer(server, monkeypatch):  # noqa: F81
     assert [call(server, "/api/login", wrong)[0] for _ in range(3)][-1] == 429
     status, headers, body = call(server, "/api/login", wrong)
     assert (status, headers["Retry-After"]) == (429, "60") and "Attendez" in body["error"]
+    # Windows cut some of these answers when the refused body was left unread.
+    assert {call(server, "/api/login", wrong | {"password": "x" * 4000})[0] for _ in range(40)} == {429}
     assert call(server, "/api/health")[0] == 200  # Reading is not limited.
 
 
