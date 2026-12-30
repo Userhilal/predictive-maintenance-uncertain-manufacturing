@@ -1,0 +1,6 @@
+{
+  "private_identifiers_omitted": true,
+  "report_quantiles_not_ci": true,
+  "agent_quantiles_not_ci": true,
+  "agent_mode": "DETERMINISTIC"
+}

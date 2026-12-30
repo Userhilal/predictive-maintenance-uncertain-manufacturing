@@ -1,0 +1,50 @@
+{
+  "case": "HYPOTHETICAL_OOD_NOT_MEASURED",
+  "prediction_status": "OUT_OF_DISTRIBUTION",
+  "report_prediction": {
+    "title": "Prédiction du modèle",
+    "columns": [
+      "Défaillance",
+      "Résultat",
+      "Score / seuil",
+      "Fiabilité"
+    ],
+    "rows": [
+      [
+        "Usure de l'outil (TWF)",
+        "Sans réponse",
+        "—",
+        "Peu fiable en validation : précision 10 %, rappel 33 % sur 6 cas. Le jeu de données simulé tire cette panne au hasard."
+      ],
+      [
+        "Défaut de dissipation thermique (HDF)",
+        "Sans réponse",
+        "—",
+        "Validé sur 23 cas seulement. L'étiquette du jeu est une formule de ces mêmes mesures."
+      ],
+      [
+        "Défaut de puissance (PWF)",
+        "Sans réponse",
+        "—",
+        "Validé sur 11 cas seulement. L'étiquette du jeu est une formule de ces mêmes mesures."
+      ],
+      [
+        "Surcharge mécanique (OSF)",
+        "Sans réponse",
+        "—",
+        "Validé sur 15 cas seulement. L'étiquette du jeu est une formule de ces mêmes mesures."
+      ],
+      [
+        "Défaillance aléatoire (RNF)",
+        "Non pris en charge",
+        "—",
+        "Aucun modèle : 1 seul exemple à l'entraînement."
+      ]
+    ],
+    "notes": [
+      "Couple : 500 Nm, hors de la plage d'entraînement 3,8–76,6.",
+      "Score du modèle entre 0 et 1. Il n'est pas calibré : ne le lisez pas comme une probabilité."
+    ]
+  },
+  "ui_causal_wording_present": false
+}

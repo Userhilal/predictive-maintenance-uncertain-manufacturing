@@ -1,3 +1,5 @@
+> Renforcement XAI : voir `docs/xai/RESULTS.md`.31 tests science,249 intégration,101 agent réussis ; contributions non causales et quantiles non CI clarifiés, scores OOD masqués dans rapports, What-if vérifié dans Edge. Aucun calcul prédictif ni RAG gelé modifié.
+
 > Validation Groq réelle achevée : voir `docs/agent/finalisation/GROQ_REAL_RESULTS.md`. Trois appels openai/gpt-oss-20b, comparatif16/16 sans gain sur les règles, navigateur et gardes HTTP vérifiés ;104 tests réussis. Clé/projet ne sont plus bloquants. Texte historique ci-dessous conservé.
 
 > Finalisation agent : voir `docs/agent/finalisation/RESULTS.md`. Consentement distant par requête, sélection extractive des faits, zéro outil d’approbation ;95 tests agent et250 intégration/Groq réussis,20 contrats finaux recoupants. Comparaison locale16/16 avant/après ; Groq réel BLOCKED faute de clé et compte gratuit confirmé. RAG Round2 intégralement conservé.

@@ -1,0 +1,8 @@
+{
+  "url": "http://127.0.0.1:8771",
+  "observed_utc": "2026-12-30T04:02:07.280Z",
+  "quantiles_not_confidence_interval": true,
+  "uncalibrated_warning_visible": true,
+  "runtime_errors": [],
+  "source": "First existing authorized fleet replay row, local only; identifiers omitted from JSON"
+}

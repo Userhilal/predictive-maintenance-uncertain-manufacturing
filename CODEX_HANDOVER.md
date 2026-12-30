@@ -1,5 +1,23 @@
 # Reprise différentielle Maintenance Lab
 
+## XAI et incertitude — renforcement ciblé
+
+| Travail | Statut | Preuve |
+|---|---|---|
+| Audit différentiel mécanismes existants | COMPLETED | docs/xai/RESULTS.md : Shapley médian multimode distinct du TreeSHAP binaire historique ; OOD/missing/fusion déjà présents |
+| Vérification SHAP et archives | COMPLETED |31 tests scientifiques, zéro saut, trois avertissements de dépréciation ; global historique vérifié par empreintes sans refaire l’expérience |
+| Lisibilité et rapports | COMPLETED | Vocabulaire causal retiré, barres accessibles ; rapport OOD quatre scores affichés→zéro, calculs inchangés |
+| What-if | COMPLETED | Négatifs/zéros non admis signalés côté UI, aucun manquant imputé ; abstention conjointe existante vérifiée, pas de nouvelle contrainte physique apprise |
+| Propagation agent/survie | COMPLETED | EXPLANATION_SCOPE, quantiles non CI dans UI/agent/rapports ; agent déterministe, aucun appel Groq |
+| Tests et navigateur | COMPLETED |249 intégration,101 agent,31 science ;9 contrôles finaux recoupants ; Edge sur8771, zéro erreur runtime |
+| Calibration/réentraînement/nouveau seuil | NOT APPLICABLE | Non autorisés ni nécessaires à cette mission ; aucune intervention |
+| Validation industrielle/humaine indépendante | BLOCKED | Pas de causalité, couverture individuelle ou gain prédictif démontré ; limites TWF/RNF/vision/SCANIA conservées |
+
+Référence b1bdcf2 ; rapport `docs/xai/RESULTS.md`, preuves et protocole dans ce dossier. QA8771 rechargé avec derniers libellés, base dédiée. Instances utilisateur/Groq8768 intactes. Configurations/index/preuves RAG et preuves Groq inchangés. Aucun modèle ni source de calcul prédictif, seuil ou verrou racine modifié ; aucun accès aux Test protégés.
+
+Prochaines tâches exactes : revue humaine de PR104 sans fusion ; toute évolution scientifique de calcul/calibration nécessite accord et nouveau protocole. Ne pas refaire les missions RAG/Groq ni les expériences globales SHAP archivées. Conserver les données QA et toutes les modifications utilisateur.
+
+
 ## Validation réelle Groq achevée sur8768
 
 | Travail | Statut | Preuve |
