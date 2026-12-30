@@ -27,7 +27,7 @@ uv run --locked --python 3.11.9 --group plots python -m scripts.run_interface_ch
 |---|---|---|
 | 0 | Vue d'ensemble | Deux activités séparées, aucune machine commune |
 | 1 | **Diagnostic industriel**, exemple « Surcharge mécanique » | Le modèle trouve la panne parmi cinq |
-| 2 | Contributions, puis simulation d'un couple de 40 Nm | Le score passe de 0,74 à 0,002. C'est le modèle, pas une preuve physique |
+| 2 | Contributions, puis simulation d'un couple de 40 Nm | La surcharge passe de 0,74 à 0,002 et l'usure devient « Incertain ». C'est le modèle, pas une preuve physique |
 | 3 | Couple de 500 Nm | Le modèle refuse de répondre |
 | 4 | Impact, puis proposition | Valeurs déclarées hypothétiques |
 | 5 | Approbation avec l'autre compte, puis **Planning** | L'auteure ne peut pas s'approuver. Conflits et stocks signalés |

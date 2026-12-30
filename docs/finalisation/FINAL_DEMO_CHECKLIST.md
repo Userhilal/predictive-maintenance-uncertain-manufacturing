@@ -26,7 +26,7 @@ Version à montrer : branche `hind/recette-finale`. Le déroulé et les phrases 
 |---|---|
 | Exemple « Surcharge mécanique » | 0,740 pour un seuil de 0,489 |
 | Contributions | Usure +0,366, couple +0,364 |
-| Simulation, couple de 40 Nm | 0,002, plus de panne prédite |
+| Simulation, couple de 40 Nm | Surcharge à 0,002, non prédite. Résultat global « Incertain » : l'usure de l'outil est à 0,084 pour un seuil de 0,087 |
 | Couple de 500 Nm | Aucune prédiction |
 | Véhicule 10228, dernier relevé | 0,858 pour un seuil de 0,114 ; médiane 305 pas, plage 67 à 798 |
 | Véhicule 126, dernier relevé | 0,2351 ; médiane 64 pas |

@@ -14,7 +14,7 @@ Durée prévue : environ 20 minutes. Tout fonctionne sans connexion internet.
 | --- | --- | --- |
 | 1. Vue d'ensemble | Les deux contextes, puis « À traiter » | Les trois jeux de données n'ont aucune machine en commun. On ne les mélange donc pas. Chaque ligne mène à une action |
 | 2. Diagnostic industriel | Les cinq catégories, puis l'exemple « Surcharge mécanique » | L'opérateur ne choisit pas la panne. OSF est prédite à 0,740 pour un seuil de 0,489 |
-| 3. Contributions et simulation | Usure et couple, puis un couple simulé de 40 Nm | Les contributions s'additionnent jusqu'au score. La simulation passe de 0,74 à 0,002. Cela décrit le modèle, pas la cause de la panne |
+| 3. Contributions et simulation | Usure et couple, puis un couple simulé de 40 Nm | Les contributions s'additionnent jusqu'au score. Le score de surcharge passe de 0,74 à 0,002, mais l'usure de l'outil, proche de son seuil, devient « Incertain ». Cela décrit le modèle, pas la cause de la panne |
 | 4. Sans image | « Non », puis le rapport | Chaque conseil cite une page vérifiée |
 | 5. Échec assumé | L'exemple « Usure de l'outil » | Le modèle la manque. AI4I tire cette panne au hasard |
 | 6. Refus | Un couple de 500 Nm | Hors de la plage connue, le modèle ne répond pas |
