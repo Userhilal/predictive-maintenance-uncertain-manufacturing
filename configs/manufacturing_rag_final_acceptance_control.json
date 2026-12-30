@@ -1,0 +1,249 @@
+{
+ "schema": "manufacturing-rag-final-audit-v1",
+ "written": "2026-12-30, after the second extension of the French vocabulary and before any answer to these questions was read, from other pages drawn at random (seed 4711). It measures whether the extension holds on questions that did not lead to it.",
+ "limits": "Written by the developer, not by a maintenance expert. A right page is a page that holds the quotation below. Another useful page counts as an error.",
+ "answerable": [
+  {
+   "id": "K1",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que devient la température de cheminée quand le côté eau d'une chaudière s'encrasse ?",
+   "pages": {
+    "OM_9.pdf": [
+     9
+    ]
+   },
+   "quote": "This fouling will result in an increase in stack temperature"
+  },
+  {
+   "id": "K2",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels paramètres mécaniques ont été retenus pour étudier l'usure du foret ?",
+   "pages": {
+    "nbsir77-1423.pdf": [
+     7
+    ]
+   },
+   "quote": "force, torque, displacement, and drilling time"
+  },
+  {
+   "id": "K3",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Combien coûte la maintenance préventive par cheval-vapeur et par an ?",
+   "pages": {
+    "OM_5.pdf": [
+     8
+    ]
+   },
+   "quote": "about $13 per hp per year"
+  },
+  {
+   "id": "K4",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels moteurs choisir dans une atmosphère très corrosive ?",
+   "pages": {
+    "OM_9.pdf": [
+     112
+    ]
+   },
+   "quote": "special external coatings that resist the elements"
+  },
+  {
+   "id": "K5",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Pourquoi une pompe surdimensionnée a-t-elle un moins bon rendement ?",
+   "pages": {
+    "OM_9.pdf": [
+     103
+    ]
+   },
+   "quote": "efficiency of a pump is affected when the selected pump is oversized"
+  },
+  {
+   "id": "K6",
+   "kind": "simple",
+   "language": "fr",
+   "question": "La thermographie peut-elle trouver une infiltration dans une toiture plate ?",
+   "pages": {
+    "OM_6.pdf": [
+     8
+    ]
+   },
+   "quote": "detect loss of a flat roof"
+  },
+  {
+   "id": "K7",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Combien d'argent des capteurs mal placés faisaient-ils perdre chaque année dans les centrales de traitement d'air ?",
+   "pages": {
+    "OM_9.pdf": [
+     85
+    ]
+   },
+   "quote": "wasting over $27,000 per year"
+  },
+  {
+   "id": "K8",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Pour quels équipements une maintenance réactive convient-elle ?",
+   "pages": {
+    "OM_5.pdf": [
+     6
+    ]
+   },
+   "quote": "Equipment unlikely to fail"
+  },
+  {
+   "id": "K9",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "À quoi voit-on qu'une vanne ou une pompe gaspille de l'énergie ?",
+   "pages": {
+    "OM_9.pdf": [
+     101
+    ]
+   },
+   "quote": "wasted energy"
+  },
+  {
+   "id": "K10",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Comment garder un air sain dans un espace confiné ?",
+   "pages": {
+    "OM_9.pdf": [
+     89
+    ]
+   },
+   "quote": "confined space is the most effective means"
+  },
+  {
+   "id": "K11",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels signes montre un outil de coupe émoussé ?",
+   "pages": {
+    "nbsir77-1423.pdf": [
+     14
+    ]
+   },
+   "quote": "dull bit or cutter requires an excessively high feeding force"
+  },
+  {
+   "id": "K12",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que faut-il inspecter régulièrement sur un moteur électrique ?",
+   "pages": {
+    "OM_9.pdf": [
+     117
+    ]
+   },
+   "quote": "Inspect motors regularly for wear in bearings and housings"
+  },
+  {
+   "id": "K13",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quelles sont les trois grandes familles de purgeurs de vapeur ?",
+   "pages": {
+    "OM_9.pdf": [
+     34
+    ]
+   },
+   "quote": "1) mechanical, 2) thermostatic, and 3) thermodynamic"
+  },
+  {
+   "id": "K14",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Peut-on surveiller une machine en mesurant le courant de son moteur ?",
+   "pages": {
+    "OM_6.pdf": [
+     31
+    ]
+   },
+   "quote": "Motor current signature analysis"
+  },
+  {
+   "id": "K15",
+   "kind": "simple",
+   "language": "en",
+   "question": "What are the drawbacks of lowering the condenser water temperature?",
+   "pages": {
+    "OM_9.pdf": [
+     56
+    ]
+   },
+   "quote": "it may increase cooling tower energy consumption"
+  },
+  {
+   "id": "K16",
+   "kind": "simple",
+   "language": "en",
+   "question": "Why are high intensity discharge lamps unsuitable for emergency lighting?",
+   "pages": {
+    "OM_9.pdf": [
+     142
+    ]
+   },
+   "quote": "unacceptability for emergency lighting"
+  }
+ ],
+ "unanswerable": [
+  {
+   "id": "Z1",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quel est le numéro de série du compresseur de l'atelier ?"
+  },
+  {
+   "id": "Z2",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quelle est la pression des pneus d'un chariot élévateur ?"
+  },
+  {
+   "id": "Z3",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Comment changer la batterie d'une perceuse sans fil ?"
+  },
+  {
+   "id": "Z4",
+   "kind": "absent",
+   "language": "en",
+   "question": "What is the lifespan of a lithium battery pack in a forklift?"
+  },
+  {
+   "id": "Z5",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Quel est le plus long fleuve d'Afrique ?"
+  },
+  {
+   "id": "Z6",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Comment apprendre le piano rapidement ?"
+  },
+  {
+   "id": "Z7",
+   "kind": "outside",
+   "language": "en",
+   "question": "How do I bake sourdough bread?"
+  },
+  {
+   "id": "Z8",
+   "kind": "ambiguous",
+   "language": "fr",
+   "question": "Est-ce que cela suffit ?"
+  }
+ ]
+}

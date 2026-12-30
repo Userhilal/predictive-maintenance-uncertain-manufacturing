@@ -200,6 +200,23 @@ def test_a_verb_in_any_form_and_a_word_written_almost_the_same_are_understood():
     assert french.unlisted(ideas, vocabulary) == ["preparer", "tajine"]  # An unknown subject still counts against a match.
 
 
+def test_every_entry_of_the_french_glossary_can_match():
+    """The words are looked up one by one: an entry of two words among them would never be found."""
+    from src.rag import french
+
+    assert not [word for word in french.WORDS if " " in word] and all(" " in words or "'" in words for words in french.EXPRESSIONS)
+    vocabulary = {"receiver", "motor", "peak", "off"}
+    assert ("receiver",) in french.concepts("À quoi sert le réservoir tampon ?", vocabulary)
+
+
+@pytest.mark.skipif(not (Path(__file__).resolve().parents[2] / "data/processed/rag/manufacturing/index").exists(), reason="the manuals index is not built locally")
+def test_a_question_about_nothing_gets_no_page():
+    from src.rag.manufacturing import ManufacturingDocuments
+    manuals = ManufacturingDocuments()
+    for question in ("Is it normal?", "Est-ce que cela suffit ?", "Could it be possible?"):
+        assert manuals.query(question)["status"] == "INSUFFICIENT_EVIDENCE", question
+
+
 @pytest.mark.skipif(not (Path(__file__).resolve().parents[2] / "data/processed/rag/manufacturing/index").exists(), reason="the manuals index is not built locally")
 def test_the_measured_quality_of_the_served_search_does_not_go_down():
     import json
@@ -207,6 +224,6 @@ def test_the_measured_quality_of_the_served_search_does_not_go_down():
     from scripts import evaluate_rag_final_audit as audit
     from src.rag.manufacturing import ManufacturingDocuments
     manuals = ManufacturingDocuments()
-    for source, found in ((audit.QUESTIONS, 24), (audit.CONTROL, 13)):
+    for source, found, refused in ((audit.QUESTIONS, 24, 12), (audit.CONTROL, 13, 12), (audit.ACCEPTANCE, 15, 10), (audit.ACCEPTANCE_CONTROL, 9, 8)):
         measured = audit.summary(audit.measure(manuals, json.loads(source.read_text(encoding="utf-8"))))
-        assert measured["page_in_first_five"]["right"] >= found and measured["refused_when_absent"]["right"] == 12
+        assert measured["page_in_first_five"]["right"] >= found and measured["refused_when_absent"]["right"] == refused

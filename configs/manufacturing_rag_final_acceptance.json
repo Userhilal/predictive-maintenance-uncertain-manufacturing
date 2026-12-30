@@ -1,0 +1,261 @@
+{
+ "schema": "manufacturing-rag-final-audit-v1",
+ "written": "2026-12-30, final acceptance, from pages drawn at random (seed 20261230) that no earlier set of the audit used, before any answer of the search was read.",
+ "limits": "Written by the developer, not by a maintenance expert. A right page is a page that holds the quotation below. Another useful page counts as an error.",
+ "answerable": [
+  {
+   "id": "R1",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que doit inscrire le conducteur de chaudière lorsque des cycles trop fréquents apparaissent ?",
+   "pages": {
+    "OM_9.pdf": [
+     15
+    ]
+   },
+   "quote": "record in the daily log if the boiler is cycling frequently"
+  },
+  {
+   "id": "R2",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quel facteur de puissance minimal faut-il demander pour un ballast ?",
+   "pages": {
+    "OM_9.pdf": [
+     139
+    ]
+   },
+   "quote": "Not lower than 0.90"
+  },
+  {
+   "id": "R3",
+   "kind": "simple",
+   "language": "fr",
+   "question": "À quoi reconnaît-on de la suie sur une chaudière et que faire dans ce cas ?",
+   "pages": {
+    "OM_9.pdf": [
+     8
+    ]
+   },
+   "quote": "show evidence of soot, clean boiler heating surfaces"
+  },
+  {
+   "id": "R4",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quand remplacer les filtres d'une conduite d'air comprimé ?",
+   "pages": {
+    "OM_9.pdf": [
+     133
+    ]
+   },
+   "quote": "when pressure drop exceeds 2-3 psid"
+  },
+  {
+   "id": "R5",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Combien coûtaient par an les fuites d'air comprimé de l'étude et combien leur réparation a-t-elle coûté ?",
+   "pages": {
+    "OM_9.pdf": [
+     132
+    ]
+   },
+   "quote": "The total cost of the repairs was $460"
+  },
+  {
+   "id": "R6",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Existe-t-il une limite de vibration absolue au-delà de laquelle une machine tombe en panne ?",
+   "pages": {
+    "OM_6.pdf": [
+     26
+    ]
+   },
+   "quote": "impossible to establish absolute vibration limits"
+  },
+  {
+   "id": "R7",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Pourquoi poser un compteur sur l'eau d'appoint d'une chaudière ?",
+   "pages": {
+    "OM_9.pdf": [
+     25
+    ]
+   },
+   "quote": "Install meters on boiler system make up lines"
+  },
+  {
+   "id": "R8",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels défauts rencontre-t-on sur les vannes de régulation d'une installation de chauffage et de climatisation ?",
+   "pages": {
+    "OM_9.pdf": [
+     75
+    ]
+   },
+   "quote": "Common control valve problems/malfunctions"
+  },
+  {
+   "id": "R9",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que se passe-t-il quand un purgeur de vapeur reste bloqué en position ouverte ?",
+   "pages": {
+    "OM_9.pdf": [
+     41
+    ]
+   },
+   "quote": "Traps that fail open result in a loss of steam"
+  },
+  {
+   "id": "R10",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quelles sont les deux pièces principales d'une pompe centrifuge ?",
+   "pages": {
+    "OM_9.pdf": [
+     98
+    ]
+   },
+   "quote": "the impeller and the volute"
+  },
+  {
+   "id": "R11",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Quelle protection est indispensable au refoulement d'une pompe volumétrique ?",
+   "pages": {
+    "OM_9.pdf": [
+     99
+    ]
+   },
+   "quote": "is an absolute must for safety"
+  },
+  {
+   "id": "R12",
+   "kind": "simple",
+   "language": "fr",
+   "question": "À quoi sert le collecteur d'un moteur à courant continu ?",
+   "pages": {
+    "OM_9.pdf": [
+     111
+    ]
+   },
+   "quote": "overturn the direction of the electric current"
+  },
+  {
+   "id": "R13",
+   "kind": "simple",
+   "language": "en",
+   "question": "What are the two main components of a centrifugal pump?",
+   "pages": {
+    "OM_9.pdf": [
+     98
+    ]
+   },
+   "quote": "the impeller and the volute"
+  },
+  {
+   "id": "R14",
+   "kind": "simple",
+   "language": "en",
+   "question": "How does the torque spike change after drilling 80 holes in steel?",
+   "pages": {
+    "nbsir77-1423.pdf": [
+     12
+    ]
+   },
+   "quote": "After about 80 holes"
+  },
+  {
+   "id": "R15",
+   "kind": "simple",
+   "language": "en",
+   "question": "What are the three basic methods for evaluating a steam trap?",
+   "pages": {
+    "OM_9.pdf": [
+     41
+    ]
+   },
+   "quote": "sight, sound, and temperature"
+  },
+  {
+   "id": "R16",
+   "kind": "simple",
+   "language": "en",
+   "question": "When should compressed air line filters be replaced?",
+   "pages": {
+    "OM_9.pdf": [
+     133
+    ]
+   },
+   "quote": "when pressure drop exceeds 2-3 psid"
+  }
+ ],
+ "unanswerable": [
+  {
+   "id": "V1",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quelle huile utiliser dans le réducteur d'un robot KUKA ?"
+  },
+  {
+   "id": "V2",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quel est le délai de livraison d'une broche de fraiseuse Haas ?"
+  },
+  {
+   "id": "V3",
+   "kind": "absent",
+   "language": "en",
+   "question": "What is the torque specification for an ISO 40 tool holder pull stud?"
+  },
+  {
+   "id": "V4",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Combien de temps dure la garantie d'un compresseur Atlas Copco ?"
+  },
+  {
+   "id": "V5",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Comment régler l'injection d'un moteur de camion Volvo ?"
+  },
+  {
+   "id": "V6",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Qui a peint la Joconde ?"
+  },
+  {
+   "id": "V7",
+   "kind": "outside",
+   "language": "en",
+   "question": "What is the weather in Rabat tomorrow?"
+  },
+  {
+   "id": "V8",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Comment demander un visa pour le Canada ?"
+  },
+  {
+   "id": "V9",
+   "kind": "ambiguous",
+   "language": "fr",
+   "question": "Et l'autre, c'est pareil ?"
+  },
+  {
+   "id": "V10",
+   "kind": "ambiguous",
+   "language": "en",
+   "question": "Is it normal?"
+  }
+ ]
+}
