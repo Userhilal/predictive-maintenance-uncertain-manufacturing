@@ -113,6 +113,19 @@ def stop(process):
     process.wait(timeout=20)
 
 
+def log_folder(root, moment):
+    """A new folder for the logs of this start. Two starts at the same instant each keep their own."""
+    name = moment.strftime("%Y%m%dT%H%M%S%fZ")
+    for attempt in range(1, 100):
+        folder = root / (name if attempt == 1 else f"{name}-{attempt}")
+        try:
+            folder.mkdir(parents=True)  # The system refuses an existing folder: no other start can take it in between.
+            return folder
+        except FileExistsError:
+            continue
+    raise RuntimeError("Impossible de créer le dossier des journaux de ce lancement.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=8765)
@@ -132,8 +145,7 @@ def main(argv=None):
     services = [("application", application(args), f"http://127.0.0.1:{args.port}/api/health")]
     if mlflow:
         services.append(("mlflow", mlflow, f"http://127.0.0.1:{args.mlflow_port}/health"))
-    folder = ROOT / "data/processed/app/runtime" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    folder.mkdir(parents=True)
+    folder = log_folder(ROOT / "data/processed/app/runtime", datetime.now(timezone.utc))
     groq, groq_note = groq_environment(not args.no_groq)
     clean = {key: value for key, value in os.environ.items() if not key.startswith("GROQ_")}  # MLflow never receives the key.
     env = {"OPENBLAS_NUM_THREADS": "2", "OMP_NUM_THREADS": "2"} | clean | {
