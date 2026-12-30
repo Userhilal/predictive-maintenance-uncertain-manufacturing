@@ -1,6 +1,6 @@
 # Checklist de démonstration
 
-Version à montrer : branche `hind/recette-finale`. Le déroulé et les phrases sont dans le [scénario de soutenance](../scenario_soutenance.md).
+Version à montrer : `main`, après la demande de fusion 108. Le déroulé et les phrases sont dans le [scénario de soutenance](../scenario_soutenance.md).
 
 ## La veille
 

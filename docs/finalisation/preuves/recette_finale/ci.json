@@ -1,0 +1,83 @@
+{
+ "pull_request": 108,
+ "commit": "555a87ade3edb5ead2a40213cb0c690a11d2030e",
+ "merge_commit": "963838c44a1863173760207195f8c9394efb3bc3",
+ "source": "gh pr checks 108, 30 décembre 2026",
+ "limits": "Contrôles publics : sans modèles privés, données complètes ni appel à Groq. Le contrôle container construit l'image Docker, la démarre sans modèle et demande la page.",
+ "passed": 9,
+ "total": 9,
+ "checks": [
+  {
+   "completedAt": "2026-12-30T23:23:26Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734150/job/163617586211",
+   "name": "agent (ubuntu-latest)",
+   "startedAt": "2026-12-30T23:23:00Z",
+   "state": "SUCCESS",
+   "workflow": "Agent and MLOps public tests"
+  },
+  {
+   "completedAt": "2026-12-30T23:25:48Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734150/job/163617585798",
+   "name": "agent (windows-latest)",
+   "startedAt": "2026-12-30T23:22:57Z",
+   "state": "SUCCESS",
+   "workflow": "Agent and MLOps public tests"
+  },
+  {
+   "completedAt": "2026-12-30T23:24:13Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734150/job/163617586121",
+   "name": "container",
+   "startedAt": "2026-12-30T23:23:01Z",
+   "state": "SUCCESS",
+   "workflow": "Agent and MLOps public tests"
+  },
+  {
+   "completedAt": "2026-12-30T23:23:22Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734150/job/163617586406",
+   "name": "mlops (ubuntu-latest)",
+   "startedAt": "2026-12-30T23:23:00Z",
+   "state": "SUCCESS",
+   "workflow": "Agent and MLOps public tests"
+  },
+  {
+   "completedAt": "2026-12-30T23:24:23Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734150/job/163617586161",
+   "name": "mlops (windows-latest)",
+   "startedAt": "2026-12-30T23:22:58Z",
+   "state": "SUCCESS",
+   "workflow": "Agent and MLOps public tests"
+  },
+  {
+   "completedAt": "2026-12-30T23:23:25Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734202/job/163617586293",
+   "name": "public-rag-tests (ubuntu-latest)",
+   "startedAt": "2026-12-30T23:23:13Z",
+   "state": "SUCCESS",
+   "workflow": "Local multimodal RAG public tests"
+  },
+  {
+   "completedAt": "2026-12-30T23:23:22Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734202/job/163617586748",
+   "name": "public-rag-tests (windows-latest)",
+   "startedAt": "2026-12-30T23:22:58Z",
+   "state": "SUCCESS",
+   "workflow": "Local multimodal RAG public tests"
+  },
+  {
+   "completedAt": "2026-12-30T23:24:00Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734119/job/163617586557",
+   "name": "public (ubuntu-latest)",
+   "startedAt": "2026-12-30T23:23:02Z",
+   "state": "SUCCESS",
+   "workflow": "Project integration public tests"
+  },
+  {
+   "completedAt": "2026-12-30T23:25:51Z",
+   "link": "https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/actions/runs/52853734119/job/163617586095",
+   "name": "public (windows-latest)",
+   "startedAt": "2026-12-30T23:22:57Z",
+   "state": "SUCCESS",
+   "workflow": "Project integration public tests"
+  }
+ ]
+}

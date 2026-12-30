@@ -47,9 +47,9 @@
   ]
  },
  "summary": {
-  "VALIDÉ": 161,
+  "VALIDÉ": 162,
   "CORRIGÉ ET VALIDÉ": 32,
-  "NON VALIDÉ": 4,
+  "NON VALIDÉ": 3,
   "BLOQUÉ PAR UNE DÉPENDANCE EXTERNE": 2,
   "NON APPLICABLE": 4
  },
@@ -577,7 +577,7 @@
     "preuves/docker.json"
    ],
    "status": "BLOQUÉ PAR UNE DÉPENDANCE EXTERNE",
-   "reason": "Moteur Docker arrêté. Le démarrer demande l'accord de Hind. Dernière preuve : 23 décembre 2026"
+   "reason": "Moteur Docker arrêté sur le poste. La CI a construit l'image et l'a démarrée sans modèle, voir ci.json. Dernière preuve avec les modèles : 23 décembre 2026"
   },
   {
    "id": "FCT-35",
@@ -2934,16 +2934,15 @@
   {
    "id": "CTR-12",
    "category": "Contrôle",
-   "element": "CI GitHub sur ce commit",
+   "element": "CI GitHub sur la version finale",
    "verification": [
     "intégration"
    ],
-   "result": "Non exécutée",
+   "result": "9 contrôles réussis sur 9, demande 108, commit 555a87a",
    "evidence": [
-    "preuves/recette_finale/tests.json"
+    "preuves/recette_finale/ci.json"
    ],
-   "status": "NON VALIDÉ",
-   "reason": "La branche n'est pas envoyée : aucun envoi sans accord de Hind"
+   "status": "VALIDÉ"
   },
   {
    "id": "CTR-13",

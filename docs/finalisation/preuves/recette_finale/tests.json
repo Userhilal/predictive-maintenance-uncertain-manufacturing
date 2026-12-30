@@ -52,7 +52,6 @@
   "failed": 0
  },
  "not_run": [
-  "CI GitHub : la branche n'a pas été envoyée",
   "Docker : moteur arrêté"
  ]
 }
