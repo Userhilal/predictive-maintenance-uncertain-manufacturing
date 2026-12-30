@@ -1,5 +1,7 @@
 # Maintenance Lab · Suivi technique
 
+> Suivi historique de la branche `codex/pfa-finalisation`. L'état actuel est dans [l'audit final](FINAL_AUDIT_AND_COMPLETION_TRACKER.md).
+
 Base locale propre `1d8b3a7`, branche `codex/pfa-finalisation`. Les preuves de cette reprise sont conservées sous `data/processed/app/engineering-*`. Les partitions protégées, les paquets gelés et les jeux d’évaluation précédents restent sous leurs contrôles d’origine.
 
 | Tâche | Priorité | Statut | Cause et solution | Fichiers et preuves / blocage |

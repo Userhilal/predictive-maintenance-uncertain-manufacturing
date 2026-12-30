@@ -2,6 +2,19 @@
 
 ## `v1.0.0` · notes de version préparées
 
+### Consolidation du 30 décembre 2026
+
+- **Travaux réunis** : branche de Hind, demandes de fusion 103 et 104 d'Asmaa.
+- **Fin d'intervention** : compte rendu obligatoire, pièces utilisées sorties du stock, motif obligatoire pour annuler.
+- **Agent** : commence par le résultat enregistré, classe la flotte par risque, lit le planning sans question inutile. Avec Groq, seuls les résultats des modèles peuvent partir, après accord.
+- **Serveur** : plus d'erreur interne sur 776 requêtes mal formées, messages clairs quand la base est occupée ou abîmée.
+- **Interface** : codes internes remplacés par des noms français, ordres actifs avant les ordres terminés.
+- **Preuves** : rappel documentaire plus strict (0,882 au lieu de 0,907, même recherche), empreintes identiques sous Windows et Linux.
+- **Contrôle** : `scripts/check_robustness.py` rejoue 14 situations dégradées et mesure les temps de réponse.
+- **Modèles** : aucun modèle, seuil ou calibration n'a changé.
+
+### Travaux précédents
+
 - Lanceur Windows commun à Maintenance Lab, LangGraph et MLflow. Vérification des artefacts et preuves de recette enregistrées dans un dossier par exécution.
 - Recherche documentaire avec citations vérifiées, audit multilingue indépendant et consentement par requête pour la rédaction distante facultative.
 - Aide à la décision avec explications, abstention, contrôle des ressources et approbation humaine. Interface claire et vérifiée sur trois tailles d’écran.
