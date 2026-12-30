@@ -1,6 +1,7 @@
 # Audit de la version finale
 
 Recette du 30 décembre 2026. Code validé : branche `hind/recette-finale`, commit `bf351e9`, issue de `main` après la demande de fusion 107.
+Elle est fusionnée dans `main` par la demande 108, commit `963838c`.
 Les commits suivants ne changent que des documents, des preuves et le masquage d'un mot de passe d'essai dans un script de contrôle.
 
 **Verdict : prêt pour une soutenance académique. Aucune qualification industrielle.**
@@ -29,10 +30,10 @@ Le détail, avec un identifiant, une preuve et un statut par ligne, est dans [FI
 
 | Statut | Lignes |
 |---|---:|
-| Validé | 161 |
+| Validé | 162 |
 | Corrigé et validé | 32 |
 | Non applicable | 4 |
-| Non validé | 4 |
+| Non validé | 3 |
 | Bloqué par une dépendance externe | 2 |
 
 ## Résultats
@@ -49,6 +50,7 @@ Le détail, avec un identifiant, une preuve et un statut par ligne, est dans [FI
 | Pannes | Application réelle | 14 sur 14 |
 | Science recalculée | Modèles réels, Train et Validation | 38 sur 38 |
 | Groq | Vrai service | 15 sur 16 |
+| CI GitHub, demande 108 | Sans modèles privés, Windows et Linux | 9 sur 9 |
 
 Le test ignoré demande une attestation gardée par la propriétaire du modèle historique. L'écart de Groq est un refus prudent sur une question
 dont la réponse existait. Le quota gratuit du jour est ensuite atteint : l'application l'a dit et a répondu en local.
@@ -70,13 +72,12 @@ Les 19 autres sont dans la matrice, avec leur cause et leur test. Aucun test n'a
 | Sujet | Cause |
 |---|---|
 | Recherche en français | 8 bonnes pages sur 14 au dernier jeu, écrit à l'aveugle. Les manuels sont en anglais |
-| CI GitHub sur ce commit | La branche n'est pas envoyée |
 | Calibration de survie, AI4I G2 | 0 candidat sur 4, G2 bloqué. Accord écrit des deux auteures nécessaire |
 | Essai par un technicien, usage de plusieurs jours | Hors de portée d'une recette sur un poste |
 
 | Bloqué | Qui peut le lever |
 |---|---|
-| Docker : moteur arrêté, dernière preuve du 23 décembre | Hind, en démarrant Docker Desktop |
+| Docker avec les modèles : moteur arrêté, dernière preuve du 23 décembre. La CI a construit et démarré l'image sans modèle | Hind, en démarrant Docker Desktop |
 | Recherche multilingue expérimentale : fichiers absents | Asmaa, par transfert privé |
 
 ## Limites scientifiques

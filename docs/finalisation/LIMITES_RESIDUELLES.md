@@ -29,7 +29,7 @@
 |---|---|---|
 | Moteur Docker arrêté | Comparaison Windows et Docker sur cette version | Hind démarre Docker Desktop, puis `docker compose up` selon le [guide](FINAL_DEPLOYMENT_GUIDE.md) |
 | Encodeur et index multilingues absents | Recherche multilingue expérimentale | Transfert privé par Asmaa : [liste et empreintes](../progress/artefacts_manquants_hind.md) |
-| Recette finale, branche `hind/recette-finale` | Relecture par une seconde personne, CI | Hind envoie la branche, Asmaa la relit |
+| Recette finale, demande 108 fusionnée | Relecture par une seconde personne | Asmaa la relit |
 | AI4I G2, nouvelle calibration | Mise en service | Accord écrit d'Asmaa et de Hind |
 | Licence | Version 1.0.0 | Choix d'Asmaa et de Hind |
 | Droits et étiquettes des photos | Vérité terrain | Auteurs de la collection, expert |

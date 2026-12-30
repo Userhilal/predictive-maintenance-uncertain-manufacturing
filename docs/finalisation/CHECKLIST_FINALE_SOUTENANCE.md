@@ -12,7 +12,8 @@ Démonstration : [FINAL_DEMO_CHECKLIST.md](FINAL_DEMO_CHECKLIST.md).
 
 ## À faire avant le jour J
 
-- [ ] Envoyer la branche `hind/recette-finale` (Hind), puis la relire (Asmaa)
+- [x] Fusionner la version finale, demande 108, CI réussie
+- [ ] Relire la version finale (Asmaa)
 - [ ] Mettre à jour le dépôt sur les deux ordinateurs après la fusion
 - [ ] Rejouer Docker une fois, si la démonstration en parle (Hind)
 - [ ] Confirmer la date, le jury et les signatures

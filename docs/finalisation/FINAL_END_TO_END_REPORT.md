@@ -29,7 +29,7 @@ Preuves : [preuves/recette_finale](preuves/recette_finale/).
 | Quota atteint | Le vrai service, constaté pendant la recette |
 | Clé refusée, réponse invalide de Groq | Des doubles dans les tests, et une réponse invalide réelle observée |
 | Modèles historiques absents de la version servie | Tests automatiques seulement |
-| Docker | Non rejoué |
+| Docker | Construit et démarré sans modèle par la CI. Non rejoué avec les modèles |
 
 ## Agent et recherche
 
