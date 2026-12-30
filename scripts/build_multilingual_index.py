@@ -11,7 +11,7 @@ from src.rag.manufacturing import DEFAULT_INDEX, ManufacturingDocuments
 from src.rag.multilingual import EncoderClient, MODEL_ID, MODEL_REVISION, model_fingerprints
 
 
-def main():
+def main(client_factory=EncoderClient, worker_file=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=DEFAULT_INDEX)
     parser.add_argument("--output", type=Path, required=True)
@@ -21,7 +21,7 @@ def main():
     ManufacturingDocuments(args.source)  # All source rights, page and guidance checks stay mandatory.
     chunks, report = load_chunks(args.source)
     fingerprints = model_fingerprints(MODEL_ID, MODEL_REVISION)
-    client = EncoderClient(timeout=600)  # Batch indexing, distinct from interactive query deadlines.
+    client = client_factory(timeout=600)  # Batch indexing, distinct from interactive query deadlines.
     try:
         result = client.request({"op": "encode", "kind": "passage", "texts": [row["text"] for row in chunks]})
         args.output.mkdir(parents=True, exist_ok=False)
@@ -35,7 +35,7 @@ def main():
                     "max_tokens": 512, "overlap_tokens": 64, "dimension": 384,
                     "chunk_count": len(chunks), "window_count": len(result["vectors"]), "runtime": client.runtime,
                     "builder_sha256": sha256_file(Path(__file__)),
-                    "worker_sha256": sha256_file(Path(__file__).resolve().parents[1] / "src/rag/embedding_worker.py"),
+                    "worker_sha256": sha256_file(worker_file or Path(__file__).resolve().parents[1] / "src/rag/embedding_worker.py"),
                     "files_sha256": {name: sha256_file(args.output / name) for name in ("vectors.npy", "owners.npy")},
                     "network": False, "training": False, "generative_model": False}
         (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

@@ -32,13 +32,13 @@ def model_fingerprints(model, revision):
 
 class EncoderClient:
     """One locked worker shared by the dashboard/agent; bounded IPC, no network."""
-    def __init__(self, timeout=120):
+    def __init__(self, timeout=120, worker_module="src.rag.embedding_worker", worker_args=()):
         interpreter = ROOT / "vision_env/.venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         if not interpreter.is_file():
             raise ValueError("L'environnement d'encodage existant est indisponible.")
         self.lock, self.inbox, self.timeout = Lock(), queue.Queue(), timeout
-        command = [str(interpreter), "-m", "src.rag.embedding_worker", "--model-dir", str(model_path(MODEL_ID, MODEL_REVISION)),
-                   "--rerank-dir", str(model_path(RERANK_ID, RERANK_REVISION))]
+        command = [str(interpreter), "-m", worker_module, "--model-dir", str(model_path(MODEL_ID, MODEL_REVISION)),
+                   "--rerank-dir", str(model_path(RERANK_ID, RERANK_REVISION)), *worker_args]
         self.process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL, text=True, encoding="utf-8", bufsize=1)
         def read():
@@ -85,12 +85,12 @@ class EncoderClient:
 
 
 class DenseIndex:
-    def __init__(self, folder, chunks, chunks_sha256, client):
+    def __init__(self, folder, chunks, chunks_sha256, client, worker_file=None):
         folder = Path(folder)
         manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         if manifest.get("schema") != "manufacturing-e5-index-v1" or manifest["chunks_sha256"] != chunks_sha256:
             raise ValueError("L'index multilingue ne correspond pas aux passages approuvés.")
-        if manifest.get("worker_sha256") != sha256_file(ROOT / "src/rag/embedding_worker.py"):
+        if manifest.get("worker_sha256") != sha256_file(worker_file or ROOT / "src/rag/embedding_worker.py"):
             raise ValueError("Le code d'encodage ne correspond pas à la version de l'index.")
         if manifest["chunk_ids"] != [c["chunk_id"] for c in chunks]:
             raise ValueError("L'ordre des passages de l'index multilingue a changé.")

@@ -1,0 +1,111 @@
+{
+  "scope": "DIAGNOSIS_ONLY_EXPOSED_FINAL_NO_TUNING",
+  "lost_cases": 6,
+  "cases": [
+    {
+      "id": "internal_final_fr_03",
+      "relevant_candidates": [
+        {
+          "chunk_id": "30092c1a50ddcd8f94c2accb624d65a1caad266a0fdd678fb4b3fad023a4667f",
+          "page": 13,
+          "score": -2.1819984912872314,
+          "post_rank": 1,
+          "below_frozen_gate": true
+        }
+      ],
+      "all_relevant_below_gate": true,
+      "missing_from_pool": false
+    },
+    {
+      "id": "internal_final_fr_04",
+      "relevant_candidates": [
+        {
+          "chunk_id": "fb8718a06b754d496e41b0d5ec73c39d08c08453c934915f69c787af0cb36c53",
+          "page": 15,
+          "score": -2.416619062423706,
+          "post_rank": 1,
+          "below_frozen_gate": true
+        }
+      ],
+      "all_relevant_below_gate": true,
+      "missing_from_pool": false
+    },
+    {
+      "id": "internal_final_fr_06",
+      "relevant_candidates": [
+        {
+          "chunk_id": "ec98b6d68a81d9d7d1d014334d96668e537a36e002b16d2663b1e8465ed7aefe",
+          "page": 26,
+          "score": -1.0813584327697754,
+          "post_rank": 1,
+          "below_frozen_gate": true
+        },
+        {
+          "chunk_id": "03660e78c9facb2b53a02b29fd7cb40d3f37e9a95415b186e2450bb52d8cb8a5",
+          "page": 26,
+          "score": -1.4935412406921387,
+          "post_rank": 3,
+          "below_frozen_gate": true
+        }
+      ],
+      "all_relevant_below_gate": true,
+      "missing_from_pool": false
+    },
+    {
+      "id": "internal_final_fr_10",
+      "relevant_candidates": [
+        {
+          "chunk_id": "e789d4675c70b83180e8d827415c9449d28da199255f90924f68a96c27f1bd82",
+          "page": 3,
+          "score": -0.7657127976417542,
+          "post_rank": 3,
+          "below_frozen_gate": true
+        },
+        {
+          "chunk_id": "ec7312f820fa7dc448672c6bbcf849298987ccd85637c07cc5254bcbc802e7a0",
+          "page": 3,
+          "score": -1.131443977355957,
+          "post_rank": 5,
+          "below_frozen_gate": true
+        },
+        {
+          "chunk_id": "2c4aa0149a7bdda003a9c720035d9432ae7e29c99821ecc6a351547eb8392f70",
+          "page": 3,
+          "score": -1.1839823722839355,
+          "post_rank": 6,
+          "below_frozen_gate": true
+        }
+      ],
+      "all_relevant_below_gate": true,
+      "missing_from_pool": false
+    },
+    {
+      "id": "internal_final_fr_11",
+      "relevant_candidates": [
+        {
+          "chunk_id": "15517eb338447fb1edbeea0ca42d72b9e9d5ac9d8b48271dd74645d7f06ee451",
+          "page": 8,
+          "score": -0.9141908288002014,
+          "post_rank": 3,
+          "below_frozen_gate": true
+        }
+      ],
+      "all_relevant_below_gate": true,
+      "missing_from_pool": false
+    },
+    {
+      "id": "internal_final_fr_12",
+      "relevant_candidates": [
+        {
+          "chunk_id": "a29e43c6dd22ae2c5a1fb41c07c13738d51959aad2a113a1c520ecb072e71ef9",
+          "page": 3,
+          "score": -0.44087690114974976,
+          "post_rank": 1,
+          "below_frozen_gate": true
+        }
+      ],
+      "all_relevant_below_gate": true,
+      "missing_from_pool": false
+    }
+  ]
+}
