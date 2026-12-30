@@ -11,6 +11,7 @@
 - **Recherche** : trois mots du glossaire français ne servaient jamais. Deux nouveaux jeux de questions, dont un écrit sans regarder les réponses : 9 bonnes pages sur 16.
 - **Rapports** : fiches lisibles sous 1 180 px, noms d'enregistrement sans cadre parasite ni mot coupé.
 - **Interface** : un second clic retire une ressource, liens d'au moins 24 px de haut, question séparée du bouton « Rechercher ».
+- **Diagnostic** : un relevé atypique n'est plus dit « absent de l'entraînement ». Le calcul prouve seulement qu'il est plus éloigné que tous les relevés d'entraînement.
 - **Coûts** : les coûts indirects ont leur champ et leur nom français. Une durée saisie avec son action n'est plus annoncée comme manquante.
 - **Démarrage** : deux lancements au même instant ne se gênent plus.
 - **Contrôle** : `check_every_endpoint.py` appelle les 57 adresses de l'API avec des demandes valides et invalides.
