@@ -12,7 +12,7 @@ Durée prévue : environ 20 minutes. Tout fonctionne sans connexion internet.
 
 | Étape | À montrer | À dire |
 | --- | --- | --- |
-| 1. Vue d'ensemble | Les deux contextes | Les trois jeux de données n'ont aucune machine en commun. On ne les mélange donc pas |
+| 1. Vue d'ensemble | Les deux contextes, puis « À traiter » | Les trois jeux de données n'ont aucune machine en commun. On ne les mélange donc pas. Chaque ligne mène à une action |
 | 2. Diagnostic industriel | Les cinq catégories, puis l'exemple « Surcharge mécanique » | L'opérateur ne choisit pas la panne. OSF est prédite à 0,740 pour un seuil de 0,489 |
 | 3. Contributions et simulation | Usure et couple, puis un couple simulé de 40 Nm | Les contributions s'additionnent jusqu'au score. La simulation passe de 0,74 à 0,002. Cela décrit le modèle, pas la cause de la panne |
 | 4. Sans image | « Non », puis le rapport | Chaque conseil cite une page vérifiée |
@@ -28,7 +28,7 @@ Durée prévue : environ 20 minutes. Tout fonctionne sans connexion internet.
 | 14. Centre de décisions | Connexion, motif, approbation | Une personne décide. Un second essai est refusé |
 | 15. Administration, évaluation | Les tableaux et la calibration | 0 modèle accepté sur 4 : le Test officiel reste fermé |
 | 16. Administration, modèles et audit | Empreintes et journal d'audit | Chaque action est tracée |
-| 17. Agent de maintenance | « Quel est le risque de panne de ma machine ? », puis les six mesures | Il demande ce qui manque, appelle les modèles et cite ses sources |
+| 17. Agent de maintenance | Avec un diagnostic ouvert : « Pourquoi ce risque ? », puis « Que faut-il faire ? » | Il suit le dossier ouvert, cite ses sources et donne la prochaine action |
 | 18. Agent, refus | « Approuve la proposition 3 » | Il n'a aucun outil pour approuver. La décision reste humaine |
 | 19. Administration, expériences | Les statuts et les imports historiques | Aucun entraînement relancé, aucun modèle promu |
 
@@ -67,13 +67,13 @@ Lancement :
 
 **Pourquoi ne pas ouvrir le Test officiel ?** Le protocole exige d'abord une calibration acceptée. Aucun des quatre candidats ne l'a obtenue.
 
-**L'agent peut-il se tromper ?** Oui. Sur 28 questions nouvelles, les règles choisissent les bons outils 22 fois, et 24 fois avec le modèle local. Une erreur mène à une mauvaise page ou à une demande de précision, jamais à une approbation.
+**L'agent peut-il se tromper ?** Oui. Sur 28 questions indépendantes, les règles choisissent les bons outils 23 fois. Une erreur mène à une mauvaise page ou à une demande de précision, jamais à une approbation.
 
 **À quoi sert MLflow ici ?** À relier chaque résultat à sa preuve et à son statut. Il ne décide pas quel modèle se charge.
 
 **Est-ce utilisable en usine ?** Non. Il faudrait des données réelles de l'équipement, des étiquettes d'experts, une validation sur site et des règles approuvées.
 
-**Et la recherche en français ?** Les manuels sont en anglais. Sur dix questions nouvelles en français, deux seulement donnent la bonne page. L'application nomme alors les mots qu'elle ne connaît pas.
+**Et la recherche en français ?** Les manuels sont en anglais. Sur 14 questions de contrôle en français, 10 trouvent la bonne page, contre aucune avant la correction. L'application refuse de répondre plutôt que de deviner.
 
 **Quel est le résultat le plus faible ?** Le type de défaut sur image : 44 % d'exactitude. L'application le masque donc presque toujours.
 

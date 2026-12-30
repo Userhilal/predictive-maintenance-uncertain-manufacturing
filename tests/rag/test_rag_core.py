@@ -1,5 +1,6 @@
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -184,3 +185,28 @@ def test_a_french_question_becomes_english_ideas_and_names_the_words_it_does_not
     assert ("drill bit", "drill") in ideas and ("worn", "dull") in ideas and any("overheat" in idea for idea in ideas)
     assert french.concepts("La tension de la courroie", vocabulary) == [("tension",), ("belt",)]
     assert french.unlisted(french.concepts("Quel vérin pour ce moteur ?", vocabulary), vocabulary) == ["verin"]
+
+
+def test_a_verb_in_any_form_and_a_word_written_almost_the_same_are_understood():
+    """On 30 new questions, 9 French ones out of 11 found nothing: « laisser », « économisé » and « systèmes » counted against the answer."""
+    from src.rag import french
+
+    vocabulary = {"system", "motor", "energy", "steam", "trap", "plant", "electrical"}
+    assert french.equivalents("economise") == french.equivalents("economisent") == french.equivalents("economiser") == "save|saving"
+    assert french.cognate("systeme", vocabulary) == french.cognate("systemes", vocabulary) == "system"
+    assert french.cognate("actuelle", {"actual"}) is None  # « Actuelle » means "current".
+    assert french.concepts("Pourquoi le purgeur finit-il par laisser passer de la vapeur ?", vocabulary) == [("steam trap", "trap"), ("steam", "vapor")]
+    ideas = french.concepts("Comment préparer un tajine dans cette usine ?", vocabulary)
+    assert french.unlisted(ideas, vocabulary) == ["preparer", "tajine"]  # An unknown subject still counts against a match.
+
+
+@pytest.mark.skipif(not (Path(__file__).resolve().parents[2] / "data/processed/rag/manufacturing/index").exists(), reason="the manuals index is not built locally")
+def test_the_measured_quality_of_the_served_search_does_not_go_down():
+    import json
+
+    from scripts import evaluate_rag_final_audit as audit
+    from src.rag.manufacturing import ManufacturingDocuments
+    manuals = ManufacturingDocuments()
+    for source, found in ((audit.QUESTIONS, 24), (audit.CONTROL, 13)):
+        measured = audit.summary(audit.measure(manuals, json.loads(source.read_text(encoding="utf-8"))))
+        assert measured["page_in_first_five"]["right"] >= found and measured["refused_when_absent"]["right"] == 12

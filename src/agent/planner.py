@@ -1,7 +1,7 @@
 """Rule-based planning, and the checks applied to a plan proposed by the language model."""
 import re
 
-from . import guard
+from . import guard, terms
 from .tools import ADVICE, CATALOG, EVERYTHING
 
 WORDS = {
@@ -12,7 +12,7 @@ WORDS = {
                                 r"puissance|surcharge|dissipation|pieces?|pompes?|pumps?|ventilat\w*|accouplement\w*|coupling\w*|alignment|belts?|"
                                 r"nm|rpm|tr/min)\b"),
 }
-PREDICT = re.compile(r"\b(?:pannes?|defaillances?|diagnosti\w*|predi\w*|risque|failure|que se passe)\b")
+PREDICT = re.compile(r"\b(?:pannes?|defaillances?|diagnosti\w*|predi\w*|risque|failure|que se passe|risks?)\b")
 # "What is the failure risk of..." asks for a result, although it starts like a question for the manuals.
 CHANCE = re.compile(r"\b(?:risques?|probabilites?|chances?|risk|probability)\W+(?:de |d.|of )?(?:une? |a )?(?:pannes?|defaillances?|failure)\b")
 PICTURE = re.compile(r"\b(?:photos?|images?|picture)\b")
@@ -23,16 +23,50 @@ COST = re.compile(r"\b(?:cout\w*|cher|remplac\w*|repar(?:er|ation) ou|rentab\w*|
 PROPOSE = re.compile(r"\b(?:propos\w*|soumet\w*|planifi\w*|prepar\w*)\b")
 ASK_TO_SUBMIT = re.compile(r"\b(?:soumet\w*|prepar\w*|cre\w*|refai\w*|renouv\w*)\b.{0,35}\b(?:proposition|intervention)\b")
 ROUTE = re.compile(r"\b(?:orient\w*|decisions?|que faire|priorite|repar\w* ou (?:achet|remplac)\w*)\b")
-SCHEDULE = re.compile(r"\b(?:planning|calendrier|interventions? (?:sont |est |deja )*(?:prevues?|planifiees?|en cours)|conflits? de ressources?)\b")
+SCHEDULE = re.compile(r"\b(?:planning|conflits?|calendrier|interventions? (?:sont |est |deja )*(?:prevues?|planifiees?|en cours)|conflits? de ressources?)\b")
 STOCK = re.compile(r"\b(?:stocks?|pieces? de rechange|disponib\w*|ressources? (?:declarees?|libres?)|quels? techniciens?)\b")
 REPORT = re.compile(r"\b(?:rapport|compte rendu|report)\b")
+MAKE_REPORT = re.compile(r"\b(?:prepar\w*|cre\w*|gener\w*|fais|faire|edit\w*|etabli\w*|redig\w*|make|write)\b.{0,25}\b(?:rapport|compte rendu|report)\b")
 EXPLAIN = re.compile(r"\b(?:expliqu\w*|justifi\w*|contributions?|facteurs?|pourquoi|explain\w*|why|shap)\b")
 RANK = re.compile(r"\b(?:plus (?:a risque|risques?|critiques?|urgents?|eleves?)|(?:class|tri|list)\w* (?:les |des )?(?:vehicules|camions)|"
                   r"(?:quels|which) (?:vehicules|camions|vehicles|trucks)\b.*\b(?:risque|seuil|surveiller|inspecter|risk))\b")
 WHAT_IF = re.compile(r"\b(?:si (?:je|on|nous)|simul\w*|what if)\b")
 CONSULT = re.compile(r"\b(?:diagnostic|resultats?|signaux?|consulte\w*|resume\w*)\b")
+# A saved case named without its number, and a machine named without any reading.
+SAVED = re.compile(r"\b(?:ce|cet|cette|ces|du|au|mon|notre|dernier|this) (?:dernier |derniere )?(?:diagnostic|dossier|diagnosis|analyse)s?\b")
+ONE_MACHINE = re.compile(r"\b(?:cette|ma|notre|this) (?:machine|installation)\b")
+REFERS = re.compile(r"\b(?:ce|cet|cette|ces|mon|ma|mes|notre|nos|this|these|le diagnostic|le resultat)\b")
+# What to do now, the state of the work, and what comes first. The answers are read in the records.
+NEXT = re.compile(r"\b(?:que (?:faut[- ]il|dois[- ]je|doit[- ]on|devons[- ]nous) (?:faire|decider)|que faire|quoi faire|que (?:me |nous )?(?:conseilles?|recommandes?|preconises?|suggeres?)[- ]?(?:tu|vous)?|"
+                  r"(?:prochaines?|quelle) (?:etapes?|actions?)|et maintenant|la suite|what (?:should|do) (?:i|we) do|next steps?)\b")
+STATE = re.compile(r"\b(?:ou en (?:est|sont|suis)|(?:etat|statut|avancement|suivi) (?:de |du |des |d')\W?(?:la |l'|cette |ce |mon |ma )?(?:proposition|intervention|ordre|dossier|rapport|decision)s?|"
+                   r"(?:proposition|intervention|ordre de travail)\b.{0,25}\b(?:approuvee?|validee?|refusee?|acceptee?|terminee?)|qui (?:a|doit|peut) (?:approuve|valide|decide|refuse)\w*)\b")
+WORK = r"(?:interventions?|taches?|dossiers?|travaux|propositions?|ordres?)"
+PRIORITY = re.compile(rf"\b(?:{WORK}\b.{{0,30}}\b(?:priorit\w*|urgent\w*|en attente|en retard|a traiter)|(?:priorit\w*|urgent\w*)\b.{{0,25}}\b{WORK}|que (?:dois[- ]je|faut[- ]il) (?:traiter|faire en premier)|(?:a )?traiter en premier|par quoi (?:je )?commence\w*|(?:quelles?|mes|nos|vos) (?:sont )?(?:les |mes |nos )?(?:priorites?|urgences?)|what (?:is|are) (?:the |my )?(?:priorit\w+|urgent))\b")
+PLAN_IT = re.compile(rf"\b(?:planifi\w*|programme[rz]?|reprogramm\w*|repouss\w*|decal\w*)\b.{{0,30}}\b{WORK}\b")
+SENSORS = re.compile(r"\b(?:quels? capteurs?|sensors?)\b")
+ORDINAL = re.compile(r"\b(?:le|du|au) (premier|deuxieme|second|troisieme|quatrieme|cinquieme)\b(?! (?:releve|pas|score|seuil|diagnostic|capteur))")
+RANKS = {"premier": 0, "deuxieme": 1, "second": 1, "troisieme": 2, "quatrieme": 3, "cinquieme": 4}
+NOT_MINE = "Je ne fixe pas la date d'une intervention. Un ordre de travail approuvé se planifie dans le Centre de décisions, qui vérifie les ressources et le stock."
 ONE_VEHICLE = re.compile(r"\b(?:ce|mon|notre) (?:vehicule|camion)\b")
 UNKNOWN = re.compile(r"\b(?:je (?:ne )?(?:connais|sais|dispose|possede) pas|(?:je n'ai|on n'a|nous n'avons) pas|inconnue?s?|pas (?:mesuree?s?|disponibles?|relevee?s?))\b")
+
+
+def direct(text, chosen, vehicle, how, follow_up):
+    """The tools for a question on the state of a case or of the work, None for any other question."""
+    subject = ["get_diagnosis"] if chosen else ["get_vehicle_history", "predict_vehicle_risk"] if vehicle is not None else []
+    if terms.GRAVITY.search(text):
+        return ["explain_term", *subject]
+    if PLAN_IT.search(text) and not how:
+        return ["read_case_file"] if subject else ["read_intervention_schedule"]
+    if STATE.search(text):
+        return ["read_case_file"] if subject else ["read_priorities", "read_intervention_schedule"]
+    if PRIORITY.search(text):
+        return ["read_priorities"]
+    if NEXT.search(text) and subject and not COST.search(text):
+        # The first question on a joined case starts with its recorded result. Later the result is known, and only the advice is new.
+        return [*(subject if vehicle is not None or not follow_up else []), *(["retrieve_manufacturing_documents"] if chosen else []), "read_case_file"]
+    return None
 
 
 def rules(request):
@@ -70,20 +104,30 @@ def rules(request):
             context = max(counts, key=counts.get)
         elif request.get("costs"):  # A cost comparison names an equipment. It needs no model of either activity.
             context, fixed = "MANUFACTURING", True
-        elif not follow_up and not any(counts.values()) and (SCHEDULE.search(text) or STOCK.search(text) or PICTURE.search(text)):
+        elif (not follow_up or request.get("no_subject")) and not any(counts.values()) and any(pattern.search(text) for pattern in (
+                SCHEDULE, STOCK, PICTURE, PRIORITY, STATE, PLAN_IT, ASK_TO_SUBMIT, SAVED, ONE_MACHINE)):
             context = "MANUFACTURING"  # Only a machine has a photo. The plans and the stock are read for both activities.
     if mixed or (context == "SCANIA" and machine) or (context == "MANUFACTURING" and vehicle is not None):
         mixed, context, fixed = True, None, True
     tools, fallback = [], []
-    confirmation = (["Cochez « Soumettre une proposition à un approbateur »"] if follow_up and ASK_TO_SUBMIT.search(text)
+    confirmation = (["Cochez « Soumettre une proposition à un approbateur »"] if follow_up and (chosen or context != "MANUFACTURING") and ASK_TO_SUBMIT.search(text)
                     and not request.get("propose") else [])
     how = bool(HOW.search(text)) and not CHANCE.search(text)
-    if context == "MANUFACTURING":
+    general = [] if mixed or record or written or typed or request.get("image_id") or request.get("propose") or named is not None else terms.asked(text)
+    asked = None if mixed or record or request.get("propose") or request.get("assessment") or request.get("costs") else direct(text, chosen, vehicle, how, follow_up)
+    if general:
+        tools = ["explain_term"]
+    elif context and asked:
+        tools = asked
+    elif context == "MANUFACTURING":
         explain = bool(EXPLAIN.search(text) and (request.get("diagnosis") or record))
         consult = bool(request.get("diagnosis") and CONSULT.search(text) and not
                        (explain or PICTURE.search(text) or ADVICE.search(text) or ROUTE.search(text) or COST.search(text)))
+        # « Ce diagnostic » without any: the agent asks which one. It does not ask for six readings.
+        unknown_case = bool(not chosen and not record and not request.get("image_id") and (SAVED.search(text) or ONE_MACHINE.search(text) and not how
+                            and not (PREDICT.search(text) or PICTURE.search(text) or COST.search(text) or ROUTE.search(text))))
         # A question on method or upkeep, without any reading, goes to the manuals only.
-        if record or (PREDICT.search(text) and not how and not request.get("diagnosis")):
+        if record or (PREDICT.search(text) and not how and not chosen and not unknown_case):
             tools.append("predict_failure_modes")
         supposed = bool(chosen and written and WHAT_IF.search(text))
         everything = bool(chosen and EVERYTHING.search(text))
@@ -97,6 +141,10 @@ def rules(request):
             tools = ["get_diagnosis", "inspect_component_image", "compare_evidence", "explain_diagnosis", "retrieve_manufacturing_documents"]
         elif supposed:
             pass
+        elif unknown_case and not PICTURE.search(text):
+            tools.append("get_diagnosis")
+        elif chosen and how and not (follow_up or REFERS.search(text) or PREDICT.search(text) or ADVICE.search(text) or explain or consult):
+            pass  # A general question on method. The joined diagnosis has no part in it.
         elif request.get("diagnosis") and not (explain or consult or follow_up):  # Its recorded result comes first, whatever is asked.
             tools += ["get_diagnosis", "compare_evidence"]
         if not everything and (request.get("image_id") or (PICTURE.search(text) and (request.get("diagnosis") or not how))):
@@ -107,9 +155,10 @@ def rules(request):
             fallback = ["get_diagnosis", "compare_evidence"] if chosen else ["retrieve_manufacturing_documents"]
             tools = list(fallback)
     elif context == "SCANIA":
-        document_only = follow_up and how and not (PREDICT.search(text) or TIME.search(text))
+        explain = vehicle is not None and bool(EXPLAIN.search(text) or SENSORS.search(text))
+        document_only = follow_up and how and not (PREDICT.search(text) or TIME.search(text) or explain)
         if vehicle is not None and not document_only:
-            tools += ["get_vehicle_history", "predict_vehicle_risk"] + (["estimate_remaining_time"] if TIME.search(text) else [])
+            tools += ["get_vehicle_history", "predict_vehicle_risk"] + (["explain_vehicle_risk"] if explain else []) + (["estimate_remaining_time"] if TIME.search(text) else [])
         elif RANK.search(text):
             tools.append("rank_vehicles")
         elif ONE_VEHICLE.search(text) and (PREDICT.search(text) or TIME.search(text)):  # One vehicle, whose number is still to be given.
@@ -122,29 +171,35 @@ def rules(request):
         if request.get("propose") or (not follow_up and PROPOSE.search(text)):
             tools.append("prepare_maintenance_proposal")
     # The direction of a diagnosis has its own rules, and says so when its impact was never assessed. The general comparison needs a full cost form.
-    case = context == "MANUFACTURING" and (request.get("assessment") or (
+    settled = bool(general or asked)
+    case = context == "MANUFACTURING" and not settled and (request.get("assessment") or (
         machine and not request.get("costs") and ROUTE.search(text)) or (
         request.get("diagnosis") and not request.get("costs") and COST.search(text)))
     if case:
         tools = [name for name in tools if not name.startswith("retrieve_")] + ["route_decision"]
-    if context == "MANUFACTURING" and (request.get("propose") or (not follow_up and request.get("diagnosis") and PROPOSE.search(text))):
+    submits = PROPOSE.search(text) if chosen else ASK_TO_SUBMIT.search(text)
+    if context == "MANUFACTURING" and (request.get("propose") or ((not follow_up or not chosen) and not general and submits and asked != ["read_case_file"])):
         tools = [name for name in tools if not name.startswith("retrieve_")] + ["prepare_intervention_proposal"]
-    if context and SCHEDULE.search(text):
+    if context and not settled and SCHEDULE.search(text):
         tools = [name for name in tools if not name.startswith("retrieve_") and (not follow_up or request.get("propose")
                  or PREDICT.search(text) or name not in {"get_vehicle_history", "predict_vehicle_risk"})] + ["read_intervention_schedule"]
-    if context and STOCK.search(text):
+    if context and not general and STOCK.search(text):
         tools = [name for name in tools if not name.startswith("retrieve_") and (not follow_up or request.get("propose")
                  or PREDICT.search(text) or name not in {"get_vehicle_history", "predict_vehicle_risk"})] + ["check_resources"]
-    if context and not case and (COST.search(text) or request.get("costs")):
+    if context and not (case or settled) and (COST.search(text) or request.get("costs")):
         tools += ["estimate_failure_impact", "compare_repair_or_replacement"]
         tools = [name for name in tools if not name.startswith("retrieve_")]
-    if context and (request.get("report") or (not follow_up and REPORT.search(text))):
+    if context and (request.get("report") or (not settled and (MAKE_REPORT.search(text) or not follow_up and REPORT.search(text)))):
+        if follow_up and MAKE_REPORT.search(text):  # « Prépare le rapport » asks for the report alone, not for the results again.
+            tools = [name for name in tools if name in ("predict_failure_modes",)]
         tools.append("generate_diagnostic_report")
     if confirmation and not (PREDICT.search(text) or how or STOCK.search(text) or SCHEDULE.search(text)):
         tools = [name for name in tools if name not in {"retrieve_manufacturing_documents", "retrieve_scania_documents",
                                                       "get_vehicle_history", "predict_vehicle_risk"}]
     hint = ("Pour changer une mesure et recalculer le score, ouvrez le diagnostic et utilisez la simulation de l'étape Résultats."
             if context == "MANUFACTURING" and request.get("diagnosis") and WHAT_IF.search(text) and not written else "")
+    if asked and PLAN_IT.search(text) and not general:
+        hint = NOT_MINE
     if ignored:
         hint = " ".join(filter(None, [hint, f"Je m'en suis tenu au diagnostic nº {chosen} : {', '.join(ignored)}, non utilisé pour cette réponse."]))
     known = [label for label, value in (("mesures", record), ("diagnostic enregistré", request.get("diagnosis")),
@@ -161,13 +216,13 @@ def rules(request):
                                    "Par laquelle voulez-vous commencer ?")
     return {"context": context, "fixed": fixed, "mixed": mixed, "tools": tools, "required": tools, "fallback": [name for name in fallback if name in tools],
             "record": record, "supposed": written if chosen else {}, "vehicle": vehicle, "step": step, "known": known, "confirmation": confirmation,
-            "hint": hint, "clarify": question_for_the_person}
+            "hint": hint, "general": bool(general), "clarify": question_for_the_person}
 
 
 def undecided(plan):
     """Whether the rules leave something for the language model. On the first measurement, a small model
     spoiled more clear requests than it repaired, so a clear request keeps the plan of the rules."""
-    return not (plan["mixed"] or plan["confirmation"]) and (plan["context"] is None or not plan["tools"] or bool(plan["fallback"]))
+    return not (plan["mixed"] or plan["general"] or plan["confirmation"]) and (plan["context"] is None or not plan["tools"] or bool(plan["fallback"]))
 
 
 def merge(plan, context, names):

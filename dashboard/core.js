@@ -159,6 +159,8 @@ export async function request(path, options) {
 }
 export const post = (path, payload) => request(path, {
   method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+/* Another part of the page may show what has just been saved. */
+export const recorded = () => window.dispatchEvent(new Event("recorded"));
 
 export const guarded = (action, message) => async (...values) => {
   try {
@@ -193,6 +195,7 @@ export async function createReport(kind, id, target) {
   try {
     const {report} = kind === "diagnosis" ? await post("/api/manufacturing/report", {diagnosis: id})
       : await post("/api/fleet/report", {evaluation: id});
+    recorded();
     const data = link("Télécharger les données", "/api/reports?id=" + report);
     data.download = "rapport-" + report + ".json";
     target.replaceChildren("Rapport nº\u00a0" + report + " enregistré. ", link("Ouvrir et imprimer", "/reports/" + report), " · ", data);
@@ -203,17 +206,17 @@ export async function createReport(kind, id, target) {
   }
 }
 
-/* Pages are sections named by the address, for example #admin/models or #fleet/1234. */
+/* Pages are sections named by the address, for example #admin/models, #fleet/1234 or #decisions/pending/5. */
 const pages = {overview: "Vue d'ensemble", diagnosis: "Diagnostic industriel", fleet: "Surveillance de flotte",
   decisions: "Centre de décisions", assistant: "Assistant documentaire", reports: "Rapports", admin: "Administration"};
 export const onShow = {};
 export function current() {
-  const [page, detail = ""] = location.hash.slice(1).split("/");
-  return Object.hasOwn(pages, page) ? {page, detail} : {page: "overview", detail: ""};
+  const [page, detail = "", part = "", more = ""] = location.hash.slice(1).split("/");
+  return Object.hasOwn(pages, page) ? {page, detail, part, more} : {page: "overview", detail: "", part: "", more: ""};
 }
 let shown = null;
 export function navigate(focus) {
-  const {page, detail} = current(), section = byId(page), tabs = [...section.querySelectorAll(".tabs a")];
+  const {page, detail, part, more} = current(), section = byId(page), tabs = [...section.querySelectorAll(".tabs a")];
   for (const name of Object.keys(pages)) byId(name).hidden = name !== page;
   const entries = [...document.querySelectorAll(".rail nav a")];
   const selected = entries.find(item => item.hash === location.hash) || entries.find(item => item.hash === "#" + page);
@@ -229,7 +232,7 @@ export function navigate(focus) {
       if (item === active) item.setAttribute("aria-current", "true");
       else item.removeAttribute("aria-current");
     }
-    for (const part of section.querySelectorAll("[data-view]")) part.hidden = !part.dataset.view.split(" ").includes(view);
+    for (const block of section.querySelectorAll("[data-view]")) block.hidden = !block.dataset.view.split(" ").includes(view);
   }
   const active = tabs.find(item => item.hasAttribute("aria-current"));
   if (active) active.parentElement.scrollLeft = active.offsetLeft - active.parentElement.offsetLeft - 16;
@@ -249,5 +252,6 @@ export function navigate(focus) {
     window.scrollTo(0, 0);
   }
   shown = screen;
-  onShow[page]?.(view);
+  onShow[page]?.(view, part, more);
+  window.dispatchEvent(new Event("page-shown"));
 }

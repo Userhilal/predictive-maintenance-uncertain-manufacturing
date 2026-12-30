@@ -42,7 +42,17 @@ class Memory(BaseModel):
     step: float | int | None = None
     evaluation: int | None = Field(default=None, ge=1)
     awaiting_vehicle: bool = False
+    ranking: list[int] = Field(default=[], max_length=5)  # The vehicles of the last ranking, for « le premier ».
     earlier: list[str] = Field(default=[], max_length=EARLIER)
+
+
+class Opened(BaseModel):
+    """The case that the person has just opened on another page. It says what « ce diagnostic » means, and gives no instruction."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    diagnosis: int | None = Field(default=None, ge=1)
+    vehicle: int | None = Field(default=None, ge=0)
+    step: float | int | None = None
+    evaluation: int | None = Field(default=None, ge=1)
 
 
 class Request(BaseModel):
@@ -65,6 +75,7 @@ class Request(BaseModel):
     propose: bool = False
     report: bool = False
     cloud_consent: bool = False
+    opened: Opened | None = None
     memory: Memory | None = None  # Sent back by the browser of a visitor, whose conversation is not kept here.
 
 
@@ -78,14 +89,24 @@ def memory_of(run):
                   vehicle=links.get("vehicle"), step=kept.get("step"), evaluation=links.get("evaluation"))
 
 
-def resume_request(request, memory, record_of):
+def turned_to(memory, opened):
+    """The memory once a case is opened: it becomes the subject, and what concerned the previous one is forgotten."""
+    kept = memory.model_dump()
+    if opened.diagnosis:
+        kept |= {"context": "MANUFACTURING", "diagnosis": opened.diagnosis, "readings": {}}
+    elif opened.vehicle is not None:
+        kept |= {"context": "SCANIA", "vehicle": opened.vehicle, "step": opened.step, "evaluation": opened.evaluation, "awaiting_vehicle": False}
+    return Memory(**kept)
+
+
+def resume_request(request, memory, record_of, weak=False):
     """Complete a request with what the conversation already holds. What the person writes now always wins.
 
-    `record_of` reads the readings of a saved diagnosis.
+    `record_of` reads the readings of a saved diagnosis. `weak` is a case that was only opened: it never completes a set of readings.
     """
     request = request | {"follow_up": True, "earlier": memory.earlier}
     known, text = planner.rules(request), guard.plain(request["question"])
-    if known["mixed"] or memory.context is None:
+    if known["mixed"] or memory.context is None or known["general"]:
         return request, []
     subject = known["context"] or ("MANUFACTURING" if planner.PICTURE.search(text) else memory.context)
     inherited = {} if known["context"] else {"context": subject}
@@ -103,12 +124,14 @@ def resume_request(request, memory, record_of):
         elif memory.diagnosis and len(known["record"]) < len(READINGS):  # « Et avec un couple de 45 Nm ? »
             if planner.WHAT_IF.search(text):
                 inherited["diagnosis"] = memory.diagnosis
-            else:
+            elif not weak:
                 inherited |= {"record": record_of(memory.diagnosis) | known["record"], "base": memory.diagnosis}
     if subject == "SCANIA":
         vehicle = known["vehicle"]
         if vehicle is None and memory.awaiting_vehicle and (alone := re.fullmatch(r"\W*(?:le |c'est le |n[o°]? ?|numero )?(\d{1,9})\W*", text)):
             inherited["vehicle"] = vehicle = int(alone[1])
+        elif vehicle is None and memory.ranking and (named := planner.ORDINAL.search(text)) and planner.RANKS[named[1]] < len(memory.ranking):
+            inherited["vehicle"] = vehicle = memory.ranking[planner.RANKS[named[1]]]
         elif vehicle is None and memory.vehicle is not None and not planner.RANK.search(text):
             inherited["vehicle"] = vehicle = memory.vehicle
         if vehicle is not None and vehicle == memory.vehicle:
@@ -124,8 +147,9 @@ def remember(memory, request, state, consent):
     kept, context, results = memory.model_dump(), state.get("context"), state["results"]
     if consent and state["status"] != "REFUSED":
         kept["earlier"] = [*memory.earlier, request["question"]][-EARLIER:]
-    if context is None:
+    if context is None or state.get("plan", {}).get("general"):
         return Memory(**kept)
+    kept["ranking"] = next((row.data["vehicles"] for row in results if row.tool == "rank_vehicles" and row.status == "OK"), kept["ranking"])
     kept["context"] = context
     if context == "MANUFACTURING":
         if state.get("diagnosis"):
@@ -154,7 +178,7 @@ class Agent:
                  "inspect_component_image": platform.inspector, "compare_evidence": platform.modes, "route_decision": platform.modes, "prepare_intervention_proposal": platform.modes,
                  "retrieve_manufacturing_documents": platform.documents, "retrieve_scania_documents": papers,
                  **dict.fromkeys(("rank_vehicles", "get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time",
-                                  "prepare_maintenance_proposal"), platform.fleet)}
+                                  "explain_vehicle_risk", "prepare_maintenance_proposal"), platform.fleet)}
         ready["simulate_reading"] = platform.modes
         saved = (model is None or model["state"] == "CREDENTIALS_MISSING") and groq_settings.FILE.is_file()
         description = NOT_LOADED if saved else MODES[mode] if mode != "DEGRADED" else UNAVAILABLE_MODEL[model["state"]] + " Les règles locales restent disponibles."
@@ -173,15 +197,18 @@ class Agent:
         if request is None or not request.question.strip():
             raise ValueError("Écrivez une question.")
         store = self.services[0].store
-        effective, reused, memory = request.model_dump(exclude={"memory"}), [], request.memory or Memory()
+        effective, reused, memory = request.model_dump(exclude={"memory", "opened"}), [], request.memory or Memory()
         if effective["diagnosis"] is None:
             effective["diagnosis"] = guard.diagnosis(request.question)
         if request.parent_run is not None:
             if not user or user["username"] != actor:
                 raise PermissionError("Connectez-vous pour continuer une demande enregistrée.")
             memory = memory_of(store.agent_run(request.parent_run, actor))
+        if request.opened:
+            memory = turned_to(memory, request.opened)
+        effective["no_subject"] = memory.context is None
         if memory != Memory():
-            effective, reused = resume_request(effective, memory, lambda diagnosis: store.prediction(diagnosis, "MANUFACTURING")["record"])
+            effective, reused = resume_request(effective, memory, lambda diagnosis: store.prediction(diagnosis, "MANUFACTURING")["record"], bool(request.opened))
         elif effective["diagnosis"]:  # « Diagnostic 3 avec un couple de 45 Nm » is a new prediction from the same readings.
             written = guard.readings(request.question)
             if written and not planner.rules(effective)["mixed"] and not planner.WHAT_IF.search(guard.plain(request.question)):
@@ -196,7 +223,7 @@ class Agent:
         mode = "LLM_AGENT" if llm["planned"] or llm["wrote"] else "DEGRADED" if llm["problem"] else "DETERMINISTIC"
         reasons = list(dict.fromkeys(reason for row in results for reason in row.review))
         run = {
-            "question": request.question, "context": state.get("context"), "status": state["status"], "mode": mode, "mode_description": MODES[mode],
+            "question": request.question, "context": None if state.get("plan", {}).get("general") else state.get("context"), "status": state["status"], "mode": mode, "mode_description": MODES[mode],
             "parent_run": request.parent_run, "reused": reused,
             "answer": state["answer"], "author": state["author"], "composition": state.get("composition"),
             "plan": {key: value for key, value in state.get("plan", {}).items() if key in ("planner", "tools", "proposed", "proposed_context")},
@@ -206,7 +233,7 @@ class Agent:
             "sources": [source.model_dump() for row in results for source in row.sources][:12],
             "uncertainty": state.get("uncertainty") or {"level": "NOT_ASSESSED", "rule": "Aucun résultat n'a été produit.", "items": []},
             "missing": state["missing"], "human_review": {"required": bool(reasons), "reasons": reasons},
-            "links": {"diagnosis": state.get("diagnosis"), "evaluation": state.get("evaluation") or
+            "links": {"next": next((row.data["next"] for row in results if row.data.get("next")), None), "diagnosis": state.get("diagnosis"), "evaluation": state.get("evaluation") or
                       (effective["evaluation"] if "evaluation" in reused else None), "vehicle": state.get("vehicle"),
                       "report": next((row.data["report"] for row in results if row.data.get("report")), None),
                       "proposal": next((row.data["proposal"] for row in results if row.data.get("proposal")), None)},

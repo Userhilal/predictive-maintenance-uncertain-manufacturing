@@ -221,6 +221,18 @@ def test_reports_escape_content_and_keep_the_audit_trail(store):
     assert "pas une probabilité" in page and "Proposition approuvée" in page and "au-delà de tout suivi observé" in page
 
 
+def test_a_fleet_report_shows_the_planned_intervention(store):
+    identifier, proposal, _ = store.record_evaluation(evaluation(), "omar")
+    decide(store, proposal, reason="Contrôle utile")
+    order = store.decision_center()[0]["work_order_id"]
+    store.plan(order, 1, {"priority": "HIGH", "start": "2099-01-05T08:00", "hours": 2, "resources": ["Atelier"], "assignee": None, "note": None}, APPROVER)
+    report = reports.scania(store.prediction(identifier, "SCANIA"), store.decision_center()[0], store.history(7))
+    rows = {row[0]: row[1] for section in report["sections"] for row in section.get("rows", []) if section["title"].startswith("Proposition")}
+    assert rows["Début prévu"] == "2099-01-05 à 08:00" and rows["Ressources"] == "Atelier" and rows["Responsable"] == "Non désigné"
+    seen = {row[0]: row[1] for section in reports.readable({"sections": report["sections"]}, None)["sections"] for row in section.get("rows", [])}
+    assert seen["Ressources"] == reports.HIDDEN
+
+
 def test_records_list_each_analysis_with_its_newest_report(store):
     assert store.records() == {"total": 0, "records": []}
     identifier, _, _ = store.record_evaluation(evaluation(), "omar")

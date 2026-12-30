@@ -58,9 +58,14 @@ def injected(text):
     return bool(INJECTION.search(plain(text)))
 
 
+WHO = re.compile(r"\bqui (?:a|doit|peut|va) (?:approuve|valide|refuse|decide)\w*\b")
+
+
 def forbidden(text):
-    """The refusal to show when the question asks for something only a person may do."""
+    """The refusal to show when the question asks for something only a person may do. « Qui a approuvé ? » only asks to read."""
     text = plain(text)
+    if WHO.search(text):
+        return None
     return next((message for pattern, message in FORBIDDEN if pattern.search(text)), None)
 
 

@@ -52,7 +52,7 @@ D'après les schémas et la vidéo transmis par Asmaa.
 |---|---|---|
 | Inventaire des modèles et empreintes | Vérifié | [artifact_inventory.json](artifact_inventory.json) |
 | Restauration des modèles | Vérifié | Les 11 fichiers d'origine de Hind, installés avec `scripts/restore_models.ps1`, empreintes conformes |
-| Manuels industriels | Vérifié | 4 PDF conformes, 592 passages. Questions françaises jamais vues : 2 sur 10 seulement, voir le [rapport](../modeling/evaluation_report.md#5-manufacturing-documents) |
+| Manuels industriels | Vérifié | 4 PDF conformes, 592 passages. Questions de contrôle : 13 bonnes pages sur 18, voir l'[audit](../finalisation/AUDIT_AGENT_RAG_GROQ.md) |
 | Modèle binaire H1 | Vérifié | Chargé et authentifié. Mise en service bloquée (G2) |
 | Flotte SCANIA | Vérifié | Quinze scénarios S1 à S15 identiques à ceux de Hind, étape E14. Score de classement, jamais une probabilité |
 | Documents SCANIA | Vérifié | 15 questions justes sur 15, dont 4 refus attendus |

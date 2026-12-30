@@ -172,7 +172,7 @@ export function showProposal(diagnosis, reload) {
   const heading = el("h2", "Proposer une intervention"), live = proposal && ["PENDING", "APPROVED"].includes(proposal.status);
   if (live) {
     target.replaceChildren(el("div", [el("h2", "Intervention proposée"), tag(say(proposal.status), proposal.status === "APPROVED" ? "ok" : "")], "panel-head"),
-      factList(proposalFacts(proposal)), el("div", link("Ouvrir le Centre de décisions", "#decisions/" + proposal.status.toLowerCase()), "actions"));
+      factList(proposalFacts(proposal)), el("div", link("Ouvrir le Centre de décisions", "#decisions/" + proposal.status.toLowerCase() + "/" + proposal.id), "actions"));
     return;
   }
   const closed = proposal ? el("p", "La proposition nº " + proposal.id + " est " + say(proposal.status).toLowerCase() + ". Vous pouvez en faire une autre.") : null;

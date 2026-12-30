@@ -88,11 +88,22 @@ class Fleet:
             raise ValueError("Choisissez un véhicule de la flotte rejouée.")
         return self.rows[vehicle]
 
-    def vehicles(self, query="", limit=50, offset=0, by_risk=False):
-        """List vehicles by number, or by the risk score of their last readout."""
+    def _latest(self):
+        """The risk score of the last readout of each vehicle, computed once."""
         if self.last_scores is None:
             last = np.array([stop - 1 for _, stop in self.rows.values()])
             self.last_scores = dict(zip(self.rows, self._risk(last).tolist(), strict=True))
+        return self.last_scores
+
+    def exposure(self, limit=3):
+        """How many vehicles reach the review threshold at their last readout, and the highest scores."""
+        scores, threshold = self._latest(), self.package["policy"]["threshold"]
+        return {"vehicles": len(scores), "above": sum(score >= threshold for score in scores.values()), "threshold": threshold,
+                "top": [{"vehicle": v, "score": scores[v]} for v in sorted(scores, key=lambda v: -scores[v])[:limit]]}
+
+    def vehicles(self, query="", limit=50, offset=0, by_risk=False):
+        """List vehicles by number, or by the risk score of their last readout."""
+        self._latest()
         found = [v for v in self.rows if str(v).startswith(query.strip())]
         if by_risk:
             found.sort(key=lambda v: -self.last_scores[v])
@@ -109,8 +120,8 @@ class Fleet:
         sensor = sensor or sensors[0]
         if sensor not in sensors:
             raise ValueError("Choisissez un capteur de la liste.")
-        values = np.asarray(self.x[start:stop, sensors.index(sensor)])
-        return {"vehicle": vehicle, "specifications": self.specs[str(vehicle)],
+        values, last = np.asarray(self.x[start:stop, sensors.index(sensor)]), self._latest()
+        return {"vehicle": vehicle, "rank": 1 + sum(score > last[vehicle] for score in last.values()), "ranked": len(last), "specifications": self.specs[str(vehicle)],
                 "steps": self.times[start:stop].tolist(), "sensor": sensor,
                 "values": [None if np.isnan(value) else float(value) for value in values],
                 "risk_scores": self._risk(np.arange(start, stop)).tolist(),

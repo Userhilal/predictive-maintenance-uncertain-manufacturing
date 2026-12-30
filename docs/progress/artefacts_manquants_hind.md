@@ -25,7 +25,7 @@ Il faut aussi l'environnement `vision_env` (torch 2.10.0 pour CPU, transformers 
 
 ## 2. Preuves historiques du modèle binaire (H1)
 
-Sans elles, 16 tests de `tests/prediction` ne peuvent pas s'exécuter sur ce poste : 9 échecs et 7 erreurs, tous « fichier introuvable ».
+**Reçues.** Le 30 décembre 2026, `tests/prediction` donne 509 réussis, 0 échec et 1 sauté sur ce poste. Sans ces fichiers, 16 tests échouent.
 
 | Élément | Utilité |
 |---|---|

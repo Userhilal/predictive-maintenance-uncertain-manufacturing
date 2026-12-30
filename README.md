@@ -30,9 +30,10 @@ Git : suivez le [guide de déploiement](docs/finalisation/FINAL_DEPLOYMENT_GUIDE
 | **Équipement industriel** | Prédit quatre défaillances à partir de six mesures, avec une photo facultative. Explique chaque score, simule un changement de mesure, cite les manuels avec la page, estime l'impact avec vos valeurs et oriente vers maintenance, réparation ou achat, ou revue humaine |
 | **Flotte de véhicules** | Rejoue des historiques réels, classe les véhicules par risque, montre les courbes de survie et propose des inspections |
 | **Décisions** | Proposition, approbation par une autre personne, planning, conflits de ressources, stock, compte rendu, rapport imprimable et journal vérifiable |
-| **Agent** | Répond à une question en appelant ces outils. Il ne peut ni approuver, ni modifier une prédiction, ni fermer un ordre de travail |
+| **Agent** | Suit le dossier ouvert, répond en appelant ces outils et indique la prochaine action. Il ne peut ni approuver, ni modifier une prédiction, ni fermer un ordre de travail |
 
-Les deux activités sont indépendantes. Leurs données ne sont jamais mélangées.
+Chaque dossier suit cinq étapes : **surveiller, diagnostiquer, comprendre, décider, agir et suivre**. Une barre en haut des pages montre l'étape en cours
+et la prochaine action. Les deux activités sont indépendantes. Leurs données ne sont jamais mélangées.
 
 ## Résultats mesurés
 
@@ -42,7 +43,7 @@ Les deux activités sont indépendantes. Leurs données ne sont jamais mélangé
 | Photos | 49 pièces abîmées signalées sur 53 | Type de défaut juste à 44 %. Étiquettes et droits non vérifiés |
 | Risque de la flotte | Contrôler 5 % des véhicules trouve 31 réparations sur 120, contre 4 avec l'âge seul | Deux alertes sur trois sont fausses au seuil de revue |
 | Survie de la flotte | Indice de concordance de 0,75 | Non calibré : 0 candidat accepté sur 4. Le Test officiel reste fermé |
-| Documents | 25 citations sur 25 à la bonne page. 10 questions hors sujet sur 10 refusées | 2 nouvelles questions en français sur 10 trouvent la bonne page |
+| Documents | 25 citations sur 25 à la bonne page. 12 questions hors sujet sur 12 refusées sur le dernier jeu | 5 questions de contrôle sur 18 ne trouvent pas la bonne page, dont 4 sur 14 en français |
 
 Un score n'est pas une probabilité. Détails : [rapport d'évaluation](docs/modeling/evaluation_report.md), [audit scientifique](docs/modeling/scientific_audit.md),
 [limites](docs/finalisation/FINAL_LIMITATIONS.md).
@@ -55,7 +56,7 @@ Un score n'est pas une probabilité. Détails : [rapport d'évaluation](docs/mod
 | Installer, sauvegarder, dépanner | [Guide de déploiement](docs/finalisation/FINAL_DEPLOYMENT_GUIDE.md), [guide Windows](dashboard/README.md), [Docker](docs/architecture/docker.md) |
 | Comprendre la conception | [Architecture](docs/architecture/platform.md), [diagrammes](docs/architecture/uml.md), [agent](docs/architecture/agent.md), [MLflow](docs/architecture/mlops.md) |
 | Vérifier les modèles | [Fiches des modèles](docs/modeling/model_cards.md), [recherche documentaire](docs/finalisation/FINAL_RAG_EVALUATION.md), [données](docs/datasets/usage_matrix.md) |
-| Voir l'état du projet | [Audit final et suivi](FINAL_AUDIT_AND_COMPLETION_TRACKER.md), [journal des changements](CHANGELOG.md) |
+| Voir l'état du projet | [Audit final intégral](docs/finalisation/FINAL_DEEP_AUDIT.md), [limites](docs/finalisation/LIMITES_RESIDUELLES.md), [journal des changements](CHANGELOG.md) |
 | Relancer les tests | [Commandes de test](tests/README.md), [recette](docs/acceptance/README.md) |
 | Présenter le projet | [Démonstration](docs/finalisation/FINAL_DEMO_GUIDE.md), [scénario de soutenance](docs/scenario_soutenance.md), [comparatif](docs/benchmark.md) |
 | Restaurer les modèles | [Artefacts locaux](docs/progress/artifacts.md), [fichiers manquants](docs/progress/artefacts_manquants_hind.md) |

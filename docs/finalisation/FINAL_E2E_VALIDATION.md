@@ -1,5 +1,7 @@
 # Validation de bout en bout
 
+> Document du 23 décembre, gardé comme historique. **La validation actuelle est dans [MATRICE_VALIDATION_END_TO_END.md](MATRICE_VALIDATION_END_TO_END.md).** Les 16 tests en échec ci-dessous passent depuis l'arrivée des archives H1.
+
 Exécutée le 2026-12-23 avec les vrais modèles, sur des bases jetables. **« Réussi » décrit le logiciel, pas la justesse d'un modèle.**
 
 | Contrôle | Réussis | Échecs | Non observés | Preuve |

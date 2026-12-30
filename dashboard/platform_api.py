@@ -6,7 +6,7 @@ from sqlite3 import OperationalError
 from urllib.parse import parse_qs
 from zipfile import ZipFile
 
-from src import monitoring, registry, reports, telemetry
+from src import dossier, monitoring, registry, reports, telemetry
 from src.decision_support import labels, routing
 from src.decision_support.case import assess
 from src.integration.vision import FORMATS, MAX_IMAGE_BYTES, prepare_image
@@ -17,7 +17,7 @@ from src.registry import Unavailable
 from src.mlops import summary
 from src.store import ACTIONS, SESSION_HOURS, VISITOR, Conflict, PlanConflict
 
-GET = {"/api/evaluations", "/api/monitoring", "/api/resources", "/api/session", "/api/platform", "/api/manufacturing/examples",
+GET = {"/api/overview", "/api/dossier", "/api/fleet/evaluation", "/api/evaluations", "/api/monitoring", "/api/resources", "/api/session", "/api/platform", "/api/manufacturing/examples",
        "/api/fleet/vehicles", "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run", "/api/agent/runs",
        "/api/experiments", "/api/manufacturing/diagnosis", "/api/decision/rules",
        "/api/documents", "/api/documents/file", "/api/documents/page"}
@@ -28,7 +28,7 @@ POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufac
         "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance",
         "/api/agent/ask"}
 COOKIE = "maintenance_session"
-NAMED = {"/api/documents", "/api/decisions", "/api/records", "/api/fleet/vehicle", "/api/manufacturing/diagnosis"}  # Their answers hold names of people.
+NAMED = {"/api/overview", "/api/dossier", "/api/documents", "/api/decisions", "/api/records", "/api/fleet/vehicle", "/api/manufacturing/diagnosis"}  # Their answers hold names of people.
 LIMITS = {"/api/manufacturing/assessment": 32768, "/api/agent/ask": 32768}  # Machine links make this form longer than the others.
 
 
@@ -146,6 +146,12 @@ class Platform:
             identifier = integer(args.get("id"), "analyse")
             return self.store.prediction(identifier, "MANUFACTURING") | {
                 "events": self.store.history(prediction=identifier), "proposal": next(iter(self.store.decision_center(identifier)), None)}
+        if path == "/api/overview":
+            return dossier.overview(self.store, self.fleet)
+        if path == "/api/dossier":
+            if args.get("context") not in ("MANUFACTURING", "SCANIA"):
+                raise ValueError("Choisissez une activité.")
+            return dossier.case(self.store, args["context"], integer(args.get("id"), "analyse"), bool(self.user(handler)))
         if path == "/api/documents":
             return self.library.list(self.user(handler))
         if path == "/api/documents/page":
@@ -195,8 +201,10 @@ class Platform:
         if path == "/api/fleet/vehicles":
             return fleet.vehicles(args.get("q", "")[:12], offset=integer(args.get("offset", "0"), "page"),
                                   by_risk=args.get("sort") == "risk")
+        if path == "/api/fleet/evaluation":
+            return self.saved_evaluation(integer(args.get("id"), "analyse"))
         vehicle = integer(args.get("id"), "véhicule")
-        return fleet.history(vehicle, args.get("sensor")) | {"events": self.store.history(vehicle)}
+        return fleet.history(vehicle, args.get("sensor")) | {"events": self.store.history(vehicle), "evaluations": self.store.evaluations(vehicle)}
 
     def evaluations(self):
         """Measured results from docs/modeling, shown only for the packages that are loaded."""
@@ -315,6 +323,14 @@ class Platform:
         identifier, proposal, historical = self.store.record_evaluation(result, actor)
         return result | {"id": identifier, "recorded_proposal": proposal, "older_than_latest": historical,
                          "waiting_proposal": self.store.waiting_proposal(vehicle)}
+
+    def saved_evaluation(self, identifier):
+        """A recorded analysis of a vehicle, exactly as it was saved, with the present state of its proposal."""
+        saved = self.store.prediction(identifier, "SCANIA")
+        proposal = next(iter(self.store.decision_center(identifier)), None)
+        newest = self.store.latest_evaluation(saved["vehicle"])
+        return saved | {"recorded_proposal": {key: proposal[key] for key in ("id", "status", "version")} if proposal else None,
+                        "older_than_latest": newest != identifier, "waiting_proposal": self.store.waiting_proposal(saved["vehicle"])}
 
     def report(self, kind, identifier, actor):
         """Freeze a stored analysis into a report and return its number."""

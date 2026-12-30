@@ -20,7 +20,8 @@ from src.decision_support.labels import IMPACT_FIELDS, OPTION_NAMES, OWNER_INPUT
 from src.reports import words
 from src.store import ACTIONS, Conflict
 from src.telemetry import place
-from . import guard
+from src import dossier
+from . import guard, terms
 
 Context = Literal["MANUFACTURING", "SCANIA"]
 
@@ -77,6 +78,13 @@ class Intervention(Diagnosis):
     plan: dict[str, Any]
 
 
+class File(Input):
+    diagnosis: int | None = Field(default=None, ge=1)
+    vehicle: int | None = Field(default=None, ge=0)
+    step: float | None = None
+    evaluation: int | None = Field(default=None, ge=1)
+
+
 class Nothing(Input):
     pass
 
@@ -115,7 +123,7 @@ class ToolResult(BaseModel):
 
 
 EVERYTHING = re.compile(r"\b(?:(?:analyse|synthese|bilan|dossier|rapport|resume) (?:complete?|detaillee?|globale?)|tout ce que|en detail|synthese|bilan)\b")
-ADVICE = re.compile(r"\b(?:recommand\w*|conseil\w*|preconis\w*|que (?:verifier|controler))\b")
+ADVICE = re.compile(r"\b(?:recommand\w*|conseil\w*|preconis\w*|que (?:verifier|controler|(?:faut[- ]il |dois[- ]je |doit[- ]on )?faire)|what (?:should|do) (?:i|we) do|suggere\w*|prochaines? (?:etapes?|actions?))\b")
 
 
 def advice(diagnosis):
@@ -149,6 +157,7 @@ CATALOG = {
     "rank_vehicles": (("SCANIA",), Nothing, False, "classer les véhicules par score de risque"),
     "get_vehicle_history": (("SCANIA",), Vehicle, False, "lire l'historique d'un véhicule"),
     "predict_vehicle_risk": (("SCANIA",), Observation, False, "lire le score de risque d'un véhicule"),
+    "explain_vehicle_risk": (("SCANIA",), Observation, False, "lire ce qui fait varier l'estimation de survie d'un véhicule, capteur par capteur"),
     "estimate_remaining_time": (("SCANIA",), Observation, False, "estimer le temps avant une réparation enregistrée"),
     "retrieve_scania_documents": (("SCANIA",), Question, False, "chercher dans les documents sur les données de flotte"),
     "estimate_failure_impact": (("MANUFACTURING", "SCANIA"), Costs, False, "calculer l'impact d'une panne avec les valeurs de l'utilisateur"),
@@ -156,6 +165,9 @@ CATALOG = {
     "prepare_maintenance_proposal": (("SCANIA",), Observation, True, "enregistrer l'analyse d'un véhicule et soumettre une proposition à un approbateur"),
     "search_imported_documents": (("MANUFACTURING", "SCANIA"), Question, False, "chercher dans les documents importés et approuvés"),
     "route_decision": (("MANUFACTURING",), Case, True, "évaluer l'impact d'un diagnostic et l'orienter : maintenance, réparer ou acheter, revue humaine"),
+    "read_case_file": (("MANUFACTURING", "SCANIA"), File, False, "lire l'avancement d'un dossier : étape en cours, proposition, ordre de travail, rapport et prochaine action"),
+    "read_priorities": (("MANUFACTURING", "SCANIA"), Nothing, False, "lire ce qui attend une personne, le plus pressant d'abord"),
+    "explain_term": (("MANUFACTURING", "SCANIA"), Question, False, "expliquer un terme ou une démarche de l'application"),
     "read_intervention_schedule": (("MANUFACTURING", "SCANIA"), Nothing, False, "lire les interventions prévues et les conflits de ressources"),
     "check_resources": (("MANUFACTURING", "SCANIA"), Nothing, False, "lire les personnes, les outils et le stock de pièces déclarés"),
     "prepare_intervention_proposal": (("MANUFACTURING",), Intervention, True, "soumettre une intervention planifiée à un approbateur"),
@@ -294,13 +306,15 @@ class Toolbox:
             return ToolResult(tool="explain_diagnosis", status="NO_EVIDENCE", facts=[message],
                               doubts=[Doubt(kind="OUT_OF_DISTRIBUTION" if outside else "MISSING_DATA", message=message)],
                               review=["Un expert doit examiner les mesures hors du domaine du modèle."] if outside else [])
-        facts = ["Les contributions de Shapley répartissent l'écart au score de référence aux médianes. "
-                 "Elles décrivent le modèle et ne démontrent pas la cause d'une défaillance."]
-        for row in sorted(available, key=lambda row: -row["score"] / row["threshold"]):  # The strongest result first.
-            leader = next((factor for factor in row["contributions"] if factor["contribution"] != 0), None)
-            effect = (f" Contribution principale : {leader['factor']} ({shown(leader['contribution'], '+.3f')})."
-                      if leader else " Contributions nulles.")
-            facts.append(f"{row['name']} : score {shown(row['score'], '.3f')}, référence {shown(row['median_score'], '.3f')}." + effect)
+        facts, alerts = [], [row for row in available if row["score"] >= row["threshold"]]
+        for row in sorted(alerts or available, key=lambda row: -row["score"] / row["threshold"]):  # The strongest result first, and only the alerts when there are some.
+            weights = sorted((factor for factor in row["contributions"] if factor["contribution"] != 0), key=lambda factor: -abs(factor["contribution"]))
+            leaders = [factor for factor in weights if abs(factor["contribution"]) >= abs(weights[0]["contribution"]) / 2]  # Two factors of the same weight are both named.
+            effect = (f" Contribution{'s principales' if len(leaders) > 1 else ' principale'} : "
+                      + ", ".join(f"{factor['factor']} ({shown(factor['contribution'], '+.3f')})" for factor in leaders) + "." if leaders else " Contributions nulles.")
+            facts.append(f"{row['name']} : score {shown(row['score'], '.3f')} pour un seuil de {shown(row['threshold'], '.3f')}, score de référence {shown(row['median_score'], '.3f')}." + effect)
+        facts.append("Les contributions de Shapley répartissent l'écart entre ce score et le score de référence, calculé aux médianes. "
+                     "Elles décrivent le modèle et ne démontrent pas la cause d'une défaillance.")
         return ToolResult(tool="explain_diagnosis", status="OK", facts=facts,
                           doubts=[Doubt(kind="SCORE_NOT_PROBABILITY", message=prediction["score_semantics"])],
                           data={"diagnosis": diagnosis, "method": "Valeurs exactes de Shapley", "modes": available,
@@ -351,7 +365,7 @@ class Toolbox:
             Doubt(kind="ASSUMED_VALUES", message=result["limit"]), Doubt(kind="SCORE_NOT_PROBABILITY", message=result["score_semantics"])],
             review=["La valeur simulée sort du domaine du modèle."] if outside else [], data={"diagnosis": diagnosis, "changes": changes, "recorded": False})
 
-    def _documents(self, name, answer):
+    def _documents(self, name, answer, question):
         found = [row for row in answer["evidence"] if not guard.injected(row["snippet"])]
         cited = {row["chunk_id"] for row in answer["citations"]}
         sources = [Source(title=row["title"], page=row["page"], source_reference=row["source_reference"], text=row["snippet"],
@@ -362,8 +376,9 @@ class Toolbox:
                               doubts=[Doubt(kind="NO_DOCUMENT_EVIDENCE", message=message)])
         pages = "1 passage trouvé" if len(sources) == 1 else f"{len(sources)} passages trouvés"
         reviewed = [answer["answer"]] if answer["status"] in ("VERIFIED_REFERENCE_ANSWER", "ANSWERED") else []
-        return ToolResult(tool=name, status="OK", facts=[*reviewed, f"{pages} dans les documents approuvés. Le premier : "
-                                                                   f"{sources[0].title.split(' — ')[0]}, p. {sources[0].page}."],
+        nearest = f"{sources[0].title.split(' — ')[0]}, p. {sources[0].page}"
+        return ToolResult(tool=name, status="OK", facts=[*reviewed, f"{pages} dans les documents approuvés. Le premier : {nearest}.",
+                                                         *([] if reviewed else [f"Extrait : « {extract(sources[0].text, answer.get('translated_query') or question)} »"])],
                           sources=sources, data={"retrieval_status": answer["status"], "withheld": len(answer["evidence"]) - len(found)})
 
     def _retrieve_manufacturing_documents(self, question, diagnosis):
@@ -378,7 +393,7 @@ class Toolbox:
                 return ToolResult(tool=name, status="OK", sources=sources, doubts=doubts, data={"diagnosis": diagnosis}, facts=[
                     f"Extraits des manuels liés aux pannes de ce diagnostic : {quotes}.", *checks])
         answer = documents.query(question)
-        result = self._documents(name, answer)
+        result = self._documents(name, answer, question)
         if answer.get("retrieval_warning"):
             result.doubts.append(Doubt(kind="SERVICE_UNAVAILABLE", message=answer["retrieval_warning"]))
         if answer.get("retrieval", {}).get("experimental"):
@@ -435,6 +450,19 @@ class Toolbox:
             data={"vehicle": vehicle, "step": result["observation_step"], "level": risk["level"], "score": risk["score"],
                   "threshold": risk["threshold"], "package_sha256": result["provenance"]["c1_package_sha256"]})
 
+    def _explain_vehicle_risk(self, vehicle, step):
+        """The risk score has no explanation by sensor. The Cox estimate has one, and it is named as such."""
+        result = self._evaluation(vehicle, step)
+        cox = result["survival"].get("cox_explanation")
+        limit = "Le score de risque n'a pas d'explication par capteur : le modèle qui le calcule n'en fournit pas."
+        if not cox or result["survival"]["extrapolated"]:
+            return ToolResult(tool="explain_vehicle_risk", status="NO_EVIDENCE", facts=[limit + " L'estimation de survie n'est pas utilisable pour ce relevé."],
+                              doubts=[Doubt(kind="MISSING_DATA", message=limit)])
+        rows = [f"{row['feature']}{' (valeur manquante)' if row['missing'] else ''} ({shown(row['contribution'], '+.3f')})" for row in cox["drivers"]]
+        return ToolResult(tool="explain_vehicle_risk", status="OK", facts=[
+            limit, "Entrées qui font le plus varier l'estimation de survie de Cox : " + ", ".join(rows) + ". Une valeur positive avance la réparation estimée."],
+            doubts=[Doubt(kind="EXPLANATION_SCOPE", message=cox["interpretation"])], data={"method": cox["method"], "drivers": cox["drivers"]})
+
     def _estimate_remaining_time(self, vehicle, step):
         result = self._evaluation(vehicle, step)
         left, survival = result["remaining_time"], result["survival"]
@@ -457,7 +485,7 @@ class Toolbox:
 
     def _retrieve_scania_documents(self, question):
         papers = need(self.papers, "L'index des documents de flotte n'est pas construit sur cet ordinateur.")
-        return self._documents("retrieve_scania_documents", papers.query(question, use_cloud=self.remote))
+        return self._documents("retrieve_scania_documents", papers.query(question, use_cloud=self.remote), question)
 
     def _search_imported_documents(self, question):
         """Passages of the documents this person may read. Their titles and text never reach the language model."""
@@ -504,12 +532,56 @@ class Toolbox:
                                 "verdict": economics and economics["verdict"], "preferred": economics and economics["preferred"],
                                 "rules": direction["rules"], "operational_action_authorized": False})
 
+    def _explain_term(self, question):
+        ready = {"MANUFACTURING": self.platform.modes, "SCANIA": self.platform.fleet}
+        purposes = ["lire un diagnostic, l'expliquer et simuler une autre mesure"] * bool(ready["MANUFACTURING"]) + [
+            "lire le risque d'un véhicule et classer la flotte"] * bool(ready["SCANIA"]) + ["chercher dans les manuels"] * bool(self.platform.documents) + [
+            "suivre un dossier, les priorités, le planning et le stock", "préparer une proposition ou un rapport à votre demande"]
+        keys, facts = terms.explained(guard.plain(question), purposes)
+        return ToolResult(tool="explain_term", status="OK" if facts else "NO_EVIDENCE", facts=facts or ["Ce terme n'est pas défini dans l'application."], data={"terms": keys})
+
+    def _read_case_file(self, diagnosis, vehicle, step, evaluation):
+        """The same case file as the page: src/dossier.py decides the steps and the next action, not the agent."""
+        store = self.platform.store
+        identifier = diagnosis if self.context == "MANUFACTURING" else evaluation or store.latest_evaluation(vehicle, step)
+        if identifier is None:
+            page = {"label": "Analyser ce relevé", "page": f"fleet/{vehicle}"}
+            return ToolResult(tool="read_case_file", status="OK", data={"next": page}, facts=[
+                f"Le véhicule {vehicle} n'a pas encore d'analyse enregistrée. Prochaine action : ouvrir le véhicule et analyser ce relevé. Une proposition est créée si le score atteint le seuil de revue."])
+        case = dossier.case(store, self.context, identifier, bool(self.user))
+        step_now = next((row for row in case["steps"] if row["state"] in ("CURRENT", "BLOCKED")), None)
+        facts = [f"{case['title']}. " + (f"Étape en cours, {step_now['label'].lower()} : {step_now['detail'][:1].lower()}{step_now['detail'][1:]}." if step_now else "Toutes les étapes utiles sont terminées.")]
+        if case["impact"]:
+            facts.append(f"Orientation enregistrée : {case['impact']['route'].lower()}.")
+        if case["proposal"]:
+            row = case["proposal"]
+            facts.append(f"Proposition nº {row['id']}, {row['name'][:1].lower()}{row['name'][1:]} : {words(row['status']).lower()}.")
+        if case["order"]:
+            row = case["order"]
+            facts.append(f"Ordre de travail nº {row['id']} : {words(row['status']).lower()}" + (f", prévu le {datetime.fromisoformat(row['start']):%d/%m/%Y à %H:%M}." if row["start"] else ", sans date."))
+        facts += [f"Une autre demande est ouverte sur le même équipement : proposition nº {row['id']}." for row in case["others"][:3]]
+        if case["report"]:
+            facts.append(f"Rapport nº {case['report']['id']} : " + ("à jour." if case["report"]["up_to_date"] else "plus ancien que le dossier."))
+        facts.append(f"Prochaine action : {case['next']['label'][:1].lower()}{case['next']['label'][1:]}.")
+        return ToolResult(tool="read_case_file", status="OK", facts=facts, data={"next": case["next"], "steps": {row["key"]: row["state"] for row in case["steps"]}},
+                          review=["Une décision sur ce dossier appartient à une personne."] if case["signalled"] else [])
+
+    def _read_priorities(self):
+        """What waits for somebody, for both activities. The order is the written rule of src/dossier.py."""
+        rows = dossier.attention(self.platform.store)
+        if not rows:
+            return ToolResult(tool="read_priorities", status="OK", facts=["Rien n'attend : aucune proposition à valider, aucun retard, aucun conflit et aucun impact à évaluer."], data={"waiting": 0})
+        named = [f"{row['title'] if self.user or row['kind'] == 'NO_IMPACT' or row['context'] == 'SCANIA' else 'Équipement'} : {row['detail'][:1].lower()}{row['detail'][1:]}." for row in rows[:5]]
+        more = [f"{len(rows) - 5} autres points attendent aussi."] if len(rows) > 6 else ["Un autre point attend aussi."] if len(rows) == 6 else []
+        return ToolResult(tool="read_priorities", status="OK", data={"waiting": len(rows), "next": {"label": "Ouvrir le premier", "page": rows[0]["page"]}}, facts=[
+            "Ordre appliqué : retards, conflits, stocks insuffisants, propositions à valider, ordres sans date, puis impacts à évaluer.", *named, *more])
+
     def _read_intervention_schedule(self):
         saved = self.platform.store.decision_center()
         rows = [row for row in saved if row["context"] == self.context]
         waiting = [row for row in rows if row["status"] == "PENDING"]
         active = [row for row in rows if row["work_order_status"] in ("OPEN", "IN_PROGRESS", "ON_HOLD")]
-        dated = sorted((row["work_order_plan"]["start"], row) for row in active if (row["work_order_plan"] or {}).get("start"))
+        dated = sorted(((row["work_order_plan"]["start"], row) for row in active if (row["work_order_plan"] or {}).get("start")), key=lambda item: item[0])
         facts = [f"Propositions en attente : {len(waiting)}. Ordres de travail actifs : {len(active)}, dont {len(dated)} avec une date."]
         facts += [f"Ordre nº {row['work_order_id']}, {row['equipment'] if self.user else 'équipement'} : "
                   f"le {datetime.fromisoformat(start):%d/%m/%Y à %H:%M}." for start, row in dated[:5]]
@@ -598,6 +670,19 @@ class Toolbox:
             raise PermissionError("Ce rapport appartient à l'autre activité.")
         report = self.platform.report(kind, record_id, self.actor)
         return ToolResult(tool="generate_diagnostic_report", status="OK", facts=[f"Rapport nº {report} créé."], data={"report": report})
+
+
+def extract(text, question, longest=320):
+    """The part of a passage that shares the most words with the question. It is copied, never rewritten."""
+    wanted = {word[:6] for word in re.findall(r"[a-z]{4,}", guard.plain(question))}
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", " ".join(text.split()))
+    best = max(range(len(sentences)), key=lambda i: len(wanted & {word[:6] for word in re.findall(r"[a-z]{4,}", guard.plain(sentences[i]))}))
+    chosen = sentences[best]
+    for following in sentences[best + 1:]:
+        if len(chosen) + len(following) >= longest:
+            break
+        chosen += " " + following
+    return chosen if len(chosen) <= longest else chosen[:longest].rsplit(" ", 1)[0] + "…"
 
 
 def quantity(field, value):

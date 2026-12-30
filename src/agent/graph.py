@@ -33,17 +33,18 @@ DOCUMENTS = {"MANUFACTURING": "retrieve_manufacturing_documents", "SCANIA": "ret
 IMPORTED = "search_imported_documents"
 QUOTED = {*DOCUMENTS.values(), IMPORTED}
 SUBMIT = ("prepare_maintenance_proposal", "prepare_intervention_proposal", "generate_diagnostic_report")
+READS = ("read_case_file", "read_priorities", "read_intervention_schedule", "check_resources")
 COSTS = ("estimate_failure_impact", "compare_repair_or_replacement")
-FLEET = ("get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time", "prepare_maintenance_proposal")
-ANALYSIS = ("predict_failure_modes", "simulate_reading", "inspect_component_image", "compare_evidence", "explain_diagnosis", "get_diagnosis", "rank_vehicles", *FLEET)
+FLEET = ("get_vehicle_history", "predict_vehicle_risk", "explain_vehicle_risk", "estimate_remaining_time", "prepare_maintenance_proposal")
+ANALYSIS = ("predict_failure_modes", "simulate_reading", "inspect_component_image", "compare_evidence", "explain_diagnosis", "get_diagnosis", "rank_vehicles", "explain_term", *FLEET)
 # How the agent asks for what a tool needs. The other names are listed as they are.
 ASKED = {
-    "Diagnostic enregistré": "De quel diagnostic s'agit-il ? Donnez son numéro, ou ouvrez-le puis choisissez « Interroger l'agent ».",
-    "Diagnostic enregistré avec sa photo": "Une photo se lit avec son diagnostic. Donnez le numéro du diagnostic, ou ouvrez-le puis choisissez « Interroger l'agent ».",
+    "Diagnostic enregistré": "De quel diagnostic s'agit-il ? Donnez son numéro, ou ouvrez-le puis revenez ici.",
+    "Diagnostic enregistré avec sa photo": "Une photo se lit avec son diagnostic. Donnez le numéro du diagnostic, ou ouvrez-le puis revenez ici.",
     "Numéro du véhicule": "De quel véhicule s'agit-il ? Donnez son numéro.",
 }
 # The consent of a request covers the question and the results of the models. Quotations of the manuals, people, stocks, dates and amounts stay here.
-SHARED = set(ANALYSIS) - {"prepare_maintenance_proposal"}
+SHARED = set(ANALYSIS) - {"prepare_maintenance_proposal", "explain_term"}
 
 
 def _remote_problem(stage, exc):
@@ -121,9 +122,12 @@ def build(services, model, actor, user=None):
                 llm["planned"] = True
             except (GroqError, ValueError, OSError) as exc:
                 llm["problem"] = _remote_problem("planification", exc)
+        if plan["general"]:  # A definition or a greeting belongs to no activity. The toolbox needs one, and the conversation keeps its own.
+            return {"plan": plan, "llm": llm, "context": plan["context"] or "MANUFACTURING", "todo": plan["tools"], "record": {}, "vehicle": rules["vehicle"],
+                    "step": rules["step"], "diagnosis": request.get("diagnosis"), "note": "RULES : explain_term"}
         if plan["context"] is None:
             return {"plan": plan, "llm": llm, "context": None, "status": "NEEDS_INPUT", "missing": ["Activité concernée"], "message": (
-                plan["clarify"] or "Précisez s'il s'agit d'un équipement industriel ou d'un véhicule de la flotte, et ce que vous voulez savoir.")}
+                plan["clarify"] or "Je réponds sur un diagnostic, un véhicule, les interventions ou les manuels de maintenance. Précisez ce que vous voulez savoir.")}
         return {"plan": plan, "llm": llm, "context": plan["context"], "todo": plan["tools"], "record": rules["record"],
                 "vehicle": rules["vehicle"], "step": rules["step"], "diagnosis": request.get("diagnosis"),
                 "note": f"{plan['planner']} : {', '.join(plan['tools']) or 'aucun outil'}"}
@@ -154,6 +158,8 @@ def build(services, model, actor, user=None):
                 message = " ".join(filter(None, [message, ask_for(pending, absent, state["request"].get("unknown"), state["request"].get("unclear", ()))]))
         if state["diagnosis"] is None and "predict_failure_modes" not in todo:
             drop({"inspect_component_image", "compare_evidence"}, ["Diagnostic enregistré avec sa photo"])
+            if state["context"] == "MANUFACTURING":
+                drop({"read_case_file"}, ["Diagnostic enregistré"])
             drop({"explain_diagnosis", "get_diagnosis", "simulate_reading", "route_decision", "prepare_intervention_proposal"}, ["Diagnostic enregistré"])
         wanted = [label for label, name in (("Intervention à proposer", "action"), ("Motif de la proposition", "reason"),
                                             ("Priorité, et date si elle est connue", "plan")) if not state["request"].get(name)]
@@ -164,6 +170,8 @@ def build(services, model, actor, user=None):
         if not state["request"].get("costs"):
             drop(set(COSTS), ["Coûts et durées de chaque action, avec leur source"])
         missing = list(dict.fromkeys(missing))
+        if "Diagnostic enregistré avec sa photo" in missing:  # One question is enough for one diagnosis.
+            missing = [name for name in missing if name != "Diagnostic enregistré"]
         others = [name for name in missing if name not in {*absent, "Mesure à corriger"}]
         questions = [ASKED[name] for name in others if name in ASKED]
         listed = [name for name in others if name not in ASKED]
@@ -183,6 +191,8 @@ def build(services, model, actor, user=None):
     def analyse(state):
         """Call the prediction models, then the picture, on the same recorded diagnosis."""
         call, todo, update, results = tools(state).call, state["todo"], {}, []
+        if "explain_term" in todo:
+            results.append(call("explain_term", question=state["request"]["question"]))
         if "predict_failure_modes" in todo:
             result = call("predict_failure_modes", record=state["record"])
             results.append(result)
@@ -213,7 +223,7 @@ def build(services, model, actor, user=None):
             history = call("get_vehicle_history", vehicle=state["vehicle"])
             results.append(history)
             step = history.data.get("last_step") if step is None else step
-            for name in ("predict_vehicle_risk", "estimate_remaining_time"):
+            for name in ("predict_vehicle_risk", "explain_vehicle_risk", "estimate_remaining_time"):
                 if name in todo and history.status == "OK":
                     results.append(call(name, vehicle=state["vehicle"], step=float(step)))
         return update | {"results": results, "step": step, "note": ", ".join(f"{row.tool}={row.status}" for row in results)}
@@ -261,12 +271,18 @@ def build(services, model, actor, user=None):
             evaluation = results[-1].data.get("evaluation", evaluation)
         if "prepare_intervention_proposal" in state["todo"] and diagnosis is not None:
             results.append(call("prepare_intervention_proposal", diagnosis=diagnosis, **{name: state["request"][name] for name in ("action", "reason", "plan")}))
+        if "read_case_file" in state["todo"]:
+            results.append(call("read_case_file", diagnosis=diagnosis if state["context"] == "MANUFACTURING" else None, vehicle=state["vehicle"],
+                                step=None if state["step"] is None else float(state["step"]), evaluation=evaluation))
+        if "read_priorities" in state["todo"]:
+            results.append(call("read_priorities"))
         if "read_intervention_schedule" in state["todo"]:
             results.append(call("read_intervention_schedule"))
         if "check_resources" in state["todo"]:
             results.append(call("check_resources"))
         if "generate_diagnostic_report" in state["todo"]:
-            identifier = diagnosis if state["context"] == "MANUFACTURING" else evaluation
+            identifier = diagnosis if state["context"] == "MANUFACTURING" else evaluation or (
+                state["vehicle"] is not None and services[0].store.latest_evaluation(state["vehicle"], state["step"]))
             results.append(call("generate_diagnostic_report", kind=state["context"], record_id=identifier) if identifier else ToolResult(
                 tool="generate_diagnostic_report", status="NO_EVIDENCE",
                 facts=["Aucun rapport créé : il faut d'abord une analyse enregistrée."]))
@@ -334,7 +350,7 @@ def build(services, model, actor, user=None):
         return "route" if planned(state, ("route_decision",)) else after_route(state)
 
     def after_route(state):
-        return "prepare" if planned(state, (*SUBMIT, "read_intervention_schedule", "check_resources")) else "assess_uncertainty"
+        return "prepare" if planned(state, (*SUBMIT, *READS)) else "assess_uncertainty"
 
     graph.add_edge(START, "guard")
     graph.add_conditional_edges("guard", lambda s: "respond" if s["status"] == "REFUSED" else "understand", ["respond", "understand"])

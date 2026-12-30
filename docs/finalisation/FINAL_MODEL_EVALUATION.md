@@ -1,5 +1,7 @@
 # Évaluation des modèles
 
+> Chiffres recalculés le 30 décembre, sans écart : [AUDIT_SCIENTIFIQUE_FINAL.md](AUDIT_SCIENTIFIQUE_FINAL.md).
+
 Aucun modèle n'a été réentraîné, recalibré ni modifié pendant cette finalisation. Aucun seuil n'a changé et aucun fichier Test protégé n'a été ouvert. **Les scores avant et après sont donc identiques.** Le rapport complet est dans [evaluation_report.md](../modeling/evaluation_report.md).
 
 ## Résultats

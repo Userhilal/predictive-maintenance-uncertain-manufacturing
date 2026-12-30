@@ -433,3 +433,23 @@ def test_a_visitor_reads_neither_the_closing_note_nor_its_author(platform):
     platform.store.advance(order, "CANCELLED", OPERATOR, note="Machine de Karim vendue.")
     shown = json.dumps(reports.masked({"proposals": platform.store.decision_center()}), ensure_ascii=False)
     assert "Karim" not in shown and f'"by": "{OPERATOR["username"]}"' not in shown
+
+
+@pytest.mark.parametrize("wrong", [[], {}, None, 3, "INCONNU"])
+def test_an_action_or_a_status_of_any_type_is_refused_with_a_message(platform, wrong):
+    """A list or an object used to end in an internal error (audit of 30 December 2026)."""
+    identifier = diagnosis(platform)
+    with pytest.raises(ValueError, match="Choisissez une intervention"):
+        platform.store.submit(identifier, wrong, "Motif", plan(), OPERATOR)
+    order = approve(platform, submit(platform, identifier))
+    with pytest.raises(ValueError, match="Choisissez un état"):
+        platform.store.advance(order, wrong, OPERATOR)
+
+
+def test_an_open_intervention_stays_visible_behind_many_newer_closed_cases(platform):
+    """The page reads the latest 100 cases. An intervention still open must never leave it."""
+    order = approve(platform, submit(platform, diagnosis(platform)))
+    for _ in range(105):
+        approve(platform, submit(platform, diagnosis(platform)), decision="REJECTED")
+    rows = platform.store.decision_center()
+    assert order in {row["work_order_id"] for row in rows} and len(rows) == 101

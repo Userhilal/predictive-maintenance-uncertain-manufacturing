@@ -214,7 +214,7 @@ The search was first tested on 35 development questions. It answered five of ten
 
 All 25 guidance quotations are on their cited page, which startup checks each time. The questions were written by the developer, not by maintenance experts, and the sets are small.
 
-**French questions.** The manuals are in English and no translation model is installed. The search uses a vocabulary written by hand: 39 expressions and 317 words, each with its English equivalents. A French word that it does not know counts twice in the refusal rule, and the page names it.
+**French questions.** The manuals are in English and no translation model is installed. At the time of this measure, the search used a vocabulary written by hand (since extended to 73 expressions and 547 words, see the [final audit](../finalisation/AUDIT_AGENT_RAG_GROQ.md)): 39 expressions and 317 words, each with its English equivalents. A French word that it does not know counts twice in the refusal rule, and the page names it.
 
 Each set was committed before it was measured. The first four then helped to correct the vocabulary, so their figures are flattering.
 

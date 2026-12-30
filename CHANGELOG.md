@@ -2,6 +2,17 @@
 
 ## `v1.0.0` · notes de version préparées
 
+### Audit final du 30 décembre 2026
+
+- **Dossier ouvert** : une barre suit le diagnostic ou le véhicule sur toutes les pages, avec ses cinq étapes et la prochaine action.
+- **Première page** : ce qui attend quelqu'un, dans un ordre écrit, avec un lien vers chaque enregistrement.
+- **Agent** : 26 outils au lieu de 22. Il lit le dossier, les priorités et le risque d'un véhicule, et explique les termes. Il donne le résultat avant la méthode.
+- **Recherche** : 13 bonnes pages sur 18 questions de contrôle, contre 3.
+- **Vitesse** : un diagnostic en 51 ms au lieu de 908 ms. Scores identiques au bit près.
+- **Corrections** : deux erreurs 500, une intervention cachée par 100 dossiers plus récents, un chemin personnel dans un message, un rapport de flotte sans planning.
+- **Contrôles** : `check_scenarios.py`, `check_api_security.py`, `evaluate_rag_final_audit.py`. Preuves dans `docs/finalisation/preuves/audit_final`.
+- **Modèles** : aucun modèle, seuil ou calibration n'a changé.
+
 ### Consolidation du 30 décembre 2026
 
 - **Travaux réunis** : branche de Hind, demandes de fusion 103 et 104 d'Asmaa.

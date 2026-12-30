@@ -1,5 +1,7 @@
 # Évaluation de la recherche documentaire
 
+> **Dernière mesure, 30 décembre : 13 bonnes pages sur 18 questions de contrôle, contre 3 avant.** Détail et limites : [AUDIT_AGENT_RAG_GROQ.md](AUDIT_AGENT_RAG_GROQ.md). Les tableaux ci-dessous décrivent les mesures précédentes.
+
 Une nouvelle expérience compare la référence lexicale, un encodeur multilingue local et leur fusion sur 25 questions françaises inédites. Elle vérifie aussi les extraits dans les PDF originaux. [Rapport et reproduction](../rag/multilingual_evaluation.md)
 
 Quatre manuels publics en anglais, 592 passages. Recherche locale par mots (BM25 et TF-IDF fusionnés), sans modèle de langage. Chaque réponse est un extrait avec sa page.

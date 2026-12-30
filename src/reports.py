@@ -74,6 +74,8 @@ def masked(value):
                 shown[key] = [HIDDEN]
             elif key in typed and item:
                 shown[key] = UNSAID
+            elif key == "estimate" and isinstance(item, dict) and item.get("context") == labels.OWNER_INPUT:
+                shown[key] = {"restricted": True}
             else:
                 shown[key] = masked(item)
                 for inside in {"detail": ("reason", "note"), "plan": ("note",), "work_order_plan": ("note",), "closing": ("note",)}.get(key, ()):
@@ -244,10 +246,8 @@ def _planned(proposal):
     plan, order = proposal["work_order_plan"] or proposal["plan"] or {}, proposal["work_order_id"]
     return [
         {"title": "Intervention proposée", "rows": [
-            ["Intervention", ACTIONS.get(proposal["action"], proposal["action"])], ["Proposée par", proposal["submitted_by"]], ["Motif", proposal["reason"]],
-            ["Priorité", labels.PRIORITIES[plan["priority"]]], ["Début prévu", plan["start"].replace("T", " à ") if plan["start"] else "À fixer"],
-            ["Durée prévue", f"{figure(plan['hours'])} h" if plan["hours"] else "À fixer"], ["Ressources", ", ".join(plan["resources"]) or "Aucune indiquée"],
-            ["Responsable", plan["assignee"] or "Non désigné"], *([["Remarque", plan["note"]]] if plan["note"] else [])],
+            ["Référence", f"Proposition nº {proposal['id']}"], ["Intervention", ACTIONS.get(proposal["action"], proposal["action"])], ["Proposée par", proposal["submitted_by"]], ["Motif", proposal["reason"]],
+            *_dates(plan), *([["Remarque", plan["note"]]] if plan["note"] else [])],
          "notes": [*(["Cette intervention ne suit pas l'orientation calculée. La personne qui l'a proposée l'a choisie."] if plan.get("outside_route") else []),
                    *([f"Conflit de ressources avec {len(proposal['conflicts'])} autre intervention."] if len(proposal["conflicts"]) == 1 else
                      [f"Conflit de ressources avec {len(proposal['conflicts'])} autres interventions."] if proposal["conflicts"] else [])]},
@@ -256,6 +256,12 @@ def _planned(proposal):
             ["Décision", f"{words(proposal['decision'])} par {proposal['decided_by']} : {proposal['decision_reason']}" if proposal["decision"] else "En attente d'un approbateur"
              if proposal["status"] == "PENDING" else "Sans objet"],
             ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"], *_closing(proposal)]}]
+
+
+def _dates(plan):
+    return [["Priorité", labels.PRIORITIES[plan["priority"]]], ["Début prévu", plan["start"].replace("T", " à ") if plan["start"] else "À fixer"],
+            ["Durée prévue", f"{figure(plan['hours'])} h" if plan["hours"] else "À fixer"], ["Ressources", ", ".join(plan["resources"]) or "Aucune indiquée"],
+            ["Responsable", plan["assignee"] or "Non désigné"]]
 
 
 def _closing(proposal):
@@ -373,7 +379,8 @@ def scania(evaluation, proposal, history):
                 ["Proposition", f"nº {proposal['id']}, inspecter le composant X" if proposal else "Aucune à ce pas"],
                 ["Décision", f"{words(proposal['decision'])} par {proposal['decided_by']} : {proposal['decision_reason']}"
                  if proposal and proposal["decision"] else words(proposal["status"]) if proposal else "Sans objet"],
-                ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"], *_closing(proposal)]},
+                ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"],
+                *(_dates(proposal["work_order_plan"]) if order and proposal["work_order_plan"] else []), *_closing(proposal)]},
             {"title": "Historique d'audit", "columns": ["Heure (UTC)", "Personne", "Événement", "Enregistrement"],
              "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), record_name(row["object"])]
                       for row in history]},

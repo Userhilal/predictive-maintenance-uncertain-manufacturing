@@ -120,7 +120,8 @@ def test_every_browser_call_and_element_exists():
     views = {f"{page}/{view}" for page, body in re.findall(r'<section id="([a-z]+)" class="page"(.*?)(?=<section id=|</main>)', PAGE, re.S)
              for views in re.findall(r'data-view="([^"]+)"', body) for view in views.split()}
     linked = set(re.findall(r'href="#([a-z]+/[a-z]+)"', PAGE)) | set(re.findall(r'"#((?:decisions|assistant|admin)/[a-z]+)"', SCRIPTS))
-    assert linked and linked <= views, linked - views
+    assert 'detail === "new"' in SCRIPTS  # The address of an empty diagnosis is an action, not a view.
+    assert linked and linked - {"diagnosis/new"} <= views, linked - views
 
 
 def test_every_consent_box_has_the_checkbox_layout():
@@ -158,7 +159,7 @@ console.log(JSON.stringify([read(""), read("1 500,5"), read("6 à 10"), read("6 
 
 def test_dataset_names_stay_in_the_technical_area():
     operator = PAGE.split('id="admin"')[0] + "".join(
-        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "agent.js", "reports.js",
+        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "agent.js", "journey.js", "reports.js",
                                                                "assessment.js", "planning.js", "library.js"))
     shown = re.sub(r'"(SCANIA|MANUFACTURING)"|/api/[a-z0-9/-]+|status\.\w+(\.\w+)*|/\*.*?\*/', "", operator, flags=re.S)
     assert not re.search(r"AI4I|SCANIA|Kaggle|Mendeley", shown)

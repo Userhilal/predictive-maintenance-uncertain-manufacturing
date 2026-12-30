@@ -165,6 +165,7 @@ The interface uses plain JavaScript modules, with no build step and no external 
 | --- | --- |
 | `index.html`, `app.css`, `logo.svg` | Structure, icons, styles and logo |
 | `core.js`, `chart.js` | Requests, labels, navigation and charts |
+| `journey.js` | The open case on every page: its five steps and the next action, read from the server |
 | `app.js` | Start-up, account and overview |
 | `assessment.js` | Impact, routing, comparison and proposal steps of a diagnosis |
 | `simulate.js` | Exact contributions and what-if simulation |
@@ -223,6 +224,9 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `GET /api/experiments` | Summary of the MLflow history |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/records` | The latest 200 analyses with their newest report |
+| `GET /api/overview` | First page: what waits for somebody, planned interventions, exposed vehicles, latest analyses |
+| `GET /api/dossier?context=MANUFACTURING&id=<number>` | One case: result, five steps, next action, proposal, work order, report, history |
+| `GET /api/fleet/evaluation?id=<number>` | A vehicle analysis exactly as it was saved |
 | `GET /api/platform` | Registry, activity counts and audit state |
 | `GET /api/evaluations` | Measured results of the installed models, with the check on unseen photographs |
 | `GET /api/reports?id=<id>` | A saved report as JSON |

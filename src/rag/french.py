@@ -24,7 +24,15 @@ EXPRESSIONS = {
     "duree de vie": "life", "consommation d'energie": "energy consumption|energy use", "pompe a vide": "vacuum pump",
     "chute de tension": "voltage drop", "roue a aubes": "impeller", "exces d'air": "excess air",
     "gaz de combustion": "flue gas|combustion", "avance du foret": "feed", "effort de coupe": "force|thrust|load",
-    "arete de coupe": "cutting edge", "aretes de coupe": "cutting edge",
+    "arete de coupe": "cutting edge", "aretes de coupe": "cutting edge", "groupe frigorifique": "chiller", "groupes frigorifiques": "chiller",
+    "groupe d'eau glacee": "chiller", "vapeur vive": "live steam|steam", "cause premiere": "root cause", "causes premieres": "root cause", "cause racine": "root cause",
+    "boucle fermee": "closed loop|closed", "boucle ouverte": "open loop|open", "courant alternatif": "ac", "courant continu": "dc", "plein regime": "full load|full",
+    "pleine charge": "full load|full", "charge partielle": "partial load|part load|reduced loads", "faible charge": "reduced loads|partial load|low load|part load",
+    "electricite statique": "static", "charge electrostatique": "static", "lampe a incandescence": "incandescent", "tube fluorescent": "fluorescent",
+    "lumiere du jour": "daylight", "lumiere naturelle": "daylight|natural light", "eau de javel": "bleach", "salle des machines": "mechanical room",
+    "facteur d'utilisation": "load factor", "retour sur investissement": "payback", "temps de retour": "payback", "debit d'air": "airflow|air flow",
+    "bande passante": "bandwidth", "mode d'emploi": "instructions", "hors service": "failed|out of service", "hors tension": "off|disconnect|de-energized",
+    "station de pompage": "pumping station|pump station|pumping", "poste de pompage": "pumping station|pumping", "carte de controle": "control chart",
 }
 WORDS = {
     # Machines and parts
@@ -105,6 +113,43 @@ WORDS = {
     "eleve": "high|excessive", "froid": "cold|cool", "grand": "large", "haute": "high", "infrarouge": "infrared",
     "insuffisant": "insufficient|poor|inadequate|low", "magnetique": "magnetic", "mauvais": "poor|improper", "mecanique": "mechanical",
     "petit": "small", "thermique": "thermal|heat", "vide": "vacuum", "hydraulique": "hydraulic", "chimique": "chemical",
+    # Other frequent terms of the manuals, from the list of their most used words
+    "acoustique": "acoustic|ultrasonic|sound", "affichage": "display", "appareil": "device|equipment|instrument", "aide": "help|assist", "aider": "help|assist", "alimentation": "supply|feed", "allumage": "ignition|lighting",
+    "amelioration": "improvement", "ameliorer": "improve|improving", "amplitude": "amplitude", "arret": "stop|shutdown", "arreter": "stop|shut", "atelier": "facility|plant|shop",
+    "augmentation": "increase", "augmenter": "increase|increasing|raise", "autorise": "allowed|permitted|authorized", "axial": "axial", "baisse": "decrease|reduction|drop",
+    "baisser": "reduce|lower|decrease", "batiment": "building", "bobine": "coil|winding", "boucle": "loop", "branchement": "connection", "bride": "flange", "cadenas": "lock|padlock",
+    "calcaire": "scale", "calcul": "calculation|estimate", "calculer": "calculate|estimated|estimate", "caoutchouc": "rubber", "casser": "broken|break", "chaine": "chain",
+    "changement": "change|replacement", "changer": "change|replace", "charge": "load", "chauffage": "heating", "choc": "shock|impact", "circuit": "circuit",
+    "circulation": "circulation|flow", "colmatage": "plugging|clogging|fouling", "colmater": "plugged|clogged|dirty", "comparer": "compare|comparing", "compression": "compression",
+    "condition": "condition", "conduire": "operate", "consommation": "consumption|usage|use", "consommer": "consume|consumption|use", "constant": "constant",
+    "convertisseur": "drive|converter", "couteux": "expensive|costly", "couter": "cost", "couvercle": "cover", "cycle": "cycle", "defaillant": "failed|faulty|malfunctioning",
+    "degrader": "degrade|degradation|deteriorate", "deplacement": "displacement|movement", "deplacer": "move", "desequilibrer": "unbalance|unbalanced", "detendeur": "expansion valve|regulator",
+    "diametre": "diameter", "diminuer": "decrease|reduce", "diminution": "decrease|reduction", "distribution": "distribution", "douille": "socket|bushing",
+    "eclairement": "illuminance|light level", "ecart": "difference|variation|deviation", "echauffement": "overheating|heat", "echelle": "ladder|scale", "echouer": "fail|failed",
+    "econome": "efficient", "efficace": "efficient|effective", "electronique": "electronic", "emission": "emission", "encrasser": "dirty|fouled|fouling", "endommager": "damage|damaged",
+    "ensemble": "assembly|system", "entree": "inlet|input", "entrepot": "warehouse|storage", "enveloppe": "envelope|casing", "epuration": "treatment", "equilibrage": "balancing",
+    "equilibrer": "balance|balancing", "estimation": "estimate", "estimer": "estimate|estimated", "etancheite": "seal|leak", "eteindre": "off|turn", "etude": "study|assessment|survey",
+    "evacuation": "exhaust|discharge|drain", "evaporation": "evaporation|evaporative", "exposition": "exposure", "exterieur": "outside|outdoor", "ferme": "closed", "fermer": "close|closed",
+    "fermeture": "closing|close", "fiable": "reliable", "fil": "wire", "filtration": "filtration|filter", "fixation": "mounting|fastening", "fixe": "fixed", "fonctionner": "operate|operating|running",
+    "frein": "brake", "frequemment": "often|frequently|common", "frequent": "common|frequent", "froide": "cold|cool", "fuir": "leak|leaking", "gant": "gloves", "glissement": "slip",
+    "goutte": "drip|droplet", "halogene": "halogen", "helice": "propeller", "identifier": "identify", "impact": "impact", "imprimer": "print", "indication": "indication", "injection": "injection",
+    "installer": "install|installed", "interieur": "inside|indoor|interior", "interrupteur": "switch", "inventaire": "inventory", "journal": "log", "levage": "lifting|hoist",
+    "liquide": "liquid|fluid", "local": "room|space", "longueur": "length", "machiniste": "operator", "masque": "mask|respirator", "mercure": "mercury", "minuterie": "timer",
+    "modification": "modification|change", "modifier": "modify|change|modifying", "montage": "mounting|installation|assembly", "monter": "mount|mounted|install", "nocif": "harmful|toxic",
+    "noter": "record|log|logs", "enregistrer": "record|log|recorded", "nuisible": "harmful", "objectif": "objective|goal|purpose", "observer": "observe|observed", "ouvert": "open", "ouverture": "opening",
+    "ouvrir": "open|opening", "partiel": "partial", "perturbation": "disturbance|interference", "peser": "weigh|weight", "philosophie": "philosophy", "photographie": "photograph", "plafond": "ceiling",
+    "plastique": "plastic", "plein": "full", "pointe": "peak", "polluant": "pollutant", "pollution": "pollution", "pompage": "pumping|pump", "pompier": "fire", "porte": "door", "poser": "install|installed",
+    "poste": "station|workstation", "pourcentage": "percent|percentage", "precaution": "precaution|safety", "precision": "accuracy|accurate", "proactive": "proactive|pro-active", "proactif": "proactive|pro-active",
+    "profondeur": "depth", "prolonger": "extend|extended", "protection": "protection|protective", "proteger": "protect|protection", "radiateur": "radiator", "ralentir": "slow|reduce",
+    "rapport": "ratio|report", "recommandation": "recommendation", "recuit": "annealed", "reduction": "reduction", "reglementation": "regulation|code", "regulateur": "controller|governor|control",
+    "regulation": "control", "releve": "reading|log", "relever": "record|reading|log", "rendre": "return", "reperer": "identify|detect|locate", "repere": "mark", "reseau": "network|system",
+    "resistance": "resistance", "respiratoire": "respiratory", "retirer": "remove|removed", "retrait": "removal|remove", "retour": "return", "robinet": "valve", "rotation": "rotation|speed",
+    "sale": "dirty|dirt", "saison": "season|seasonal", "secher": "dry|drying", "sensible": "sensitive", "serrage": "tightening|fastening", "serrer": "tighten|tightened|secure", "sonde": "probe|sensor",
+    "sonore": "sound|noise|acoustic", "sortie": "outlet|output", "sortir": "leave|exit", "soudure": "weld|welding", "source": "source", "spectre": "spectrum", "stockage": "storage", "strategie": "strategy",
+    "support": "support|mount", "surface": "surface", "surtension": "surge|overvoltage", "taille": "size", "tourner": "running|operate|rotate", "toxique": "toxic", "transfert": "transfer",
+    "transmission": "transmission|drive", "usine": "plant|facility|factory", "usinage": "machining|cutting|drilling", "utilite": "purpose", "variation": "variation|change", "varier": "vary|variable|variation",
+    "vetement": "clothing", "vider": "drain|empty", "visuel": "visual", "visuelle": "visual", "vis": "screw", "zone": "zone|area", "blessure": "injury", "blesser": "injury", "chute": "fall|drop",
+    "electrocution": "shock|electrocution", "argent": "savings|cost|money", "nationale": "national|nation", "national": "national|nation", "optimal": "optimal|optimum", "optimiser": "optimize|optimizing",
     "groupe": "group", "regulierement": "regular|regularly|periodic", "simultanement": "group|simultaneously",
 }
 # Words that only shape a French sentence. Counting them would refuse most real questions. Words written the same in English with
@@ -126,7 +171,28 @@ SENTENCE = frozenset(
     "raison rapidement recommande recommandee recommander reconnaitre rendre reste rien savoir selon sera seul seule "
     "seulement simple sinon soit souvent suite surtout tant tard tellement temps toucher toujours tous tout toute toutes "
     "travail travailler trop trouve trouver uniquement utile utiles utilisation utilise utiliser valeur venir vers veut "
-    "viennent vient voir zone".split())
+    "viennent vient voir "
+    # Numbers, quantities and links, whatever the subject
+    "ete deux trois quatre cinq six sept huit neuf dix moitie part parts double environ presque quasi total totale totaux moyen moyenne moyennes certain certaine certains certaines "
+    "aucun aucune chacun chacune beaucoup divers diverses nombreux nombreuses ensemble suivant suivante suivants suivantes vis actuel actuelle actuellement eventuel eventuelle "
+    "principal principale principaux principales general generale generalement globale global particulier particuliere specifique specifiques type types genre sorte sortes exemple exemples "
+    "bon bonne bons bonnes meilleur meilleure meilleurs grave difficile facile facilement simplement directement lent lente rapide mal vraiment parfois rarement ailleurs partout dedans dessus dessous "
+    "moins davantage autour travers malgre sauf hormis tandis pourtant toutefois neanmoins cas maniere cadre point points chose choses question questions reponse fin debut milieu cote cotes face lieu "
+    "personne personnes gens quiconque auquel auxquels desquels duquel droit lors puisque quant ceci cela celles ceux leur leurs mien notamment egalement".split())
+# Verbs that shape a question, in any of their forms. A verb that names a work of maintenance is in WORDS instead.
+ASKING = re.compile(
+    r"(?:finir?|finis\w*|finit|finissent|laiss\w+|assur(?:er?|es?|ent|ait|aient|ons)|intervien\w*|intervenu\w*|serv\w+|donn(?:er?|ent|ez|ons|ait)|gard(?:er?|ent|ez)|appel\w+|concern\w+|apport\w+|"
+    r"tien\w*|tenir|plac(?:er?|ent|ez)|met|mets|mettent|obtien\w*|obtenu\w*|consist\w+|cherch\w+|recherch\w+|existe\w*|sembl\w+|devien\w*|devenir|rest\w+|pass(?:er?|ent|ait)|compt\w+|permett\w+|"
+    r"faut|fallait|faudrait|doive\w*|devrai\w*|devons|devez|devait|pourrai\w*|pouvait|pouvons|pouvez|peux|veux|voudrai\w*|voulez|sais|sait|saurai\w*|savez|vois|voit|voient|font|faisait|ferait|fera|"
+    r"etait|etaient|serait|seraient|seront|avait|avaient|aurait|auront|avons|avez|vais|allez|allons|expliqu\w+|signifi\w+|choisi\w*|decrire|decri\w+|precis(?:er|ez|e)|propos\w+|demand\w+|"
+    r"provoqu\w+|entraine(?:r|nt)|caus(?:er|ent|ait)|cree\w*|creer|ajout\w+|essay\w+|pren\w+|pris\w*|gagn\w+|depend\w*|suffi\w*|convien\w*|necessit\w+|exig\w+|oblig\w+|parl\w+|connai\w+|connu\w*)")
+# Words that look alike and mean something else. They never become the English word by their spelling.
+FALSE_FRIENDS = frozenset("actuel actuelle actuellement eventuel eventuelle eventuellement location librairie journee ancien sensible realiser assister attendre blesser chance "
+                          "coin crayon figure formation grappe hasard large lecture monnaie office passage patron phrase piece prevenir regard rester route stage tissu".split())
+SPELLINGS = (("isation", "ization"), ("ique", "ic"), ("iques", "ic"), ("ique", "ical"), ("ite", "ity"), ("ites", "ity"), ("ie", "y"), ("ies", "y"), ("eur", "or"), ("eurs", "or"),
+             ("eur", "er"), ("aire", "ary"), ("aires", "ary"), ("if", "ive"), ("ifs", "ive"), ("eux", "ous"), ("euse", "ous"), ("elle", "al"), ("el", "al"), ("ale", "al"), ("aux", "al"),
+             ("ance", "ance"), ("ence", "ence"), ("tion", "tion"), ("e", ""), ("es", ""), ("s", ""), ("", ""))
+ENDINGS = ("eraient", "erait", "eront", "aient", "erent", "antes", "ante", "ants", "ees", "ait", "ant", "ent", "era", "ee", "es", "er", "ez", "e")
 IGNORED = ("comment", "pour", "son")  # Ignored in a French sentence only: English words with another meaning.
 
 
@@ -135,6 +201,20 @@ def equivalents(word):
     for form in dict.fromkeys((word, word.rstrip("sx"), word.removesuffix("es"), word.removesuffix("e"), word.removesuffix("es") + "e")):
         if form in WORDS:
             return WORDS[form]
+    for ending in ENDINGS:  # « économisé », « économisait » and « économisent » are the verb « économiser ».
+        if word.endswith(ending) and len(word) - len(ending) >= 4 and word.removesuffix(ending) + "er" in WORDS:
+            return WORDS[word.removesuffix(ending) + "er"]
+    return None
+
+
+def cognate(word, vocabulary):
+    """The English word of the documents that is written almost the same, such as « système » and "system"."""
+    if len(word) < 6 or word in FALSE_FRIENDS:
+        return None
+    for ending, english in SPELLINGS:
+        candidate = word.removesuffix(ending) + english
+        if word.endswith(ending) and len(candidate) >= 5 and candidate in vocabulary:
+            return candidate
     return None
 
 
@@ -155,10 +235,10 @@ def concepts(question, vocabulary=frozenset()):
         found += [tuple(english.split("|"))] if count else []
     belt = "courroie" in text
     for word in re.findall(r"[^\W_]+", text):
-        if len(word) <= 2 or word in SENTENCE or word in IGNORED:
+        if len(word) <= 2 or word in SENTENCE or word in IGNORED or (not equivalents(word) and ASKING.fullmatch(word)):
             continue
         # The tension of a belt is not electrical.
-        found.append(("tension",) if belt and word == "tension" else tuple((equivalents(word) or word).split("|")))
+        found.append(("tension",) if belt and word == "tension" else tuple((equivalents(word) or cognate(word, vocabulary) or word).split("|")))
     return list(dict.fromkeys(found))
 
 

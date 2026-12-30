@@ -1,5 +1,7 @@
 # Prêt pour la soutenance ?
 
+> Document du 23 décembre, gardé comme historique. État actuel : [FINAL_DEEP_AUDIT.md](FINAL_DEEP_AUDIT.md).
+
 Bilan du 2026-12-23. La version finale est dans `main` depuis la demande de fusion 100.
 
 ## Verdicts

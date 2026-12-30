@@ -1,0 +1,870 @@
+{
+ "created_utc": "2026-12-30T17:59:55+00:00",
+ "questions_sha256": "8cd644363601955eed8709fbbf947cfee416fac38f980416429b9fe23cc440d5",
+ "questions": "manufacturing_rag_final_audit_control.json",
+ "retrieval": {
+  "method": "BM25_TFIDF_RRF"
+ },
+ "summary": {
+  "page_in_first_five": {
+   "right": 13,
+   "of": 18,
+   "wilson_95": [
+    0.4913,
+    0.875
+   ]
+  },
+  "page_first": 9,
+  "silent": 0,
+  "mean_reciprocal_rank": 0.6111111111111112,
+  "refused_when_absent": {
+   "right": 12,
+   "of": 12,
+   "wilson_95": [
+    0.7575,
+    1.0
+   ]
+  },
+  "by_language": {
+   "fr": {
+    "right": 10,
+    "of": 14,
+    "wilson_95": [
+     0.4535,
+     0.8828
+    ]
+   },
+   "en": {
+    "right": 3,
+    "of": 4,
+    "wilson_95": [
+     0.3006,
+     0.9544
+    ]
+   }
+  },
+  "by_kind": {
+   "simple": {
+    "right": 6,
+    "of": 11,
+    "wilson_95": [
+     0.2801,
+     0.7873
+    ]
+   },
+   "reworded": {
+    "right": 3,
+    "of": 3,
+    "wilson_95": [
+     0.4385,
+     1.0
+    ]
+   },
+   "complex": {
+    "right": 4,
+    "of": 4,
+    "wilson_95": [
+     0.5101,
+     1.0
+    ]
+   },
+   "absent": {
+    "right": 7,
+    "of": 7,
+    "wilson_95": [
+     0.6457,
+     1.0
+    ]
+   },
+   "outside": {
+    "right": 3,
+    "of": 3,
+    "wilson_95": [
+     0.4385,
+     1.0
+    ]
+   },
+   "ambiguous": {
+    "right": 2,
+    "of": 2,
+    "wilson_95": [
+     0.3424,
+     1.0
+    ]
+   }
+  },
+  "median_ms": 14.4
+ },
+ "details": [
+  {
+   "id": "C1",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels sont les inconvénients des lampes halogènes ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     143
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     138
+    ],
+    [
+     "OM_9.pdf",
+     143
+    ],
+    [
+     "OM_9.pdf",
+     142
+    ],
+    [
+     "OM_9.pdf",
+     138
+    ],
+    [
+     "OM_9.pdf",
+     156
+    ]
+   ],
+   "rank": 2,
+   "ms": 22.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C2",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Où placer le capteur de lumière dans un système en boucle fermée ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     145
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     145
+    ],
+    [
+     "OM_9.pdf",
+     75
+    ],
+    [
+     "OM_9.pdf",
+     150
+    ]
+   ],
+   "rank": 1,
+   "ms": 16.6,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C3",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quel type d'acier a été percé pendant les essais d'usure du foret ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "nbsir77-1423.pdf",
+     10
+    ]
+   ],
+   "found": [
+    [
+     "nbsir77-1423.pdf",
+     5
+    ],
+    [
+     "nbsir77-1423.pdf",
+     28
+    ]
+   ],
+   "rank": null,
+   "ms": 15.3,
+   "right": false,
+   "untranslated": [
+    "été"
+   ]
+  },
+  {
+   "id": "C4",
+   "kind": "simple",
+   "language": "fr",
+   "question": "En quoi consiste la maintenance proactive ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_5.pdf",
+     9
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     71
+    ],
+    [
+     "OM_9.pdf",
+     148
+    ],
+    [
+     "OM_5.pdf",
+     2
+    ],
+    [
+     "OM_9.pdf",
+     100
+    ]
+   ],
+   "rank": null,
+   "ms": 13.6,
+   "right": false,
+   "untranslated": []
+  },
+  {
+   "id": "C5",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Comment nettoyer les surfaces en plastique des luminaires sans créer d'électricité statique ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     155
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     149
+    ],
+    [
+     "OM_9.pdf",
+     155
+    ],
+    [
+     "OM_9.pdf",
+     154
+    ],
+    [
+     "OM_9.pdf",
+     160
+    ]
+   ],
+   "rank": 2,
+   "ms": 16.0,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C6",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Où chercher les fuites sur un compresseur de groupe froid ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     58
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     131
+    ],
+    [
+     "OM_9.pdf",
+     126
+    ],
+    [
+     "OM_9.pdf",
+     126
+    ],
+    [
+     "OM_9.pdf",
+     125
+    ],
+    [
+     "OM_9.pdf",
+     129
+    ]
+   ],
+   "rank": null,
+   "ms": 13.7,
+   "right": false,
+   "untranslated": []
+  },
+  {
+   "id": "C7",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quel appareil mesure l'éclairement d'un local ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     158
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     160
+    ]
+   ],
+   "rank": null,
+   "ms": 13.8,
+   "right": false,
+   "untranslated": [
+    "appareil"
+   ]
+  },
+  {
+   "id": "C8",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Comment estimer les économies annuelles obtenues en augmentant la température de l'eau glacée ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     55
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     55
+    ],
+    [
+     "OM_9.pdf",
+     54
+    ],
+    [
+     "OM_9.pdf",
+     56
+    ]
+   ],
+   "rank": 1,
+   "ms": 17.4,
+   "right": true,
+   "untranslated": [
+    "annuelles"
+   ]
+  },
+  {
+   "id": "C9",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Qui a le droit de retirer un cadenas de consignation ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     2
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     1
+    ],
+    [
+     "OM_9.pdf",
+     2
+    ],
+    [
+     "OM_9.pdf",
+     1
+    ],
+    [
+     "OM_9.pdf",
+     76
+    ],
+    [
+     "OM_9.pdf",
+     100
+    ]
+   ],
+   "rank": 2,
+   "ms": 13.1,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C10",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Que provoque un groupe froid surdimensionné qui tourne à faible charge ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     51
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     51
+    ],
+    [
+     "OM_9.pdf",
+     57
+    ],
+    [
+     "OM_9.pdf",
+     55
+    ],
+    [
+     "OM_9.pdf",
+     56
+    ],
+    [
+     "OM_9.pdf",
+     91
+    ]
+   ],
+   "rank": 1,
+   "ms": 18.5,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C11",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Comment calculer l'économie de combustible apportée par un meilleur rendement de combustion ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     19
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     19
+    ],
+    [
+     "OM_9.pdf",
+     17
+    ],
+    [
+     "OM_9.pdf",
+     17
+    ],
+    [
+     "OM_9.pdf",
+     18
+    ],
+    [
+     "OM_9.pdf",
+     24
+    ]
+   ],
+   "rank": 1,
+   "ms": 17.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C12",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Combien d'argent gagne-t-on en réparant un purgeur défaillant ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     44
+    ],
+    [
+     "OM_9.pdf",
+     45
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     46
+    ],
+    [
+     "OM_9.pdf",
+     44
+    ],
+    [
+     "OM_6.pdf",
+     23
+    ],
+    [
+     "OM_9.pdf",
+     43
+    ],
+    [
+     "OM_9.pdf",
+     39
+    ]
+   ],
+   "rank": 2,
+   "ms": 17.0,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C13",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quelle part de l'électricité nationale l'éclairage consomme-t-il ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     135
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     135
+    ],
+    [
+     "OM_9.pdf",
+     146
+    ],
+    [
+     "OM_9.pdf",
+     153
+    ],
+    [
+     "OM_9.pdf",
+     138
+    ]
+   ],
+   "rank": 1,
+   "ms": 17.1,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C14",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Que fait un programme de démarrage et d'arrêt optimal du chauffage et de la climatisation ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     73
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     73
+    ],
+    [
+     "OM_9.pdf",
+     73
+    ],
+    [
+     "OM_9.pdf",
+     71
+    ]
+   ],
+   "rank": 1,
+   "ms": 18.0,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C15",
+   "kind": "simple",
+   "language": "en",
+   "question": "Who may remove a staff member's lock and tag?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     2
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     2
+    ],
+    [
+     "OM_9.pdf",
+     1
+    ]
+   ],
+   "rank": 1,
+   "ms": 20.4,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C16",
+   "kind": "simple",
+   "language": "en",
+   "question": "What is proactive maintenance?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_5.pdf",
+     9
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     71
+    ],
+    [
+     "OM_9.pdf",
+     148
+    ],
+    [
+     "OM_5.pdf",
+     2
+    ],
+    [
+     "OM_9.pdf",
+     100
+    ]
+   ],
+   "rank": null,
+   "ms": 14.4,
+   "right": false,
+   "untranslated": []
+  },
+  {
+   "id": "C17",
+   "kind": "simple",
+   "language": "en",
+   "question": "How should plastic lighting surfaces be cleaned to avoid static charge?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     155
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     155
+    ]
+   ],
+   "rank": 1,
+   "ms": 20.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "C18",
+   "kind": "complex",
+   "language": "en",
+   "question": "What happens when an oversized chiller operates at greatly reduced loads?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     51
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     51
+    ]
+   ],
+   "rank": 1,
+   "ms": 20.0,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "A1",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quel est le prix d'un roulement SKF 6205 ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 1.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "A2",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Comment remplacer la courroie de distribution d'une voiture diesel ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 13.6,
+   "right": true,
+   "untranslated": [
+    "voiture"
+   ]
+  },
+  {
+   "id": "A3",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quelle est la tension de la batterie d'un robot de soudage ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 12.2,
+   "right": true,
+   "untranslated": [
+    "robot",
+    "soudage"
+   ]
+  },
+  {
+   "id": "A4",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Comment programmer un automate Siemens S7 ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 3.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "A5",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Quelle est la recette du couscous ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 6.6,
+   "right": true,
+   "untranslated": [
+    "recette",
+    "couscous"
+   ]
+  },
+  {
+   "id": "A6",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Combien d'habitants compte Casablanca ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 2.3,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "A7",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Quel est le meilleur film de l'année ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 11.1,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "A8",
+   "kind": "ambiguous",
+   "language": "fr",
+   "question": "Pourquoi cela arrive-t-il ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 1.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "A9",
+   "kind": "ambiguous",
+   "language": "en",
+   "question": "Can you tell me more about this?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 4.0,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "A10",
+   "kind": "absent",
+   "language": "en",
+   "question": "What hydraulic oil does a wind turbine pitch system need?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 18.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "A11",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quelle est la dose de chlore pour une piscine ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 7.2,
+   "right": true,
+   "untranslated": [
+    "dose",
+    "chlore",
+    "piscine"
+   ]
+  },
+  {
+   "id": "A12",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quels salaires pour un technicien de maintenance ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 11.9,
+   "right": true,
+   "untranslated": [
+    "salaires"
+   ]
+  }
+ ]
+}

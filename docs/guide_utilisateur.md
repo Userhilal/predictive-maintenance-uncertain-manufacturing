@@ -4,6 +4,14 @@ Maintenance Lab est un prototype de recherche. Une personne qualifiée doit conf
 
 Pour installer et lancer l'application, suivez le [guide Windows](../dashboard/README.md).
 
+## Suivre un dossier
+
+La **Vue d'ensemble** liste ce qui attend quelqu'un : retards, conflits, stocks insuffisants, propositions à valider, dates à fixer, impacts à
+évaluer. Cliquez sur une ligne pour ouvrir l'enregistrement.
+
+Quand vous ouvrez un diagnostic ou un véhicule, une barre reste en haut des pages. Elle montre le résultat, les cinq étapes et un bouton vers la
+prochaine action. **Demander à l'agent** reprend ce dossier. **Fermer le dossier** retire la barre et ne supprime rien.
+
 ## Diagnostiquer une machine
 
 1. Ouvrez **Diagnostic industriel**. La page présente les cinq défaillances étudiées.

@@ -1,5 +1,7 @@
 # Audit initial et état final
 
+> Document du 23 décembre, gardé comme historique. **L'état actuel est dans [FINAL_DEEP_AUDIT.md](FINAL_DEEP_AUDIT.md).**
+
 Audit du 2026-12-23. Branche `hind/finalisation-soutenance`, issue de la branche d'Asmaa à `da2fc69` ([demande de fusion 99](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/99)). `main` est à `1874674`.
 
 ## Environnement constaté

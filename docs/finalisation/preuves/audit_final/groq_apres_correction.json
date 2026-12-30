@@ -1,0 +1,38 @@
+[
+ {
+  "question": "Pourquoi ce risque ?",
+  "status": "ANSWERED",
+  "mode": "LLM_AGENT",
+  "answer": "Le score de surcharge mécanique est de 0,740, supérieur au seuil de 0,489. Le score de référence est de 0,000. Les contributions principales sont l'usure de l'outil (+0,366) et le couple (+0,364). Les contributions de Shapley répartissent l'écart entre le score et le score de référence, calculé aux médianes.",
+  "llm": {
+   "planned": false,
+   "wrote": true,
+   "problem": null,
+   "dropped": [],
+   "cloud_consent": true,
+   "remote_blocked": false,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-20b",
+   "response_policy": "sentences_checked_against_cited_facts"
+  }
+ },
+ {
+  "question": "Que faut-il faire maintenant ?",
+  "status": "ANSWERED",
+  "mode": "LLM_AGENT",
+  "answer": "Le score de surcharge mécanique est de 0,740, supérieur au seuil de 0,489. Les mesures qui augmentent le score sont l'usure de l'outil (+0,366) et le couple (+0,364). Les défaillances non prédites sont l'usure de l'outil, le défaut de dissipation thermique et le défaut de puissance. Il n'y a pas de modèle pour la défaillance aléatoire. Diagnostic nº 6. Défaillance prédite. Mesures : type de produit L, température de l'air 298,3 K, température du procédé 308,1 K, vitesse de rotation 1412 tr/min, couple 52,3 Nm, usure de l'outil 218 min. Extraits des manuels liés aux pannes de ce diagnostic : 6. Surcharge mécanique : Contrôlez l'alignement du moteur et de l'équipement entraîné. Surcharge mécanique : Mesurez la température ou les vibrations du moteur et comparez-les aux valeurs de référence. Diagnostic nº 6. Étape en cours, agir et suivre : ordre de travail nº 2 : la même ressource est demandée deux fois. Orientation enregistrée : aide à la décision de maintenance. Proposition nº 4, inspecter : approuvée. Ordre de travail nº 2 : ouvert, prévu le 01/01/2027 à 08:00. Une autre demande est ouverte sur le même équipement : proposition nº 1. Rapport nº 4 : à jour. Prochaine action : régler le conflit de planning.",
+  "llm": {
+   "planned": false,
+   "wrote": true,
+   "problem": null,
+   "dropped": [
+    "score présenté comme un risque établi"
+   ],
+   "cloud_consent": true,
+   "remote_blocked": false,
+   "provider": "Groq",
+   "model": "openai/gpt-oss-20b",
+   "response_policy": "sentences_checked_against_cited_facts"
+  }
+ }
+]

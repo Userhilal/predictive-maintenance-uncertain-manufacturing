@@ -47,6 +47,20 @@ def validate(record):
     return [field for field in ("product_type", *data.FIELDS) if record.get(field) is None]
 
 
+def _positive(member, x):
+    """The score of the positive class, exactly as `predict_proba` gives it.
+
+    scikit-learn starts one task per tree, which costs more than reading the tree when there are few rows. The trees are read here in
+    the same order and with the same sum, so the result is the same to the last bit. A test checks it.
+    """
+    if not hasattr(member, "estimators_"):
+        return member.predict_proba(x)[:, 1]
+    rows, total = x.astype(np.float32), np.zeros((len(x), 2))
+    for tree in member.estimators_:
+        total += tree.tree_.predict(rows)
+    return (total / len(member.estimators_))[:, 1]
+
+
 class ModePredictor:
     def __init__(self, folder, package_sha256):
         import joblib
@@ -72,8 +86,7 @@ class ModePredictor:
 
     def _scores(self, kinds, values):
         x = data.features(kinds, values, physical=self.package["physical_features"])
-        return {mode: np.stack([member.predict_proba(x)[:, 1] for member in members])
-                for mode, members in self.members.items()}
+        return {mode: np.stack([_positive(member, x) for member in members]) for mode, members in self.members.items()}
 
     def _outside(self, values):
         reasons = []

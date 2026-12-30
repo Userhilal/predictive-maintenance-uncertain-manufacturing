@@ -75,20 +75,25 @@ def read(path, language="fra"):
         if path.suffix.lower() == ".pdf":
             import pymupdf
 
-            with pymupdf.open(path) as pdf:
-                if pdf.needs_pass:
-                    raise ValueError("Ce PDF est protégé par un mot de passe.")
-                if not 1 <= len(pdf) <= MAXIMUM_PAGES:
-                    raise ValueError(f"Un PDF doit avoir de 1 à {MAXIMUM_PAGES} pages.")
-                for number, page in enumerate(pdf, start=1):
-                    text = unicodedata.normalize("NFC", page.get_text("text")).replace("\u00ad", "").strip()
-                    pages[number] = text, "PDF_TEXT", None
-                    # A page with a few words and a picture is probably a scan with a stamp or a page number.
-                    if len(text) < MINIMUM_CHARACTERS and page.get_images():
-                        if len(scans) == MAXIMUM_OCR_PAGES:
-                            raise ValueError(f"Ce PDF a plus de {MAXIMUM_OCR_PAGES} pages numérisées. Découpez-le.")
-                        scans[number] = folder / f"{number}.png"
-                        page.get_pixmap(dpi=200, alpha=False).save(scans[number])
+            try:
+                with pymupdf.open(path) as pdf:
+                    if pdf.needs_pass:
+                        raise ValueError("Ce PDF est protégé par un mot de passe.")
+                    if not 1 <= len(pdf) <= MAXIMUM_PAGES:
+                        raise ValueError(f"Un PDF doit avoir de 1 à {MAXIMUM_PAGES} pages.")
+                    for number, page in enumerate(pdf, start=1):
+                        text = unicodedata.normalize("NFC", page.get_text("text")).replace("\u00ad", "").strip()
+                        pages[number] = text, "PDF_TEXT", None
+                        # A page with a few words and a picture is probably a scan with a stamp or a page number.
+                        if len(text) < MINIMUM_CHARACTERS and page.get_images():
+                            if len(scans) == MAXIMUM_OCR_PAGES:
+                                raise ValueError(f"Ce PDF a plus de {MAXIMUM_OCR_PAGES} pages numérisées. Découpez-le.")
+                            scans[number] = folder / f"{number}.png"
+                            page.get_pixmap(dpi=200, alpha=False).save(scans[number])
+            except ValueError:
+                raise
+            except Exception:  # The library names the file with its full path, in English.
+                raise ValueError("Ce PDF n'a pas pu être lu. Il est peut-être abîmé.") from None
         else:
             scans[1] = _picture(path, folder)
         engine, texts = recognise(list(scans.values()), language)

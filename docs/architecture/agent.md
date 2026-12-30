@@ -104,12 +104,16 @@ raisons de validation humaine.
 | `get_vehicle_history` | Flotte | Lire l'historique d'un véhicule | Non |
 | `predict_vehicle_risk` | Flotte | Lire le score de risque d'un véhicule | Non |
 | `estimate_remaining_time` | Flotte | Estimer le temps avant une réparation enregistrée | Non |
+| `explain_vehicle_risk` | Flotte | Lire les entrées qui font varier l'estimation de survie de Cox. Le score de risque n'a pas d'explication par capteur, et l'agent le dit | Non |
 | `retrieve_scania_documents` | Flotte | Chercher dans les documents sur les données de flotte | Non |
 | `estimate_failure_impact` | Industrie, Flotte | Calculer l'impact d'une panne avec les valeurs de l'utilisateur | Non |
 | `compare_repair_or_replacement` | Industrie, Flotte | Comparer réparer et remplacer avec les coûts de l'utilisateur | Non |
 | `prepare_maintenance_proposal` | Flotte | Enregistrer l'analyse d'un véhicule et soumettre une proposition à un approbateur | Oui, à la demande |
 | `search_imported_documents` | Industrie, Flotte | Chercher dans les documents importés et approuvés | Non |
 | `route_decision` | Industrie | Évaluer l'impact d'un diagnostic et l'orienter | Oui |
+| `read_case_file` | Industrie, Flotte | Lire l'avancement d'un dossier : étape en cours, proposition, ordre de travail, rapport et prochaine action | Non |
+| `read_priorities` | Industrie, Flotte | Lire ce qui attend une personne, le plus pressant d'abord | Non |
+| `explain_term` | Industrie, Flotte | Expliquer un terme ou une démarche de l'application. Le texte est une définition, jamais un résultat | Non |
 | `read_intervention_schedule` | Industrie, Flotte | Lire les interventions prévues et les conflits de ressources | Non |
 | `check_resources` | Industrie, Flotte | Lire les personnes, les outils et le stock de pièces déclarés, avec un compte | Non |
 | `prepare_intervention_proposal` | Industrie | Soumettre une intervention planifiée à un approbateur | Oui, à la demande |
@@ -200,8 +204,8 @@ formulation non reconnue n'ouvre aucun droit supplémentaire.
 
 Chaque demande est enregistrée dans SQLite (table `agent_runs`). Le journal chaîné reçoit seulement l'état, le mode
 et les outils appelés. Le compte auteur peut relire ses 20 demandes les plus récentes et reprendre leur contexte.
-Un visiteur garde sa conversation dans la page ouverte : rien de
-plus n'est enregistré pour lui, et la recharger l'efface. Les anciennes demandes isolées restent lisibles par leur auteur.
+Un visiteur garde sa conversation dans son navigateur : rien de
+plus n'est enregistré pour lui, et fermer l'onglet l'efface. Les anciennes demandes isolées restent lisibles par leur auteur.
 
 ## Reprendre un diagnostic ou une question sur la flotte
 
@@ -212,6 +216,9 @@ plus n'est enregistré pour lui, et la recharger l'efface. Les anciennes demande
 - L'agent garde les mesures déjà données et demande seulement celles qui manquent. Une valeur sans unité est acceptée si une seule
   mesure est attendue. Une valeur ambiguë fait l'objet d'une question, jamais d'une supposition.
   Les coûts, photos, motifs, choix et instructions d'écriture doivent être fournis pour la demande qui les utilise.
+- Un dossier ouvert sur une autre page (diagnostic ou véhicule analysé) devient le sujet de la question suivante : « ce diagnostic », « ce véhicule ».
+  Un numéro écrit dans la question l'emporte toujours. Un dossier seulement ouvert ne complète jamais des mesures partielles.
+- « Que faut-il faire ? », « Où en est la proposition ? » et « Quelles interventions sont prioritaires ? » lisent `src/dossier.py`, la même source que les pages.
 - Le bouton « Nouvelle conversation » détache le contexte. L'historique permet de revenir à une demande plus ancienne.
   Un changement de compte efface de l'écran la conversation et les pièces jointes. La lecture et le suivi vérifient
   le compte auteur au serveur.

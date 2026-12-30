@@ -1,7 +1,8 @@
 /* Guided diagnosis: measurements, results, optional picture, impact and decision, report. */
-import {bindForm, bullets, byId, createReport, el, factList, FAILURES, guarded, link, number, onShow, post, request, say, source, state,
+import {bindForm, bullets, byId, createReport, el, factList, FAILURES, guarded, link, number, onShow, post, recorded, request, say, source, state,
   tag, VISUAL_CLASSES} from "./core.js";
 import {attach} from "./agent.js";
+import {caseKey, openCase} from "./journey.js";
 import {visualView} from "./inspection.js";
 import {contributionBars, simulation} from "./simulate.js";
 import {economicsPart, fillAssessment, impactPart, proposalFacts, readAssessment, routingPart, showAssessment, showProposal} from "./assessment.js";
@@ -12,12 +13,18 @@ const INPUTS = {product_type: ["f-type", "Type de produit", ""], air_temperature
   process_temperature_K: ["f-process", "Température du procédé", "K"], rotational_speed_rpm: ["f-speed", "Vitesse de rotation", "tr/min"],
   torque_Nm: ["f-torque", "Couple", "Nm"], tool_wear_min: ["f-wear", "Usure de l'outil", "min"]};
 const LIMIT = 4 * 1024 * 1024;
+const PARTS = ["measures", "results", "image", "impact", "report"];  // The last part of the address, for example #diagnosis/12/impact.
 let diagnosis = null, step = 1, examples = [], example = null, picked = null, pictured = null, sent = null;
 
 /* Steps */
-function show(wanted, focus = true) {
+function show(wanted, focus = true, replace = false) {
   if (wanted > 1 && !diagnosis) return;
   step = wanted;
+  const address = "#diagnosis/" + diagnosis?.id + "/" + PARTS[step - 1];
+  if (diagnosis && location.hash.startsWith("#diagnosis") && location.hash !== address) {
+    history[replace ? "replaceState" : "pushState"](null, "", address);  // A reload and the Back button keep the step.
+    window.dispatchEvent(new Event("page-shown"));
+  }
   for (const panel of document.querySelectorAll("#diagnosis [data-panel]")) panel.hidden = Number(panel.dataset.panel) !== step;
   for (const item of byId("steps").querySelectorAll("button")) {
     const own = Number(item.dataset.step);
@@ -39,6 +46,7 @@ byId("steps").addEventListener("click", (event) => {
 for (const item of document.querySelectorAll("#diagnosis [data-goto]")) item.addEventListener("click", () => show(Number(item.dataset.goto)));
 
 function forget() {
+  if (diagnosis && caseKey() === "MANUFACTURING:" + diagnosis.id) openCase(null);
   diagnosis = null;
   if (location.hash.startsWith("#diagnosis/")) history.replaceState(null, "", "#diagnosis");
   byId("modes-message").textContent = "";
@@ -105,6 +113,7 @@ async function predict() {
   showDecision(true);
   byId("diagnosis-report-message").textContent = "";
   show(2);
+  openCase({context: "MANUFACTURING", id: diagnosis.id});
   return "Diagnostic nº " + diagnosis.id + " enregistré.";
 }
 bindForm("modes", async () => {
@@ -281,6 +290,7 @@ byId("image-no").addEventListener("click", () => show(4));
 function keep(updated) {
   diagnosis = {...updated, proposal: diagnosis.proposal};
   showDecision(false);
+  recorded();
 }
 byId("visual-replace").addEventListener("click", () => {
   clearPicture();
@@ -343,6 +353,7 @@ async function refreshProposal() {
   const {proposal} = await request("/api/manufacturing/diagnosis?id=" + diagnosis.id);
   diagnosis.proposal = proposal;
   showDecision(false);
+  recorded();
 }
 async function assess(values) {
   const wanted = diagnosis, updated = await post("/api/manufacturing/assessment", {diagnosis: wanted.id, values});
@@ -408,9 +419,12 @@ byId("diagnosis-report").addEventListener("click", async (event) => {
   event.target.disabled = false;
 });
 
-/* A saved diagnosis is opened again with its address, for example #diagnosis/12. */
-const reopen = guarded(async (identifier) => {
-  diagnosis = await request("/api/manufacturing/diagnosis?id=" + identifier);
+/* A saved diagnosis is opened again with its address, for example #diagnosis/12, or #diagnosis/12/impact for one step. */
+const reopen = guarded(async (identifier, part) => {
+  const found = await request("/api/manufacturing/diagnosis?id=" + identifier);
+  if (location.hash.startsWith("#diagnosis/") && location.hash.split("/")[1] !== String(identifier)) return;  // Another one was asked for meanwhile.
+  diagnosis = found;
+  byId("modes-message").textContent = "";
   byId("modes-example").value = "";
   example = null;
   for (const [field, [id]] of Object.entries(INPUTS)) byId(id).value = diagnosis.record[field] ?? "";
@@ -424,18 +438,27 @@ const reopen = guarded(async (identifier) => {
   }
   showDecision(true);
   byId("diagnosis-report-message").textContent = "";
-  show(5);
+  show((PARTS.indexOf(part) + 1) || 5, true, true);
+  openCase({context: "MANUFACTURING", id: diagnosis.id});
 }, "modes-message");
-onShow.diagnosis = (detail) => {
+onShow.diagnosis = (detail, part) => {
   if (!state.rules) return;
-  if (/^\d+$/.test(detail) && Number(detail) !== diagnosis?.id) reopen(detail);
-  else if (diagnosis) showDecision(false);
+  if (detail === "new") {
+    byId("diagnosis-restart").click();
+    history.replaceState(null, "", "#diagnosis");
+    return;
+  }
+  if (/^\d+$/.test(detail) && Number(detail) !== diagnosis?.id) return reopen(detail, part);
+  if (!diagnosis) return;
+  showDecision(false);
+  show((PARTS.indexOf(part) + 1) || step, false, true);
+  openCase({context: "MANUFACTURING", id: diagnosis.id});
 };
 
 window.addEventListener("account-changed", () => {
   if (!diagnosis) return;
   if (state.account && diagnosis.assessment_restricted) {
-    reopen(diagnosis.id);
+    reopen(diagnosis.id, PARTS[step - 1]);
     return;
   }
   if (!state.account && diagnosis.assessment?.context === "OWNER_OPERATING_INPUT") {

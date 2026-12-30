@@ -333,7 +333,7 @@ class Store:
             case = diagnosis.get("assessment")
             if not case:
                 raise ValueError("Évaluez d'abord l'impact. L'orientation dépend de cette évaluation.")
-            if action not in ACTIONS:
+            if not isinstance(action, str) or action not in ACTIONS:
                 raise ValueError("Choisissez une intervention de la liste.")
             if db.execute("SELECT 1 FROM proposals WHERE prediction_id=? AND status IN ('PENDING','APPROVED')", (prediction_id,)).fetchone():
                 raise Conflict("Une proposition existe déjà pour cette analyse.")
@@ -396,8 +396,10 @@ class Store:
             row = db.execute("SELECT status, version, plan FROM work_orders WHERE id=?", (order_id,)).fetchone()
             if row is None:
                 raise ValueError("Cet ordre de travail n'existe pas.")
+            if not isinstance(status, str) or status not in STATUS:
+                raise ValueError("Choisissez un état de la liste.")
             if status not in TRANSITIONS[row["status"]]:
-                raise Conflict(f"Un ordre de travail ne peut pas passer de « {STATUS[row['status']]} » à « {STATUS.get(status, 'inconnu')} ».")
+                raise Conflict(f"Un ordre de travail ne peut pas passer de « {STATUS[row['status']]} » à « {STATUS[status]} ».")
             if version is not None and row["version"] != version:
                 raise Conflict("Cet ordre de travail a changé depuis son ouverture. Rechargez-le et relisez-le.")
             detail, closing = {"from": row["status"], "to": status}, None
@@ -514,6 +516,40 @@ class Store:
         return rows
 
     # Views
+    def latest_report(self, prediction_id):
+        with self._open() as db:
+            row = db.execute("SELECT id, created FROM reports WHERE prediction_id=? ORDER BY id DESC LIMIT 1", (prediction_id,)).fetchone()
+        return dict(row) if row else None
+
+    def latest_evaluation(self, vehicle, step=None):
+        """The number of the saved analysis of a vehicle: of this readout, or the newest one."""
+        with self._open() as db:
+            row = db.execute("SELECT id FROM predictions WHERE vehicle=?1 AND (?2 IS NULL OR step=?2) ORDER BY step DESC, id DESC LIMIT 1", (vehicle, step)).fetchone()
+        return row["id"] if row else None
+
+    def evaluations(self, vehicle, limit=20):
+        """The saved analyses of a vehicle, the newest first."""
+        with self._open() as db:
+            return [dict(row) for row in db.execute(
+                "SELECT id, step, created, json_extract(payload,'$.risk.score') AS score, json_extract(payload,'$.risk.level') AS level "
+                "FROM predictions WHERE vehicle=? ORDER BY step DESC, id DESC LIMIT ?", (vehicle, limit))]
+
+    def active_on(self, equipment, context):
+        """The proposals and interventions still open on one equipment, so that nobody asks for the same work twice."""
+        with self._open() as db:
+            return [dict(row) for row in db.execute(
+                "SELECT p.id, p.prediction_id, p.status, p.action, w.id AS work_order_id, w.status AS work_order_status FROM proposals p "
+                "LEFT JOIN work_orders w ON w.proposal_id=p.id WHERE p.equipment=? COLLATE NOCASE AND p.context=? "
+                "AND (p.status='PENDING' OR w.status IN ('OPEN','IN_PROGRESS','ON_HOLD')) ORDER BY p.id", (equipment, context))]
+
+    def unassessed(self, limit=200):
+        """The latest diagnoses that announce a failure and whose impact nobody assessed."""
+        with self._open() as db:
+            rows = db.execute("SELECT id, json_extract(payload,'$.prediction.detected') AS detected FROM predictions WHERE context='MANUFACTURING' "
+                              "AND json_extract(payload,'$.prediction.status') IN ('FAILURE_DETECTED','UNCERTAIN') "
+                              "AND json_extract(payload,'$.assessment.equipment_id') IS NULL ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        return [{"id": row["id"], "detected": json.loads(row["detected"] or "[]")} for row in rows]
+
     def diagnoses(self, limit=2000):
         """The latest saved diagnoses, for the follow-up of the readings and of the scores."""
         with self._open() as db:
@@ -521,25 +557,37 @@ class Store:
                 "SELECT payload FROM predictions WHERE context='MANUFACTURING' ORDER BY id DESC LIMIT ?", (limit,))]
 
     def decision_center(self, prediction=None):
-        """The latest proposals with their decision and work order, or those of one analysis."""
+        """The latest proposals with their decision and work order, or those of one analysis.
+
+        Everything that still waits for somebody comes first and is never cut by the limit.
+        """
+        live = "(p.status='PENDING' OR COALESCE(w.status,'') IN ('OPEN','IN_PROGRESS','ON_HOLD'))"
         with self._open() as db:
             proposals = db.execute(
                 "SELECT p.*, json_extract(r.payload,'$.risk.score') AS score, json_extract(r.payload,'$.risk.threshold') AS threshold, "
                 "json_extract(r.payload,'$.prediction.detected') AS detected, json_extract(r.payload,'$.assessment.routing.label') AS route, "
                 "json_extract(r.payload,'$.assessment.routing.impact_range') AS impact, "
+                "(SELECT json_group_array(json_object('mode', json_extract(m.value,'$.mode'), 'status', json_extract(m.value,'$.status'), 'score', json_extract(m.value,'$.score'), "
+                "'threshold', json_extract(m.value,'$.threshold'), 'reliability', json_extract(m.value,'$.reliability'))) FROM json_each(r.payload,'$.prediction.modes') m "
+                "WHERE json_extract(m.value,'$.status') IN ('DETECTED','UNCERTAIN')) AS signals, "
+                "json_extract(r.payload,'$.fusion.state') AS evidence_state, json_extract(r.payload,'$.survival.extrapolated') AS extrapolated, "
+                "CASE WHEN json_extract(r.payload,'$.assessment.currency') IS NOT NULL THEN json_object('context', json_extract(r.payload,'$.assessment.context'), "
+                "'currency', json_extract(r.payload,'$.assessment.currency'), 'cost', json(json_extract(r.payload,'$.assessment.impact.additional_failure_consequence')), "
+                "'missing', json_array_length(r.payload,'$.assessment.missing')) END AS estimate, "
                 "d.decision, d.username AS decided_by, d.reason AS decision_reason, d.created AS decided, "
                 "w.id AS work_order_id, w.status AS work_order_status, w.created AS work_order_created, "
                 "w.version AS work_order_version, w.plan AS work_order_plan, w.closing FROM proposals p "
                 "JOIN predictions r ON r.id=p.prediction_id LEFT JOIN decisions d ON d.proposal_id=p.id "
                 "LEFT JOIN work_orders w ON w.proposal_id=p.id WHERE ?1 IS NULL OR p.prediction_id=?1 "
-                "ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100", (prediction,)).fetchall()
+                f"ORDER BY p.status<>'PENDING', NOT {live}, p.id DESC LIMIT 100 + (SELECT COUNT(*) FROM proposals WHERE status='PENDING') "
+                "+ (SELECT COUNT(*) FROM work_orders WHERE status IN ('OPEN','IN_PROGRESS','ON_HOLD'))", (prediction,)).fetchall()
             busy, stock = self._busy(db), self._stock(db)
             parts = {row["id"]: [part["name"] for part in self._parts(db, json.loads(row["work_order_plan"])).values()]
                      for row in proposals if row["work_order_plan"]}
         overlaps, short = planning.conflicts(busy, stock), planning.shortages(busy, stock)
         rows = []
         for row in map(dict, proposals):
-            for key in ("plan", "work_order_plan", "closing", "detected", "impact"):
+            for key in ("plan", "work_order_plan", "closing", "detected", "impact", "signals", "estimate"):
                 row[key] = json.loads(row[key]) if row[key] else None
             subject = f"work_order:{row['work_order_id']}" if row["work_order_id"] else f"proposal:{row['id']}"
             rows.append(row | {"planned_parts": parts.get(row["id"], []), "next_statuses": list(TRANSITIONS.get(row["work_order_status"], ())),
@@ -568,6 +616,7 @@ class Store:
             proposals = f"SELECT q.id FROM proposals q JOIN predictions p ON p.id=q.prediction_id WHERE {column}=?"
             objects += [f"proposal:{r[0]}" for r in db.execute(proposals, (value,))]
             objects += [f"work_order:{r[0]}" for r in db.execute(f"SELECT id FROM work_orders WHERE proposal_id IN ({proposals})", (value,))]
+            objects += [f"report:{r[0]}" for r in db.execute(f"SELECT r.id FROM reports r JOIN predictions p ON p.id=r.prediction_id WHERE {column}=?", (value,))]
             marks = ",".join("?" * len(objects))
             rows = db.execute(f"SELECT created,actor,action,object,detail FROM audit WHERE object IN ({marks}) ORDER BY seq",
                               objects).fetchall()

@@ -74,11 +74,16 @@
       </header>
       <div id="service-down" class="alert danger" role="alert" hidden><svg aria-hidden="true"><use href="#i-alert"/></svg><div><strong>Le service local ne répond pas</strong><p>Vérifiez que Maintenance Lab est lancé, puis réessayez. N'utilisez aucun résultat affiché d'ici là.</p></div><button type="button" id="service-retry" class="secondary">Réessayer</button></div>
       <main id="workspace" tabindex="-1">
+        <section id="journey" class="journey" aria-label="Dossier ouvert" hidden>
+          <div class="journey-head"><p id="journey-title"></p><span id="journey-close"></span></div>
+          <ol id="journey-steps" class="journey-steps"></ol>
+          <div class="journey-foot"><div id="journey-next" class="journey-next"></div><div id="journey-others"></div></div>
+        </section>
 
         <section id="overview" class="page" aria-labelledby="overview-title">
           <header class="page-head">
-            <h1 id="overview-title" tabindex="-1">Vue d'ensemble</h1>
-            <a class="schedule-link" href="#assistant/agent"><svg aria-hidden="true"><use href="#i-agent"/></svg>Ouvrir l’agent</a>
+            <h1 id="overview-title" class="visually-hidden" tabindex="-1">Vue d'ensemble</h1>
+            <form id="ask-form" class="ask" role="search"><svg aria-hidden="true"><use href="#i-agent"/></svg><label for="ask-question" class="visually-hidden">Demander à l’agent</label><input id="ask-question" name="question" maxlength="600" autocomplete="off" placeholder="Demander à l’agent : que faut-il traiter en premier ?"><button type="submit" class="secondary">Demander</button></form>
           </header>
           <div class="desk">
             <div class="workflows" id="workflows">
@@ -90,7 +95,7 @@
                 <div class="equipment-art motor" aria-hidden="true"></div>
                 <h2>Diagnostic<br> industriel</h2>
                 <p>Analysez six mesures de la machine, avec ou sans photo.</p>
-                <a class="button" href="#diagnosis"><svg aria-hidden="true"><use href="#i-plus"/></svg>Nouveau diagnostic</a>
+                <a class="button" href="#diagnosis/new"><svg aria-hidden="true"><use href="#i-plus"/></svg>Nouveau diagnostic</a>
                 <span class="badge" id="overview-diagnosis">Vérification</span>
               </article>
               <article id="parc" class="workflow" hidden>
@@ -108,12 +113,20 @@
           </div>
           <p class="message" id="overview-message" role="status"></p>
           <div class="desk activity">
-            <section class="panel ledger"><div class="panel-head"><h2>Dernières analyses</h2><a href="#reports">Tout voir</a></div>
-              <div id="overview-recent"></div>
+            <section class="panel ledger"><div class="panel-head"><h2>À traiter <span id="attention-count" class="count" hidden></span></h2><button type="button" id="attention-all" class="link-button" hidden></button></div>
+              <div id="overview-attention"></div>
             </section>
             <section class="panel actions-board"><div class="panel-head"><h2>Interventions</h2><a href="#decisions/planning">Planning</a></div>
               <div class="figures" id="figures"></div>
-              <div id="overview-pending"></div>
+              <div id="overview-planned"></div>
+            </section>
+          </div>
+          <div class="desk activity">
+            <section class="panel ledger"><div class="panel-head"><h2>Dernières analyses</h2><a href="#reports">Tout voir</a></div>
+              <div id="overview-recent"></div>
+            </section>
+            <section class="panel actions-board"><div class="panel-head"><h2>Flotte</h2><a href="#fleet">Tous les véhicules</a></div>
+              <div id="overview-vehicles"></div>
             </section>
           </div>
         </section>
@@ -293,6 +306,7 @@
                   <section class="panel"><h2>Suite à donner</h2><div id="proposal-view"></div>
                     <div class="actions"><button type="button" id="fleet-report">Créer le rapport</button><button type="button" id="fleet-agent" class="secondary" hidden>Demander à l'agent</button></div><p class="message" id="fleet-report-message" role="status"></p></section>
                 </div>
+                <section class="panel table-wrap" id="saved-evaluations" hidden><h2>Analyses enregistrées</h2><div id="saved-view"></div></section>
                 <section class="panel">
                   <div class="panel-head"><h2>Historique d'un capteur</h2><div class="field"><label for="fleet-sensor" class="visually-hidden">Capteur</label><select id="fleet-sensor"></select></div></div>
                   <p class="hint">Valeurs brutes. La signification physique des capteurs est anonymisée à la source.</p>

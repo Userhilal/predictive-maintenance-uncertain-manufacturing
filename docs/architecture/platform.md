@@ -170,6 +170,20 @@ An optional [maintenance agent](agent.md) (LangGraph, in French) can chain the s
 
 A language model is used in two places: the agent, local by default, and optional Groq answers over the SCANIA papers, which need an account and explicit permission.
 
+### One case, five steps
+
+`src/dossier.py` reads the saved records and returns the state of a case: watch, diagnose, understand, decide, act. It also returns the next useful
+action and what waits for somebody. The pages, the agent (`read_case_file`, `read_priorities`) and the first page all use it, so they give the same
+answer. It computes no score and writes nothing.
+
+```mermaid
+flowchart LR
+  P[("predictions, proposals,<br/>work orders, reports")] --> D["src/dossier.py"]
+  D --> B["Case bar on every page"]
+  D --> O["First page: what waits"]
+  D --> A["Agent, read only"]
+```
+
 ## 12. Decision Center
 
 ```mermaid

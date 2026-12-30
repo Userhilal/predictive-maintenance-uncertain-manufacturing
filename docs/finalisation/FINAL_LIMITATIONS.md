@@ -1,5 +1,7 @@
 # Limites
 
+Résumé à jour et blocages : [LIMITES_RESIDUELLES.md](LIMITES_RESIDUELLES.md).
+
 À dire devant le jury, sans les minimiser.
 
 ## Limites scientifiques
@@ -16,14 +18,14 @@
 | SCANIA survie | Calibration refusée, 0 candidat sur 4 | Le Test officiel reste fermé |
 | Temps restant | Temps avant une réparation enregistrée, en pas anonymisés | Ce n'est pas une durée de vie physique |
 | Jeux de données | Aucune machine commune entre AI4I, les photos et SCANIA | Résultats jamais combinés en un score |
-| Questions en français | 2 bonnes réponses sur 10 questions nouvelles | Poser la question en anglais |
+| Recherche dans les manuels | 13 bonnes pages sur 18 questions de contrôle, dont 10 sur 14 en français | Vérifier la page citée. Reformuler, ou poser la question en anglais |
 
 ## Limites du logiciel
 
 - Un seul ordinateur, sans capteur en direct ni lien avec une GMAO ou un magasin. Les stocks et les plannings sont déclarés à la main.
 - La dérive demande au moins 100 relevés complets différents. La justesse réelle ne se mesure pas, car aucune panne constatée n'est enregistrée.
 - Les seuils d'orientation et de revue sont des propositions académiques.
-- Un diagnostic prend environ 0,3 seconde et une simulation 0,8 seconde. Avec huit personnes à la fois, le poste traite environ trois diagnostics par seconde.
+- Un diagnostic prend environ 0,05 seconde et une simulation 0,08 seconde. Avec huit personnes à la fois, le poste traite environ dix diagnostics par seconde.
 - Le stock baisse d'une unité par pièce utilisée. Les quantités supérieures à un ne se déclarent pas dans un planning.
 - Les coûts viennent de l'utilisateur. L'application n'en propose aucun.
 - Sans clé ni modèle de langage, l'agent suit des règles. Il se trompe parfois d'outil : 23 bons choix sur 28 questions nouvelles. Groq n'a apporté aucun gain mesuré à l'agent.

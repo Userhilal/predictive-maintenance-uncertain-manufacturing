@@ -17,7 +17,7 @@ from dashboard.platform_api import Platform
 from src import backup, monitoring, registry, reports
 from src.decision_support import planning
 from src.manufacturing import ai4i_data as data
-from src.manufacturing.predict import FULL, ModePredictor
+from src.manufacturing.predict import FULL, ModePredictor, _positive
 from src.store import Conflict, PlanConflict, Store
 
 from test_planning import APPROVER, DAY, MODEL, OPERATOR, PASSWORD, approve, diagnosis, plan, platform, submit  # noqa: F401
@@ -68,6 +68,16 @@ def test_the_simulation_gives_the_same_scores_as_two_predictions(model):
             model.simulate(RECORD, RECORD | wrong)
     with pytest.raises(ValueError):
         model.simulate(RECORD, RECORD, "product_type")
+
+
+@installed
+def test_reading_the_trees_directly_changes_no_bit_of_the_scores(model):
+    values = np.random.default_rng(7).uniform((296, 306, 1200, 10, 0), (304, 313, 2800, 75, 250), (60, 5))
+    kinds = np.array(["L", "M", "H"] * 20)
+    x = data.features(kinds, values, physical=model.package["physical_features"])
+    for members in model.members.values():
+        for member in members:
+            assert np.array_equal(_positive(member, x), member.predict_proba(x)[:, 1])
 
 
 @installed

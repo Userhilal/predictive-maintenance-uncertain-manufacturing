@@ -1,5 +1,7 @@
 # Audit final et suivi
 
+> Suivi de la consolidation, gardé comme historique. État actuel : [audit final intégral](docs/finalisation/FINAL_DEEP_AUDIT.md).
+
 État au 30 décembre 2026, branche locale `consolidation/pfa-finale`. Statuts : `TODO`, `IN_PROGRESS`, `COMPLETED`, `BLOCKED`, `NOT_APPLICABLE`.
 
 **Verdict : le logiciel est prêt pour la soutenance et pour une revue. La version `v1.0.0` n'est pas prête à publier.** Il manque la licence, la

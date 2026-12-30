@@ -14,6 +14,7 @@ NEGATION = re.compile(r"\b(?:non|pas|aucune?|ni|sans|jamais|hors|indisponible|n'
 NOT_A_CHANCE = re.compile(r"(?:pas|ni|non|aucune?|sans)\b(?:\W+\w+){0,3}\W+probabilites?")
 SCORE_NAME = re.compile(r"scores? d'anomalie")
 CLAUSE = re.compile(r"[.;:]| mais | tandis que | alors que | en revanche | cependant ")
+EXISTS = re.compile(r"\b(?:il y a|existe\w*|presente\w*|subi\w*|souffre\w*|affecte\w*|touche\w*)\b")
 SAID = re.compile(r"\b(?:predit|detect|signal|incertain|annonc|revel|identifi|present|suggere|indiqu)\w*")
 WORD = re.compile(r"[a-z]{3,}")
 # Words that only link the facts together. Any other word must come from a cited fact: a list of forbidden words always misses one.
@@ -79,6 +80,9 @@ def objection(text, facts):
         denied = bool(NEGATION.search(clause))
         for name in named(clause):
             if name in positive and denied or name in other and SAID.search(clause) and not denied:
+                return "état d'une défaillance inversé"
+            # « Il existe une défaillance aléatoire sans modèle » : the model says nothing of this failure, so nothing says that it exists.
+            if name in other and EXISTS.search(clause) and not re.search(r"\b(?:n'|ne|pas|aucune?)(?:\b|(?<='))", clause):
                 return "état d'une défaillance inversé"
             if positive.get(name) == "incertain" and re.search(r"\bpredit", clause) and "incertain" not in said:
                 return "incertitude effacée"
