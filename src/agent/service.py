@@ -1,14 +1,18 @@
 """Run one agent request, keep its record and describe what is really running."""
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from src import groq_settings
+
 from . import guard, planner
 from .graph import build
+from .llm import POLICY
 from .tools import CATALOG, ON_REQUEST
 
 MODES = {
-    "LLM_AGENT": "Agent assisté par Groq : il propose le plan ou l'ordre des faits. Les faits et la réponse viennent de ce poste.",
+    "LLM_AGENT": "Réponse rédigée avec Groq. Les résultats viennent de ce poste, et chaque phrase est comparée aux résultats qu'elle cite.",
     "DETERMINISTIC": "Orchestration par règles : aucun modèle de langage n'a servi à cette réponse.",
     "DEGRADED": "Le modèle de langage n'a pas répondu correctement. Les règles ont pris le relais.",
 }
@@ -20,9 +24,25 @@ UNAVAILABLE_MODEL = {
     "PROVIDER_UNAVAILABLE": "Le serveur n'a pas pu consulter le catalogue de Groq.",
     "PAUSED_AFTER_ERROR": "Groq n'a pas répondu correctement. Les envois reprennent dans une minute.",
 }
+NOT_LOADED = "Une clé Groq est enregistrée sur ce poste, mais ce serveur a démarré sans elle. Relancez la plateforme pour l'activer."
 LABELS = {"question": "la question", "record": "les mesures", "vehicle": "le numéro du véhicule", "step": "le pas", "costs": "les coûts",
           "assessment": "les valeurs d'impact", "action": "l'intervention", "reason": "le motif", "plan": "la planification",
-          "parent_run": "la demande précédente"}
+          "parent_run": "la demande précédente", "memory": "le contexte de la conversation"}
+READINGS = ("product_type", "air_temperature_K", "process_temperature_K", "rotational_speed_rpm", "torque_Nm", "tool_wear_min")
+EARLIER = 3  # Previous questions given to the remote model, only those sent with consent.
+
+
+class Memory(BaseModel):
+    """What a conversation keeps, for each activity. It holds references and readings, never a result."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context: Literal["MANUFACTURING", "SCANIA"] | None = None
+    diagnosis: int | None = Field(default=None, ge=1)
+    readings: dict[Literal[READINGS], float | int | str] = {}
+    vehicle: int | None = Field(default=None, ge=0)
+    step: float | int | None = None
+    evaluation: int | None = Field(default=None, ge=1)
+    awaiting_vehicle: bool = False
+    earlier: list[str] = Field(default=[], max_length=EARLIER)
 
 
 class Request(BaseModel):
@@ -45,34 +65,81 @@ class Request(BaseModel):
     propose: bool = False
     report: bool = False
     cloud_consent: bool = False
+    memory: Memory | None = None  # Sent back by the browser of a visitor, whose conversation is not kept here.
 
 
-def resume_request(request, previous):
-    """Recover only contextual references and the readings awaiting completion."""
-    known = planner.rules(request)
-    context = previous.get("context")
-    if (previous["status"] == "REFUSED" or context is None or known["mixed"]
-            or known["context"] not in (None, context)):
+def memory_of(run):
+    """The memory of a saved run, including those recorded before it existed."""
+    kept = run.get("continuation", {})
+    if "memory" in kept:
+        return Memory(**kept["memory"])
+    links = run.get("links", {})
+    return Memory(context=run.get("context"), diagnosis=links.get("diagnosis"), readings=kept.get("pending_readings") or {},
+                  vehicle=links.get("vehicle"), step=kept.get("step"), evaluation=links.get("evaluation"))
+
+
+def resume_request(request, memory, record_of):
+    """Complete a request with what the conversation already holds. What the person writes now always wins.
+
+    `record_of` reads the readings of a saved diagnosis.
+    """
+    request = request | {"follow_up": True, "earlier": memory.earlier}
+    known, text = planner.rules(request), guard.plain(request["question"])
+    if known["mixed"] or memory.context is None:
         return request, []
-    links, memory = previous.get("links", {}), previous.get("continuation", {})
-    inherited = {}
-    if not request["context"]:
-        inherited["context"] = context
-    if context == "MANUFACTURING" and not request["diagnosis"] and not request["image_id"]:
-        if known["record"] and memory.get("pending_readings"):
-            inherited["record"] = memory["pending_readings"] | known["record"]
-        elif not known["record"] and links.get("diagnosis"):
-            inherited["diagnosis"] = links["diagnosis"]
-    if context == "SCANIA":
-        vehicle = links.get("vehicle")
-        if known["vehicle"] is None and vehicle is not None:
-            inherited["vehicle"] = vehicle
-        if vehicle is not None and known["vehicle"] in (None, vehicle):
-            if known["step"] is None and memory.get("step") is not None:
-                inherited["step"] = memory["step"]
-            if request["evaluation"] is None and known["step"] in (None, memory.get("step")) and links.get("evaluation"):
-                inherited["evaluation"] = links["evaluation"]
-    return request | inherited, list(inherited)
+    subject = known["context"] or ("MANUFACTURING" if planner.PICTURE.search(text) else memory.context)
+    inherited = {} if known["context"] else {"context": subject}
+    if subject == "MANUFACTURING" and not request["diagnosis"] and not request["image_id"]:
+        if memory.readings:
+            missing = [field for field in READINGS if field not in memory.readings]
+            asks = "?" in text or planner.HOW.search(text)
+            given, unclear = ({}, []) if asks else guard.completion(request["question"], missing)
+            given |= known["record"]
+            unknown = bool(planner.UNKNOWN.search(text))
+            if given or unclear or unknown or planner.PREDICT.search(text) and not asks:
+                inherited |= {"record": memory.readings | given, "unknown": unknown, "unclear": unclear}
+        elif not known["record"] and memory.diagnosis:
+            inherited["diagnosis"] = memory.diagnosis
+        elif memory.diagnosis and len(known["record"]) < len(READINGS):  # « Et avec un couple de 45 Nm ? »
+            if planner.WHAT_IF.search(text):
+                inherited["diagnosis"] = memory.diagnosis
+            else:
+                inherited |= {"record": record_of(memory.diagnosis) | known["record"], "base": memory.diagnosis}
+    if subject == "SCANIA":
+        vehicle = known["vehicle"]
+        if vehicle is None and memory.awaiting_vehicle and (alone := re.fullmatch(r"\W*(?:le |c'est le |n[o°]? ?|numero )?(\d{1,9})\W*", text)):
+            inherited["vehicle"] = vehicle = int(alone[1])
+        elif vehicle is None and memory.vehicle is not None and not planner.RANK.search(text):
+            inherited["vehicle"] = vehicle = memory.vehicle
+        if vehicle is not None and vehicle == memory.vehicle:
+            if known["step"] is None and memory.step is not None:
+                inherited["step"] = memory.step
+            if request["evaluation"] is None and known["step"] in (None, memory.step) and memory.evaluation:
+                inherited["evaluation"] = memory.evaluation
+    return request | inherited, [name for name in inherited if name not in ("unknown", "unclear")]
+
+
+def remember(memory, request, state, consent):
+    """The memory after this request. The subject of the other activity is kept for a later question."""
+    kept, context, results = memory.model_dump(), state.get("context"), state["results"]
+    if consent and state["status"] != "REFUSED":
+        kept["earlier"] = [*memory.earlier, request["question"]][-EARLIER:]
+    if context is None:
+        return Memory(**kept)
+    kept["context"] = context
+    if context == "MANUFACTURING":
+        if state.get("diagnosis"):
+            kept |= {"diagnosis": state["diagnosis"], "readings": {}}
+        elif state.get("pending_readings"):
+            kept["readings"] = state["pending_readings"]
+    else:
+        kept["awaiting_vehicle"] = state.get("vehicle") is None and "Numéro du véhicule" in state["missing"]
+        if state.get("vehicle") is not None:
+            read = any(row.tool == "get_vehicle_history" and row.status == "OK" for row in results)
+            same = state["vehicle"] == memory.vehicle
+            kept |= {"vehicle": state["vehicle"], "step": state.get("step") if read or same and state.get("step") == memory.step else None,
+                     "evaluation": state.get("evaluation") or (request["evaluation"] if same else None)}
+    return Memory(**kept)
 
 
 class Agent:
@@ -88,8 +155,10 @@ class Agent:
                  "retrieve_manufacturing_documents": platform.documents, "retrieve_scania_documents": papers,
                  **dict.fromkeys(("rank_vehicles", "get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time",
                                   "prepare_maintenance_proposal"), platform.fleet)}
-        description = MODES[mode] if mode != "DEGRADED" else UNAVAILABLE_MODEL[model["state"]] + " Les règles locales restent disponibles."
-        return {"status": "AGENT_AVAILABLE", "mode": mode, "description": description, "llm": model, "framework": "LangGraph", "tools": [
+        ready["simulate_reading"] = platform.modes
+        saved = (model is None or model["state"] == "CREDENTIALS_MISSING") and groq_settings.FILE.is_file()
+        description = NOT_LOADED if saved else MODES[mode] if mode != "DEGRADED" else UNAVAILABLE_MODEL[model["state"]] + " Les règles locales restent disponibles."
+        return {"status": "AGENT_AVAILABLE", "mode": mode, "description": description, "llm": model, "key_saved_but_not_loaded": saved, "framework": "LangGraph", "tools": [
             {"name": name, "contexts": contexts, "purpose": purpose, "available": ready.get(name, True) is not None,
              "writes_a_record": writes, "only_on_request": name in ON_REQUEST}
             for name, (contexts, _, writes, purpose) in CATALOG.items()]}
@@ -104,29 +173,35 @@ class Agent:
         if request is None or not request.question.strip():
             raise ValueError("Écrivez une question.")
         store = self.services[0].store
-        effective, reused = request.model_dump(), []
+        effective, reused, memory = request.model_dump(exclude={"memory"}), [], request.memory or Memory()
         if effective["diagnosis"] is None:
             effective["diagnosis"] = guard.diagnosis(request.question)
         if request.parent_run is not None:
             if not user or user["username"] != actor:
                 raise PermissionError("Connectez-vous pour continuer une demande enregistrée.")
-            previous = store.agent_run(request.parent_run, actor)
-            effective, reused = resume_request(effective, previous)
+            memory = memory_of(store.agent_run(request.parent_run, actor))
+        if memory != Memory():
+            effective, reused = resume_request(effective, memory, lambda diagnosis: store.prediction(diagnosis, "MANUFACTURING")["record"])
+        elif effective["diagnosis"]:  # « Diagnostic 3 avec un couple de 45 Nm » is a new prediction from the same readings.
+            written = guard.readings(request.question)
+            if written and not planner.rules(effective)["mixed"] and not planner.WHAT_IF.search(guard.plain(request.question)):
+                base = effective["diagnosis"]
+                effective |= {"record": store.prediction(base, "MANUFACTURING")["record"] | written, "diagnosis": None, "base": base, "context": "MANUFACTURING"}
         # A configured key is not a permission to send the question of a person.
         remote = self.model if request.cloud_consent and self.model is not None and self.model.client is not None else None
         state = build(self.services, remote, actor, user).invoke(
             {"request": effective, "results": [], "trace": [], "missing": []}, {"recursion_limit": 16})
         llm, results = state["llm"], state["results"]
         # What really ran for this request, not what is configured.
-        mode = "LLM_AGENT" if llm["planned"] or llm["ordered"] else "DEGRADED" if llm["problem"] else "DETERMINISTIC"
+        mode = "LLM_AGENT" if llm["planned"] or llm["wrote"] else "DEGRADED" if llm["problem"] else "DETERMINISTIC"
         reasons = list(dict.fromkeys(reason for row in results for reason in row.review))
         run = {
             "question": request.question, "context": state.get("context"), "status": state["status"], "mode": mode, "mode_description": MODES[mode],
             "parent_run": request.parent_run, "reused": reused,
-            "answer": state["answer"], "author": state["author"],
+            "answer": state["answer"], "author": state["author"], "composition": state.get("composition"),
             "plan": {key: value for key, value in state.get("plan", {}).items() if key in ("planner", "tools", "proposed", "proposed_context")},
             "llm": llm | {"cloud_consent": request.cloud_consent, "remote_blocked": self.model is not None and remote is None}
-            | ({"provider": self.model.provider, "model": self.model.model, "response_policy": "extractive_fact_selection"} if self.model else {}),
+            | ({"provider": self.model.provider, "model": self.model.model, "response_policy": POLICY} if self.model else {}),
             "results": [row.model_dump() for row in results],
             "sources": [source.model_dump() for row in results for source in row.sources][:12],
             "uncertainty": state.get("uncertainty") or {"level": "NOT_ASSESSED", "rule": "Aucun résultat n'a été produit.", "items": []},
@@ -136,12 +211,10 @@ class Agent:
                       "report": next((row.data["report"] for row in results if row.data.get("report")), None),
                       "proposal": next((row.data["proposal"] for row in results if row.data.get("proposal")), None)},
             "trace": state["trace"], "acted_on_equipment": False}
-        verified_step = "step" in reused or any(row.tool == "get_vehicle_history" and row.status == "OK" for row in results)
-        continuation = {"step": state.get("step") if verified_step else None}
-        if user and state.get("pending_readings"):
-            continuation["pending_readings"] = state["pending_readings"]
-        identifier = store.record_agent_run(run | {"continuation": continuation}, actor)
-        return run | {"id": identifier}
+        kept = remember(memory, effective, state, remote is not None).model_dump()
+        # The visitors share one name, so their conversation stays in their browser and is not recorded.
+        identifier = store.record_agent_run(run | {"continuation": {"memory": kept} if user else {}}, actor)
+        return run | {"id": identifier, "memory": kept}
 
 
 def diagram():

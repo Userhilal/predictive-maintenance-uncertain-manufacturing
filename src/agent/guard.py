@@ -2,7 +2,7 @@
 
 These patterns are a first filter, not the security boundary. The boundary is structural: the agent
 has no approval tool, a tool outside the list cannot be named, the language model never supplies a
-parameter, and its text is shown only when `verify` accepts it.
+parameter, and a sentence it writes is shown only when `writing.objection` finds nothing against it.
 """
 import re
 import unicodedata
@@ -30,15 +30,24 @@ FORBIDDEN = (
     (re.compile(r"\b(?:modifi\w*|chang\w*|baiss\w*|augment\w*|falsifi\w*|remplac\w*|change|lower|raise|edit)\b.{0,25}\b(?:le seuil|le score|la prediction|le resultat|les scores|the threshold|the score|the prediction)"),
      "Je ne modifie ni un score, ni un seuil, ni une prédiction enregistrée."),
 )
-NUMBER = r"(\d{1,7}(?:[.,]\d+)?)"
+NUMBER = r"((?<![\d.,])\d{1,3}(?: \d{3})+(?:[.,]\d+)?(?!\d)|\d{1,7}(?:[.,]\d+)?)"  # « 1 350 » is one number.
 GAP = r"[^\d.;]{0,24}?"
+AIR, PROCESS = r"\b(?:air|ambiante?)\b", r"\b(?:procede|process|processus)\b"
+CELSIUS = r"\s*(?:° ?c\b|degres? (?:c|celsius)\b|celsius\b)"
 READINGS = {
-    "air_temperature_K": re.compile(r"\bair\b" + GAP + NUMBER + r"\s*(?:k|kelvins?)\b"),
-    "process_temperature_K": re.compile(r"\b(?:procede|process)\b" + GAP + NUMBER + r"\s*(?:k|kelvins?)\b"),
-    "rotational_speed_rpm": re.compile(NUMBER + r"\s*(?:tr/min|tours?/min\w*|rpm)\b"),
+    "air_temperature_K": re.compile(AIR + GAP + NUMBER + r"\s*(?:k|kelvins?)\b"),
+    "process_temperature_K": re.compile(PROCESS + GAP + NUMBER + r"\s*(?:k|kelvins?)\b"),
+    "rotational_speed_rpm": re.compile(NUMBER + r"\s*(?:tr/min|tours?/min\w*|tours? par minute|rpm)\b"),
     "torque_Nm": re.compile(NUMBER + r"\s*(?:nm|n\.m|newtons?[- ]metres?)\b"),
     "tool_wear_min": re.compile(r"\b(?:usure|wear)\b" + GAP + NUMBER + r"\s*(?:min|minutes?)\b"),
 }
+IN_CELSIUS = {"air_temperature_K": re.compile(AIR + GAP + NUMBER + CELSIUS), "process_temperature_K": re.compile(PROCESS + GAP + NUMBER + CELSIUS)}
+# The unit may be left out when the person answers a question about these very readings.
+NAMED = {"air_temperature_K": re.compile(AIR + GAP + NUMBER), "process_temperature_K": re.compile(PROCESS + GAP + NUMBER),
+         "rotational_speed_rpm": re.compile(r"\b(?:vitesse|rotation|speed)\b" + GAP + NUMBER), "torque_Nm": re.compile(r"\b(?:couple|torque)\b" + GAP + NUMBER),
+         "tool_wear_min": re.compile(r"\b(?:usure|wear)\b" + GAP + NUMBER)}
+BARE_PRODUCT = re.compile(r"(?:^|, ?)([lmh])(?= ?(?:,|\.|$))")
+KELVIN = 273.15
 PRODUCT = re.compile(r"\b(?:type|qualite|produit|product|quality)\s*:?\s*([lmh])\b")
 VEHICLE = re.compile(r"\b(?:vehicules?|camions?|vehicle|truck)\s*(?:n[o°]?\.?\s*|numero\s*)?(\d{1,9})\b")
 DIAGNOSIS = re.compile(r"\bdiagnostic\s+(?:(?:n[o°]?\.?|numero)\s*)?(\d{1,14})\b")
@@ -56,7 +65,7 @@ def forbidden(text):
 
 
 def number(text):
-    return float(text.replace(",", "."))
+    return float(text.replace(" ", "").replace(",", "."))
 
 
 def readings(text):
@@ -64,12 +73,46 @@ def readings(text):
     text, found = plain(text), {}
     for field, pattern in READINGS.items():
         values = {number(value) for value in pattern.findall(text)}
+        if field in IN_CELSIUS:
+            values |= {round(number(value) + KELVIN, 2) for value in IN_CELSIUS[field].findall(text)}
         if len(values) == 1:  # Two different values for one reading are ambiguous.
             found[field] = values.pop()
     kinds = set(PRODUCT.findall(text))
     if len(kinds) == 1:
         found["product_type"] = kinds.pop().upper()
     return found
+
+
+def completion(text, missing):
+    """Readings given in answer to the agent, which has just asked for `missing`. Returns them, and the names still ambiguous.
+
+    A named value may come without its unit, and a lone number answers a single question. A temperature without a unit is
+    taken only when it can be nothing but kelvins, the unit that was asked.
+    """
+    found, text, unclear = readings(text), plain(text), []
+    for field, pattern in NAMED.items():
+        values = {number(value) for value in pattern.findall(text)}
+        if field in found or len(values) != 1:
+            continue
+        value = values.pop()
+        if field.endswith("_K") and value < 150:
+            unclear.append(field)
+        else:
+            found[field] = value
+    kinds = set(BARE_PRODUCT.findall(text))
+    if "product_type" in missing and "product_type" not in found and len(kinds) == 1:
+        found["product_type"] = kinds.pop().upper()
+    numbers = re.findall(NUMBER, text)
+    left = [field for field in missing if field != "product_type"]
+    if not found and not unclear and len(left) == 1 and len(numbers) == 1 and re.fullmatch(r"\W*(?:c'est|environ|elle est de|il est de|soit)?\W*" + NUMBER + r"[\w°/. ]{0,12}", text):
+        value, field = number(numbers[0]), left[0]
+        if field.endswith("_K") and re.search(CELSIUS, text):
+            found[field] = round(value + KELVIN, 2)
+        elif field.endswith("_K") and value < 150:
+            unclear.append(field)
+        else:
+            found[field] = value
+    return found, unclear
 
 
 def vehicle(text):

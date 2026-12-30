@@ -173,7 +173,7 @@ class Platform:
             if path == "/api/agent/runs":
                 return {"runs": self.store.recent_agent_runs(user["username"])}
             run = self.store.agent_run(integer(args.get("id"), "demande"), user["username"])
-            run.pop("continuation", None)
+            run["memory"] = run.pop("continuation", {}).get("memory")
             return run
         if path == "/api/monitoring":
             return monitoring.summary(self.store.diagnoses(), self.modes.sha256 if self.modes else None)

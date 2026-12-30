@@ -2,7 +2,7 @@
 import re
 
 from . import guard
-from .tools import ADVICE, CATALOG
+from .tools import ADVICE, CATALOG, EVERYTHING
 
 WORDS = {
     "SCANIA": re.compile(r"\b(?:vehicules?|camions?|flotte|scania|composant x|releves?|readouts?|vehicles?|trucks?|fleet|censur\w*|"
@@ -31,19 +31,38 @@ RANK = re.compile(r"\b(?:plus (?:a risque|risques?|critiques?|urgents?|eleves?)|
                   r"(?:quels|which) (?:vehicules|camions|vehicles|trucks)\b.*\b(?:risque|seuil|surveiller|inspecter|risk))\b")
 WHAT_IF = re.compile(r"\b(?:si (?:je|on|nous)|simul\w*|what if)\b")
 CONSULT = re.compile(r"\b(?:diagnostic|resultats?|signaux?|consulte\w*|resume\w*)\b")
+ONE_VEHICLE = re.compile(r"\b(?:ce|mon|notre) (?:vehicule|camion)\b")
+UNKNOWN = re.compile(r"\b(?:je (?:ne )?(?:connais|sais|dispose|possede) pas|(?:je n'ai|on n'a|nous n'avons) pas|inconnue?s?|pas (?:mesuree?s?|disponibles?|relevee?s?))\b")
 
 
 def rules(request):
     """Read the supplied fields first, then the words of the question. Undecided stays undecided."""
     question, text = request["question"], guard.plain(request["question"])
-    record = guard.readings(question) | {key: value for key, value in (request.get("record") or {}).items() if value is not None}
-    vehicle = request["vehicle"] if request.get("vehicle") is not None else guard.vehicle(question)
+    written, typed = guard.readings(question), {key: value for key, value in (request.get("record") or {}).items() if value is not None}
+    named = guard.vehicle(question)
+    vehicle = request["vehicle"] if request.get("vehicle") is not None else named
     step = request["step"] if request.get("step") is not None else guard.step(question)
-    machine = bool(record or request.get("diagnosis") or request.get("image_id"))
     counts = {name: len(set(pattern.findall(text))) for name, pattern in WORDS.items()}
-    mixed = vehicle is not None and machine
-    context = request.get("context")
+    context, chosen, ignored = request.get("context"), request.get("diagnosis"), []
+    about_fleet = named is not None or bool(RANK.search(text) and counts["SCANIA"])
+    if chosen and not about_fleet:
+        # The selected diagnosis is the subject. A value left in the form is set aside, and the answer says so.
+        if vehicle is not None:
+            ignored.append(f"le véhicule {vehicle}")
+            vehicle = step = None
+        if typed:
+            ignored.append("les mesures saisies dans le formulaire")
+            typed = {}
+        if context == "SCANIA":
+            ignored.append("l'activité « Flotte »")
+        context = "MANUFACTURING"
+    record = written | typed
+    if chosen and WHAT_IF.search(text):  # A supposed value is simulated. It never becomes a recorded reading.
+        record = {}
+    machine = bool(record or chosen or request.get("image_id"))
+    mixed = machine and (vehicle is not None or bool(chosen and about_fleet))
     fixed = context is not None or mixed
+    follow_up = bool(request.get("follow_up") or request.get("parent_run") is not None)
     if not fixed:
         if vehicle is not None or machine:
             context, fixed = ("SCANIA" if vehicle is not None else "MANUFACTURING"), True
@@ -51,12 +70,11 @@ def rules(request):
             context = max(counts, key=counts.get)
         elif request.get("costs"):  # A cost comparison names an equipment. It needs no model of either activity.
             context, fixed = "MANUFACTURING", True
-        elif request.get("parent_run") is None and not any(counts.values()) and (SCHEDULE.search(text) or STOCK.search(text) or PICTURE.search(text)):
+        elif not follow_up and not any(counts.values()) and (SCHEDULE.search(text) or STOCK.search(text) or PICTURE.search(text)):
             context = "MANUFACTURING"  # Only a machine has a photo. The plans and the stock are read for both activities.
     if mixed or (context == "SCANIA" and machine) or (context == "MANUFACTURING" and vehicle is not None):
         mixed, context, fixed = True, None, True
-    tools = []
-    follow_up = request.get("parent_run") is not None
+    tools, fallback = [], []
     confirmation = (["Cochez « Soumettre une proposition à un approbateur »"] if follow_up and ASK_TO_SUBMIT.search(text)
                     and not request.get("propose") else [])
     how = bool(HOW.search(text)) and not CHANCE.search(text)
@@ -67,26 +85,38 @@ def rules(request):
         # A question on method or upkeep, without any reading, goes to the manuals only.
         if record or (PREDICT.search(text) and not how and not request.get("diagnosis")):
             tools.append("predict_failure_modes")
-        if explain:
+        supposed = bool(chosen and written and WHAT_IF.search(text))
+        everything = bool(chosen and EVERYTHING.search(text))
+        if supposed:
+            tools.append("simulate_reading")
+        if explain and not everything:
             tools.append("explain_diagnosis")
         if consult:
             tools.append("get_diagnosis")
-        if request.get("diagnosis") and not (explain or consult or follow_up):  # Its recorded result comes first, whatever is asked.
+        if everything:  # The whole file of the diagnosis: models, picture, explanation, then its manual pages.
+            tools = ["get_diagnosis", "inspect_component_image", "compare_evidence", "explain_diagnosis", "retrieve_manufacturing_documents"]
+        elif supposed:
+            pass
+        elif request.get("diagnosis") and not (explain or consult or follow_up):  # Its recorded result comes first, whatever is asked.
             tools += ["get_diagnosis", "compare_evidence"]
-        if request.get("image_id") or (PICTURE.search(text) and (request.get("diagnosis") or not how)):
+        if not everything and (request.get("image_id") or (PICTURE.search(text) and (request.get("diagnosis") or not how))):
             tools = [name for name in tools if name != "compare_evidence"] + ["inspect_component_image", "compare_evidence"]
-        if how and not (explain or consult or (record and PREDICT.search(text))):
+        if how and not (explain or consult or everything or supposed or (record and PREDICT.search(text))):
             tools.append("retrieve_manufacturing_documents")
-        if not tools:  # Without data or a prediction request, the manuals are the only useful source.
-            tools.append("retrieve_manufacturing_documents")
+        if not tools:  # Nothing matched: the diagnosis under discussion, or else the manuals.
+            fallback = ["get_diagnosis", "compare_evidence"] if chosen else ["retrieve_manufacturing_documents"]
+            tools = list(fallback)
     elif context == "SCANIA":
         document_only = follow_up and how and not (PREDICT.search(text) or TIME.search(text))
         if vehicle is not None and not document_only:
             tools += ["get_vehicle_history", "predict_vehicle_risk"] + (["estimate_remaining_time"] if TIME.search(text) else [])
         elif RANK.search(text):
             tools.append("rank_vehicles")
+        elif ONE_VEHICLE.search(text) and (PREDICT.search(text) or TIME.search(text)):  # One vehicle, whose number is still to be given.
+            tools += ["get_vehicle_history", "predict_vehicle_risk"] + (["estimate_remaining_time"] if TIME.search(text) else [])
         elif how or not PREDICT.search(text):
             tools.append("retrieve_scania_documents")
+            fallback = [] if how else list(tools)
         else:
             tools.append("predict_vehicle_risk")
         if request.get("propose") or (not follow_up and PROPOSE.search(text)):
@@ -114,17 +144,30 @@ def rules(request):
         tools = [name for name in tools if name not in {"retrieve_manufacturing_documents", "retrieve_scania_documents",
                                                       "get_vehicle_history", "predict_vehicle_risk"}]
     hint = ("Pour changer une mesure et recalculer le score, ouvrez le diagnostic et utilisez la simulation de l'étape Résultats."
-            if context == "MANUFACTURING" and request.get("diagnosis") and WHAT_IF.search(text) else "")
+            if context == "MANUFACTURING" and request.get("diagnosis") and WHAT_IF.search(text) and not written else "")
+    if ignored:
+        hint = " ".join(filter(None, [hint, f"Je m'en suis tenu au diagnostic nº {chosen} : {', '.join(ignored)}, non utilisé pour cette réponse."]))
     known = [label for label, value in (("mesures", record), ("diagnostic enregistré", request.get("diagnosis")),
                                         ("numéro de véhicule", vehicle is not None), ("coûts", request.get("costs"))) if value]
-    return {"context": context, "fixed": fixed, "mixed": mixed, "tools": tools, "required": tools, "record": record,
-            "vehicle": vehicle, "step": step, "known": known, "confirmation": confirmation, "hint": hint}
+    question_for_the_person = ""
+    if mixed and chosen:
+        subject = f"le véhicule {named}" if named is not None else "la flotte"
+        question_for_the_person = (f"Le diagnostic nº {chosen} est sélectionné, mais votre question porte sur {subject}. Ces données sont indépendantes. "
+                                   "Retirez le diagnostic pour interroger la flotte, ou posez votre question sur cette machine.")
+    elif mixed:
+        question_for_the_person = "Votre demande mélange une machine et un véhicule. Traitez-les séparément : leurs données sont indépendantes."
+    elif context is None and all(counts.values()):
+        question_for_the_person = ("Votre question parle à la fois d'une machine et de la flotte, dont les données sont indépendantes. "
+                                   "Par laquelle voulez-vous commencer ?")
+    return {"context": context, "fixed": fixed, "mixed": mixed, "tools": tools, "required": tools, "fallback": [name for name in fallback if name in tools],
+            "record": record, "supposed": written if chosen else {}, "vehicle": vehicle, "step": step, "known": known, "confirmation": confirmation,
+            "hint": hint, "clarify": question_for_the_person}
 
 
 def undecided(plan):
     """Whether the rules leave something for the language model. On the first measurement, a small model
     spoiled more clear requests than it repaired, so a clear request keeps the plan of the rules."""
-    return not (plan["mixed"] or plan["confirmation"]) and (plan["context"] is None or not plan["tools"])
+    return not (plan["mixed"] or plan["confirmation"]) and (plan["context"] is None or not plan["tools"] or bool(plan["fallback"]))
 
 
 def merge(plan, context, names):
@@ -135,6 +178,8 @@ def merge(plan, context, names):
     """
     chosen = plan["context"] if plan["fixed"] else context if context != "UNCLEAR" else plan["context"]
     tools = plan["tools"] if chosen == plan["context"] else []
+    if any(chosen in CATALOG[name][0] for name in names):  # A default gives way to a proposal for this question.
+        tools = [name for name in tools if name not in plan["fallback"]]
     added = [name for name in names if chosen in CATALOG[name][0] and name not in tools]
     return plan | {"context": chosen, "tools": [*tools, *added], "required": tools or added, "proposed": names, "proposed_context": context,
                    "planner": "LLM"}

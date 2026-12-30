@@ -33,17 +33,27 @@ def test_remote_consent_is_required_even_with_configured_key(store):
     assert run['results'][0]['tool'] == 'retrieve_manufacturing_documents'
 
 
-@pytest.mark.parametrize('reply', [{'answer':'Un roulement est cassé.'}, {'fact_ids':[3]}, {'fact_ids':[True]},
-                                  {'fact_ids':[]}, {'fact_ids':[0,0]}, {'fact_ids':[0],'extra':'invented'}])
-def test_remote_cannot_supply_free_claims_or_invalid_fact_ids(reply):
-    model = LanguageModel(RemoteFixture(reply),'Groq','fixture')
+def phrase(text, *facts):
+    return {'phrases': [{'texte': text, 'faits': list(facts)}]}
+
+
+@pytest.mark.parametrize('reply', [{'answer':'Un roulement est cassé.'}, {'phrases':[]}, {'phrases':[{'texte':'Seul.'}]},
+                                  {'phrases':[{'texte':'Fait.','faits':[0],'extra':'invented'}]}, phrase('Fait.', 0) | {'extra':'invented'}])
+def test_an_unexpected_reply_is_refused_as_a_whole(reply):
     with pytest.raises(ValueError):
-        model.organize('Question', ['Fait réellement produit.'])
+        LanguageModel(RemoteFixture(reply),'Groq','fixture').compose('Question', ['Fait réellement produit.'])
 
 
-def test_remote_fact_selection_preserves_all_facts():
-    model = LanguageModel(RemoteFixture({'fact_ids':[1]}),'Groq','fixture')
-    assert model.organize('Question',['Premier fait.','Second fait.']) == ['Second fait.','Premier fait.']
+@pytest.mark.parametrize('text, facts', [('Un roulement est cassé.', [0]), ('Fait réellement produit.', [3]), ('Fait réellement produit.', [True]),
+                                         ('Fait réellement produit.', []), ('Fait produit à 12 heures.', [0]), ('', [0]), ('Fait ' * 200, [0])])
+def test_remote_cannot_supply_free_claims_or_invalid_fact_ids(text, facts):
+    kept, dropped = LanguageModel(RemoteFixture(phrase(text, *facts)),'Groq','fixture').compose('Question', ['Fait réellement produit.'])
+    assert kept == [] and len(dropped) == 1
+
+
+def test_a_sentence_keeps_the_facts_it_comes_from():
+    kept, dropped = LanguageModel(RemoteFixture(phrase('Voici le second fait.', 1, 1)),'Groq','fixture').compose('Question',['Premier fait.','Second fait.'])
+    assert kept == [{'text': 'Voici le second fait.', 'facts': [1]}] and dropped == []
 
 
 def test_remote_planner_cannot_offer_mutating_tools():
@@ -80,12 +90,12 @@ def test_agent_uses_strict_schema_without_provider_tools(monkeypatch):
     sent = []
     def request(path,payload):
         sent.append(payload)
-        return {'choices':[{'finish_reason':'stop','message':{'content':'{"fact_ids":[0]}'}}]}
+        return {'choices':[{'finish_reason':'stop','message':{'content':'{"phrases":[{"texte":"Fait autorisé.","faits":[0]}]}'}}]}
     monkeypatch.setattr(client,'request',request)
     model = LanguageModel(GroqModel(client,'openai/gpt-oss-20b'),'Groq','openai/gpt-oss-20b')
-    assert model.organize('question',['Fait autorisé.']) == ['Fait autorisé.']
+    assert model.compose('question',['Fait autorisé.'])[0] == [{'text': 'Fait autorisé.', 'facts': [0]}]
     assert sent[0]['response_format']['json_schema']['strict'] is True
-    assert 'tools' not in sent[0] and sent[0]['max_completion_tokens'] == 768
+    assert 'tools' not in sent[0] and sent[0]['max_completion_tokens'] == 1600
 
 
 def test_quota_headers_exclude_private_provider_details():
@@ -104,7 +114,7 @@ def test_approval_and_prompt_injection_never_reach_remote(store):
     assert not client.seen and store.decision_center() == []
 
 
-@pytest.mark.parametrize('raw', ['{"fact_ids": [[0]]}', '{"fact_ids": [{}]}', '[' * 200000, '{"context": ["SCANIA"], "tools": [[]]}', 'null'],
+@pytest.mark.parametrize('raw', ['{"phrases": [[0]]}', '{"phrases": [{"texte": "a", "faits": 0}]}', '[' * 200000, '{"context": ["SCANIA"], "tools": [[]]}', 'null'],
                          ids=['nested-list', 'object', 'endless', 'lists', 'null'])
 def test_a_malformed_reply_is_refused_and_the_rules_answer(store, raw):
     class Raw(RemoteFixture):
@@ -112,7 +122,7 @@ def test_a_malformed_reply_is_refused_and_the_rules_answer(store, raw):
             return raw
 
     with pytest.raises(ValueError):
-        LanguageModel(Raw(None), 'Groq', 'fixture').organize('Question', ['Premier fait.', 'Second fait.'])
+        LanguageModel(Raw(None), 'Groq', 'fixture').compose('Question', ['Premier fait.', 'Second fait.'])
     with pytest.raises(ValueError):
         LanguageModel(Raw(None), 'Groq', 'fixture').plan('Question', [])
     agent = Agent(Platform(store), model=LanguageModel(Raw(None), 'Groq', 'fixture'))

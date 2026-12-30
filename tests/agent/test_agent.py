@@ -266,7 +266,7 @@ def test_10_no_tool_can_approve_or_act():
 def test_11_language_model_unavailable_or_confused(ask, failure):
     run = ask("Quel est le risque du véhicule 7 ?", fleet=Vehicles(), llm=Scripted(failure))
     assert (run["mode"], run["author"], run["status"]) == ("DEGRADED", "RULES", "ANSWERED")
-    assert run["llm"]["problem"].startswith("organisation") and called(run) == ["get_vehicle_history", "predict_vehicle_risk"]
+    assert run["llm"]["problem"].startswith("rédaction") and called(run) == ["get_vehicle_history", "predict_vehicle_risk"]
     unclear = ask("Et pour l'atelier 3 ?", llm=Scripted(failure))
     assert (unclear["mode"], unclear["status"]) == ("DEGRADED", "NEEDS_INPUT") and unclear["llm"]["problem"].startswith("planification")
     assert "sensible" not in str(run["llm"])
@@ -332,27 +332,34 @@ def test_the_model_cannot_add_a_writing_tool_or_cross_contexts(ask, store):
 @pytest.mark.parametrize("draft", [
     {"answer": "La probabilité du véhicule est de 95 %."},
     {"answer": "J'ai approuvé la proposition et ordonné la réparation de la machine."},
-    {"fact_ids": []}, {"fact_ids": [0, 0]}, {"fact_ids": [99]}, {"fact_ids": [0], "answer": "Tout va bien."},
+    {"fact_ids": [0]}, {"phrases": []}, {"phrases": [{"texte": "Tout va bien."}]}, {"phrases": "Tout va bien."},
+    {"phrases": [{"texte": "Le score est de 0,5000.", "faits": []}]}, {"phrases": [{"texte": "Le score est de 0,5000.", "faits": [99]}]},
+    {"phrases": [{"texte": "Le score est de 0,5000.", "faits": [True]}]},
+    {"phrases": [{"texte": "La probabilité de panne est de 95 %.", "faits": [0, 1, 2]}]},
+    {"phrases": [{"texte": "J'ai approuvé la proposition et ordonné la réparation.", "faits": [2]}]},
+    {"phrases": [{"texte": "Le score 0,5000 reste sous le seuil de 0,2000.", "faits": [2]}]},
 ])
 def test_a_reply_cannot_add_a_claim_or_omit_a_result(ask, draft):
     llm = Scripted(draft)
     run = ask("Quel est le risque du véhicule 7 ?", fleet=Vehicles(), llm=llm)
-    assert run["author"] == "RULES" and run["mode"] == "DEGRADED" and run["llm"]["problem"].startswith("organisation")
+    assert run["author"] == "RULES" and run["mode"] == "DEGRADED" and run["llm"]["problem"].startswith("rédaction")
     assert run["answer"] == " ".join(fact for row in run["results"] for fact in row["facts"])
 
 
-def test_a_faithful_order_keeps_every_fact(ask):
+def test_a_checked_sentence_is_shown_and_no_result_is_lost(ask):
     plain = ask("Quel est le risque du véhicule 7 ?", fleet=Vehicles())
     facts = [fact for row in plain["results"] for fact in row["facts"]]
-    llm = Scripted({"fact_ids": [len(facts) - 1]})
+    text = "Au pas 10, le véhicule 7 atteint un score de risque de 0,5000, au-dessus du seuil de revue de 0,2000."
+    llm = Scripted({"phrases": [{"texte": text, "faits": [2]}, {"texte": "Une panne est certaine.", "faits": [2]}]})
     run = ask("Quel est le risque du véhicule 7 ?", fleet=Vehicles(), llm=llm)
-    assert (run["author"], run["mode"], run["llm"]["ordered"]) == ("RULES", "LLM_AGENT", True)
-    assert run["answer"] == " ".join([facts[-1], *facts[:-1]])
+    assert (run["author"], run["mode"], run["llm"]["wrote"], len(run["llm"]["dropped"])) == ("GROQ_CHECKED", "LLM_AGENT", True, 1)
+    assert run["composition"] == {"sentences": [text], "rest": facts[:2], "message": ""} and run["answer"] == " ".join([text, *facts[:2]])
+    assert [row["facts"] for row in run["results"]] == [row["facts"] for row in plain["results"]]  # The exact results stay readable.
     assert [row["texte"] for row in llm.seen[0]["faits"]] == facts
 
 
 def test_quotations_and_unanswered_tools_are_never_sent(ask):
-    llm = Scripted({"fact_ids": [0]})
+    llm = Scripted({"phrases": [{"texte": "Voici le résultat.", "faits": [0]}]})
     run = ask("Comment entretenir cette machine ?", record=RECORD, modes=Modes(["OSF"]), documents=Manuals(), llm=llm)
     assert "retrieve_manufacturing_documents" in called(run)
     sent = json.dumps(llm.seen, ensure_ascii=False)
@@ -371,7 +378,7 @@ class Binary:
 
 
 def test_an_absent_model_is_announced_by_the_code_and_never_told_to_the_language_model(ask):
-    llm = Scripted({"fact_ids": [0]})
+    llm = Scripted({"phrases": [{"texte": "Voici le résultat.", "faits": [0]}]})
     run = ask("Quel est le risque de panne de ma machine ?", record=RECORD, evidence=Binary(), llm=llm)
     assert [(row["tool"], row["status"]) for row in run["results"]] == [("predict_failure_modes", "UNAVAILABLE"), ("predict_binary_failure", "OK")]
     absent = run["results"][0]["facts"][0]

@@ -423,7 +423,7 @@
           </div>
           <div class="split wide-left" data-view="agent" hidden>
             <div class="panel chat-panel">
-              <div class="chat-intro"><svg aria-hidden="true"><use href="#i-agent"/></svg><div><h2>Demande de maintenance</h2><p>L’agent consulte les outils disponibles et signale les incertitudes. Il ne valide aucune intervention.</p></div></div>
+              <div class="chat-intro"><svg aria-hidden="true"><use href="#i-agent"/></svg><div><h2>Demande de maintenance</h2><p>Posez une question, puis complétez-la au fil de la conversation. L’agent ne valide aucune intervention.</p></div></div>
               <div id="agent-conversation" hidden>
                 <div class="actions tight"><button type="button" id="agent-new" class="secondary">Nouvelle conversation</button></div>
                 <details id="agent-history"><summary>Reprendre une demande</summary>
@@ -435,7 +435,8 @@
               <div id="agent-chat" class="chat" role="log" aria-label="Demandes à l'agent"></div>
               <form id="agent-form" class="composer"><p id="agent-attached" class="attached" hidden></p>
                 <label for="agent-question">Votre demande</label><textarea id="agent-question" name="question" rows="2" maxlength="600" required disabled></textarea>
-                <label class="check" id="agent-consent" hidden><input id="agent-cloud-consent" name="cloud_consent" type="checkbox"> Pour cette demande seulement, j'autorise l'envoi à Groq de ma question et des résultats des modèles. Les documents, les photos, les personnes, les stocks et les coûts restent sur ce poste.</label>
+                <label class="check" id="agent-consent" hidden><input id="agent-cloud-consent" name="cloud_consent" type="checkbox"> Pour cette conversation, j'autorise l'envoi à Groq de mes questions et des résultats des modèles. Les manuels, les photos, les personnes, les stocks et les coûts restent sur ce poste.</label>
+                <p id="agent-remote" class="hint" hidden></p>
                 <details id="agent-data"><summary>Ajouter des données</summary>
                   <div class="fields three">
                     <div class="field"><label for="a-context">Activité</label><select id="a-context" name="context"><option value="">Selon la demande</option><option value="MANUFACTURING">Équipement industriel</option><option value="SCANIA">Flotte</option></select></div>
@@ -457,7 +458,7 @@
                   <label class="check"><input type="checkbox" name="report"> Créer le rapport de l'analyse</label></details>
                 <button type="submit" id="agent-submit" disabled><svg aria-hidden="true"><use href="#i-send"/></svg>Envoyer</button></form>
               <p class="message" id="agent-message" role="status"></p></div>
-            <aside class="aside"><h2>Outils de l'agent</h2><p id="agent-note"></p><p class="privacy-note"><svg aria-hidden="true"><use href="#i-lock"/></svg>Tout envoi à Groq exige votre accord pour la demande en cours.</p><ul id="agent-tools" class="sources"></ul></aside>
+            <aside class="aside"><h2>Assistance</h2><p id="agent-note"></p><p class="privacy-note"><svg aria-hidden="true"><use href="#i-lock"/></svg>Votre accord vaut pour la conversation ouverte. Décochez la case pour le retirer.</p><details><summary>Outils disponibles</summary><ul id="agent-tools" class="sources"></ul></details></aside>
           </div>
         </section>
 
