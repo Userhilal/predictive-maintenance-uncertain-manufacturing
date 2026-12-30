@@ -1,3 +1,5 @@
+> Mise à jour : le titulaire confirme le plan Free0$ et les quotas organisation10RPM,100RPD,8000TPM,200000TPD pour les trois modèles cités. Démarrage exclusivement sur openai/gpt-oss-20b. Restent à vérifier : permissions/quotas propres au projet, clé locale et génération réelle. Le script demande désormais le contrôle du projet avant la clé, puis exécute seulement GET/models avant de démarrer le dashboard. Il distingue inventaire accessible et permission de génération non encore testée.
+
 # Configuration distante sans exposer la clé
 
 L’agent déterministe fonctionne sans compte. Le connecteur Groq est implémenté mais sa génération réelle n’a pas été validée sur ce poste faute de clé et d’attestation du compte gratuit. Ne jamais envoyer la clé dans le chat, Git, une capture ou une commande contenant sa valeur.

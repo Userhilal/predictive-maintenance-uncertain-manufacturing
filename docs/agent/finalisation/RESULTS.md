@@ -1,3 +1,5 @@
+> Mise à jour après confirmation utilisateur : compte organisation Free0$ confirmé, trois modèles disponibles et quotas10RPM/100RPD/8000TPM/200000TPD par modèle. Cette confirmation lève le blocage du forfait, pas celui de la clé ou du contrôle du projet. Aucun nouvel appel de génération exécuté. Précontrôle sans génération ajouté ;24 tests ciblés réussis. Résultats historiques ci-dessous inchangés.
+
 # Finalisation ciblée de l’agent — résultats
 
 ## Verdict
