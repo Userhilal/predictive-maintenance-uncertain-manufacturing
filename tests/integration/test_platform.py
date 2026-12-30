@@ -368,11 +368,10 @@ def test_an_unusual_mix_of_readings_is_not_called_absent_from_the_training_data(
     """The distance shows a reading farther than every training reading. It does not show that this mix never existed."""
     import numpy as np
 
-    from src.manufacturing import data
-    from src.manufacturing.predict import ModePredictor
+    from src.manufacturing import predict
 
-    model, values = object.__new__(ModePredictor), [300.0, 310.0, 1500.0, 40.0, 100.0]
-    bounds = dict(zip(data.FIELDS, values, strict=True))
+    model, values = object.__new__(predict.ModePredictor), [300.0, 310.0, 1500.0, 40.0, 100.0]
+    bounds = dict(zip(predict.data.FIELDS, values, strict=True))
     model.support = {"minimum": {k: v - 9 for k, v in bounds.items()}, "maximum": {k: v + 9 for k, v in bounds.items()},
                      "temperature_gap_K": [5, 15], "joint_centre": np.zeros(5), "joint_precision": np.eye(5), "joint_distance_limit": 1.0}
     (reason,) = model._outside(values)
