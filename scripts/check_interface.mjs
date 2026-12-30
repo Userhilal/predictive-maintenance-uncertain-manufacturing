@@ -139,7 +139,10 @@ const signIn = async (role) => {
   await click("#login-form button[type=submit]");
   await until(name => document.getElementById("account-name").textContent.includes(name), "signed in", accounts[role].username);
 };
-const signOut = () => click("#account");
+const signOut = async () => {
+  await click("#account");
+  await click("#account-logout");
+};
 
 /* Report */
 const results = [];
@@ -196,6 +199,15 @@ const inspect = () => {
     const large = parseFloat(style.fontSize) >= 24 || parseFloat(style.fontSize) >= 18.66 && style.fontWeight >= 700;
     if (ratio < (large ? 3 : 4.5) - .01) found.push("contrast " + ratio.toFixed(2) + ": " + walker.currentNode.textContent.trim().slice(0, 40));
   }
+  // A text glued to the side of its card.
+  for (const card of document.querySelectorAll("main :is(section, article, details, form, aside, div)")) {
+    const style = getComputedStyle(card);
+    if (!seen(card) || parseFloat(style.borderLeftWidth) === 0 || parseFloat(style.borderRightWidth) === 0 || parseFloat(style.borderTopLeftRadius) < 4) continue;
+    const side = card.getBoundingClientRect().left;
+    for (const node of card.querySelectorAll(":scope > :is(p, summary, h2, h3, h4, label), :scope > form > .fields label")) {
+      if (seen(node) && node.innerText.trim() && node.getBoundingClientRect().left + parseFloat(getComputedStyle(node).paddingLeft) - side < 6) found.push("glued to the edge: " + node.innerText.trim().slice(0, 40));
+    }
+  }
   // A word cut in the middle in a table: the column is narrower than its own text. Fingerprints may be cut.
   for (const cell of document.querySelectorAll("td, th")) {
     if (!seen(cell)) continue;
@@ -219,18 +231,19 @@ await settle();
 await until(() => document.getElementById("connection").textContent.includes("sur"), "services");
 
 if (phase === "first") {
-  await step("UI-00", "Le contrôle sait trouver un défaut", "Cinq défauts ajoutés exprès dans la page ouverte", {}, "Les cinq défauts sont trouvés, puis retirés", async () => {
+  await step("UI-00", "Le contrôle sait trouver un défaut", "Six défauts ajoutés exprès dans la page ouverte", {}, "Les six défauts sont trouvés, puis retirés", async () => {
     await run(() => {
       const box = document.createElement("div");
       box.id = "account";
-      box.innerHTML = "<button></button><input><p>gris clair</p><table><tr><td><i>développement</i></td></tr></table><hr>";
+      box.innerHTML = "<button></button><input><p>gris clair</p><table><tr><td><i>développement</i></td></tr></table><hr><section><p>collé</p></section>";
       box.children[2].style.color = "#ccc";
       Object.assign(box.querySelector("i").style, {display: "block", width: "20px", overflowWrap: "anywhere"});
-      box.lastChild.style.width = "3000px";
+      box.querySelector("hr").style.width = "3000px";
+      Object.assign(box.lastChild.style, {border: "1px solid", borderRadius: "8px", padding: "0"});
       document.querySelector("main").append(box);
     });
     const found = (await run(inspect)).join(" | ");
-    for (const word of ["duplicated id account", "no name", "no label", "contrast", "cut word: développement", "wider than the screen"]) check(found.includes(word), "Not found: " + word);
+    for (const word of ["duplicated id account", "no name", "no label", "contrast", "cut word: développement", "wider than the screen", "glued to the edge: collé"]) check(found.includes(word), "Not found: " + word);
     await run(() => document.querySelector("main").lastChild.remove());
     return found.slice(0, 300);
   });
@@ -294,7 +307,9 @@ if (phase === "first") {
     await write("s-torque_Nm", 40);
     await click(".simulation button[type=submit]");
     const shown = await contains(".simulation", "Résultat simulé", "Différence", "Simulation non enregistrée", "Ce n'est pas une preuve");
-    check(await run(() => document.querySelectorAll(".simulation .plot path").length === 1), "No curve");
+    check(await run(() => document.querySelectorAll(".simulation .plot .trace").length === 1), "No curve");
+    const wrong = await run(inspect);
+    check(!wrong.length, wrong.join(" | "));
     await run(() => document.querySelector(".simulation .plot").scrollIntoView({block: "center", behavior: "instant"}));
     await shot("simulation");
     await write("s-torque_Nm", 900);
@@ -322,6 +337,16 @@ if (phase === "first") {
     await until(() => document.getElementById("login-message").textContent, "refusal");
     const refusal = await text("#login-message");
     await click("#login-close");
+    await signIn("operator");
+    const opened = () => run(() => document.getElementById("account-menu").matches(":popover-open"));
+    check(await run(() => !document.querySelector(".topbar #account") && document.getElementById("account-role").textContent === "Opérateur"), "Rôle absent de l'espace utilisateur.");
+    await click("#account");
+    check(await opened(), "Le menu du compte ne s'ouvre pas.");
+    for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", {type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27});
+    await sleep(150);
+    check(!(await opened()), "Échap ne ferme pas le menu du compte.");
+    await signOut();
+    check(await run(() => fetch("/api/session").then(answer => answer.json()).then(answer => answer.user === null)), "La session reste ouverte sur le serveur.");
     await signIn("operator");
     return refusal;
   }, ["401 POST /api/login", "403 POST /api/login", "400 POST /api/login"]);

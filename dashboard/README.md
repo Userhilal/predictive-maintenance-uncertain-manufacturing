@@ -163,7 +163,10 @@ The interface uses plain JavaScript modules, with no build step and no external 
 
 | File | Role |
 | --- | --- |
-| `index.html`, `app.css`, `logo.svg` | Structure, icons, styles and logo |
+| `index.html`, `app.css`, `logo.svg` | Structure, icons, layout and logo |
+| `experience.css` | Look and movement: colours, buttons, drawings, transitions. Read after `app.css` |
+| `scene.js`, `motion.js` | Animated motor and truck, pause button; counters and menu marker |
+| `scenes/*.webp` | Layers of the two drawings, 340 KB in all |
 | `core.js`, `chart.js` | Requests, labels, navigation and charts |
 | `journey.js` | The open case on every page: its five steps and the next action, read from the server |
 | `app.js` | Start-up, account and overview |
@@ -174,6 +177,8 @@ The interface uses plain JavaScript modules, with no build step and no external 
 | `library.js` | Import, approval and search of documents |
 | `diagnosis.js`, `fleet.js`, `decisions.js`, `costs.js`, `assistant.js`, `agent.js`, `reports.js`, `admin.js`, `research.js` | One page or tab each |
 | `report.css`, `report.js` | Printable report |
+
+The motor and the truck are illustrations, labelled as such on screen. Their layers come from the reference picture that Hind supplied for the visual direction. They show no measurement, no position and no fault. The motor speed follows the typed rotation speed only as a reading aid. Movement stops with the pause button, when the drawing leaves the screen, and when the system asks for reduced motion.
 
 A new script must be added to `SCRIPTS` in `server.py`, which lists the files the server may send. Dataset names appear only under **Administration** and in report provenance.
 

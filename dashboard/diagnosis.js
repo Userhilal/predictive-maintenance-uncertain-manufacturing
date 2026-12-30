@@ -1,9 +1,10 @@
 /* Guided diagnosis: measurements, results, optional picture, impact and decision, report. */
-import {bindForm, bullets, byId, createReport, el, factList, FAILURES, guarded, link, number, onShow, post, recorded, request, say, source, state,
+import {bindForm, bullets, busy, byId, createReport, el, factList, FAILURES, guarded, link, number, onShow, post, recorded, request, say, source, state,
   tag, VISUAL_CLASSES} from "./core.js";
 import {attach} from "./agent.js";
 import {caseKey, openCase} from "./journey.js";
 import {visualView} from "./inspection.js";
+import {pace, point} from "./scene.js";
 import {contributionBars, simulation} from "./simulate.js";
 import {economicsPart, fillAssessment, impactPart, proposalFacts, readAssessment, routingPart, showAssessment, showProposal} from "./assessment.js";
 
@@ -12,6 +13,9 @@ const ROLES = {possible_cause: "Cause possible, à confirmer", inspection: "Vér
 const INPUTS = {product_type: ["f-type", "Type de produit", ""], air_temperature_K: ["f-air", "Température de l'air", "K"],
   process_temperature_K: ["f-process", "Température du procédé", "K"], rotational_speed_rpm: ["f-speed", "Vitesse de rotation", "tr/min"],
   torque_Nm: ["f-torque", "Couple", "Nm"], tool_wear_min: ["f-wear", "Usure de l'outil", "min"]};
+/* What each measurement describes on the drawing of the machine. It helps to read the form: it does not place a failure. */
+const DRAWN = {air_temperature_K: ["cooling", "l’air qui refroidit la carcasse"], process_temperature_K: ["winding", "la chaleur produite pendant l’usinage"],
+  rotational_speed_rpm: ["rotor", "la vitesse de la partie tournante"], torque_Nm: ["gears", "l’effort transmis par les engrenages"], tool_wear_min: ["shaft", "l’outil, monté en bout d’arbre"]};
 const LIMIT = 4 * 1024 * 1024;
 const PARTS = ["measures", "results", "image", "impact", "report"];  // The last part of the address, for example #diagnosis/12/impact.
 let diagnosis = null, step = 1, examples = [], example = null, picked = null, pictured = null, sent = null;
@@ -29,6 +33,7 @@ function show(wanted, focus = true, replace = false) {
   for (const item of byId("steps").querySelectorAll("button")) {
     const own = Number(item.dataset.step);
     item.disabled = own > 1 && !diagnosis;
+    item.classList.toggle("past", own < step);
     if (own === step) item.setAttribute("aria-current", "step");
     else item.removeAttribute("aria-current");
   }
@@ -54,6 +59,7 @@ function forget() {
 }
 byId("diagnosis-restart").addEventListener("click", () => {
   byId("modes-form").reset();
+  gauges();
   byId("modes-example").value = "";
   example = null;
   clearErrors();
@@ -73,6 +79,23 @@ function flag(field, text, soft = false) {
   if (text && !soft) byId(INPUTS[field][0]).setAttribute("aria-invalid", "true");
   else byId(INPUTS[field][0]).removeAttribute("aria-invalid");
 }
+/* Where the typed value stands inside the range that the model knows. */
+const spans = {};
+function gauge(field) {
+  const bar = spans[field], input = byId(INPUTS[field][0]), limits = state.status?.platform?.manufacturing.support;
+  if (!bar || !limits) return;
+  const low = limits.minimum[field], high = limits.maximum[field], share = (Number(input.value) - low) / (high - low), typed = input.value !== "" && !input.validity.badInput;
+  bar.classList.toggle("set", typed);
+  bar.classList.toggle("outside", typed && (share < 0 || share > 1));
+  bar.style.setProperty("--at", Math.min(Math.max(typed ? share : 0, 0), 1));
+  if (field === "rotational_speed_rpm") pace(byId("bench-scene"), typed ? share : null);
+}
+const gauges = () => Object.keys(spans).forEach(gauge);
+byId("modes-form").addEventListener("focusin", (event) => {
+  const [part, words] = DRAWN[event.target.name] || [];
+  point(byId("bench-scene"), part);
+  byId("bench-caption").textContent = part ? INPUTS[event.target.name][1] + " : " + words + ". Le dessin aide à lire la mesure, il ne localise pas une panne." : "Choisissez une mesure : la pièce qu’elle décrit s’allume sur le dessin.";
+});
 function clearErrors() {
   for (const field of Object.keys(INPUTS)) flag(field, "");
   byId("modes-partial").hidden = true;
@@ -92,10 +115,12 @@ byId("modes-form").addEventListener("input", (event) => {
   byId("modes-partial").hidden = true;
   if (diagnosis) forget();
   checkRange(event.target.name);
+  gauge(event.target.name);
 });
 byId("modes-example").addEventListener("change", (event) => {
   example = examples[event.target.value] || null;
   for (const field of Object.keys(INPUTS)) byId(INPUTS[field][0]).value = example ? example.record[field] : "";
+  gauges();
   clearErrors();
   forget();
 });
@@ -143,6 +168,14 @@ function meter(mode) {
   track.setAttribute("aria-label", "Score " + number(mode.score, 3) + ", seuil " + number(mode.threshold, 3));
   return track;
 }
+/* Every scored failure on one scale from 0 to 1, each with its own threshold. */
+export function board(modes) {
+  const rows = modes.filter(mode => mode.score !== null && mode.status !== "ABSTAINED").sort((a, b) => b.score / b.threshold - a.score / a.threshold);
+  if (!rows.length) return null;
+  return el("div", [el("div", rows.map(mode => el("div", [el("span", [symbol(mode.mode), el("b", mode.name)], "board-name"), meter(mode),
+    el("span", [el("strong", number(mode.score, 3)), el("small", "seuil " + number(mode.threshold, 3))], "board-score")],
+  mode.score >= mode.threshold ? "over" : "")), "board-rows"), el("p", "Le trait vertical marque le seuil de chaque modèle. Un score n’est pas une probabilité.", "hint")], "board");
+}
 /* The same drawing for a failure everywhere on the page. */
 function symbol(code) {
   const space = "http://www.w3.org/2000/svg", drawing = document.createElementNS(space, "svg"), use = document.createElementNS(space, "use");
@@ -159,7 +192,7 @@ function foundCard(mode) {
   const sure = mode.status === "DETECTED";
   const head = el("div", [el("h3", title(mode)), tag(say(mode.status), sure ? "warn" : "")], "panel-head");
   return el("article", [head,
-    mode.reliability === "LOW" ? el("p", [tag("À confirmer"), " Résultat fragile : " + mode.limitation + " ", evaluationLink()]) : null, el("p", FAILURES[mode.mode][1]), meter(mode),
+    mode.reliability === "LOW" ? el("p", [tag("À confirmer"), " Résultat fragile : " + mode.limitation + " ", evaluationLink()]) : null, el("p", FAILURES[mode.mode][1]),
     el("p", "Score " + number(mode.score, 3) + " pour un seuil de " + number(mode.threshold, 3) + "." +
       (sure ? "" : " " + mode.members_above_threshold + " versions du modèle sur " + mode.members + " dépassent le seuil.")),
     el("h4", "Mesures qui ont le plus pesé"),
@@ -205,13 +238,15 @@ function showResults(chosen) {
     nodes.push(el("p", "Pour cet exemple, le banc d'essai enregistre : " +
       (chosen.recorded_modes.map(code => FAILURES[code][0].toLowerCase()).join(" et ") || "aucune défaillance") + ".", "message"));
   }
+  const drawn = board(prediction.modes);
+  if (drawn) nodes.push(drawn);
   if (found.length) nodes.push(el("div", found.map(foundCard), "found-list"));
   if (others.length) nodes.push(el("h3", prediction.status === "OUT_OF_DISTRIBUTION" ? "Défaillances sans réponse" : "Défaillances non prédites"), otherModes(others));
   if (absent.length) nodes.push(el("h3", "Hors de portée du modèle"), withoutModel(absent));
   if (prediction.derived) {
     const {temperature_gap_K: gap, mechanical_power_W: power, wear_torque_minNm: load} = prediction.derived;
-    nodes.push(el("h3", "Grandeurs calculées à partir des mesures"), factList([["Écart de température procédé-air", number(gap, 1) + " K"],
-      ["Puissance mécanique", number(power) + " W"], ["Usure × couple", number(load) + " min·Nm"]]));
+    nodes.push(el("h3", "Grandeurs calculées à partir des mesures"), el("div", [["hdf", "Écart de température procédé-air", number(gap, 1), "K"], ["pwf", "Puissance mécanique", number(power), "W"], ["osf", "Usure × couple", number(load), "min·Nm"]]
+      .map(([code, label, value, unit]) => el("div", [symbol(code), el("span", label), el("strong", [value, el("small", unit)])])), "readouts"));
   }
   if (prediction.modes.length) nodes.push(el("p", prediction.score_semantics, "message"));
   if (prediction.modes.length) nodes.push(simulation(diagnosis));
@@ -414,9 +449,7 @@ function showSummary() {
 byId("diagnosis-agent").addEventListener("click", () => attach({label: "diagnostic nº " + diagnosis.id, fields: {diagnosis: diagnosis.id}},
   "Que montrent les mesures et la photo de ce diagnostic ?"));
 byId("diagnosis-report").addEventListener("click", async (event) => {
-  event.target.disabled = true;
-  await createReport("diagnosis", diagnosis.id, byId("diagnosis-report-message"));
-  event.target.disabled = false;
+  await busy(event.currentTarget, () => createReport("diagnosis", diagnosis.id, byId("diagnosis-report-message")));
 });
 
 /* A saved diagnosis is opened again with its address, for example #diagnosis/12, or #diagnosis/12/impact for one step. */
@@ -428,6 +461,7 @@ const reopen = guarded(async (identifier, part) => {
   byId("modes-example").value = "";
   example = null;
   for (const [field, [id]] of Object.entries(INPUTS)) byId(id).value = diagnosis.record[field] ?? "";
+  gauges();
   clearErrors();
   showResults(null);
   resetPicture();
@@ -476,6 +510,10 @@ export function startDiagnosis(status) {
   for (const [field, [id]] of Object.entries(INPUTS)) {
     if (ready && field !== "product_type") {
       byId(id.replace("f-", "h-")).append(" Domaine connu : " + number(model.support.minimum[field], 1) + " à " + number(model.support.maximum[field], 1) + ".");
+      spans[field] = el("i", el("b"), "span");
+      spans[field].setAttribute("aria-hidden", "true");
+      byId(id).parentElement.after(spans[field]);
+      gauge(field);
     }
   }
   byId("category-list").replaceChildren(...Object.entries(FAILURES).map(([code, [name, description]]) => el("li", [

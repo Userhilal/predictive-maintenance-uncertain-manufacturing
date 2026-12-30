@@ -1,9 +1,9 @@
 /* People, tools and parts declared by hand. The software supposes neither a stock nor working hours. */
-import {bindForm, button, byId, el, empty, guarded, link, moment, number, post, request, state, table, tag} from "./core.js";
+import {bindForm, button, byId, el, empty, guarded, icon, link, moment, number, post, request, state, table, tag} from "./core.js";
 import {forgetResources} from "./planning.js";
 
 const KINDS = {PERSON: "Personne ou équipe", TOOL: "Outil", PART: "Pièce"};
-const place = ({with: key, start, hours}) => key.replace(/^work_order:/, "ordre nº ").replace(/^proposal:/, "proposition nº ") + (start ? ", " + moment(start) + ", " + number(hours, 1) + " h" : ", sans date");
+const place = ({with: key, start, hours}) => key.replace(/^work_order:/, "ordre nº ").replace(/^proposal:/, "proposition nº ") + (start ? ", " + moment(start) + ", " + number(hours, 1) + "\u00a0h" : ", sans date");
 let version = 0;
 
 function edit(row) {
@@ -16,11 +16,20 @@ function edit(row) {
 }
 byId("resources-new").addEventListener("click", () => edit(null));
 
+/* Declared quantity against the requests in progress. Without a declared comparison, the cell stays empty. */
+function share(row) {
+  if (row.left === null) return "—";
+  const asked = row.quantity - row.left, bar = el("i", undefined, "stock-bar" + (row.left < 0 ? " short" : row.left === 0 ? " last" : ""));
+  bar.style.setProperty("--share", row.quantity ? Math.min(asked / row.quantity, 1) : asked ? 1 : 0);
+  bar.title = asked + " demandée(s) sur " + row.quantity;
+  return el("div", [row.left < 0 ? tag("Manque " + -row.left, "bad") : row.left === 0 ? tag("0", "warn") : el("strong", String(row.left)), bar], "stock-cell");
+}
+const KIND_ICONS = {PERSON: "person", TOOL: "wrench", PART: "stock"};
 function draw(rows) {
   forgetResources();
   byId("resources-view").replaceChildren(rows.length ? table("", ["Ressource", "Type", "Quantité", "Besoins en cours", "Reste", "Remarque", ""], rows.map(row => [
-    row.name, KINDS[row.kind], String(row.quantity), row.needed_by.length ? el("ul", row.needed_by.map(item => el("li", place(item))), "plain") : "Aucun",
-    row.left === null ? "—" : row.left < 0 ? tag("Manque " + -row.left, "bad") : row.left === 0 ? tag("0", "warn") : String(row.left), row.note || "—",
+    el("span", [icon(KIND_ICONS[row.kind]), row.name], "with-icon"), KINDS[row.kind], String(row.quantity), row.needed_by.length ? el("ul", row.needed_by.map(item => el("li", place(item))), "plain") : "Aucun",
+    share(row), row.note || "—",
     button("Modifier", () => edit(row), "link-button")])) : empty("Aucune ressource déclarée. Ajoutez vos techniciens, vos outils et vos pièces : le planning vérifiera alors leur disponibilité."));
 }
 

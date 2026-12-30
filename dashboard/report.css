@@ -16,14 +16,14 @@ ul { margin: .5rem 0; padding-left: 1.2rem; }
 footer { margin-top: 2.2rem; padding-top: .8rem; border-top: 1px solid #d3e2e4; color: #466169; font-size: .85rem; }
 section { break-inside: avoid; }
 .export { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
-button { min-height: 40px; padding: .4rem 1rem; border: 0; border-radius: 6px; background: #006a64; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button { min-height: 40px; padding: .4rem 1rem; border: 0; border-radius: 6px; background: linear-gradient(180deg, #127d6f, #07504a) #127d6f; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 a { color: #006a64; }
 :focus-visible { outline: 3px solid #d08a1d; outline-offset: 2px; }
 body { border-radius: 14px; }
-.brand { border-color: #08736d; }
+.brand { border-color: #0b665a; }
 .brand strong { letter-spacing: -.035em; font-weight: 700; }
 h1 { margin: .45rem 0; letter-spacing: -.04em; font-size: 2rem; }
-h2 { border-left: 3px solid #d87b3e; padding-left: .7rem; line-height: 1.25; break-after: avoid; }
+h2 { border-left: 3px solid #0b665a; padding-left: .7rem; line-height: 1.25; break-after: avoid; }
 .context { color: #006a64; font-weight: 650; }
 table { font-variant-numeric: tabular-nums; }
 thead th { background: #edf5f5; color: #244b52; }

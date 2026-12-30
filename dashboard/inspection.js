@@ -1,5 +1,5 @@
 /* The result of the optional picture: what was analysed, the score and its zones, and how it stands next to the readings. */
-import {bullets, button, el, factList, number, rate, request, say, state, table, tag, VISUAL_CLASSES} from "./core.js";
+import {bullets, button, el, factList, icon, number, rate, request, say, state, table, tag, VISUAL_CLASSES} from "./core.js";
 
 const VERDICT = {VISIBLE_ANOMALY: "warn", NO_VISIBLE_ANOMALY: "ok"};
 const APPEARANCE = {NO_OBVIOUS_UNUSUAL_FEATURES: "Rien d'inhabituel", POSSIBLY_UNUSUAL: "Peut-être inhabituelle", INDETERMINATE: "Indéterminée"};
@@ -53,10 +53,34 @@ function stage(visual, picture) {
     map.hidden = !map.hidden;
     toggle.textContent = map.hidden ? "Afficher la carte" : "Masquer la carte";
   }, "secondary");
+  if (picture) figure.append(tools(frame, map));
   figure.append(el("figcaption", [el("ul", [el("li", [el("i", undefined, "raises"), "Pousse vers l'anomalie"]), el("li", [el("i", undefined, "lowers"), "Pousse vers l'état normal"])], "gauge-key"), toggle]),
     el("p", (weak ? "Aucune zone ne pèse nettement : masquer une zone change le score de " + number(most, 3) + " au plus." : flat[top] > 0 ? "Zone la plus influente : " + PLACES[Math.floor(top / 4)] + ", " + SIDES[top % 4] + ". La masquer change le score de " + number(-flat[top], 3) + "." : "Aucune zone n'augmente le score.") +
       " La carte décrit le modèle, elle ne localise pas un défaut.", "hint"));
   return figure;
+}
+
+/* The original picture and the map on the same frame: a sliding border, the strength of the colours, and a closer view. */
+function tools(frame, map) {
+  const slider = (label, value, apply) => {
+    const input = Object.assign(el("input"), {type: "range", min: "0", max: "100", value});
+    input.addEventListener("input", () => apply(Number(input.value)));
+    apply(value);
+    return el("label", [el("span", label), input]);
+  };
+  const closer = button([icon("zoom"), "Agrandir"], () => {
+    const on = frame.classList.toggle("closer");
+    closer.lastChild.textContent = on ? "Vue entière" : "Agrandir";
+    closer.setAttribute("aria-pressed", String(on));
+  }, "secondary");
+  frame.append(el("i", undefined, "divider"));
+  frame.addEventListener("pointermove", (event) => {
+    const box = frame.getBoundingClientRect();
+    frame.style.setProperty("--x", ((event.clientX - box.left) / box.width * 100).toFixed(1) + "%");
+    frame.style.setProperty("--y", ((event.clientY - box.top) / box.height * 100).toFixed(1) + "%");
+  });
+  return el("div", [slider("Image d’origine | carte", 0, value => frame.style.setProperty("--cut", value + "%")),
+    slider("Intensité de la carte", 100, value => { map.style.opacity = value / 100; }), closer], "picture-tools");
 }
 
 /* The readings and the picture side by side. Each keeps its own result. */

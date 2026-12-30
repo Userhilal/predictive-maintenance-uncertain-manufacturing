@@ -1,6 +1,6 @@
 /* The open case, followed from page to page: what it is, where it stands and what to do next.
    The server decides the steps and the next action (src/dossier.py). This bar only shows them. */
-import {button, byId, current, el, FAILURES, link, number, request, say} from "./core.js";
+import {button, byId, current, el, FAILURES, go, icon, link, number, request, say} from "./core.js";
 
 const KEY = "maintenance-case", STATES = {DONE: "fait", CURRENT: "à faire maintenant", TODO: "à venir", BLOCKED: "bloqué", NOT_NEEDED: "sans objet"};
 const NAMES = ["Surveiller", "Diagnostiquer", "Comprendre", "Décider", "Agir et suivre"];
@@ -35,7 +35,7 @@ function draw(title, facts, steps, next) {
   byId("journey-steps").replaceChildren(...steps.map(step));
   const page = next.page.startsWith("/") ? next.page : "#" + next.page;
   byId("journey-next").replaceChildren(...(page === location.hash ? [el("span", ["À faire ici : ", el("strong", next.label.charAt(0).toLowerCase() + next.label.slice(1))])]
-    : [link(next.label, page, "button")]), current().detail === "agent" ? "" : link("Demander à l'agent", "#assistant/agent"));
+    : [go(next.label, page, /report/.test(page) ? "reports" : page.startsWith("#decisions") ? "scale" : page.startsWith("#fleet") ? "gauge" : "wrench")]), current().detail === "agent" ? "" : link([icon("spark"), "Interroger l’assistant"], "#assistant/agent", "quiet"));
 }
 
 function show(data) {

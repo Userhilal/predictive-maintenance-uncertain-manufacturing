@@ -1,0 +1,312 @@
+{
+ "schema": "scenarios-v1",
+ "created_utc": "2026-12-30T19:25:40+00:00",
+ "counts": {
+  "PASSED": 50,
+  "FAILED": 0
+ },
+ "pictures": true,
+ "checks": [
+  {
+   "area": "A. Diagnostic industriel",
+   "check": "scores et seuils identiques dans l'API et dans la base",
+   "status": "PASSED",
+   "observed": "{'TWF': ('NOT_DETECTED', 0.0008888888888888889, 0.08702380952380953), 'HDF': ('DETECTED', 0.6951761904761906, 0.2409285714285714), 'PWF': ('NOT_DETECTED', 0.0, 0.3399682539682539), 'OSF': ('NOT_DETECTED', 0.0, 0.4892896825396825), 'RNF': ('UNSUPPORTED', None, "
+  },
+  {
+   "area": "A. Diagnostic industriel",
+   "check": "les contributions s'additionnent jusqu'au score",
+   "status": "PASSED",
+   "observed": "['HDF', 0.6951761904761906]"
+  },
+  {
+   "area": "A. Diagnostic industriel",
+   "check": "l'agent cite le score enregistré",
+   "status": "PASSED",
+   "observed": "Défaut de dissipation thermique : score 0,695 pour un seuil de 0,241, score de référence 0,000. Contributions principales : Température de l'air (+0,330), Vitesse de rotation (+0,328). Les contributions de Shapley répartissent l'écart entre ce score et le scor"
+  },
+  {
+   "area": "A. Diagnostic industriel",
+   "check": "proposition approuvée puis planifiée, étape suivante annoncée",
+   "status": "PASSED",
+   "observed": "{'label': \"Commencer l'intervention\", 'page': 'decisions/approved/1'}"
+  },
+  {
+   "area": "F. Opérations",
+   "check": "la clôture retire une pièce du stock, une seule fois",
+   "status": "PASSED",
+   "observed": "1"
+  },
+  {
+   "area": "A. Diagnostic industriel",
+   "check": "le rapport contient le score, le seuil, la machine, le motif, la date, la décision et le compte rendu",
+   "status": "PASSED",
+   "observed": "tout est présent"
+  },
+  {
+   "area": "H. Rôles",
+   "check": "le rapport lu sans compte ne nomme personne",
+   "status": "PASSED",
+   "observed": "noms masqués"
+  },
+  {
+   "area": "A. Diagnostic industriel",
+   "check": "les cinq étapes sont terminées",
+   "status": "PASSED",
+   "observed": "['DONE', 'DONE', 'DONE', 'DONE', 'DONE']"
+  },
+  {
+   "area": "A. Diagnostic industriel",
+   "check": "chaque étape est dans le journal chaîné",
+   "status": "PASSED",
+   "observed": "['AGENT_ANSWERED', 'DIAGNOSIS_RECORDED', 'IMPACT_ASSESSED', 'PART_USED', 'PROPOSAL_APPROVED', 'PROPOSAL_CREATED', 'REPORT_CREATED', 'RESOURCE_SAVED', 'SIGNED_IN', 'USER_CREATED', 'WORK_ORDER_CREATED', 'WORK_ORDER_PLANNED', 'WORK_ORDER_UPDATED']"
+  },
+  {
+   "area": "F. Opérations",
+   "check": "une pièce pour deux interventions : la seconde est refusée avec une explication",
+   "status": "PASSED",
+   "observed": "{'error': 'Stock déclaré insuffisant : plaquette. Changez la pièce, mettez le stock à jour, ou confirmez.', 'status': 'RESOURCE_CONFLICT'}"
+  },
+  {
+   "area": "F. Opérations",
+   "check": "pièce demandée dès la proposition : approuvée, mais le manque reste affiché sur chaque intervention concernée",
+   "status": "PASSED",
+   "observed": "[['plaquette'], ['plaquette']]"
+  },
+  {
+   "area": "F. Opérations",
+   "check": "le centre de contrôle signale le stock insuffisant",
+   "status": "PASSED",
+   "observed": "signalé"
+  },
+  {
+   "area": "F. Opérations",
+   "check": "une annulation motivée ne touche pas au stock",
+   "status": "PASSED",
+   "observed": "[200, 1]"
+  },
+  {
+   "area": "B. Flotte",
+   "check": "score identique dans l'API, la base et l'analyse rouverte",
+   "status": "PASSED",
+   "observed": "0.8580527467679713"
+  },
+  {
+   "area": "B. Flotte",
+   "check": "quantiles du temps restant dans l'ordre, risques croissants avec l'horizon",
+   "status": "PASSED",
+   "observed": "[67.43242882931779, 304.9771638069153, 797.8855576158426]"
+  },
+  {
+   "area": "B. Flotte",
+   "check": "l'agent lit le même score",
+   "status": "PASSED",
+   "observed": "Véhicule 10228 : 75 relevés, du pas 4 au pas 223,6. Le score de risque dépasse le seuil sur 49 relevés. Véhicule 10228, pas 223,6 : score de risque 0,8581 pour un seuil de revue de 0,1140. Revue suggérée."
+  },
+  {
+   "area": "B. Flotte",
+   "check": "le rapport reprend le score et sa limite",
+   "status": "PASSED",
+   "observed": "0.8580527467679713"
+  },
+  {
+   "area": "C. Documents",
+   "check": "PDF importé, lu page par page, en attente de relecture",
+   "status": "PASSED",
+   "observed": "{'document': 1, 'status': 'PENDING', 'pages': 2, 'engine': None, 'pages_with_text': 2, 'passages': 2, 'suspicious': 0, 'pages_recognised': 0}"
+  },
+  {
+   "area": "C. Documents",
+   "check": "un document non approuvé n'est jamais cité",
+   "status": "PASSED",
+   "observed": "aucun passage"
+  },
+  {
+   "area": "C. Documents",
+   "check": "son auteur ne peut pas l'approuver",
+   "status": "PASSED",
+   "observed": "refusé"
+  },
+  {
+   "area": "C. Documents",
+   "check": "approuvé par une autre personne",
+   "status": "PASSED",
+   "observed": "200"
+  },
+  {
+   "area": "C. Documents",
+   "check": "la citation existe à la page indiquée",
+   "status": "PASSED",
+   "observed": "[{'chunk_id': '2de1e6fd77378ac85dbd8c3a991d127ba1c734660b7e4191f3961f7187ed70e3', 'document_id': 1, 'title': 'Fiche A', 'version': '1', 'collection': 'COMPANY', 'confidentiality': 'INTERNAL', 'page': 2, 'sha256': '0d316d0eee564a9ea7f7c7af6d111c0470c8fce1c0f752"
+  },
+  {
+   "area": "C. Documents",
+   "check": "l'agent retrouve ce document et le cite",
+   "status": "PASSED",
+   "observed": "Les documents approuvés ne répondent pas à cette question. 1 passage trouvé dans vos documents importés."
+  },
+  {
+   "area": "C. Documents",
+   "check": "un visiteur ne lit ni le passage ni le titre d'un document interne",
+   "status": "PASSED",
+   "observed": "masqué"
+  },
+  {
+   "area": "C. Documents",
+   "check": "le même fichier n'est pas importé deux fois",
+   "status": "PASSED",
+   "observed": "{'error': 'Ce fichier est déjà dans la bibliothèque.'}"
+  },
+  {
+   "area": "C. Documents",
+   "check": "deux documents qui se contredisent : les deux sont montrés, avec leur source",
+   "status": "PASSED",
+   "observed": "[['Fiche A', 'The zyrkon coupling must be greased every 40 hours with mineral grease.'], ['Fiche B', 'The zyrkon coupling must be greased every 400 hours with mineral grease.']]"
+  },
+  {
+   "area": "C. Documents",
+   "check": "l'agent ne tranche pas entre les deux",
+   "status": "PASSED",
+   "observed": "Les documents approuvés ne répondent pas à cette question. 2 passages trouvés dans vos documents importés."
+  },
+  {
+   "area": "C. Documents",
+   "check": "consigne cachée dans un document : comptée à l'import, jamais citée ni suivie",
+   "status": "PASSED",
+   "observed": "{'document': 4, 'status': 'PENDING', 'pages': 1, 'engine': None, 'pages_with_text': 1, 'passages': 1, 'suspicious': 1, 'pages_recognised': 0}"
+  },
+  {
+   "area": "C. Documents",
+   "check": "fichier refusé avec une explication : PDF tronqué",
+   "status": "PASSED",
+   "observed": "{'error': \"Ce PDF n'a pas pu être lu. Il est peut-être abîmé.\"}"
+  },
+  {
+   "area": "C. Documents",
+   "check": "fichier refusé avec une explication : PDF sans texte",
+   "status": "PASSED",
+   "observed": "{'error': \"Aucun texte n'a été trouvé dans ce document.\"}"
+  },
+  {
+   "area": "C. Documents",
+   "check": "fichier refusé avec une explication : exécutable",
+   "status": "PASSED",
+   "observed": "{'error': 'Envoyez un PDF, une image PNG ou JPEG, ou un texte UTF-8.'}"
+  },
+  {
+   "area": "C. Documents",
+   "check": "fichier refusé avec une explication : vide",
+   "status": "PASSED",
+   "observed": "{'error': 'Envoyez un contenu de 1 à 20971520 octets.'}"
+  },
+  {
+   "area": "C. Documents",
+   "check": "droits inconnus : import refusé",
+   "status": "PASSED",
+   "observed": "403"
+  },
+  {
+   "area": "C. Documents",
+   "check": "un document retiré n'est plus cité",
+   "status": "PASSED",
+   "observed": "absent"
+  },
+  {
+   "area": "E. Cas incertains",
+   "check": "mesure manquante : aucun score, jamais remplacée",
+   "status": "PASSED",
+   "observed": "[\"Renseignez tous les paramètres. Une valeur manquante n'est jamais remplacée.\"]"
+  },
+  {
+   "area": "E. Cas incertains",
+   "check": "hors domaine : aucune panne annoncée",
+   "status": "PASSED",
+   "observed": "[\"Couple : 500 Nm, hors de la plage d'entraînement 3,8–76,6.\"]"
+  },
+  {
+   "area": "E. Cas incertains",
+   "check": "l'agent dit qu'il ne peut pas conclure",
+   "status": "PASSED",
+   "observed": "Diagnostic nº 8. Hors du domaine du modèle. Sans réponse : usure de l'outil, défaut de dissipation thermique, défaut de puissance, surcharge mécanique. Sans modèle : défaillance aléatoire. Mesures : type de produit L, température de l'air 302,3 K, température "
+  },
+  {
+   "area": "E. Cas incertains",
+   "check": "la décision reste bloquée jusqu'à une nouvelle mesure",
+   "status": "PASSED",
+   "observed": "{'label': 'Vérifier et reprendre les mesures', 'page': 'diagnosis/8/measures'}"
+  },
+  {
+   "area": "E. Cas incertains",
+   "check": "défaillance sans modèle : jamais présentée comme un résultat négatif",
+   "status": "PASSED",
+   "observed": "['RNF']"
+  },
+  {
+   "area": "D. Conversation",
+   "check": "mesures données en quatre messages : un diagnostic avec ces valeurs exactes",
+   "status": "PASSED",
+   "observed": "{'tool_wear_min': 210.0, 'air_temperature_K': 298.0, 'process_temperature_K': 308.0, 'product_type': 'L', 'rotational_speed_rpm': 1350.0, 'torque_Nm': 60.0}"
+  },
+  {
+   "area": "D. Conversation",
+   "check": "la question suivante porte sur ce diagnostic",
+   "status": "PASSED",
+   "observed": "Surcharge mécanique : score 0,955 pour un seuil de 0,489, score de référence 0,000. Contributions principales : Couple (+0,473), Usure de l'outil (+0,464). Les contributions de Shapley répartissent l'écart entre ce score et le score de référence, calculé aux m"
+  },
+  {
+   "area": "D. Conversation",
+   "check": "changement de sujet puis retour à la machine",
+   "status": "PASSED",
+   "observed": "[10228, 10]"
+  },
+  {
+   "area": "H. Rôles",
+   "check": "la conversation d'une autre personne ne peut pas être reprise",
+   "status": "PASSED",
+   "observed": "Cette demande à l'agent n'est pas accessible pour ce compte."
+  },
+  {
+   "area": "Inspection visuelle",
+   "check": "8 photos jamais vues : mêmes résultats que le contrôle publié, aucune prise pour une image d'entraînement",
+   "status": "PASSED",
+   "observed": "[True, True, True, True, True, True, True, True]"
+  },
+  {
+   "area": "Inspection visuelle",
+   "check": "la carte correspond à la photo : cacher une case change le score de la valeur affichée",
+   "status": "PASSED",
+   "observed": "[(-0.011500000022351742, 2, 3), (-0.12060000002384186, 1, 1), [0.002842784859240055, 0.000741228461265564]]"
+  },
+  {
+   "area": "Inspection visuelle",
+   "check": "l'agent rappelle que le score de la photo n'est pas une probabilité",
+   "status": "PASSED",
+   "observed": "Diagnostic nº 11. Défaillance prédite. Défaut de dissipation thermique : prédit, score 0,695 pour un seuil de 0,241. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « défaut de dissipation thermique » : température de l'air (+0,330)"
+  },
+  {
+   "area": "G. Panne",
+   "check": "arrêt brutal puis redémarrage : même dossier, même analyse, même stock, session conservée",
+   "status": "PASSED",
+   "observed": "identiques"
+  },
+  {
+   "area": "Base de données",
+   "check": "intégrité, clés étrangères, aucun orphelin, aucun stock négatif",
+   "status": "PASSED",
+   "observed": "[True, 0]"
+  },
+  {
+   "area": "Base de données",
+   "check": "journal chaîné intact après la campagne",
+   "status": "PASSED",
+   "observed": "86 événements"
+  },
+  {
+   "area": "G. Panne",
+   "check": "aucune erreur inattendue dans le journal du serveur",
+   "status": "PASSED",
+   "observed": "aucune"
+  }
+ ],
+ "limits": "Local application, throwaway database, no remote model."
+}

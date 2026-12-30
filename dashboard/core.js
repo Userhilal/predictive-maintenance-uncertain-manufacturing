@@ -107,6 +107,45 @@ export function labelled(id, text, control, hint) {
   if (note) control.setAttribute("aria-describedby", note.id);
   return el("div", [Object.assign(el("label", text), {htmlFor: id}), control, note], "field");
 }
+/* An icon of the page sprite. */
+export function icon(name, className = "") {
+  const space = "http://www.w3.org/2000/svg", drawing = document.createElementNS(space, "svg"), use = document.createElementNS(space, "use");
+  drawing.setAttribute("aria-hidden", "true");
+  if (className) drawing.setAttribute("class", className);
+  use.setAttribute("href", "#i-" + name);
+  drawing.append(use);
+  return drawing;
+}
+/* A link that opens another screen: its own icon, its name and an arrow. */
+export const go = (text, href, name, className = "button") => link([icon(name), text, icon("arrow", "arrow")], href, className);
+
+/* The state of a button: working while the request runs, done only after a real success. */
+export function working(control, on = true) {
+  if (!control) return;
+  control.classList.remove("done");
+  control.classList.toggle("working", on);
+}
+export function confirmed(control) {
+  if (!control?.isConnected) return;
+  working(control, false);
+  control.classList.add("done");
+  setTimeout(() => control.classList.remove("done"), 1800);
+}
+/* Run one action from its button. The action returns null when it failed and has already said why. */
+export async function busy(control, action) {
+  control.disabled = true;
+  working(control);
+  let result = null;
+  try {
+    result = await action();
+  } finally {
+    control.disabled = false;
+    working(control, false);
+  }
+  if (result !== null) confirmed(control);
+  return result;
+}
+
 /* Status chips. Colour is kept for real warnings, and the text always says the state. */
 export const tag = (text, kind = "") => el("span", text, "badge " + kind);
 export function badge(id, text, kind = "") {
@@ -129,7 +168,7 @@ export function table(caption, columns, rows) {
   })));
   return el("table", [caption ? el("caption", caption) : null, el("thead", head), el("tbody", body)]);
 }
-export const empty = (text, action) => el("div", [el("p", text), action], "empty");
+export const empty = (text, action, name = "empty") => el("div", [icon(name, "empty-art"), el("p", text), action], "empty");
 
 /* A cited page: only the https address recorded with an approved document, or a file of the local library, is opened. */
 export function source(row, text) {
@@ -149,6 +188,7 @@ export async function request(path, options) {
     byId("service-down").hidden = false;
     byId("connection").textContent = "Service indisponible";
     byId("connection").className = "connection offline";
+    byId("connection").hidden = false;
     throw new Error("Le service local ne répond pas. Aucun résultat n'a été calculé.");
   }
   if (!response.ok) {
@@ -170,20 +210,24 @@ export const guarded = (action, message) => async (...values) => {
   }
 };
 
-export function bindForm(id, callback, working = "Calcul en cours…", messageId = id + "-message") {
+export function bindForm(id, callback, during = "Calcul en cours…", messageId = id + "-message") {
   const form = byId(id + "-form");
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const submit = form.querySelector("button[type=submit]"), message = byId(messageId), values = new FormData(form);
     submit.disabled = true;
+    working(submit);
     form.setAttribute("aria-busy", "true");
-    message.textContent = working;
+    message.textContent = during;
     try {
-      message.textContent = await callback(values);
+      const said = await callback(values);
+      message.textContent = said;
+      if (said) confirmed(submit);
     } catch (error) {
       message.textContent = error.message;
     } finally {
       submit.disabled = false;
+      submit.classList.remove("working");
       form.removeAttribute("aria-busy");
     }
   });
@@ -208,7 +252,7 @@ export async function createReport(kind, id, target) {
 
 /* Pages are sections named by the address, for example #admin/models, #fleet/1234 or #decisions/pending/5. */
 const pages = {overview: "Vue d'ensemble", diagnosis: "Diagnostic industriel", fleet: "Surveillance de flotte",
-  decisions: "Centre de décisions", assistant: "Assistant documentaire", reports: "Rapports", admin: "Administration"};
+  decisions: "Centre de décisions", assistant: "Recherche documentaire", reports: "Rapports", admin: "Administration"};
 export const onShow = {};
 export function current() {
   const [page, detail = "", part = "", more = ""] = location.hash.slice(1).split("/");
@@ -238,13 +282,14 @@ export function navigate(focus) {
   if (active) active.parentElement.scrollLeft = active.offsetLeft - active.parentElement.offsetLeft - 16;
   if (page === "assistant") {
     const agent = view === "agent";
-    if (agent) title = "Agent de maintenance";
+    if (agent) title = "Assistant intelligent";
     byId("assistant-title").textContent = title;
     byId("assistant-intro").textContent = agent
       ? "Joignez un diagnostic, un relevé ou une comparaison de coûts pour préciser votre demande."
       : "Consultez les sources et vérifiez les passages cités.";
   }
-  byId("location").textContent = title;
+  byId("location").textContent = page === "overview" ? "Centre de maintenance" : title;
+  byId("shell").dataset.page = page;
   document.title = title + " · Maintenance Lab";
   const screen = active ? active.hash : page;
   if (focus && shown !== screen) {
