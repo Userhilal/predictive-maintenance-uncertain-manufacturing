@@ -39,13 +39,15 @@ class GroqClient:
         self.timeout = timeout
         self._opener = build_opener(NoRedirect())
         self.observed_limits = {}
-        self._blocked_until, self._blocked_status = 0.0, 503
+        self._blocked = {}  # A spent quota pauses its own model. Any other error, kept under None, pauses them all.
 
-    def cooling_down(self):
-        return monotonic() < self._blocked_until
+    def cooling_down(self, model=None):
+        """The status of the pause that applies to this model, or 0."""
+        now = monotonic()
+        return next((status for key in (model, None) for until, status in [self._blocked.get(key, (0.0, 0))] if now < until), 0)
 
-    def _cooldown(self, seconds, status):
-        self._blocked_until, self._blocked_status = monotonic() + seconds, status
+    def _cooldown(self, seconds, status, model=None):
+        self._blocked[model if status == 429 else None] = monotonic() + seconds, status
 
     def _limits(self, headers):
         if headers is not None:
@@ -54,8 +56,11 @@ class GroqClient:
 
     def request(self, path, payload=None):
         body = json.dumps(payload, allow_nan=False).encode() if payload is not None else None
-        if body is not None and self.cooling_down():
-            raise GroqError("Groq est en pause après une erreur. Réessayez dans une minute.", self._blocked_status)
+        model = payload.get("model") if isinstance(payload, dict) else None
+        self.observed_limits = {}  # The quota of another model is never shown for this one.
+        if body is not None and (blocked := self.cooling_down(model)):
+            raise GroqError("Quota gratuit Groq atteint. Réessayez plus tard." if blocked == 429 else
+                            "Groq est en pause après une erreur. Réessayez dans une minute.", blocked)
         request = Request(BASE_URL + path, data=body, headers={
             "Authorization": "Bearer " + self._key, "Content-Type": "application/json", "User-Agent": "MaintenanceLab/1.0",
         })
@@ -86,7 +91,7 @@ class GroqClient:
                     if body is not None:
                         fallback = 30 if status == 429 else 5
                         self._cooldown(max(1, min(86400, delay_hint)) if delay_hint is not None else fallback,
-                                       429 if status == 429 else 503)
+                                       429 if status == 429 else 503, model)
                     elif attempt < 2:
                         delay = max(0.5 * 2 ** attempt, delay_hint or 0)
                         if delay <= 8:

@@ -92,6 +92,25 @@ def test_completion_respects_retry_after_without_sending_again(monkeypatch):
     assert client.complete("test", [], 32, schema={}) == "{}" and len(calls) == 2
 
 
+def test_a_spent_quota_pauses_only_its_own_model(monkeypatch):
+    """Seen on 2026-12-30: the text quota was at zero and the picture description, with its own quota, was refused too."""
+    client = groq.GroqClient("software-fixture")
+
+    def response(request, **kwargs):
+        if json.loads(request.data)["model"] == "text":
+            raise HTTPError("", 429, "", {"Retry-After": "600", "x-ratelimit-remaining-requests": "0"}, None)
+        return io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')
+
+    monkeypatch.setattr(client._opener, "open", response)
+    with pytest.raises(groq.GroqError):
+        client.complete("text", [], 32, schema={})
+    assert client.observed_limits == {"x-ratelimit-remaining-requests": 0}
+    assert client.complete("picture", [], 32, schema={}) == "{}" and client.observed_limits == {}
+    with pytest.raises(groq.GroqError, match="Quota gratuit") as paused:
+        client.complete("text", [], 32, schema={})
+    assert paused.value.status == 429
+
+
 def test_config_marks_unlisted_model_and_invalid_completion(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "software-secret-fixture")
     monkeypatch.setenv("GROQ_TEXT_MODEL", "available")
