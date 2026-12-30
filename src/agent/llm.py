@@ -49,7 +49,11 @@ class LanguageModel:
                 raise TimeoutError("Language model paused after an error.")
             self.calls += 1
             try:
-                reply = json.loads(self.client.generate_structured(messages, schema, tokens))
+                raw = self.client.generate_structured(messages, schema, tokens)
+                try:
+                    reply = json.loads(raw)
+                except RecursionError:
+                    raise ValueError("Unexpected reply.") from None
                 if not isinstance(reply, dict) or set(reply) != set(properties):
                     raise ValueError("Unexpected reply.")
             except Exception:
@@ -87,8 +91,8 @@ class LanguageModel:
             {"demande": question, "faits": [{"id": i, "texte": fact} for i, fact in enumerate(facts)]},
             {"fact_ids": {"type": "array", "maxItems": 4, "items": {"type": "integer"}}}, 120)
         ids = reply["fact_ids"]
-        if (not isinstance(ids, list) or not 1 <= len(ids) <= 4 or len(set(ids)) != len(ids)
-                or any(type(i) is not int or not 0 <= i < len(facts) for i in ids)):
+        if (not isinstance(ids, list) or not 1 <= len(ids) <= 4
+                or any(type(i) is not int or not 0 <= i < len(facts) for i in ids) or len(set(ids)) != len(ids)):
             raise ValueError("Unexpected fact selection.")
         return [facts[i] for i in ids] + [fact for i, fact in enumerate(facts) if i not in ids]
 

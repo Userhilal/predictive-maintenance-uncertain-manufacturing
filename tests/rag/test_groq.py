@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import re
+from http.client import BadStatusLine, IncompleteRead
 from urllib.error import HTTPError
 
 import pytest
@@ -221,3 +222,21 @@ def test_quotation_is_shown_as_the_paper_wrote_it_and_no_word_may_change():
     assert original_quote('\u2026using PCA and t\u2011SNE techniques, the "validation" data', passage) == shown
     for wrong in ("Using PCA and UMAP techniques, the data", "Using PCA and t-SNE techniques, the test data", "PCA and t-SNE", "\u2026" * 30):
         assert original_quote(wrong, passage) is None
+
+
+@pytest.mark.parametrize("reply", [IncompleteRead(b"{"), BadStatusLine("garbage"), b"[" * 200000, b"\xff\xfe", b"[]", b"null",
+                                   b'{"choices":[{"finish_reason":"stop","message":null}]}'], ids=lambda reply: type(reply).__name__)
+def test_a_broken_reply_is_always_a_groq_error(monkeypatch, reply):
+    """Every caller falls back on the local rules after a GroqError. Another exception would stop the request of the user."""
+    client = groq.GroqClient("software-fixture")
+
+    class Response(io.BytesIO):
+        def read(self, *size):
+            if isinstance(reply, Exception):
+                raise reply
+            return super().read(*size)
+
+    monkeypatch.setattr(client._opener, "open", lambda *args, **kwargs: Response(b"" if isinstance(reply, Exception) else reply))
+    with pytest.raises(groq.GroqError) as error:
+        client.complete("example", [], 32, schema={})
+    assert error.value.status == 502
