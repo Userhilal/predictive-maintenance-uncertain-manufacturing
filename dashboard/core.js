@@ -214,10 +214,11 @@ export function current() {
 let shown = null;
 export function navigate(focus) {
   const {page, detail} = current(), section = byId(page), tabs = [...section.querySelectorAll(".tabs a")];
-  for (const name of Object.keys(pages)) {
-    byId(name).hidden = name !== page;
-    const item = document.querySelector(".rail nav a[href='#" + name + "']");
-    if (name === page) item.setAttribute("aria-current", "page");
+  for (const name of Object.keys(pages)) byId(name).hidden = name !== page;
+  const entries = [...document.querySelectorAll(".rail nav a")];
+  const selected = entries.find(item => item.hash === location.hash) || entries.find(item => item.hash === "#" + page);
+  for (const item of entries) {
+    if (item === selected) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   }
   let view = detail, title = pages[page];
@@ -232,12 +233,21 @@ export function navigate(focus) {
   }
   const active = tabs.find(item => item.hasAttribute("aria-current"));
   if (active) active.parentElement.scrollLeft = active.offsetLeft - active.parentElement.offsetLeft - 16;
+  if (page === "assistant") {
+    const agent = view === "agent";
+    if (agent) title = "Agent de maintenance";
+    byId("assistant-title").textContent = title;
+    byId("assistant-intro").textContent = agent
+      ? "Joignez un diagnostic, un relevé ou une comparaison de coûts pour préciser votre demande."
+      : "Consultez les sources et vérifiez les passages cités.";
+  }
   byId("location").textContent = title;
   document.title = title + " · Maintenance Lab";
-  if (focus && shown !== page) {
+  const screen = active ? active.hash : page;
+  if (focus && shown !== screen) {
     byId(page + "-title").focus({preventScroll: true});
     window.scrollTo(0, 0);
   }
-  shown = page;
+  shown = screen;
   onShow[page]?.(view);
 }

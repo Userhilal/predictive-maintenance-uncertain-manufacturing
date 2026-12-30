@@ -21,13 +21,21 @@ async function showHealth() {
   const [{monitoring, operations}, agent] = await Promise.all([request("/api/platform"), request("/api/agent/status")]), groq = state.status?.groq || {};
   const counted = (values, labels = {}) => Object.entries(values).map(([key, count]) => (labels[key] || say(key)).toLowerCase() + " : " + count).join(", ") || "Rien pour l'instant";
   const outside = kind => groq[kind]?.state === "MODEL_AVAILABLE" ? tag("Disponible", "ok") : tag("Non configuré");
-  byId("health-view").replaceChildren(table("Lu au démarrage de la page", ["Service", "État", "Rôle"], [
-    ...list.map(([name, up, role]) => [name, up ? tag("Disponible", "ok") : tag("Non installé", "warn"), role]),
-    ["Agent de maintenance", agent.mode ? tag(say(agent.mode), agent.mode === "DEGRADED" ? "warn" : "ok") : tag("Non installé"), "Facultatif. Il appelle les services ci-dessus, sans rien approuver."],
-    ["Modèle de langage de l'agent", agent.llm ? tag(agent.llm.available ? "Disponible" : "Ne répond pas", agent.llm.available ? "ok" : "warn") : tag("Non configuré"),
-      agent.llm ? agent.llm.model + ", service externe " + agent.llm.provider : "Facultatif. Sans lui, l'agent suit des règles fixes."],
-    ["Rédaction de réponses (Groq)", outside("text"), "Facultative. La recherche locale fonctionne sans elle."],
-    ["Observation d'image (Groq)", outside("vision"), "Facultative. Exige un accord pour chaque image."]]));
+  const group = (title, rows) => el("section", [
+    el("h3", title),
+    el("ul", rows.map(([name, status, role]) => el("li", [
+      el("div", [el("strong", name), el("p", role)]), status,
+    ])), "service-list"),
+  ], "service-group");
+  byId("health-view").replaceChildren(
+    group("Services locaux", list.map(([name, up, role]) => [name, up ? tag("Disponible", "ok") : tag("Non installé", "warn"), role])),
+    group("Agent et options en ligne", [
+      ["Agent de maintenance", agent.mode ? tag(say(agent.mode), agent.mode === "DEGRADED" ? "warn" : "ok") : tag("Non installé"), "Il consulte les services sans approuver d’intervention."],
+      ["Modèle de langage de l'agent", agent.llm ? tag(agent.llm.available ? "Disponible" : "Ne répond pas", agent.llm.available ? "ok" : "warn") : tag("Non configuré"),
+        agent.llm ? agent.llm.model + ", service externe " + agent.llm.provider : "L’agent utilise les règles locales."],
+      ["Rédaction de réponses (Groq)", outside("text"), "La recherche locale fonctionne sans Groq."],
+      ["Observation d'image (Groq)", outside("vision"), "Chaque image nécessite un accord."]]),
+  );
   facts(byId("activity-view"), [["Analyses", counted(monitoring.predictions)], ["Résultats des diagnostics", counted(monitoring.manufacturing_outcomes)],
     ["Résultats de la flotte", counted(monitoring.fleet_levels)], ["Propositions", counted(monitoring.proposals)], ["Décisions humaines", counted(monitoring.decisions)],
     ["Ordres de travail", counted(monitoring.work_orders)], ["Demandes à l'agent", counted(monitoring.agent_runs, {ANSWERED: "Réponse complète"})], ["Modes de l'agent", counted(monitoring.agent_modes)], ["Comptes", String(monitoring.users)]]);
@@ -86,7 +94,9 @@ async function showModels() {
     const [name, task] = MODELS[row.name];
     return el("section", [el("div", [el("h2", name), row.loaded ? tag("Chargé, empreinte vérifiée", "ok") : tag("Non installé", "warn")], "panel-head"),
       factList([["Tâche", task], ["Version", row.path.split("/").at(-1)], ["Données d'origine", row.datasets.join(", ")],
-        ["Limites mesurées", limits(row.name)], ["Entraînement", digest(row.train)], ["SHA-256", digest(row.sha256)]])], "panel");
+        ["Limites mesurées", limits(row.name)]]),
+      el("details", [el("summary", "Traçabilité du modèle"),
+        factList([["Entraînement", digest(row.train)], ["SHA-256", digest(row.sha256)]])])], "panel");
   }));
 }
 

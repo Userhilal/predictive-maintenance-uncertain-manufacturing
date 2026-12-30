@@ -69,8 +69,8 @@ export function startAssistant(status) {
     if (!ready) continue;
     const samples = el("div", SAMPLES[id].map(text => button(text, () => {
       byId(id + "-question").value = text;
-      byId(id + "-form").requestSubmit();
-    })), "samples"), start = el("div", [el("p", "Par exemple :", "hint"), samples]);
+      byId(id + "-question").focus();
+    })), "samples"), start = el("div", [el("p", "Choisissez une question à modifier avant l’envoi", "hint"), samples]);
     start.id = id + "-samples";
     byId(id + "-chat").replaceChildren(start);
   }

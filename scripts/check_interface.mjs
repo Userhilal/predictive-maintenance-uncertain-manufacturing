@@ -374,8 +374,19 @@ if (phase === "first") {
     await click("#modes-form button[type=submit]");
     await propose(49);
     await go("decisions/planning");
+    await send("Page.reload", {ignoreCache: true});
+    await settle();
+    await until(() => document.getElementById("connection")?.textContent.includes("sur") &&
+      Boolean(document.querySelector("#planning-view tbody")), "planning after reload");
+    check(!(await text("#decide-message")).trim(), "Erreur de chargement du planning par lien direct.");
     await shot("planning");
     const shown = await contains("#planning-view", "Conflit", "Stock insuffisant", "Clé dynamométrique");
+    await click("#planning-alerts");
+    check(await run(() => document.querySelector("#planning-alerts").checked &&
+      document.querySelector("#planning-view tbody tr") &&
+      [...document.querySelectorAll("#planning-view tbody tr")].every(row => row.querySelector(".bad"))),
+    "La sélection du planning doit isoler les interventions signalées.");
+    await click("#planning-alerts");
     await signOut();
     await signIn("approver");
     await go("decisions/pending");
@@ -435,6 +446,7 @@ if (phase === "first") {
     await go("fleet");
     await click("#vehicle-list button");
     await until(() => !document.getElementById("vehicle").hidden, "vehicle");
+    await contains("#reading-summary", "Pas", "Score");
     await click("#fleet-form button[type=submit]");
     await until(() => !document.getElementById("evaluation").hidden, "evaluation");
     await shot("flotte");

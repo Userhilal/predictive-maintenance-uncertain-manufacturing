@@ -11,7 +11,7 @@ function drawList() {
   byId("vehicle-list").replaceChildren(...listed.map((row) => {
     const over = row.last_score >= threshold, item = el("li", button([
       el("span", "Véhicule " + row.vehicle), el("span", number(row.last_score, 3), over ? "over" : ""),
-      el("small", row.readouts + " relevés, dernier pas " + number(row.last_step, 1) + (over ? ", au-dessus du seuil" : "")),
+      el("small", row.readouts + " relevés, dernier pas " + number(row.last_step, 1) + (over ? ", seuil atteint" : "")),
     ], () => { location.hash = "#fleet/" + row.vehicle; }));
     if (row.vehicle === vehicle?.vehicle) item.firstChild.setAttribute("aria-current", "true");
     return item;
@@ -42,7 +42,17 @@ byId("vehicle-next").addEventListener("click", move(1));
 
 /* Selected vehicle */
 function selectStep(index) {
+  if (!vehicle || index < 0 || index >= vehicle.steps.length) return;
   byId("fleet-step").selectedIndex = index;
+  const score = vehicle.risk_scores[index], step = number(vehicle.steps[index], 1);
+  const summary = byId("reading-summary");
+  if (score == null || vehicle.threshold == null) {
+    summary.textContent = "Pas " + step + " · Comparaison au seuil indisponible.";
+  } else {
+    const over = score >= vehicle.threshold;
+    summary.replaceChildren(el("strong", "Pas " + step), el("span", "Score " + number(score, 4)),
+      tag(over ? "Seuil de revue atteint" : "Sous le seuil de revue", over ? "warn" : ""));
+  }
   riskPlot?.place(vehicle.steps[index]);
 }
 function drawSensor() {
@@ -64,7 +74,7 @@ async function openVehicle(id) {
   evaluation = null;
   byId("evaluation").hidden = true;
   byId("fleet-message").textContent = byId("evaluate-message").textContent = "";
-  byId("vehicle-title").replaceChildren("Véhicule " + data.vehicle + " ", tag(over ? "Au-dessus du seuil de revue" : "Sous le seuil de revue", over ? "warn" : ""));
+  byId("vehicle-title").replaceChildren("Véhicule " + data.vehicle + " ", tag(over ? "Seuil de revue atteint" : "Sous le seuil de revue", over ? "warn" : ""));
   facts(byId("vehicle-facts"), [["Relevés", String(data.steps.length)], ["Période", number(data.steps[0], 1) + " à " + number(data.steps.at(-1), 1) + " pas"],
     ["Dernier score", number(last, 4)], ["Seuil de revue", number(data.threshold, 4)]]);
   byId("fleet-step").replaceChildren(...data.steps.map(step => new Option(number(step, 1), step)));

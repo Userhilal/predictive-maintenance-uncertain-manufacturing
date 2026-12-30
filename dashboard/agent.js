@@ -182,9 +182,9 @@ export async function startAgent() {
   for (const [id, words] of [["a-action", state.rules.actions], ["a-priority", state.rules.labels.priorities]]) {
     byId(id).append(...Object.entries(words).map(([code, text]) => new Option(text, code)));
   }
-  samples = el("div", [el("p", "Par exemple :", "hint"), el("div", SAMPLES.map(text => button(text, () => {
+  samples = el("div", [el("p", "Choisissez une question à modifier avant l’envoi", "hint"), el("div", SAMPLES.map(text => button(text, () => {
     byId("agent-question").value = text;
-    byId("agent-form").requestSubmit();
+    byId("agent-question").focus();
   })), "samples")]);
   resetConversation();
 }

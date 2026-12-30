@@ -146,8 +146,9 @@ function evidence(row, rank, waiting) {
 }
 
 function proposalCard(row, rank, waiting) {
-  const card = el("article", undefined, "panel"), pending = row.status === "PENDING", message = el("p", "", "message");
-  card.append(el("div", [el("h2", heading(row)), tag(say(row.status), row.status === "APPROVED" ? "ok" : "")], "panel-head"),
+  const card = el("article", undefined, "panel proposal"), pending = row.status === "PENDING", message = el("p", "", "message");
+  card.dataset.status = row.status;
+  card.append(el("div", [el("h2", heading(row)), tag(say(row.status), row.status === "APPROVED" ? "ok" : pending ? "warn" : "")], "panel-head"),
     factList([...evidence(row, rank, waiting),
       ...(row.decision ? [["Décision", say(row.decision) + " par " + row.decided_by + " le " + moment(row.decided)], ["Motif de la décision", row.decision_reason]] : [])]));
   if (row.shortages.length) card.append(el("div", el("div", [el("strong", "Stock insuffisant"), el("p", "Plus de demandes que de pièces déclarées : " + row.shortages.join(", ") + ".")]), "alert warning"));
@@ -168,7 +169,18 @@ function proposalCard(row, rank, waiting) {
 function drawPlanning() {
   const active = proposals.filter(row => row.status === "PENDING" || row.next_statuses.length)
     .map(row => ({...row, current: row.work_order_plan || row.plan})).sort((a, b) => (a.current?.start || "9").localeCompare(b.current?.start || "9"));
-  byId("planning-view").replaceChildren(active.length ? table("", ["Intervention", "Début", "Fin", "Priorité", "Ressources", "État"], active.map(({current, ...row}) => {
+  const flagged = active.filter(row => row.shortages.length || row.conflicts.length);
+  const counters = [["Dossiers actifs", active.length],
+    ["Sans date", active.filter(row => !row.current?.start).length],
+    ["Avec conflit", active.filter(row => row.conflicts.length).length],
+    ["Avec stock insuffisant", active.filter(row => row.shortages.length).length]];
+  const filter = byId("planning-alerts");
+  byId("planning-filter").hidden = !flagged.length;
+  if (!flagged.length) filter.checked = false;
+  byId("planning-totals").replaceChildren(...counters.map(([label, count], i) =>
+    el("div", [el("dt", label), el("dd", whole.format(count))], i >= 2 && count ? "attention" : "")));
+  const visible = filter.checked ? flagged : active;
+  byId("planning-view").replaceChildren(visible.length ? table("", ["Intervention", "Début", "Fin", "Priorité", "Ressources", "État"], visible.map(({current, ...row}) => {
     const end = current?.start ? new Date(new Date(current.start).getTime() + current.hours * 36e5) : null;
     return [link(heading(row), "#decisions/" + row.status.toLowerCase()), current?.start ? moment(current.start) : "Non planifiée", end ? moment(end) : "—",
       current ? state.rules.labels.priorities[current.priority] : "—", current ? [...current.resources, current.assignee].filter(Boolean).join(", ") || "—" : "—",
@@ -176,6 +188,8 @@ function drawPlanning() {
         ...clash(row).map(text => el("p", text, "hint"))]];
   })) : empty("Aucune intervention en cours. Le planning se remplit quand une intervention est proposée."));
 }
+
+byId("planning-alerts").addEventListener("change", drawPlanning);
 
 function draw() {
   if (view === "planning") drawPlanning();
@@ -216,6 +230,9 @@ byId("decisions-refresh").addEventListener("click", guarded(async () => {
   await load();
 }, "decide-message"));
 onShow.decisions = guarded(async (wanted) => {
+  // Direct links can open before the role and planning labels have arrived.
+  // start() revisits this route once the startup requests have all completed.
+  if (!state.rules) return;
   view = wanted;
   byId("decisions-refresh").hidden = ["costs", "resources"].includes(view);
   byId("decide-message").textContent = "";

@@ -1,7 +1,7 @@
 /* One line chart for risk, sensor, survival and precision-recall plots. Gaps stay gaps. */
 import {el, number, table} from "./core.js";
 
-export const SERIES = ["#008a70", "#7048a8"];
+export const SERIES = ["#00796f", "#b8531d"];
 const SVG = "http://www.w3.org/2000/svg";
 function shape(kind, attributes, text) {
   const node = document.createElementNS(SVG, kind);
@@ -49,7 +49,12 @@ function render(target, {x, series, label, cut, cutLabel = "Seuil", chosen, onPi
       shape("text", {x: left - 8, y: py(value) + 4, "text-anchor": "end"},
         Math.abs(high) >= 10000 ? new Intl.NumberFormat("fr", {notation: "compact"}).format(value) : format(value)));
   }
-  const ticks = x.length <= 8 ? x : [0, 1, 2, 3, 4].map(i => first + (last - first) * i / 4);
+  // Keep the end labels even when a narrow screen cannot fit every observation.
+  const labelWidth = Math.max(...[first, last].map(v => String(xFormat(v)).length * 8), 42);
+  const slots = Math.max(2, Math.floor((width - left - right) / (labelWidth + 18)));
+  const count = Math.min(slots, 5);
+  const ticks = x.length <= Math.min(slots, 8) ? x
+    : Array.from({length: count}, (_, i) => first + (last - first) * i / (count - 1));
   ticks.forEach((step, i) => svg.append(shape("text", {x: px(step), y: height - bottom + 18,
     "text-anchor": !i ? "start" : i === ticks.length - 1 ? "end" : "middle"}, xFormat(step))));
   svg.append(shape("text", {x: (left + width) / 2, y: height - 4, "text-anchor": "middle"}, xLabel));
@@ -95,8 +100,9 @@ function render(target, {x, series, label, cut, cutLabel = "Seuil", chosen, onPi
     tip.textContent = tipLabel + " " + xFormat(x[i]) + " · " + series.map(item =>
       (series.length > 1 ? item.name + " " : "") + (item.values[i] === null ? "absent" : format(item.values[i]))).join(" · ");
     tip.hidden = false;
-    tip.style.left = share * 100 + "%";
-    tip.style.transform = `translateX(${share > .5 ? "-105%" : "5%"})`;
+    const edge = width * share;
+    const preferred = share > .5 ? edge - tip.offsetWidth - 8 : edge + 8;
+    tip.style.left = Math.max(0, Math.min(preferred, width - tip.offsetWidth)) + "px";
   });
   hit.addEventListener("pointerleave", () => {
     cursor.setAttribute("visibility", "hidden");

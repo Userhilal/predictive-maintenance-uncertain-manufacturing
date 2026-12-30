@@ -88,15 +88,68 @@ bindForm("login", async (form) => {
 }, "Connexion…");
 
 /* Overview */
+/* Each count comes from the same API as the original overview. The ring
+   counts industrial records only. Fleet risk has a separate meaning. */
+const selectActivity = (selected) => {
+  for (const control of byId("workflows").querySelectorAll(".switcher [aria-controls]")) {
+    const chosen = control === selected;
+    control.setAttribute("aria-pressed", String(chosen));
+    byId(control.getAttribute("aria-controls")).hidden = !chosen;
+  }
+};
+for (const control of byId("workflows").querySelectorAll(".switcher [aria-controls]")) {
+  control.addEventListener("click", () => selectActivity(control));
+}
+
+function showDate() {
+  const now = new Date();
+  byId("today").dateTime = [now.getFullYear(), String(now.getMonth()+1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  byId("today").textContent = now.toLocaleDateString("fr-FR", {dateStyle: "full"});
+}
+window.addEventListener("pageshow", showDate);
+document.addEventListener("visibilitychange", showDate);
+showDate();
+
+function drawBreakdown(outcomes) {
+  const positive = outcomes.FAILURE_DETECTED || 0;
+  const negative = outcomes.NO_FAILURE_DETECTED || 0;
+  const total = Object.values(outcomes).reduce((a, b) => a + b, 0);
+  const items = [
+    ["Défaillance prédite", positive, "flagged"],
+    ["Aucune défaillance prédite", negative, "normal"],
+    ["Sans conclusion", total - positive - negative, "undecided"],
+  ];
+  const ring = el("div", [el("strong", whole.format(total)), el("span", total === 1 ? "diagnostic" : "diagnostics")], "ring");
+  if (total) {
+    ring.style.setProperty("--a", (100 * positive / total) + "%");
+    ring.style.setProperty("--b", (100 * (positive + negative) / total) + "%");
+    ring.classList.add("filled");
+  }
+  byId("diagnostic-stats").replaceChildren(ring, el("ul", items.map(([name, count, kind]) =>
+    el("li", [el("span", name), el("strong", whole.format(count))], kind)), "outcomes"));
+}
+
+function renderRecord(row) {
+  const industrial = row.context === "MANUFACTURING";
+  const subject = industrial ? "Diagnostic nº " + row.id : "Véhicule " + row.vehicle;
+  const result = industrial ? row.detected.map(code => FAILURES[code][0]).join(", ") || say(row.status) : say(row.level);
+  const tone = ["FAILURE_DETECTED", "REVIEW"].includes(industrial ? row.status : row.level) ? "flagged"
+    : ["NO_FAILURE_DETECTED", "ROUTINE"].includes(industrial ? row.status : row.level) ? "normal" : "undecided";
+  return el("li", link([el("span", subject, "record-subject"), el("span", result, "record-result " + tone),
+    el("span", moment(row.created), "record-time")], industrial ? "#diagnosis/" + row.id : "#fleet/" + row.vehicle));
+}
+
 onShow.overview = guarded(async () => {
   const [{monitoring}, {records}, {proposals}] = await Promise.all([
     request("/api/platform"), request("/api/records"), request("/api/decisions")]);
   state.accounts = monitoring.users;
   const fleet = state.status?.platform?.fleet.fleet?.vehicles, orders = monitoring.work_orders;
   const approved = Object.values(orders).reduce((sum, count) => sum + count, 0);
+  byId("fleet-caption").textContent = fleet == null
+    ? "Consultez les relevés historiques et les scores de risque."
+    : whole.format(fleet) + " véhicules dans l’historique. Consultez leurs scores de risque.";
+  drawBreakdown(monitoring.manufacturing_outcomes);
   byId("figures").replaceChildren(...[
-    ["Diagnostics enregistrés", monitoring.predictions.MANUFACTURING || 0, "#reports"],
-    ["Véhicules disponibles", fleet ?? "—", "#fleet"],
     ["Propositions en attente", monitoring.proposals.PENDING || 0, "#decisions/pending"],
     ["Ordres de travail approuvés", approved, "#decisions/approved"],
     ["Interventions terminées", orders.DONE || 0, "#decisions/approved"],
@@ -105,11 +158,10 @@ onShow.overview = guarded(async () => {
     ...waiting.filter(row => row.context !== "MANUFACTURING").sort((a, b) => b.score - a.score)].slice(0, 5);
   byId("overview-pending").replaceChildren(pending.length ? el("ul", pending.map(row => el("li", [
     link(row.context === "MANUFACTURING" ? row.equipment : "Véhicule " + row.vehicle, "#decisions/pending"), el("span", "Proposée le " + moment(row.created))])), "rows")
-    : empty("Aucune proposition en attente. Une proposition vient d'un diagnostic évalué ou d'un véhicule qui atteint le seuil de revue."));
-  byId("overview-recent").replaceChildren(records.length ? el("ul", records.slice(0, 5).map(row => el("li", [
-    el("span", row.context === "MANUFACTURING" ? "Diagnostic nº " + row.id + " : " + (row.detected.map(code => FAILURES[code][0]).join(", ") || say(row.status)).toLowerCase()
-      : "Véhicule " + row.vehicle + " : " + say(row.level).toLowerCase()), el("span", moment(row.created))])), "rows")
-    : empty("Aucune analyse enregistrée pour l'instant."));
+    : empty("Aucune proposition en attente."));
+  byId("overview-recent").replaceChildren(records.length
+    ? el("ul", records.slice(0, 5).map(renderRecord), "recent-rows")
+    : empty("Aucune analyse enregistrée pour l’instant.", link("Commencer un diagnostic", "#diagnosis")));
   byId("overview-message").textContent = "";
   refreshPending(monitoring.proposals.PENDING || 0);
 }, "overview-message");

@@ -126,6 +126,8 @@ function meter(mode) {
   const track = el("div", undefined, "meter"), fill = el("i"), cut = el("b");
   fill.style.width = mode.score * 100 + "%";
   cut.style.left = mode.threshold * 100 + "%";
+  if (mode.threshold < .12) cut.className = "near-start";
+  if (mode.threshold > .88) cut.className = "near-end";
   track.append(fill, cut);
   track.setAttribute("role", "img");
   track.setAttribute("aria-label", "Score " + number(mode.score, 3) + ", seuil " + number(mode.threshold, 3));
@@ -156,6 +158,7 @@ function otherModes(modes) {
 function showResults(chosen) {
   const {prediction} = diagnosis, found = prediction.modes.filter(mode => ["DETECTED", "UNCERTAIN"].includes(mode.status));
   const others = prediction.modes.filter(mode => !found.includes(mode)), detected = prediction.detected.length;
+  byId("step-2-title").dataset.state = prediction.status;
   byId("step-2-title").textContent = {
     FAILURE_DETECTED: detected > 1 ? detected + " défaillances prédites" : "Une défaillance prédite",
     NO_FAILURE_DETECTED: "Aucune défaillance prédite", UNCERTAIN: "Résultat incertain",
