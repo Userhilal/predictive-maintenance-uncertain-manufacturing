@@ -96,6 +96,7 @@ raisons de validation humaine.
 | `predict_binary_failure` | Industrie | Modèle historique : panne ou absence de panne, sans dire laquelle | Non |
 | `inspect_component_image` | Industrie | Lire l'analyse de la photo d'une pièce | Oui |
 | `compare_evidence` | Industrie | Comparer les mesures et la photo | Non |
+| `get_diagnosis` | Industrie | Consulter l'état et les modes d'un diagnostic enregistré | Non |
 | `explain_diagnosis` | Industrie | Lire les contributions de Shapley enregistrées pour le diagnostic, avec le score de référence | Non |
 | `retrieve_manufacturing_documents` | Industrie | Chercher dans les manuels de maintenance. Pour des recommandations sur un diagnostic enregistré, reprendre ses pages déjà vérifiées | Non |
 | `get_vehicle_history` | Flotte | Lire l'historique d'un véhicule | Non |
@@ -145,6 +146,11 @@ industriel » et « documentation », et les en-têtes de quota. Sans clé confi
 ou une erreur de fournisseur déclenche le repli sur les règles locales, avec un état `DEGRADED` pour la demande
 concernée.
 
+L'agent traite au plus une génération Groq à la fois. Une demande concurrente continue avec les règles locales.
+Après une limite 429, les générations sont suspendues pendant le délai `Retry-After` ou 30 secondes si le fournisseur
+ne précise pas de délai. Une génération échouée ou trop longue ne part pas une deuxième fois. Les contrôles de
+transport utilisent des doublures de test. L'activation sur le compte réel est reportée pour ce sprint.
+
 ## Mesure du routage
 
 `python -m scripts.evaluate_agent` compare le plan à la réponse attendue sur des questions écrites par le
@@ -183,12 +189,25 @@ formulation non reconnue n'ouvre aucun droit supplémentaire.
 ## Traces
 
 Chaque demande est enregistrée dans SQLite (table `agent_runs`). Le journal chaîné reçoit seulement l'état, le mode
-et les outils appelés. Le compte auteur peut relire sa propre demande. Un visiteur reçoit uniquement la réponse
-immédiate et sa demande archivée ne peut pas être rouverte dans l'interface.
+et les outils appelés. Le compte auteur peut relire ses 20 demandes les plus récentes et reprendre leur contexte.
+Un visiteur reçoit uniquement la réponse immédiate. Les anciennes demandes isolées restent lisibles par leur auteur.
+
+## Reprendre un diagnostic ou une question sur la flotte
+
+- Après une demande signée, saisissez la question suivante dans la même conversation. Pour préparer une proposition
+  dans un tour de suivi, cochez la case prévue et indiquez les données exigées par l'intervention.
+- Les références du diagnostic ou du véhicule et du pas peuvent être reprises. Un diagnostic est aussi consultable
+  en indiquant son numéro dans la question, par exemple « Consulte le diagnostic nº 12 ».
+- L'agent peut reprendre les mesures partielles validées lorsque la prochaine question apporte les mesures manquantes.
+  Les coûts, photos, motifs, choix et instructions d'écriture doivent être fournis pour la demande qui les utilise.
+- Le bouton « Nouvelle conversation » détache le contexte. L'historique permet de revenir à une demande plus ancienne.
+  Un changement de compte efface de l'écran la conversation et les pièces jointes. La lecture et le suivi vérifient
+  le compte auteur au serveur.
 
 ## Limites connues
 
-- Chaque demande est indépendante : l'agent n'a pas de mémoire de conversation.
+- La reprise porte sur des références d'analyses et des mesures partielles, ainsi que sur l'activité. La réponse
+  s'appuie sur les résultats des outils exécutés pour la demande en cours.
 - Le routage distant voit uniquement des catégories. Une demande ambiguë sans catégorie reconnue nécessite une
   clarification. La page affiche toujours les outils appelés.
 - La mesure historique du routage repose sur un jeu de 28 questions rédigées par un développeur. La qualité du

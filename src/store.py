@@ -567,8 +567,9 @@ class Store:
         with self._write() as db:
             identifier = db.execute("INSERT INTO agent_runs(context,status,mode,payload,created,actor) VALUES(?,?,?,?,?,?)",
                                     (run["context"], run["status"], run["mode"], json.dumps(run), now(), actor)).lastrowid
+            context = {"parent_run": run["parent_run"], "reused": run["reused"]} if run.get("parent_run") is not None else {}
             self._audit(db, actor, "AGENT_REFUSED" if run["status"] == "REFUSED" else "AGENT_ANSWERED", f"agent_run:{identifier}",
-                        {"status": run["status"], "mode": run["mode"], "tools": [[row["tool"], row["status"]] for row in run["results"]]})
+                        {"status": run["status"], "mode": run["mode"], "tools": [[row["tool"], row["status"]] for row in run["results"]]} | context)
         return identifier
 
     def agent_run(self, identifier, reader):
@@ -579,6 +580,15 @@ class Store:
         if row is None:
             raise PermissionError("Cette demande à l'agent n'est pas accessible pour ce compte.")
         return json.loads(row["payload"]) | {"id": row["id"], "created": row["created"], "actor": row["actor"]}
+
+    def recent_agent_runs(self, reader):
+        """Bounded history of an account, including records made before continuations existed."""
+        with self._open() as db:
+            if not self._role(db, reader):
+                raise PermissionError("Connectez-vous pour relire vos demandes.")
+            rows = db.execute("SELECT id, context, status, created, json_extract(payload, '$.question') AS question "
+                              "FROM agent_runs WHERE actor=? ORDER BY id DESC LIMIT 20", (reader,)).fetchall()
+        return [dict(row) for row in rows]
 
     # Software monitoring
     def add_requests(self, rows):

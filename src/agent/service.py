@@ -3,6 +3,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from . import guard, planner
 from .graph import build
 from .tools import CATALOG, ON_REQUEST
 
@@ -18,12 +19,14 @@ UNAVAILABLE_MODEL = {
     "PROVIDER_UNAVAILABLE": "Le serveur n'a pas pu consulter le catalogue de Groq.",
 }
 LABELS = {"question": "la question", "record": "les mesures", "vehicle": "le numéro du véhicule", "step": "le pas", "costs": "les coûts",
-          "assessment": "les valeurs d'impact", "action": "l'intervention", "reason": "le motif", "plan": "la planification"}
+          "assessment": "les valeurs d'impact", "action": "l'intervention", "reason": "le motif", "plan": "la planification",
+          "parent_run": "la demande précédente"}
 
 
 class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     question: str = Field(min_length=1, max_length=600)
+    parent_run: int | None = Field(default=None, ge=1, lt=10**15)
     context: Literal["MANUFACTURING", "SCANIA"] | None = None
     record: dict[str, Any] | None = None
     diagnosis: int | None = Field(default=None, ge=1)
@@ -39,6 +42,34 @@ class Request(BaseModel):
     plan: dict[str, Any] | None = None
     propose: bool = False
     report: bool = False
+
+
+def resume_request(request, previous):
+    """Recover only contextual references and the readings awaiting completion."""
+    known = planner.rules(request)
+    context = previous.get("context")
+    if (previous["status"] == "REFUSED" or context is None or known["mixed"]
+            or known["context"] not in (None, context)):
+        return request, []
+    links, memory = previous.get("links", {}), previous.get("continuation", {})
+    inherited = {}
+    if not request["context"]:
+        inherited["context"] = context
+    if context == "MANUFACTURING" and not request["diagnosis"] and not request["image_id"]:
+        if known["record"] and memory.get("pending_readings"):
+            inherited["record"] = memory["pending_readings"] | known["record"]
+        elif not known["record"] and links.get("diagnosis"):
+            inherited["diagnosis"] = links["diagnosis"]
+    if context == "SCANIA":
+        vehicle = links.get("vehicle")
+        if known["vehicle"] is None and vehicle is not None:
+            inherited["vehicle"] = vehicle
+        if vehicle is not None and known["vehicle"] in (None, vehicle):
+            if known["step"] is None and memory.get("step") is not None:
+                inherited["step"] = memory["step"]
+            if request["evaluation"] is None and known["step"] in (None, memory.get("step")) and links.get("evaluation"):
+                inherited["evaluation"] = links["evaluation"]
+    return request | inherited, list(inherited)
 
 
 class Agent:
@@ -69,14 +100,24 @@ class Agent:
             raise ValueError("Vérifiez " + (", ".join(sorted(LABELS.get(name, name) for name in fields)) or "la demande") + ".") from None
         if request is None or not request.question.strip():
             raise ValueError("Écrivez une question.")
+        store = self.services[0].store
+        effective, reused = request.model_dump(), []
+        if effective["diagnosis"] is None:
+            effective["diagnosis"] = guard.diagnosis(request.question)
+        if request.parent_run is not None:
+            if not user or user["username"] != actor:
+                raise PermissionError("Connectez-vous pour continuer une demande enregistrée.")
+            previous = store.agent_run(request.parent_run, actor)
+            effective, reused = resume_request(effective, previous)
         state = build(self.services, self.model, actor, user).invoke(
-            {"request": request.model_dump(), "results": [], "trace": [], "missing": []}, {"recursion_limit": 16})
+            {"request": effective, "results": [], "trace": [], "missing": []}, {"recursion_limit": 16})
         llm, results = state["llm"], state["results"]
         # What really ran for this request, not what is configured.
         mode = "LLM_AGENT" if llm["planned"] or llm["ordered"] else "DEGRADED" if llm["problem"] else "DETERMINISTIC"
         reasons = list(dict.fromkeys(reason for row in results for reason in row.review))
         run = {
             "question": request.question, "context": state.get("context"), "status": state["status"], "mode": mode, "mode_description": MODES[mode],
+            "parent_run": request.parent_run, "reused": reused,
             "answer": state["answer"], "author": state["author"],
             "plan": {key: value for key, value in state.get("plan", {}).items() if key in ("planner", "tools", "proposed", "proposed_context")},
             "llm": llm | ({"provider": self.model.provider, "model": self.model.model} if self.model else {}),
@@ -84,11 +125,17 @@ class Agent:
             "sources": [source.model_dump() for row in results for source in row.sources][:12],
             "uncertainty": state.get("uncertainty") or {"level": "NOT_ASSESSED", "rule": "Aucun résultat n'a été produit.", "items": []},
             "missing": state["missing"], "human_review": {"required": bool(reasons), "reasons": reasons},
-            "links": {"diagnosis": state.get("diagnosis"), "evaluation": state.get("evaluation"), "vehicle": state.get("vehicle"),
+            "links": {"diagnosis": state.get("diagnosis"), "evaluation": state.get("evaluation") or
+                      (effective["evaluation"] if "evaluation" in reused else None), "vehicle": state.get("vehicle"),
                       "report": next((row.data["report"] for row in results if row.data.get("report")), None),
                       "proposal": next((row.data["proposal"] for row in results if row.data.get("proposal")), None)},
             "trace": state["trace"], "acted_on_equipment": False}
-        return run | {"id": self.services[0].store.record_agent_run(run, actor)}
+        verified_step = "step" in reused or any(row.tool == "get_vehicle_history" and row.status == "OK" for row in results)
+        continuation = {"step": state.get("step") if verified_step else None}
+        if user and state.get("pending_readings"):
+            continuation["pending_readings"] = state["pending_readings"]
+        identifier = store.record_agent_run(run | {"continuation": continuation}, actor)
+        return run | {"id": identifier}
 
 
 def diagram():

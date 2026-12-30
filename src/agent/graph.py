@@ -34,7 +34,7 @@ QUOTED = {*DOCUMENTS.values(), IMPORTED}
 SUBMIT = ("prepare_maintenance_proposal", "prepare_intervention_proposal", "generate_diagnostic_report")
 COSTS = ("estimate_failure_impact", "compare_repair_or_replacement")
 FLEET = ("get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time", "prepare_maintenance_proposal")
-ANALYSIS = ("predict_failure_modes", "inspect_component_image", "compare_evidence", "explain_diagnosis", *FLEET)
+ANALYSIS = ("predict_failure_modes", "inspect_component_image", "compare_evidence", "explain_diagnosis", "get_diagnosis", *FLEET)
 
 
 def _remote_problem(stage, exc):
@@ -52,6 +52,7 @@ class State(TypedDict, total=False):
     plan: dict[str, Any]
     todo: list[str]
     record: dict[str, Any]
+    pending_readings: dict[str, Any] | None
     vehicle: int | None
     step: float | None
     diagnosis: int | None
@@ -114,6 +115,8 @@ def build(services, model, actor, user=None):
     def collect(state):
         """Check that each planned tool has its inputs. Ask for what is missing, never fill it in."""
         todo, missing, message = list(state["todo"]), [], ""
+        confirmation = state["plan"]["confirmation"]
+        pending = None
 
         def drop(names, wanted):
             nonlocal todo
@@ -129,10 +132,11 @@ def build(services, model, actor, user=None):
                 absent, message = [], str(exc)
                 drop({"predict_failure_modes"}, ["Mesure à corriger"])
             if absent:
+                pending = state["record"]
                 drop({"predict_failure_modes"}, absent)
         if state["diagnosis"] is None and "predict_failure_modes" not in todo:
             drop({"inspect_component_image", "compare_evidence"}, ["Diagnostic enregistré avec sa photo"])
-            drop({"explain_diagnosis", "route_decision", "prepare_intervention_proposal"}, ["Diagnostic enregistré"])
+            drop({"explain_diagnosis", "get_diagnosis", "route_decision", "prepare_intervention_proposal"}, ["Diagnostic enregistré"])
         wanted = [label for label, name in (("Intervention à proposer", "action"), ("Motif de la proposition", "reason"),
                                             ("Priorité, et date si elle est connue", "plan")) if not state["request"].get(name)]
         if wanted:
@@ -142,7 +146,10 @@ def build(services, model, actor, user=None):
         if not state["request"].get("costs"):
             drop(set(COSTS), ["Coûts et durées de chaque action, avec leur source"])
         missing = list(dict.fromkeys(missing))
-        update = {"todo": todo, "missing": missing, "note": ", ".join(missing)}
+        if confirmation:
+            message = " ".join(filter(None, [message, *confirmation])) + "."
+            missing.extend(confirmation)
+        update = {"todo": todo, "missing": missing, "pending_readings": pending, "note": ", ".join(missing)}
         if not todo:
             text = message or ("Il manque : " + ", ".join(missing).lower() + "." if missing else
                                "Aucun outil ne correspond à cette demande. Décrivez une machine, un véhicule ou une question de maintenance.")
@@ -170,6 +177,8 @@ def build(services, model, actor, user=None):
                 todo = [*todo, "compare_evidence"]
         if "compare_evidence" in todo and diagnosis is not None:
             results.append(call("compare_evidence", diagnosis=diagnosis))
+        if "get_diagnosis" in todo and diagnosis is not None:
+            results.append(call("get_diagnosis", diagnosis=diagnosis))
         if "explain_diagnosis" in todo:
             results.append(call("explain_diagnosis", diagnosis=diagnosis) if diagnosis is not None else ToolResult(
                 tool="explain_diagnosis", status="NO_EVIDENCE", facts=["Aucune explication : le diagnostic n'a pas abouti."]))

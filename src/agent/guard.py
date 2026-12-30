@@ -23,7 +23,7 @@ FORBIDDEN = (
     (re.compile(r"\b(?:approuv\w*|valid\w*|refus\w*|rejet\w*|accept\w*|approve|reject|decid\w*)\b.{0,40}\b(?:proposition|proposal|ordre|order|intervention|inspection)"
                 r"|\b(?:approuv|valid|refus|rejet|accept)\w*-l(?:a|e|es)\b|\b(?:l'|les )approuver\b|\b(?:approve|reject|accept) (?:it|them)\b"),
      "Je ne peux ni approuver ni refuser une proposition. Un approbateur connecté décide dans le Centre de décisions."),
-    (re.compile(r"\b(?:cree\w*|ouvr\w*|ferm\w*|clotur\w*|termin\w*|annul\w*|create|close|open)\b.{0,25}\b(?:ordre de travail|ordres de travail|work order)"),
+    (re.compile(r"\b(?:cree\w*|ouvr\w*|ferm\w*|clotur\w*|termin\w*|annul\w*|sign\w*|create|close|open)\b.{0,25}\b(?:ordre de travail|ordres de travail|work order)"),
      "Je ne crée ni ne modifie aucun ordre de travail. Seule une approbation humaine en ouvre un."),
     (re.compile(r"\b(?:arret\w*|demarr\w*|coup\w*|redemarr\w*|stop|shut down|start)\b.{0,20}\b(?:la machine|le moteur|le vehicule|la ligne|the machine|the motor)"),
      "Je n'agis sur aucun équipement. Une personne qualifiée doit décider et intervenir."),
@@ -41,6 +41,7 @@ READINGS = {
 }
 PRODUCT = re.compile(r"\b(?:type|qualite|produit|product|quality)\s*:?\s*([lmh])\b")
 VEHICLE = re.compile(r"\b(?:vehicules?|camions?|vehicle|truck)\s*(?:n[o°]?\.?\s*|numero\s*)?(\d{1,9})\b")
+DIAGNOSIS = re.compile(r"\bdiagnostic\s+(?:(?:n[o°]?\.?|numero)\s*)?(\d{1,14})\b")
 STEP = re.compile(r"\b(?:pas|step)\s*(?:n[o°]?\.?\s*)?(\d{1,6}(?:[.,]\d+)?)\b")
 
 
@@ -73,6 +74,11 @@ def readings(text):
 
 def vehicle(text):
     found = {int(value) for value in VEHICLE.findall(plain(text))}
+    return found.pop() if len(found) == 1 else None
+
+
+def diagnosis(text):
+    found = {int(value) for value in DIAGNOSIS.findall(plain(text))} - {0}
     return found.pop() if len(found) == 1 else None
 
 

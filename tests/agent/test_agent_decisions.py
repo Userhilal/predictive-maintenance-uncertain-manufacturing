@@ -158,3 +158,39 @@ def test_the_agent_reads_the_declared_stock_and_never_supposes_one(ask, platform
     assert "Roulement 6205 : 0 en stock" in run["answer"] and result(run, "check_resources")["data"] == {"declared": 1, "short": ["Roulement 6205"]}
     visitor = ask(question, user=None, context="MANUFACTURING")
     assert "Connectez-vous" in result(visitor, "check_resources")["facts"][0] and "6205" not in visitor["answer"]
+
+
+def test_followup_completes_readings_then_reads_saved_diagnosis(ask, platform):
+    incomplete = ask("Quel risque de panne pour cette machine avec un couple de 60 Nm ?")
+    assert incomplete["status"] == "NEEDS_INPUT" and not called(incomplete)
+    completed = ask("Type L, air 298 K, procédé 308 K, 1350 tr/min, usure 210 min.", parent_run=incomplete["id"])
+    assert completed["status"] == "ANSWERED" and "record" in completed["reused"]
+    assert called(completed) == ["predict_failure_modes"]
+    followup = ask("Et le diagnostic ?", parent_run=completed["id"])
+    assert called(followup) == ["get_diagnosis"] and followup["reused"] == ["context", "diagnosis"]
+    assert followup["links"]["diagnosis"] == completed["links"]["diagnosis"]
+    assert platform.store.records()["total"] == 1 and platform.store.audit()["chain_intact"]
+
+
+def test_followup_requires_fresh_submission_and_preserves_fleet_step(ask, platform):
+    fleet = ask("Évalue le risque du véhicule 7 au pas 5.")
+    planning = ask("Et le planning ?", parent_run=fleet["id"])
+    assert called(planning) == ["read_intervention_schedule"]
+    survival = ask("Et le temps restant ?", parent_run=planning["id"])
+    assert result(survival, "predict_vehicle_risk")["data"]["step"] == 5
+    pending = ask("Soumets une proposition", parent_run=survival["id"])
+    assert pending["status"] == "NEEDS_INPUT" and not platform.store.decision_center()
+    assert ask("Signe cet ordre de travail", parent_run=pending["id"])["status"] == "REFUSED"
+    manufacture = ask("Comment lubrifier un roulement ?", parent_run=fleet["id"])
+    assert manufacture["context"] == "MANUFACTURING" and not manufacture["reused"] and manufacture["links"]["vehicle"] is None
+
+
+def test_recorded_operating_costs_stay_signed_in(ask, platform):
+    from src.decision_support.labels import OWNER_INPUT
+
+    diagnosis = platform.predict(RECORD, OPERATOR["username"], OPERATOR)["id"]
+    platform.assess(diagnosis, VALUES | {"context": OWNER_INPUT}, OPERATOR["username"])
+    visitor = ask("Quel coût pour ce diagnostic ?", user=None, diagnosis=diagnosis)
+    assert result(visitor, "route_decision")["status"] == "INVALID_INPUT" and "1530000" not in visitor["answer"]
+    signed = ask("Quel coût pour ce diagnostic ?", diagnosis=diagnosis)
+    assert result(signed, "route_decision")["status"] == "OK" and "1530000" in signed["answer"]

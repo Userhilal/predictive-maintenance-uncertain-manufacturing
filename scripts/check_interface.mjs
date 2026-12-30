@@ -229,10 +229,11 @@ if (phase === "first") {
           await click("#menu-close");
           check(await run(() => document.activeElement?.id === "menu" && !document.querySelector(".surface").inert), "Le menu fermé ne rend pas l’accès au contenu.");
         }
-        await size(1440);
         check(!wrong.length, wrong.join(" | "));
         return routes.length + " vues ouvertes, aucun défaut trouvé";
       });
+    await size(1440);
+    await settle();
   }
 
   await step("UI-02", "Relevé incomplet", "Visiteur", {torque_Nm: null}, "La valeur manquante est nommée, puis aucune prédiction n'est faite", async () => {
@@ -430,7 +431,20 @@ if (phase === "first") {
     await click("#fleet-form button[type=submit]");
     await until(() => !document.getElementById("evaluation").hidden, "evaluation");
     await shot("flotte");
-    return (await contains("#evaluation", "Ce n'est pas une probabilité", "pas calibrées", "pas")).slice(0, 220);
+    return (await contains("#evaluation", "Ce n'est pas une probabilité", "pas calibrées", "Pourquoi l’estimation Cox PH varie")).slice(0, 220);
+  });
+  await step("UI-24", "Reprise du contexte par l'agent", "Relevé SCANIA authentifié et compte connecté", {},
+    "Le deuxième tour reprend le véhicule et le pas, sans créer d'intervention", async () => {
+    const proposals = () => run(async () => (await (await fetch("/api/decisions")).json()).proposals.length);
+    const before = await proposals();
+    await click("#fleet-agent");
+    await click("#agent-submit");
+    await contains("#agent-continuation", "pourra reprendre le contexte");
+    await write("agent-question", "Quel est le risque de ce véhicule ?");
+    await click("#agent-submit");
+    await contains("#agent-chat", "Contexte repris de la demande");
+    check(await proposals() === before, "Le suivi a créé une proposition sans confirmation.");
+    return "Contexte repris et nombre de propositions identique.";
   });
   await step("UI-19", "Document importé puis approuvé par une autre personne", "Opérateur puis approbateur", {file: "texte écrit pour ce contrôle"}, "Cité seulement après approbation, page exacte", async () => {
     await signOut();

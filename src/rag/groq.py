@@ -2,7 +2,7 @@
 import json
 import math
 import os
-from time import sleep
+from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener
 
@@ -30,6 +30,13 @@ class GroqClient:
         self.timeout = timeout
         self._opener = build_opener(NoRedirect())
         self.quota = {}
+        self._blocked_until, self._blocked_status = 0.0, 503
+
+    def cooling_down(self):
+        return monotonic() < self._blocked_until
+
+    def _cooldown(self, seconds, status):
+        self._blocked_until, self._blocked_status = monotonic() + seconds, status
 
     def _record_quota(self, headers):
         if headers is not None:
@@ -38,6 +45,8 @@ class GroqClient:
 
     def request(self, path, payload=None):
         body = json.dumps(payload, allow_nan=False).encode() if payload is not None else None
+        if body is not None and self.cooling_down():
+            raise GroqError("Groq is temporarily paused after a provider error.", self._blocked_status)
         request = Request(BASE_URL + path, data=body, headers={
             "Authorization": "Bearer " + self._key, "Content-Type": "application/json", "User-Agent": "MaintenanceLab/1.0",
         })
@@ -54,17 +63,26 @@ class GroqClient:
                 self._record_quota(exc.headers)
                 retry_after = exc.headers.get("Retry-After", "")
                 exc.close()
+                try:
+                    delay_hint = float(retry_after)
+                    if not math.isfinite(delay_hint) or delay_hint < 0:
+                        delay_hint = None
+                except ValueError:
+                    delay_hint = None
                 if status in (401, 403):
+                    if body is not None:
+                        self._cooldown(60, 503)
                     raise GroqError("Groq rejected the configured credentials or permissions.") from None
-                if status in (429, 502, 503, 504) and attempt < 2:
-                    delay = 0.5 * 2 ** attempt
-                    try:
-                        delay = max(delay, float(retry_after))
-                    except ValueError:
-                        pass
-                    if delay <= 8:
-                        sleep(delay)
-                        continue
+                if status in (429, 502, 503, 504):
+                    if body is not None:
+                        fallback = 30 if status == 429 else 5
+                        self._cooldown(max(1, min(86400, delay_hint)) if delay_hint is not None else fallback,
+                                       429 if status == 429 else 503)
+                    elif attempt < 2:
+                        delay = max(0.5 * 2 ** attempt, delay_hint or 0)
+                        if delay <= 8:
+                            sleep(delay)
+                            continue
                 if status == 429:
                     raise GroqError("Groq rate limit reached. Try again later.", 429) from None
                 raise GroqError("Groq did not accept or complete the configured request.", 502) from None
@@ -73,6 +91,8 @@ class GroqClient:
                 if payload is None and attempt < 2:
                     sleep(0.5 * 2 ** attempt)
                     continue
+                if body is not None:
+                    self._cooldown(5, 503)
                 raise GroqError("Could not reach Groq within the configured timeout.") from None
             except (ValueError, UnicodeError):
                 raise GroqError("Groq returned invalid JSON.", 502) from None

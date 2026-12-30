@@ -463,6 +463,15 @@ def test_agent_routes(server):
     route = f"/api/agent/run?id={private_run['id']}"
     assert http_call(server, route, cookie=operator)[2]["question"] == private_run["question"]
     assert http_call(server, route, cookie=approver)[0] == 403
+    history = "/api/agent/runs"
+    assert http_call(server, history)[0] == 403
+    assert http_call(server, history, cookie=approver)[2]["runs"] == []
+    assert [row["id"] for row in http_call(server, history, cookie=operator)[2]["runs"]] == [private_run["id"]]
+    continuation = {"question": "Et la durée avant réparation ?", "parent_run": private_run["id"]}
+    assert http_call(server, "/api/agent/ask", continuation)[0] == 403
+    assert http_call(server, "/api/agent/ask", continuation, cookie=approver)[0] == 403
+    status, _, followup = http_call(server, "/api/agent/ask", continuation, cookie=operator)
+    assert status == 200 and followup["parent_run"] == private_run["id"] and "estimate_remaining_time" in called(followup)
 
 
 def test_groq_model_discovery_requires_confirmed_free_account(monkeypatch):

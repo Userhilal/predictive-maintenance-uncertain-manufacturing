@@ -36,8 +36,12 @@ class LanguageModel:
             raise GroqError("Modèle ou compte indisponible.")
         schema = {"type": "object", "additionalProperties": False, "required": list(properties), "properties": properties}
         messages = [{"role": "system", "content": system}, {"role": "user", "content": json.dumps(content, ensure_ascii=False)}]
-        with self._lock:
+        if not self._lock.acquire(blocking=False):
+            raise GroqError("Une requête distante est déjà en cours.")
+        try:
             text = self.client.complete(self.model, messages, OUTPUT_TOKENS, schema=schema)
+        finally:
+            self._lock.release()
         reply = json.loads(text)
         if not isinstance(reply, dict) or set(reply) != set(properties):
             raise ValueError("Structure distante inattendue.")

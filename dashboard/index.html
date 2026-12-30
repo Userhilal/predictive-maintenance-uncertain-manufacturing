@@ -376,6 +376,14 @@
           </div>
           <div class="split wide-left" data-view="agent" hidden>
             <div class="panel chat-panel"><p>L'agent choisit les outils de l'application, réunit leurs résultats et dit ce qui reste incertain. Il n'approuve rien et n'agit sur aucun équipement.</p>
+              <div id="agent-conversation" hidden>
+                <div class="actions tight"><button type="button" id="agent-new" class="secondary">Nouvelle conversation</button></div>
+                <details id="agent-history"><summary>Reprendre une demande</summary>
+                  <label for="agent-previous">Vos dernières demandes</label><select id="agent-previous"></select>
+                  <p id="agent-history-status" class="hint" role="status"></p>
+                </details>
+                <p id="agent-continuation" class="hint" aria-live="polite" hidden></p>
+              </div>
               <div id="agent-chat" class="chat" role="log" aria-label="Demandes à l'agent"></div>
               <form id="agent-form" class="composer"><p id="agent-attached" class="attached" hidden></p>
                 <label for="agent-question">Votre demande</label><textarea id="agent-question" name="question" rows="2" maxlength="600" required disabled></textarea>
