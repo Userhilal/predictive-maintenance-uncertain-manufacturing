@@ -54,6 +54,7 @@ button.done:not(.link-button)::after {content:"";flex:none;width:.95rem;height:.
 @keyframes turn {to {transform:rotate(1turn)}}
 @keyframes tick {from {clip-path:inset(0 100% 0 0);opacity:0}}
 .link-button,.quiet {font-weight:620;color:var(--accent)}
+.link-button {min-height:24px}
 .quiet {display:inline-flex;align-items:center;gap:.55rem;text-decoration:none}
 .quiet svg {width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
 .quiet:hover {text-decoration:underline;text-underline-offset:4px}
@@ -128,7 +129,7 @@ button.done:not(.link-button)::after {content:"";flex:none;width:.95rem;height:.
 }
 details[open]::details-content {animation:unfold .35s var(--ease)}
 @keyframes unfold {from {opacity:0;transform:translateY(-8px)}}
-summary {transition:color .2s}
+summary {min-height:24px;transition:color .2s}
 dialog[open] {animation:pop .35s var(--ease)}
 dialog[open]::backdrop {animation:fade .3s}
 @keyframes pop {from {opacity:0;transform:translateY(18px) scale(.97)}}
@@ -231,7 +232,7 @@ input:enabled:focus,select:enabled:focus,textarea:enabled:focus {outline:0;borde
 .panel-title>div {flex:1;min-width:0}
 .panel-title h2 {font-size:1.32rem;line-height:1.2}
 .panel-title p {color:var(--muted);font-size:.92rem}
-.panel-title>:is(a,.link-button) {flex:none;margin-top:.25rem;font-size:.88rem;font-weight:620;text-decoration:none}
+.panel-title>:is(a,.link-button) {display:inline-flex;align-items:center;min-height:24px;flex:none;margin-top:.25rem;font-size:.88rem;font-weight:620;text-decoration:none}
 .panel-title>a:hover {text-decoration:underline}
 .panel-foot {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-top:auto;padding-top:1rem;border-top:1px solid var(--line)}
 .panel-foot>.button:only-child {margin-left:auto}
@@ -669,3 +670,5 @@ details+.hint {margin-top:.7rem}
   *,::before,::after {animation:none!important;transition:none!important}
   .lock:nth-of-type(n) {opacity:0}
 }
+/* The last question does not touch the button that sent it. */
+:is(#equipment-chat,#method-chat):not(:empty) {margin-top:1.4rem}

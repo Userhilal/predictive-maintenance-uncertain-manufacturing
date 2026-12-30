@@ -19,7 +19,8 @@ async function suggest(target, field) {
   known ??= request("/api/resources").then(data => data.resources).catch(() => []);
   const rows = await known, names = () => field.value.split(",").map(item => item.trim()).filter(Boolean);
   if (rows.length) target.replaceChildren("Déclarées : ", ...rows.flatMap((row, i) => [i ? ", " : "", button(row.name + (row.left === null ? "" : " (reste " + row.left + ")"), () => {
-    if (!names().includes(row.name)) field.value = [...names(), row.name].join(", ");
+    const kept = names();  // A second click takes the name back out, so the button always does something.
+    field.value = (kept.includes(row.name) ? kept.filter(name => name !== row.name) : [...kept, row.name]).join(", ");
   }, "link-button")]));
 }
 window.addEventListener("signed-out", forgetResources);

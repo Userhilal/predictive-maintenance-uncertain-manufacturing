@@ -789,13 +789,13 @@ details[open]>summary {color:var(--accent-dark)}
 #reports-view {margin-top:1rem}
 #reports-view .listing td {vertical-align:middle}
 #reports-view thead th {padding-block:.95rem;background:#edf4f5;border-radius:0}
-#reports-view tbody th {font-size:.91rem;letter-spacing:-.01em;line-height:1.4;vertical-align:middle}
+#reports-view tbody th {min-width:9.6rem;font-size:.91rem;letter-spacing:-.01em;line-height:1.4;vertical-align:middle}
 #reports-view .report-cell {gap:.45rem}
-#reports-view .report-cell a {font-weight:550;font-size:.86rem}
+#reports-view .report-cell a {display:inline-block;min-height:24px;line-height:24px;font-weight:550;font-size:.86rem}
 #reports-view .empty {padding:1.6rem}
 #reports-view .empty a {display:block}
 #reports-view .listing :is(td,th) {overflow-wrap:anywhere}
-#reports-view .listing td[data-label=Personne] {min-width:8.5rem}
+#reports-view .listing td[data-label=Personne] {min-width:9.6rem}
 #admin .system-panel>h2 {margin-bottom:0}
 #admin .system-panel>.hint {margin-bottom:1.5rem;font-size:.88rem}
 #admin .stack>.hint:first-child {margin:0;max-width:90ch;font-size:.91rem}
@@ -840,13 +840,6 @@ details[open]>summary {color:var(--accent-dark)}
   .tabs {flex-wrap:nowrap;gap:.3rem}
   .tabs a {flex:none}
   #assistant .aside {padding:1rem 1.15rem}
-  #reports-view .listing, #reports-view tbody {display:block}
-  #reports-view .listing thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);display:table-header-group}
-  #reports-view .listing tr {display:block;padding:1rem 1.1rem;border-bottom:1px solid var(--line)}
-  #reports-view .listing tr:last-child {border-bottom:0}
-  #reports-view .listing tbody th {display:block;padding:0 0 .6rem;border:0;color:var(--accent-dark);font-size:1rem}
-  #reports-view .listing td {display:grid;grid-template-columns:24% minmax(0,1fr);gap:.6rem;padding:.3rem 0;border:0}
-  #reports-view .listing td:before {content:attr(data-label);font-size:.83rem;color:var(--muted)}
 }
 @media(max-width:720px) {
   #vehicle-facts,.planning-totals {grid-template-columns:repeat(2,minmax(0,1fr));padding:.7rem .45rem}
@@ -924,4 +917,14 @@ details[open]>summary {color:var(--accent-dark)}
   .journey-steps li:not(.current) .what {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .attention-rows a {grid-template-columns:1fr auto}
   .attention-rows .record-detail {grid-column:1/-1;grid-row:2}
+}
+/* Six columns need a wide window. Below, each record is a small sheet and no word is cut. */
+@media(max-width:1180px) {
+  #reports-view .listing, #reports-view tbody {display:block}
+  #reports-view .listing thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);display:table-header-group}
+  #reports-view .listing tr {display:block;padding:1rem 1.1rem;border-bottom:1px solid var(--line)}
+  #reports-view .listing tr:last-child {border-bottom:0}
+  #reports-view .listing tbody th {display:block;padding:0 0 .6rem;border:0;color:var(--accent-dark);font-size:1rem}
+  #reports-view .listing td {display:grid;grid-template-columns:24% minmax(0,1fr);gap:.6rem;padding:.3rem 0;border:0}
+  #reports-view .listing td:before {content:attr(data-label);font-size:.83rem;color:var(--muted)}
 }

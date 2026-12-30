@@ -581,6 +581,11 @@ if (phase === "first") {
     await contains("#library-list", "Consigne de contrôle", "Approuvé");
     await go("reports");
     const shown = await contains("#reports-view", "Rapport");
+    const boxed = await run(() => [...document.querySelectorAll("#reports-view tbody th > *")].filter(node => {
+      const style = getComputedStyle(node);
+      return style.boxShadow !== "none" || style.padding !== "0px" || style.backgroundColor !== "rgba(0, 0, 0, 0)";
+    }).map(node => node.innerText));
+    check(!boxed.length, "A record name wears the style of a card: " + boxed.join(", "));
     check(!(await run(inspect)).length, "Rapports : " + (await run(inspect)).join(" | "));
     await shot("rapports");
     await go("admin/audit");

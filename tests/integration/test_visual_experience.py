@@ -106,3 +106,9 @@ def test_the_person_signs_in_from_the_foot_of_the_side_menu():
     assert "account" not in bar and "connecter" not in bar
     start = (FOLDER / "app.js").read_text(encoding="utf-8")
     assert 'post("/api/logout"' in start and 'post("/api/login"' in start
+
+
+def test_a_record_name_does_not_wear_the_style_of_a_card():
+    """The type of a record was its class. « proposal » and « order » are also the names of two cards: the name was drawn in a stray frame."""
+    script = (FOLDER / "reports.js").read_text(encoding="utf-8")
+    assert '"with-icon")' in script and '"with-icon " +' not in script
