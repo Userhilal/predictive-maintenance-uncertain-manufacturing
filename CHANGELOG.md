@@ -14,6 +14,10 @@
 - **Refonte visuelle** : nouvelle navigation, vue d'ensemble Atelier et Flotte, totaux du planning, écrans pour téléphone et tablette. Le moteur et le camion affichés sont des illustrations, pas des données du projet.
 - **Lisibilité** : plus de mot coupé dans les tableaux. `scripts/check_interface.mjs` le vérifie sur trois tailles d'écran.
 - **Contrôle** : `scripts/check_robustness.py` rejoue 14 situations dégradées et mesure les temps de réponse.
+- **Agent** : le diagnostic choisi l'emporte sur les champs restés remplis, la conversation garde les mesures déjà données, avec ou sans compte. Avec accord, Groq rédige des phrases vérifiées une par une avec les résultats cités. L'accord vaut pour la conversation ouverte.
+- **Inspection visuelle** : image analysée, score sur ses trois zones, carte d'influence superposée, lecture commune avec les capteurs, limites repliées, description Groq facultative.
+- **Catégories de défaillance** : cinq catégories homogènes. La fiabilité de chaque modèle est dans Administration, onglet Évaluation des modèles.
+- **Photos inédites** : 8 photos de manuels publics, sans doublon. Le modèle signale une anomalie sur les 6 qu'il accepte, dont 4 sans dommage indiqué : il alerte facilement.
 - **Modèles** : aucun modèle, seuil ou calibration n'a changé.
 
 ### Travaux précédents

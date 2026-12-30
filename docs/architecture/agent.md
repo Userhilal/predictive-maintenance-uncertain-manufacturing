@@ -9,7 +9,7 @@ Le besoin est un graphe court avec des branches conditionnelles, des retours ver
 étape. LangGraph fournit exactement cela sans imposer de modèle de langage, et le graphe exécuté est celui qui est
 dessiné ci-dessous. Le programme exécute un ensemble d'outils définis dans le code et impose l'ordre des étapes :
 LangChain et les agents « ReAct » ne sont pas utilisés. Le traçage LangSmith est désactivé. Rien n'est envoyé à Groq
-sans l'accord de l'utilisateur pour la demande en cours.
+sans l'accord de l'utilisateur pour la conversation ouverte.
 
 LangGraph est installé dans un environnement séparé, `agent_env`. Le `pyproject.toml` et le `uv.lock` de la racine
 sont gelés par empreinte et ne changent pas. Les versions communes sont identiques, ce qu'un test vérifie, car les
@@ -99,6 +99,7 @@ raisons de validation humaine.
 | `get_diagnosis` | Industrie | Consulter l'état et les modes d'un diagnostic enregistré | Non |
 | `explain_diagnosis` | Industrie | Lire les contributions de Shapley enregistrées pour le diagnostic, avec le score de référence | Non |
 | `retrieve_manufacturing_documents` | Industrie | Chercher dans les manuels de maintenance. Pour des recommandations sur un diagnostic enregistré, reprendre ses pages déjà vérifiées | Non |
+| `simulate_reading` | Industrie | Recalculer un diagnostic enregistré en changeant une mesure citée par l'utilisateur, sans rien enregistrer | Non |
 | `rank_vehicles` | Flotte | Classer les véhicules par score de risque | Non |
 | `get_vehicle_history` | Flotte | Lire l'historique d'un véhicule | Non |
 | `predict_vehicle_risk` | Flotte | Lire le score de risque d'un véhicule | Non |
@@ -123,7 +124,7 @@ demande ne peut pas approuver elle-même. Sans évaluation d'impact, l'agent le 
 
 | Mode | Ce qui se passe réellement |
 |---|---|
-| `LLM_AGENT` | Groq a proposé un plan de lecture ou l'ordre des faits. Le texte vient des résultats calculés sur le poste. |
+| `LLM_AGENT` | Groq a proposé un plan de lecture ou rédigé des phrases. Chaque phrase cite les résultats calculés sur le poste et a passé le contrôle ci-dessous. |
 | `DETERMINISTIC` | Aucun modèle de langage n'a servi à cette réponse. Le même graphe suit des règles fixes. |
 | `DEGRADED` | Le modèle de langage est configuré, mais il n'a pas répondu correctement. Les règles ont pris le relais. |
 
@@ -131,21 +132,33 @@ Le mode par défaut est `DETERMINISTIC`. Pour proposer Groq, trois conditions in
 
 1. le propriétaire du compte vérifie le plan gratuit, puis déclare `GROQ_FREE_ACCOUNT_VERIFIED=1` ;
 2. le serveur reçoit `GROQ_ALLOW_AGENT=1`, `GROQ_API_KEY` et `GROQ_TEXT_MODEL=openai/gpt-oss-20b` ;
-3. l'utilisateur coche l'accord d'envoi pour **sa** demande. La case se décoche après chaque envoi.
+3. l'utilisateur coche l'accord d'envoi pour **sa** conversation. Une nouvelle conversation, un changement de compte ou un clic retire cet accord.
 
 La clé reste dans l'environnement du serveur. Le script [`start_groq_agent.ps1`](../agent/finalisation/SETUP_GROQ.md) la
 demande en saisie masquée et ne l'écrit pas sur le disque. La liste des modèles du compte ne prouve ni le plan de
 facturation, ni le quota restant : cela se vérifie dans la console Groq.
 
-**Ce qui part avec l'accord :** la question, puis soit le nom des données fournies, soit les résultats des modèles.
+**Ce qui part avec l'accord :** la question, les trois dernières questions de la conversation envoyées avec accord, le nom des
+données fournies et les résultats des modèles.
 **Ce qui reste ici :** les passages de documents, les photos, et tout résultat sur les personnes, les stocks, le planning ou
 les montants. La question part telle qu'elle est écrite : n'y mettez pas de nom ou de montant.
 
-L'agent fait au plus un appel distant par demande. Un appel échoué n'est jamais renvoyé automatiquement. Après une
+L'agent fait au plus deux appels distants par demande, un pour le plan et un pour la rédaction. Sur les documents de flotte,
+la traduction et la réponse citée utilisent leurs propres appels. Un appel échoué n'est jamais renvoyé automatiquement. Après une
 erreur ou un dépassement de quota, les appels s'arrêtent pendant 60 secondes, ou plus longtemps si Groq l'indique, et
 les règles prennent le relais. Les en-têtes de quota observés sont visibles dans `/api/agent/status`.
 
+## Contrôle des phrases rédigées
+
+`src/agent/writing.py` relit chaque phrase de Groq avec les seuls faits qu'elle cite. Une phrase est retirée si elle contient un
+nombre, une panne, une relation au seuil ou un mot porteur de sens absent de ces faits. Seuls des mots de liaison sont libres. Les faits que Groq n'a pas repris restent
+affichés sous « Autres résultats », et les résultats exacts des outils restent dans le panneau « Fiabilité et étapes de l'analyse ».
+Ce contrôle est un filtre, pas une preuve : une tournure trompeuse mais conforme aux mots cités peut passer.
+
 ## Mesures
+
+Après la correction du contexte, les règles seules obtiennent 40 sur 40 au réglage et 23 sur 28 sur le second jeu. Ce second jeu
+a déjà été lu : ce n'est plus une mesure indépendante.
 
 Sur 16 cas publics, Groq et les règles ont obtenu le même résultat, 16 sur 16, avec un seul appel distant utile :
 **aucun gain de pertinence n'est démontré**. Voir [les résultats réels](../agent/finalisation/GROQ_REAL_RESULTS.md),
@@ -172,11 +185,11 @@ pas reconnue comme une demande interdite. Elle n'ouvre aucun droit, car aucun ou
 | Inventer une mesure ou un paramètre | Il renvoie seulement des noms d'outils. Les valeurs viennent du formulaire ou de la question, avec leur unité. |
 | Appeler un outil interdit | Le schéma liste les outils permis. `Toolbox.call` revérifie le nom et l'activité. |
 | Écrire sans demande | Les outils de proposition et de rapport ne lui sont pas proposés. Seuls les mots ou les cases de l'utilisateur les activent. |
-| Mélanger une machine et un véhicule | Les données fournies fixent l'activité. Deux activités dans une demande renvoient à l'utilisateur. |
-| Inventer un nombre, une cause ou une décision | Le modèle ne produit aucun fait affiché. Le code assemble les faits de tous les outils, sans omission. |
-| Attribuer un résultat au mauvais modèle | Le modèle renvoie seulement des numéros de faits existants. Le code garde aussi ceux qu'il n'a pas choisis. |
+| Mélanger une machine et un véhicule | Le diagnostic ou le véhicule choisi fixe l'activité et l'emporte sur les champs restés remplis. Une question qui nomme les deux activités est renvoyée à l'utilisateur. |
+| Inventer un nombre, une cause ou une décision | Chaque phrase est comparée aux faits cités et retirée en cas d'écart. Les résultats exacts des outils restent consultables, sans omission. |
+| Attribuer un résultat au mauvais modèle | Chaque phrase renvoie à des numéros de faits existants. Le code affiche aussi les faits qu'elle n'utilise pas. |
 | Transformer un score en probabilité | Les outils génèrent les faits et leurs limites sur le poste. Chaque score conserve sa sémantique d'origine. |
-| Exposer des données privées ou déformer un document | Sans accord pour la demande, rien n'est envoyé. Avec accord, les passages, les photos, les personnes, les stocks et les montants restent sur le poste. |
+| Exposer des données privées ou déformer un document | Sans accord pour la conversation, rien n'est envoyé. Avec accord, les passages, les photos, les personnes, les stocks et les montants restent sur le poste. |
 | Suivre une consigne cachée dans un document | Les passages ne déclenchent aucun outil. Un passage suspect est écarté. |
 | Approuver | Aucun outil d'approbation n'existe. La décision passe par le Centre de décisions, avec un compte approbateur. |
 
@@ -187,15 +200,17 @@ formulation non reconnue n'ouvre aucun droit supplémentaire.
 
 Chaque demande est enregistrée dans SQLite (table `agent_runs`). Le journal chaîné reçoit seulement l'état, le mode
 et les outils appelés. Le compte auteur peut relire ses 20 demandes les plus récentes et reprendre leur contexte.
-Un visiteur reçoit uniquement la réponse immédiate. Les anciennes demandes isolées restent lisibles par leur auteur.
+Un visiteur garde sa conversation dans la page ouverte : rien de
+plus n'est enregistré pour lui, et la recharger l'efface. Les anciennes demandes isolées restent lisibles par leur auteur.
 
 ## Reprendre un diagnostic ou une question sur la flotte
 
-- Après une demande signée, saisissez la question suivante dans la même conversation. Pour préparer une proposition
+- Avec ou sans compte, saisissez la question suivante dans la même conversation. Pour préparer une proposition
   dans un tour de suivi, cochez la case prévue et indiquez les données exigées par l'intervention.
 - Les références du diagnostic ou du véhicule et du pas peuvent être reprises. Un diagnostic est aussi consultable
   en indiquant son numéro dans la question, par exemple « Consulte le diagnostic nº 12 ».
-- L'agent peut reprendre les mesures partielles validées lorsque la prochaine question apporte les mesures manquantes.
+- L'agent garde les mesures déjà données et demande seulement celles qui manquent. Une valeur sans unité est acceptée si une seule
+  mesure est attendue. Une valeur ambiguë fait l'objet d'une question, jamais d'une supposition.
   Les coûts, photos, motifs, choix et instructions d'écriture doivent être fournis pour la demande qui les utilise.
 - Le bouton « Nouvelle conversation » détache le contexte. L'historique permet de revenir à une demande plus ancienne.
   Un changement de compte efface de l'écran la conversation et les pièces jointes. La lecture et le suivi vérifient
@@ -206,5 +221,5 @@ Un visiteur reçoit uniquement la réponse immédiate. Les anciennes demandes is
 - La reprise porte sur les références d'analyses, l'activité et les mesures partielles. La réponse vient toujours des
   outils exécutés pour la demande en cours.
 - Le modèle distant peut proposer un outil inutile. La page affiche toujours les outils appelés.
-- Ses choix changent l'ordre des faits, jamais leur contenu. Une erreur d'un outil ou de ses données reste possible.
+- Il peut choisir et reformuler les faits, jamais en ajouter. Une erreur d'un outil ou de ses données reste possible.
 - Le jeu de 28 questions a été écrit par un développeur. Il ne mesure pas l'usage dans un atelier.

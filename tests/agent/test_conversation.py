@@ -11,7 +11,7 @@ from src import groq_settings
 from src.agent import guard, planner
 from src.agent.llm import LanguageModel
 from src.agent.service import Agent
-from src.agent.writing import objection
+from src.agent.writing import left_out, objection, standalone
 from test_agent import RECORD, Manuals, Modes, Scripted, Vehicles, called, store, visual  # noqa: F401
 from test_agent_decisions import OPERATOR, ask, platform  # noqa: F401
 
@@ -189,10 +189,38 @@ def test_a_faithful_sentence_is_accepted(text):
     ("La défaillance aléatoire est détectée.", "inversé"), ("Aucune défaillance n'est prédite.", "inversé"), ("La photo montre une anomalie visible.", "photo"),
     ("Le score 0,695 reste sous le seuil de 0,241.", "seuil"), ("Un roulement est fissuré.", "affirmation"), ("La machine est en bon état.", "affirmation"),
     ("Le score 0,695 correspond à des mesures compatibles avec la panne.", "affirmation"), ("Le score 0,695 est élevé.", "affirmation"),
+    # Written by the real model on 2026-12-30 and accepted by the former list of forbidden words.
+    ("L'usure de l'outil et la surcharge mécanique, non prédites, signalent des risques potentiels de défaillance.", ""),
+    ("Le score 0,695 est bien supérieur au seuil de 0,241.", "affirmation"), ("La panne est due à l'usure de l'outil.", "affirmation"),
     ("Remplacez immédiatement l'outil.", "affirmation"), ("Trois défaillances sont prédites.", "décompte"), ("Un défaut de puissance est prédit.", "")])
 def test_an_unfaithful_sentence_is_refused(text, reason):
     problem = objection(text, FACTS)
     assert problem is not None and reason in problem
+
+
+def test_a_result_is_never_hidden_behind_a_sentence_without_its_figures():
+    """On 2026-12-30, « Le véhicule 10228 présente un risque. » replaced the score and the threshold on the page."""
+    facts = ["Score de risque 0,8581 pour un seuil de revue de 0,1140.", "Revue suggérée.", "75 relevés."]
+    assert objection("Le véhicule présente un risque.", [*facts, "Véhicule 10228."]) == "score présenté comme un risque établi"
+    assert left_out([{"text": "Le score de risque dépasse le seuil et une revue est suggérée.", "facts": [0, 1]}], facts) == [facts[0], facts[2]]
+    assert left_out([{"text": "Le score de risque 0,8581 dépasse le seuil de 0,1140.", "facts": [0]}], facts) == facts[1:]
+    assert objection("Le score de risque 0,8581 dépasse le seuil de 0,1140.", facts[:1]) is None
+    assert objection("Le score de risque 0,8581 reste sous le seuil de 0,1140.", facts[:1])
+
+
+@pytest.mark.parametrize("text, accepted", [  # Real sentences of the model, 2026-12-30.
+    ("Les mesures indiquent qu’il n’y a aucune panne détectée.", True), ("La photo révèle une anomalie visible, avec un score d’anomalie de 0,996 sur 1.", True),
+    ("Il n’existe aucun modèle pour cette défaillance, donc elle est considérée comme aléatoire.", False),
+    ("L'anomalie visible provient de l'usure de l'outil.", False), ("La machine peut fonctionner.", False)])
+def test_real_sentences_keep_their_meaning_or_are_removed(text, accepted):
+    facts = ["Aucune défaillance prédite.", "Non prédit : usure de l'outil.", "Sans modèle : défaillance aléatoire.", "Photo : anomalie visible.",
+             "Score d'anomalie de la photo : 0,996 sur 1. Ce score n'est pas une probabilité."]
+    assert (objection(text, facts) is None) == accepted
+
+
+def test_a_sentence_does_not_answer_one_that_was_removed():
+    assert standalone("Cependant, la photo montre une anomalie.") == "La photo montre une anomalie."
+    assert standalone("La photo montre une anomalie.") == "La photo montre une anomalie."
 
 
 def test_an_uncertain_failure_is_not_called_predicted():

@@ -219,12 +219,12 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`, optional `accept_conflicts`. Needs sign-in. Answers 409 for a conflict or a stock shortage |
 | `GET /api/resources`, `POST /api/resources/save` | Declared people, tools and parts. Needs sign-in |
 | `GET /api/monitoring` | Data quality, drift of the readings and score distribution, or the reason why there is none |
-| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/runs`, `GET /api/agent/run?id=<id>` | Agent state and request, with optional `cloud_consent` and `parent_run`. Saved requests are readable by their signed-in author only |
+| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/runs`, `GET /api/agent/run?id=<id>` | Agent state and request, with optional `cloud_consent`, `parent_run`, or `memory` for a visitor. The answer returns the next `memory`, which is not stored. Saved requests are readable by their signed-in author only |
 | `GET /api/experiments` | Summary of the MLflow history |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/records` | The latest 200 analyses with their newest report |
 | `GET /api/platform` | Registry, activity counts and audit state |
-| `GET /api/evaluations` | Measured results of the installed models |
+| `GET /api/evaluations` | Measured results of the installed models, with the check on unseen photographs |
 | `GET /api/reports?id=<id>` | A saved report as JSON |
 
 ## Acceptance commands

@@ -46,7 +46,7 @@ bindForm("external", async () => {
   byId("external-image").src = data.preview;
   byId("external-image").hidden = false;
   byId("external-consent").checked = false;
-  facts(byId("external-result"), [["Fournisseur", data.provider + ", " + data.model], ["Observations visibles", data.analysis.visible.join(" ")],
+  facts(byId("external-result"), [["Fournisseur", data.provider + ", " + data.model], ["Composant visible", data.analysis.component], ["Observations visibles", data.analysis.visible.join(" ")],
     ["Apparence", {NO_OBVIOUS_UNUSUAL_FEATURES: "Rien d'inhabituel", POSSIBLY_UNUSUAL: "Peut-être inhabituelle", INDETERMINATE: "Indéterminée"}[data.analysis.appearance]],
     ["Interprétation provisoire", data.analysis.interpretation], ["Limites", data.analysis.limitations], ["SHA-256 de l'image", data.provenance.sha256]]);
   return "Observations exploratoires à relire par une personne.";

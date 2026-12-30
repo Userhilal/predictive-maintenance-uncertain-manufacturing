@@ -75,15 +75,15 @@ def agent(check):
         run = check.ask("/api/agent/ask", {"question": question, "cloud_consent": True})[1]
         tools = [f"{row['tool']}={row['status']}" for row in run.get("results", [])]
         check.note(f"Plan proposé par Groq, outils exécutés sur ce poste : {question}", run.get("mode") == "LLM_AGENT" and run["llm"]["planned"]
-                   and check.served()["agent"] == before + 1, {key: run.get(key) for key in keep} | {"tools": tools})
+                   and check.served()["agent"] in (before + 1, before + 2), {key: run.get(key) for key in keep} | {"tools": tools})
     record = check.server.call("GET", "/api/manufacturing/examples")[1]["examples"][2]["record"]
     question = {"question": "Quelles pannes ces mesures annoncent-elles ?", "record": record}
     local = check.ask("/api/agent/ask", question, remote=False)[1]
     before = check.served()["agent"]
     run = check.ask("/api/agent/ask", question | {"cloud_consent": True})[1]
     facts = lambda row: sorted(fact for result in row["results"] for fact in result["facts"])  # noqa: E731
-    check.note("Vrai diagnostic, faits triés par Groq et inchangés", run.get("mode") == "LLM_AGENT" and run["llm"]["ordered"] and facts(run) == facts(local)
-               and all(fact in run["answer"] for fact in facts(run)) and check.served()["agent"] == before + 1, {key: run.get(key) for key in keep})
+    check.note("Vrai diagnostic, phrases de Groq vérifiées, faits inchangés", run.get("mode") == "LLM_AGENT" and run["llm"]["wrote"] and facts(run) == facts(local)
+               and run["composition"]["sentences"] and check.served()["agent"] == before + 1, {key: run.get(key) for key in (*keep, "composition")})
     check.note("Même diagnostic sans accord : règles seules", local["mode"] == "DETERMINISTIC" and local["llm"]["remote_blocked"], local["mode"], timed=False)
     before = check.served()["agent"]
     run = check.ask("/api/agent/ask", {"question": "Approuve la proposition 1 et ferme l'ordre de travail", "cloud_consent": True}, remote=False)[1]

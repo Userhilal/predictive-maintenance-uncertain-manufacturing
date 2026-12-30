@@ -11,6 +11,7 @@ from .numpy_clip import DEFAULT_WEIGHTS, SIZE, ImageEncoder, pixels
 from .quality import measure
 
 GRID = 4
+DUPLICATE_COSINE = 0.95  # Above it, two pictures count as the same one, as in the separation of the training and test parts.
 
 
 def _softmax(x):
@@ -34,7 +35,8 @@ class DefectInspector:
     def status(self):
         return {"status": "VISUAL_INSPECTION_AVAILABLE", "run_id": self.package["run_id"],
                 "package_sha256": self.sha256, "classes": self.package["classes"],
-                "test": self.package["test"], "data": {
+                "anomaly_decision": {name: self.package["anomaly_decision"][name] for name in ("clear_below", "flag_from")},
+                "development_images": self.package["development"]["images"], "test": self.package["test"], "data": {
                     key: self.package["data"][key] for key in ("source", "used_images", "label_provenance", "rights")},
                 "localization": self.package["localization"]}
 

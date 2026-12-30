@@ -24,7 +24,7 @@ from src.telemetry import place
 
 from . import platform_api
 
-SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "simulate.js", "resources.js", "monitoring.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
+SCRIPTS = ("core.js", "chart.js", "app.js", "diagnosis.js", "inspection.js", "simulate.js", "resources.js", "monitoring.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
            "agent.js", "assessment.js", "planning.js", "library.js", "reports.js", "admin.js", "research.js", "report.js")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),

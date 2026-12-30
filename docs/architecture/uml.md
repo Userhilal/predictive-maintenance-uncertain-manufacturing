@@ -151,8 +151,8 @@ classDiagram
   }
   class LanguageModel {
     +status()
-    +plan(question, known)
-    +organize(question, facts)
+    +plan(question, known, earlier)
+    +compose(question, facts, earlier)
   }
   Platform o-- ModePredictor
   Platform o-- DefectInspector

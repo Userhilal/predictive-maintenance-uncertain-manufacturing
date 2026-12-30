@@ -228,7 +228,7 @@ class Services:
                     model.seen["problem"] = "Le modèle a répondu, mais sa réponse au contrôle est fausse."
             except GroqError:
                 pass  # Already in the state of the model.
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, RecursionError):
                 model.seen["problem"] = "Le modèle a répondu dans un format inattendu."
         return self.status()
 

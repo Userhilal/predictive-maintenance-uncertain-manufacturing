@@ -29,17 +29,17 @@ La commande liste les modèles de votre compte, sans générer de texte. Elle en
 
 ## Ce qui est activé
 
-| Service | Où | Modèle | Ce qui part, après accord pour chaque demande |
+| Service | Où | Modèle | Ce qui part, après accord |
 |---|---|---|---|
-| Agent de maintenance | Assistant, **Agent de maintenance** | `openai/gpt-oss-20b` | La question et les résultats des modèles de prédiction |
+| Agent de maintenance | Assistant, **Agent de maintenance** | `openai/gpt-oss-20b` | La question et les résultats des modèles de prédiction. L'accord vaut pour la conversation ouverte |
 | Réponses sur les données de flotte | Assistant, **Données de flotte** | `openai/gpt-oss-20b` | La question et des extraits publics. Chaque phrase doit citer un passage exact |
-| Observation d'image | Administration, **Outils** | `qwen/qwen3.8-27b`, en préversion | L'image, sans ses métadonnées |
+| Observation d'image | Diagnostic, étape **Image**, et Administration, **Outils** | `qwen/qwen3.8-27b`, en préversion | L'image, sans ses métadonnées |
 
 Ne partent jamais : les coûts, les stocks, le planning, les noms, les documents importés, les manuels industriels et les photos du jeu Kaggle. Votre question part telle quelle : n'y écrivez rien de privé.
 
 Une question en français sur la flotte utilise deux demandes : Groq la traduit d'abord, car les documents sont en anglais, puis rédige la réponse. La page montre la traduction utilisée. Chaque citation est recherchée dans le document : une phrase sans passage exact est retirée.
 
-L'agent appelle les outils sur votre ordinateur. Groq peut seulement proposer lesquels, quand les règles ne suffisent pas, ou choisir l'ordre des faits. Il ne peut ni approuver, ni enregistrer, ni modifier.
+L'agent appelle les outils sur votre ordinateur. Groq peut seulement proposer lesquels, quand les règles ne suffisent pas, et rédiger des phrases, vérifiées une par une avec les résultats cités. Il ne peut ni approuver, ni enregistrer, ni modifier.
 
 ## Vérifier
 

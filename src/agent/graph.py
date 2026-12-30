@@ -20,6 +20,7 @@ from src.rag.groq import GroqError  # noqa: E402
 
 from . import guard, planner  # noqa: E402
 from .tools import Doubt, Toolbox, ToolResult, ask_for, missing_readings  # noqa: E402
+from .writing import left_out  # noqa: E402
 
 UNCERTAINTY = {
     "HIGH": "Élevée : une donnée manque, sort du domaine connu, se contredit, ou un modèle n'a pas répondu.",
@@ -300,8 +301,8 @@ def build(services, model, actor, user=None):
                     llm["problem"] = "rédaction : aucune phrase conforme aux résultats"
             except (GroqError, ValueError, OSError) as exc:
                 llm["problem"] = _remote_problem("rédaction", exc)
-            used = {shared[i] for row in sentences for i in row["facts"]}
-            rest = [fact for fact in facts if fact not in used]  # What the text leaves out is still shown.
+            missing = left_out(sentences, shared)  # A result is never hidden behind a sentence without its figures.
+            rest = [fact for fact in facts if fact not in shared or fact in missing]
         lines = [row["text"] for row in sentences] + rest + ([state["message"]] if state.get("message") else [])
         return {"answer": " ".join(lines), "author": "GROQ_CHECKED" if sentences else "RULES", "status": status, "llm": llm,
                 "composition": {"sentences": [row["text"] for row in sentences], "rest": rest, "message": state.get("message") or ""},

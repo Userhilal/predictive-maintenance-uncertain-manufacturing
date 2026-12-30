@@ -22,7 +22,7 @@ const serviceGroup = (title, rows) => el("section", [
 ], "service-group");
 
 /* Groq: the state comes from the last real reply since the server started, never from the settings alone. */
-const REMOTE = {agent: ["Agent de maintenance", "Choisit les outils et l'ordre des faits. Accord demandé pour chaque question."],
+const REMOTE = {agent: ["Agent de maintenance", "Comprend la question et rédige à partir des résultats vérifiés. Accord valable pour une conversation."],
   documents: ["Réponses sur les données de flotte", "Rédige à partir des extraits publics, avec citation vérifiée. Accord demandé pour chaque question."],
   vision: ["Observation d'image", "Décrit ce qui est visible, sans diagnostic. Accord demandé pour chaque image."]};
 const REMOTE_STATES = {OPERATIONAL: ["Opérationnel", "ok"], CONFIGURED: ["Configuré, pas encore vérifié", "warn"], FAILING: ["En échec", "warn"],
@@ -31,7 +31,7 @@ const REMOTE_STATES = {OPERATIONAL: ["Opérationnel", "ok"], CONFIGURED: ["Confi
 function showGroq(services) {
   const rows = Object.entries(REMOTE).map(([use, [name, role]]) => [name, services[use], role]), ready = rows.some(([, row]) => "answers" in row);
   byId("groq-view").replaceChildren(serviceGroup("Services en ligne, Groq gratuit", rows.map(([name, row, role]) => [name, tag(...REMOTE_STATES[row.state]), role,
-    row.answers === undefined ? null : row.model + ". " + (row.replied_utc ? "Dernière réponse : " + moment(row.replied_utc) : "Aucune réponse depuis le démarrage") + ". Demandes servies : " + whole.format(row.answers) + ".",
+    row.answers === undefined ? null : row.model + (row.replied_utc ? ". Dernière réponse : " + moment(row.replied_utc) + ". Demandes servies : " + whole.format(row.answers) + "." : ". Pas encore utilisé depuis le démarrage."),
     row.problem || row.detail])));
   const left = new Map(rows.filter(([, row]) => row.limits?.["x-ratelimit-limit-requests"]).map(([, row]) =>
     [row.model, row.model + " : " + whole.format(row.limits["x-ratelimit-remaining-requests"] ?? 0) + " demandes restantes sur " + whole.format(row.limits["x-ratelimit-limit-requests"])]));
@@ -138,8 +138,21 @@ function importancePanel(shares) {
   el("p", "Des mesures liées entre elles, comme la vitesse et le couple, se partagent leur importance. Pour l'usure de l'outil, le score de départ est déjà très faible : ses barres n'expliquent pas une bonne prédiction.", "minor"));
 }
 
+/* Which failures are covered, and how far each result can be trusted. The states come from the measures below. */
+function coveragePanel({validation: checked, unsupported_modes: absent}) {
+  const rows = Object.entries(FAILURES).map(([code, [name]]) => {
+    const row = checked.per_mode[code], none = absent[code];
+    if (!row) return [name + " (" + code + ")", tag("Sans modèle"), none ? none.train_positives + (none.train_positives > 1 ? " exemples" : " exemple") + " à l'entraînement : trop peu pour apprendre ou évaluer. Jamais prédite, jamais exclue." : "Non évaluée."];
+    const caught = row.confusion.tp, missed = row.confusion.fn, wrong = row.confusion.fp, weak = row.f1 < .7;
+    return [name + " (" + code + ")", tag(weak ? "Fiabilité faible" : "Évaluée", weak ? "warn" : "ok"),
+      caught + " cas sur " + (caught + missed) + " retrouvés, " + wrong + (wrong > 1 ? " alertes fausses" : " alerte fausse") + " sur " + (caught + wrong) + "."];
+  });
+  return panel("Diagnostic industriel : couverture et fiabilité des catégories", table("Validation, " + whole.format(checked.rows) + " lignes", ["Catégorie", "État", "Mesuré"], rows),
+    el("p", "Un résultat faible reste affiché avec la mention « À confirmer ». Une catégorie sans modèle est signalée « Prédiction indisponible ».", "minor"));
+}
+
 function ai4iPanels({comparison, status, importance}) {
-  const checked = status.validation, nodes = [panel("Diagnostic industriel : défaillances (AI4I 2020)", table(
+  const checked = status.validation, nodes = [coveragePanel(status), panel("Diagnostic industriel : défaillances (AI4I 2020)", table(
     "Validation, " + whole.format(checked.rows) + " lignes", ["Mode", "Cas", "Précision (IC 95 %)", "Rappel (IC 95 %)", "F1", "AP", "ROC-AUC"],
     Object.entries(checked.per_mode).map(([mode, row]) => [FAILURES[mode][0] + " (" + mode + ")", String(row.positives),
       rate(row.precision) + " (" + between(row.precision_95ci) + ")", rate(row.recall) + " (" + between(row.recall_95ci) + ")",
@@ -147,7 +160,7 @@ function ai4iPanels({comparison, status, importance}) {
     el("p", "F1 macro " + number(checked.macro_f1, 3) + ", F1 micro " + number(checked.micro_f1, 3) + ", perte de Hamming " +
       number(checked.hamming_loss, 4) + ". Lignes en panne entièrement correctes : " + rate(checked.exact_match_ratio_failed_rows) + ". " +
       "Sans aucun modèle, prédire « aucune panne » donne déjà " + rate(checked.all_negative_exact_match_baseline) + " de lignes exactes.", "message"),
-    el("p", "HDF, PWF et OSF suivent des formules publiées que le modèle retrouve. Pour TWF, neuf alertes sur dix sont fausses. RNF n'a pas assez d'exemples pour entraîner un modèle.", "minor"))];
+    el("p", "HDF, PWF et OSF suivent des formules publiées que le modèle retrouve.", "minor"))];
   if (importance) nodes.push(importancePanel(importance));
   if (comparison) {
     const rows = Object.entries(comparison.comparison.candidates).sort((a, b) => b[1].macro_oof_pr_auc - a[1].macro_oof_pr_auc);
@@ -180,6 +193,16 @@ function visionValidationPanel(data) {
     el("p", "Cette mesure porte sur la méthode d'entraînement, pas sur le modèle installé. La colonne de droite vérifie si le format, la taille ou la netteté suffisent à deviner la classe.", "message"),
     table("Même réponse après une modification légère, " + stability.pictures + " images réservées", ["Modification", "Même réponse", "Anomalie inversée", "Même type"],
       Object.entries(stability.edits).map(([name, row]) => [EDITS[name] || name, String(row.same_answer), String(row.anomaly_reversed), String(row.same_type)])));
+}
+
+/* Photographs the model had never seen. Their captions are the only known truth. */
+function unseenPanel(data) {
+  return panel("Analyse d'image : photos inédites", table(data.pictures + " photos de manuels publics, " + data.duplicates + " doublon parmi les " + data.corpus_pictures + " images du corpus",
+    ["Composant", "Page", "Légende imprimée", "Réponse du modèle", "Score", "Plus proche image"], data.rows.map(row => [row.component, row.manual + ", p. " + row.page,
+      row.truth === "DAMAGE_NAMED_IN_THE_CAPTION" ? "Dommage nommé" : "État non précisé", say(row.result.status), row.result.anomaly_score === null ? "—" : number(row.result.anomaly_score, 3), number(row.closest_corpus_picture.cosine, 2)])),
+  el("p", "Anomalie signalée sur " + data.damage_named_and_flagged + " des " + data.damage_named + " dommages nommés, mais aussi sur " + ((data.answers.VISIBLE_ANOMALY || 0) - data.damage_named_and_flagged) +
+    " photos dont la légende ne précise pas l'état." + (data.answers.NO_VISIBLE_ANOMALY ? "" : " Aucune n'a reçu la réponse « aucune anomalie »."), "message"),
+  el("p", "Trop peu de photos pour un taux. Aucune légende ne certifie une pièce saine.", "minor"));
 }
 
 function fleetPanels({c1, survival}) {
@@ -226,6 +249,7 @@ async function showEvaluation() {
   if (data.ai4i) nodes.push(...ai4iPanels(data.ai4i));
   if (data.vision) nodes.push(visionPanel(data.vision));
   if (data.vision_validation) nodes.push(visionValidationPanel(data.vision_validation));
+  if (data.vision_unseen) nodes.push(unseenPanel(data.vision_unseen));
   if (data.scania) nodes.push(...fleetPanels(data.scania));
   if (data.documents) nodes.push(documentPanel(data.documents, "anglais"));
   if (data.documents_fr) nodes.push(documentPanel(data.documents_fr, "français", "Les manuels sont en anglais. Un petit vocabulaire écrit à la main traduit la question : il ne suffit pas pour des questions nouvelles. En cas d'échec, posez la question en anglais."));

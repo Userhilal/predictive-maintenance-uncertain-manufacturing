@@ -217,7 +217,10 @@ class Platform:
         pictures, repeated = self.inspector and self.inspector.status(), load("vision_validation.json")
         if not pictures or not repeated or repeated["served_package_sha256"] != pictures["package_sha256"]:
             repeated = None
-        return {"ai4i": modes, "vision": pictures.get("test") if pictures else None, "vision_validation": repeated,
+        unseen = load("vision_unseen_pictures.json")
+        if not pictures or not unseen or unseen["package_sha256"] != pictures["package_sha256"]:
+            unseen = None
+        return {"ai4i": modes, "vision": pictures.get("test") if pictures else None, "vision_validation": repeated, "vision_unseen": unseen,
                 "scania": fleet, "documents": documents if self.documents else None,
                 "documents_fr": load("manufacturing_rag_evaluation_fr.json") if self.documents else None}
 
@@ -335,6 +338,8 @@ class Platform:
     def inspect(self, identifier, component, data, media_type, origin, actor):
         from PIL import Image, ImageOps
 
+        from src.prediction.vision.defects import DUPLICATE_COSINE
+
         inspector = self.need(self.inspector, "Le modèle d'analyse d'images n'est pas installé.")
         diagnosis = self.store.prediction(identifier, "MANUFACTURING")
         aggregate(diagnosis["prediction"], None, component)
@@ -345,6 +350,8 @@ class Platform:
         role = ("NEW_PICTURE" if self.vision is None or digest not in self.vision.catalog_ids else
                 "CATALOG_TEST_PICTURE" if digest in inspector.package["data"]["test_image_sha256"] else
                 "CATALOG_TRAINING_PICTURE")
+        if role == "NEW_PICTURE" and (visual.get("scope_similarity") or 0) > DUPLICATE_COSINE:  # A copy with another size or format.
+            role = "NEAR_TRAINING_PICTURE"
         visual |= {"image_sha256": digest, "component": component, "origin": origin, "picture_role": role}
         return self.record_visual(identifier, visual, component, actor)
 

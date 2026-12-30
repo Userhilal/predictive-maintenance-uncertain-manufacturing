@@ -9,7 +9,7 @@
 | Seven spaces on Windows | `uv run --locked --project agent_env --python 3.11.9 python -m scripts.validate_windows --vision-archive archive.zip` | Windows. Checks without their package are reported as blocked |
 | SCANIA public suite | `uv run --locked --python 3.11.9 --group dev --group plots python -m scripts.run_scania_public` | A Git checkout |
 | AI4I public suite | `uv run --locked --python 3.11.9 --group plots python -m scripts.run_ai4i_profiles public` | Nothing |
-| All AI4I and preprocessing tests | `uv run --locked --python 3.11.9 --group dev --group plots python -m pytest -q tests/prediction tests/preprocessing` | The original H1 archives |
+| All AI4I and preprocessing tests | `uv run --locked --python 3.11.9 --group dev --group plots --group explain python -m pytest -q tests/prediction tests/preprocessing` | The original H1 archives |
 | Real data, end to end | [Acceptance record](../docs/acceptance/README.md) | Local data and models |
 | Everything, in one command | [Complete acceptance](../docs/acceptance/README.md#complete-acceptance) | The four model packages. Without them it says so and validates nothing |
 

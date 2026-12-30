@@ -312,7 +312,7 @@ if (phase === "first") {
     await choose("inspection-component", "cutting_tool");
     await click("#inspection-submit");
     await until(() => !document.getElementById("visual-view").hidden, "picture analysed");
-    return (await contains("#visual-view", "Observation visuelle", "L'image ne modifie pas ce résultat")).slice(0, 200);
+    return (await contains("#visual-view", "Capteurs et image", "L'image ne modifie pas ce résultat", "Limites, corpus et validation")).slice(0, 200);
   });
   await step("UI-07", "Connexion refusée puis acceptée", "Compte d'opérateur", {role: "operator"}, "Mot de passe faux refusé avec un message, puis session ouverte", async () => {
     await click("#account");
@@ -473,10 +473,10 @@ if (phase === "first") {
     const before = await proposals();
     await click("#fleet-agent");
     await click("#agent-submit");
-    await contains("#agent-continuation", "pourra reprendre le contexte");
+    await contains("#agent-continuation", "Contexte retenu");
     await write("agent-question", "Quel est le risque de ce véhicule ?");
     await click("#agent-submit");
-    await contains("#agent-chat", "Contexte repris de la demande");
+    await until(() => /Contexte repris de la demande/.test(document.getElementById("agent-chat").textContent), "context named in the folded details");
     check(await proposals() === before, "Le suivi a créé une proposition sans confirmation.");
     return "Contexte repris et nombre de propositions identique.";
   });

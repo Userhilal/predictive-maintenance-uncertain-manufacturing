@@ -1,0 +1,274 @@
+{
+ "created": "2026-12-30T12:21:12+00:00",
+ "package_sha256": "3bde93202cbcfb7e52527dcb10387716b42e3f69e210831a682f60a66711181e",
+ "archive_sha256": "d30ffdcdcda1258ac95d89dd90539fe7ffd7b398e693ada652b4f63c073c9b28",
+ "corpus_pictures": 234,
+ "duplicate_rule": {
+  "sha256": "identical",
+  "phash_bits_at_most": 6,
+  "cosine_above": 0.95
+ },
+ "pictures": 8,
+ "duplicates": 0,
+ "answers": {
+  "UNSUPPORTED_IMAGE": 2,
+  "VISIBLE_ANOMALY": 6
+ },
+ "damage_named": 2,
+ "damage_named_and_flagged": 2,
+ "limits": [
+  "Two captions name a damage. No caption certifies a sound part, so false alarms cannot be counted.",
+  "Eight pictures are too few for a rate. The reserved test of the model remains the reference.",
+  "The drill photographs are old black-and-white prints, unlike most of the training pictures."
+ ],
+ "rows": [
+  {
+   "manual": "OM_9",
+   "page": 45,
+   "component": "Joint de bride",
+   "caption": "Failed gasket on blind flange",
+   "truth": "DAMAGE_NAMED_IN_THE_CAPTION",
+   "sha256": "bf79995557aeae0f13fc52734dc12756691f3f7969b4cbba1dbeb0969cec35fc",
+   "size": [
+    285,
+    242
+   ],
+   "cropped_from_page_scan": false,
+   "closest_corpus_picture": {
+    "phash_bits": 22,
+    "cosine": 0.795
+   },
+   "duplicate": false,
+   "result": {
+    "status": "VISIBLE_ANOMALY",
+    "label": null,
+    "anomaly_score": 0.9963294863700867,
+    "scope_similarity": 0.7950003147125244,
+    "quality": {
+     "short_side": 242.0,
+     "sharpness": 2868.7618533929613,
+     "brightness": 91.45651732637378,
+     "contrast": 72.45456347421646
+    },
+    "message": "Anomalie visible probable. Son type ne peut pas être déterminé."
+   }
+  },
+  {
+   "manual": "OM_9",
+   "page": 84,
+   "component": "Batterie de refroidissement",
+   "caption": "Cooling coil requiring cleaning",
+   "truth": "DAMAGE_NAMED_IN_THE_CAPTION",
+   "sha256": "52edcc74b953676040561d1ae22eeb2620aa559f2e39f75be2e01e3a96970e01",
+   "size": [
+    520,
+    412
+   ],
+   "cropped_from_page_scan": false,
+   "closest_corpus_picture": {
+    "phash_bits": 16,
+    "cosine": 0.8373
+   },
+   "duplicate": false,
+   "result": {
+    "status": "VISIBLE_ANOMALY",
+    "label": null,
+    "anomaly_score": 0.99826979637146,
+    "scope_similarity": 0.8373106718063354,
+    "quality": {
+     "short_side": 412.0,
+     "sharpness": 355.5114639822374,
+     "brightness": 105.63258639932266,
+     "contrast": 47.890686929713105
+    },
+    "message": "Anomalie visible probable. Son type ne peut pas être déterminé."
+   }
+  },
+  {
+   "manual": "OM_9",
+   "page": 84,
+   "component": "Registre d'air bloqué par une pince",
+   "caption": "Damper quick fix – not recommended",
+   "truth": "CONDITION_NOT_STATED",
+   "sha256": "4ab71869c61726f1ac69c8b5ac165436ced8d13d997ec0604d28be946025f977",
+   "size": [
+    308,
+    311
+   ],
+   "cropped_from_page_scan": false,
+   "closest_corpus_picture": {
+    "phash_bits": 20,
+    "cosine": 0.7433
+   },
+   "duplicate": false,
+   "result": {
+    "status": "UNSUPPORTED_IMAGE",
+    "label": null,
+    "anomaly_score": null,
+    "scope_similarity": 0.743303656578064,
+    "quality": {
+     "short_side": 308.0,
+     "sharpness": 241.23011355774122,
+     "brightness": 179.02285254937988,
+     "contrast": 52.49973015496468
+    },
+    "message": "Cette image ne ressemble pas aux pièces industrielles vues à l'entraînement."
+   }
+  },
+  {
+   "manual": "nbsir77-1423",
+   "page": 17,
+   "component": "Perceuse instrumentée",
+   "caption": "Figure 1: Drill press",
+   "truth": "CONDITION_NOT_STATED",
+   "sha256": "ce89c02100d4467ca6a681e00ff7b88ca3f7742edc79f6996258f3a5206f5747",
+   "size": [
+    521,
+    764
+   ],
+   "cropped_from_page_scan": true,
+   "closest_corpus_picture": {
+    "phash_bits": 22,
+    "cosine": 0.7357
+   },
+   "duplicate": false,
+   "result": {
+    "status": "UNSUPPORTED_IMAGE",
+    "label": null,
+    "anomaly_score": null,
+    "scope_similarity": 0.7217086553573608,
+    "quality": {
+     "short_side": 521.0,
+     "sharpness": 165.380701171209,
+     "brightness": 140.8503033219914,
+     "contrast": 48.35480085322843
+    },
+    "message": "Cette image ne ressemble pas aux pièces industrielles vues à l'entraînement."
+   }
+  },
+  {
+   "manual": "nbsir77-1423",
+   "page": 18,
+   "component": "Roue dentée et poulies de perceuse",
+   "caption": "Figure 2: Drill spindle-speed instrumentation",
+   "truth": "CONDITION_NOT_STATED",
+   "sha256": "e4689b801de94429b605c476aca094950cce560583ca818e409e90be62699a90",
+   "size": [
+    586,
+    517
+   ],
+   "cropped_from_page_scan": true,
+   "closest_corpus_picture": {
+    "phash_bits": 20,
+    "cosine": 0.8378
+   },
+   "duplicate": false,
+   "result": {
+    "status": "VISIBLE_ANOMALY",
+    "label": null,
+    "anomaly_score": 0.8798789381980896,
+    "scope_similarity": 0.8378231525421143,
+    "quality": {
+     "short_side": 517.0,
+     "sharpness": 197.6573064069185,
+     "brightness": 133.90632345824116,
+     "contrast": 60.26238841479651
+    },
+    "message": "Anomalie visible probable. Son type ne peut pas être déterminé."
+   }
+  },
+  {
+   "manual": "nbsir77-1423",
+   "page": 19,
+   "component": "Broche de perceuse",
+   "caption": "Figure 3: Displacement-measuring instrumentation",
+   "truth": "CONDITION_NOT_STATED",
+   "sha256": "c9d68fdb02e16694479c544196b77cbf5e5b1a6aef60793d40d9f680d67ad85f",
+   "size": [
+    518,
+    759
+   ],
+   "cropped_from_page_scan": true,
+   "closest_corpus_picture": {
+    "phash_bits": 22,
+    "cosine": 0.7734
+   },
+   "duplicate": false,
+   "result": {
+    "status": "VISIBLE_ANOMALY",
+    "label": null,
+    "anomaly_score": 0.9600363373756409,
+    "scope_similarity": 0.7734482288360596,
+    "quality": {
+     "short_side": 518.0,
+     "sharpness": 215.51522437741983,
+     "brightness": 159.74912696991404,
+     "contrast": 60.39822914650448
+    },
+    "message": "Anomalie visible probable. Son type ne peut pas être déterminé."
+   }
+  },
+  {
+   "manual": "nbsir77-1423",
+   "page": 20,
+   "component": "Montage de mesure d'effort",
+   "caption": "Figure 4: Force-and-torque measuring fixture",
+   "truth": "CONDITION_NOT_STATED",
+   "sha256": "1b2d1cebb6aa22becef7ae93dfd8caec880df22f0889b6fefd792659973c5f30",
+   "size": [
+    468,
+    324
+   ],
+   "cropped_from_page_scan": true,
+   "closest_corpus_picture": {
+    "phash_bits": 20,
+    "cosine": 0.7495
+   },
+   "duplicate": false,
+   "result": {
+    "status": "VISIBLE_ANOMALY",
+    "label": null,
+    "anomaly_score": 0.9920309782028198,
+    "scope_similarity": 0.7494640350341797,
+    "quality": {
+     "short_side": 324.0,
+     "sharpness": 95.68351646608447,
+     "brightness": 151.30375514403292,
+     "contrast": 59.56678896336195
+    },
+    "message": "Anomalie visible probable. Son type ne peut pas être déterminé."
+   }
+  },
+  {
+   "manual": "nbsir77-1423",
+   "page": 21,
+   "component": "Montage de mesure d'effort, second modèle",
+   "caption": "Figure 5: Force-and-torque measuring fixture",
+   "truth": "CONDITION_NOT_STATED",
+   "sha256": "3ee98771e229e90949d315bbd404da7967d818362cd66548388de66f48a609f4",
+   "size": [
+    508,
+    756
+   ],
+   "cropped_from_page_scan": true,
+   "closest_corpus_picture": {
+    "phash_bits": 22,
+    "cosine": 0.7703
+   },
+   "duplicate": false,
+   "result": {
+    "status": "VISIBLE_ANOMALY",
+    "label": null,
+    "anomaly_score": 0.9443890452384949,
+    "scope_similarity": 0.7703045606613159,
+    "quality": {
+     "short_side": 508.0,
+     "sharpness": 116.496031905656,
+     "brightness": 107.78713776344476,
+     "contrast": 34.984161226675404
+    },
+    "message": "Anomalie visible probable. Son type ne peut pas être déterminé."
+   }
+  }
+ ]
+}

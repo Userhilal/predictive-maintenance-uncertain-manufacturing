@@ -10,7 +10,7 @@ Pour installer et lancer l'application, suivez le [guide Windows](../dashboard/R
 2. Saisissez les six mesures, ou choisissez un exemple du banc d'essai. Vous n'avez pas à choisir le type de panne.
 3. Cliquez sur **Lancer le diagnostic**.
 4. Lisez le résultat de chaque défaillance. Plusieurs peuvent être prédites ensemble.
-5. Répondez à la question « Disposez-vous d'une image du composant ou du problème détecté ? ».
+5. À l'étape **Image**, ajoutez une photo du composant si vous en avez une.
    - **Oui** : choisissez le composant, puis une image JPEG, PNG ou WebP de 4 Mio maximum. Elle reste sur votre ordinateur, et vous pouvez la remplacer ou la retirer.
    - **Non** : continuez, le rapport reste complet.
 6. Évaluez l'impact, si vous avez des valeurs. Cette étape est facultative et décrite ci-dessous.
@@ -123,7 +123,7 @@ Le texte reconnu sur une image peut contenir des erreurs : l'application le sign
 L'agent démarre avec la commande principale du projet.
 
 1. Ouvrez **Assistant documentaire**, onglet **Agent de maintenance**.
-2. Écrivez votre demande. Ajoutez des mesures, un véhicule ou une image si vous en avez.
+2. Écrivez votre demande. Vous pouvez donner les mesures en plusieurs messages : l'agent garde celles qu'il connaît et demande les autres.
 3. Lisez l'étiquette de la réponse, puis ce qui reste incertain et les sources.
 
 | Étiquette | Ce qu'elle signifie |
@@ -136,7 +136,7 @@ L'agent démarre avec la commande principale du projet.
 
 L'agent peut aussi évaluer l'impact, expliquer l'orientation, lire le planning et le stock, classer les véhicules par risque et chercher dans les documents importés. Avec un diagnostic ouvert, il commence par rappeler son résultat.
 
-« Étapes du traitement » montre chaque outil appelé. Une proposition n'est créée que si vous la demandez, et elle attend toujours un approbateur dans **Centre de décisions**.
+« Fiabilité et étapes de l'analyse » montre chaque outil appelé. Pour une rédaction par Groq, cochez l'accord : il vaut pour la conversation ouverte. Une proposition n'est créée que si vous la demandez, et elle attend toujours un approbateur dans **Centre de décisions**.
 
 ## Suivre la qualité et la dérive
 
@@ -157,7 +157,7 @@ Ouvrez **Administration** :
 - **État du système** : les services disponibles et le suivi technique (requêtes, erreurs, temps de réponse).
 - **Modèles** : les versions, les empreintes et les limites mesurées.
 - **Expériences** : les résultats suivis dans MLflow et le statut de chaque modèle.
-- **Évaluation** : les résultats mesurés, avec leurs intervalles et leurs échecs.
+- **Évaluation des modèles** : la fiabilité de chaque catégorie de défaillance, les résultats mesurés, leurs intervalles et leurs échecs.
 - **Données** : les jeux d'origine, dont AI4I et SCANIA, et leurs restrictions.
 - **Journal d'audit** : chaque action, visible après connexion.
 - **Outils** : le catalogue d'images et les premières versions des modèles.

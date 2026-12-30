@@ -261,7 +261,7 @@ class Toolbox:
         label = f" Type visible : {CLASS_NAMES[visual['label']]}." if visual["label"] else ""
         score = visual.get("anomaly_score")
         measured = [f"Score d'anomalie de la photo : {shown(score, '.3f')} sur 1. Ce score n'est pas une probabilité."] if score is not None and not unclear else []
-        if visual.get("picture_role") == "CATALOG_TRAINING_PICTURE":
+        if visual.get("picture_role") in ("CATALOG_TRAINING_PICTURE", "NEAR_TRAINING_PICTURE"):
             measured.append("Cette photo a servi à l'entraînement du modèle : son résultat ne prouve pas sa qualité sur une nouvelle photo.")
         return ToolResult(
             tool="inspect_component_image", status="NO_EVIDENCE" if unclear else "OK",

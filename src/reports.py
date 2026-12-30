@@ -39,7 +39,7 @@ RECORDS = {"prediction": "Analyse", "proposal": "Proposition", "work_order": "Or
 ALGORITHMS = {"logistic": "Régression logistique", "forest": "Forêt aléatoire", "extra_trees": "Arbres extrêmement aléatoires", "boosting": "Boosting par histogrammes"}
 POLICY = ("Revue quand le score atteint les 5 % les plus élevés, mesurés sur un relevé par véhicule. "
           "Proposition académique, non approuvée pour l'exploitation.")
-ORIGINS = {"NEW_PICTURE": "Absente de la bibliothèque de référence", "CATALOG_TEST_PICTURE": "Bibliothèque de référence, réservée au test",
+ORIGINS = {"NEW_PICTURE": "Absente de la bibliothèque de référence", "NEAR_TRAINING_PICTURE": "Presque identique à une image d'entraînement", "CATALOG_TEST_PICTURE": "Bibliothèque de référence, réservée au test",
            "CATALOG_TRAINING_PICTURE": "Bibliothèque de référence, peut-être vue à l'entraînement. Ce résultat n'est pas un test équitable."}
 PROVENANCE = {"c1_package_sha256": "SHA-256 du score de risque (C1)", "c1_run_id": "Exécution du score de risque (C1)",
               "survival_run_id": "Exécution des modèles de survie",

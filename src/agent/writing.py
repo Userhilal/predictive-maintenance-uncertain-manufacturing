@@ -15,18 +15,21 @@ NOT_A_CHANCE = re.compile(r"(?:pas|ni|non|aucune?|sans)\b(?:\W+\w+){0,3}\W+proba
 SCORE_NAME = re.compile(r"scores? d'anomalie")
 CLAUSE = re.compile(r"[.;:]| mais | tandis que | alors que | en revanche | cependant ")
 SAID = re.compile(r"\b(?:predit|detect|signal|incertain|annonc|revel|identifi|present|suggere|indiqu)\w*")
-# Words that change what a person would do. Each one must come from a cited fact.
-HEAVY = re.compile(r"\b(certain\w*|garanti\w*|urgen\w*|immediat\w*|grave\w*|gravite|danger\w*|critique\w*|normal\w*|sain\w*|sure?s?|securite|bon etat|rassur\w*|"
-                   r"approuv\w*|autoris\w*|valid\w*|repar\w*|remplac\w*|arret\w*|achet\w*|caus\w*|provoqu\w*|entrain\w*|du a|"
-                   r"cout\w*|duree|jours?|heures?|semaines?|confirm\w*|prouv\w*|concord\w*|coheren\w*|contredi\w*|contradict\w*|desaccord\w*|"
-                   r"compatib\w*|expliqu\w*|indicateur\w*|favoris\w*|typiqu\w*|anormal\w*|excessi\w*|eleve\w*|faibles?|optimal\w*|acceptabl\w*|conform\w*|"
-                   r"recommand\w*|conseil\w*|suffisan\w*|important\w*|inquiet\w*|(?:il faut|doit|devez|devriez)|"
-                   r"probabilit\w*|chances?|confiance|fiab\w*|precis\w*|calibr\w*)\b")
-# Objects and defects. The model must not bring one that no tool named.
-THINGS = re.compile(r"\b(roulement\w*|courroie\w*|fissur\w*|corros\w*|rouill\w*|surchauff\w*|pompe\w*|fuite\w*|vibra\w*|ruptur\w*|cass\w*|lubrif\w*|graiss\w*|"
-                    r"align\w*|desalign\w*|broche\w*|foret\w*|fraise\w*|engrenage\w*|arbre\w*|joint\w*|huile\w*|bruit\w*|courant\w*|tension\w*|pression\w*|"
-                    r"debit\w*|accouplement\w*|ventilat\w*|frein\w*|moteur\w*|camion\w*|vehicul\w*|flotte|compresseur\w*|usure\w*|surcharg\w*|dissipat\w*|"
-                    r"puissance\w*|thermiqu\w*|temperatur\w*|couple\w*|vitesse\w*|rotation\w*|photo\w*|images?|anomalie\w*)\b")
+WORD = re.compile(r"[a-z]{3,}")
+# Words that only link the facts together. Any other word must come from a cited fact: a list of forbidden words always misses one.
+# « donc », « car » and « ainsi » are left out on purpose: they add a reason that no tool gave.
+LINKS = frozenset("""
+absence actuel actuelle actuelles actuels alors apres aucun aucune aussi autre autres aux avec avez cas ceci cela celle celles celui cependant ces cet cette ceux
+chaque comme compte conclure conclusion contre dans defaillance defaillances depuis des diagnostic difference disponible disponibles donnees dont effectivement
+egalement element elements elle elles enfin ensuite entre est ete etre fait faits ici ils image information informations les leur leurs lors lorsque lui machine mais
+meme memes mesure mesures modele modeles non nos notamment notre nous ont panne pannes par parmi pas photo pour pourquoi que quel quelle quelles quels qui quant
+reponse resultat resultats resume reste restent sans savoir selon sera ses son sont sous sur tandis toutefois type une valeur valeurs vers voici vos votre vous
+prediction predictions predit predite predites predits score scores seuil seuils""".split())
+LINK_VERB = re.compile(r"(?:affich|appui|calcul|concern|constat|couvr|couvert|detect|determin|donn|enregistr|exist|fourni|indiqu|mention|montr|not|observ|obt|permet|peu|port|"
+                       r"present|releve|repos|revel|signifi|sugger|trouv)(?:e|ent|er|ee|ees|es|ant|t|s|u|ue|us|ues|ient|iennent|vent)?")
+RISK = re.compile(r"(?:scores?|seuils?|niveaux?) de risque")
+BLAME = re.compile(r"\bdue?s? (?:a|au|aux)\b")
+OPENING = re.compile(r"^(?:Cependant|Toutefois|En revanche|En résumé|Enfin|Ensuite|Mais|Également),?\s+")
 COUNT = re.compile(r"\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|plusieurs|toutes|tous|chacune?)\b")
 ABOVE, BELOW = re.compile(r"\b(?:depass\w*|superieure?s?|au-dessus|au dela|atteint|atteignent|franchi\w*)\b"), re.compile(r"\b(?:inferieure?s?|en dessous|au-dessous|sous)\b")
 PAIR = re.compile(r"score(?: de risque)? (\d+(?:[.,]\d+)?)\W+(?:pour un seuil(?: de revue)? de|non predit, seuil) (\d+(?:[.,]\d+)?)")
@@ -66,8 +69,6 @@ def objection(text, facts):
         return "nombre absent des faits"
     if any(word not in known for word in COUNT.findall(said)):
         return "décompte absent des faits"
-    if any(stem(word) not in known for word in HEAVY.findall(said) + THINGS.findall(said)):
-        return "affirmation absente des faits"
     if "probabilit" in said and "probabilit" in NOT_A_CHANCE.sub("", said):
         return "score présenté comme une probabilité"
     positive, other = outcomes(facts)
@@ -91,7 +92,31 @@ def objection(text, facts):
     if "seuil" in said and (above or below):
         cited = [(float(score.replace(",", ".")), float(limit.replace(",", "."))) for score, limit in PAIR.findall(known)]
         shown = [pair for pair in cited if pair[0] in figures(text)] or cited
-        if (above and below) or not shown or any((score >= limit) != bool(above) for score, limit in shown):
-            if not (below and "sous le seuil" in known or above and "atteint le seuil" in known):
-                return "comparaison au seuil non vérifiée"
+        same = above and ABOVE.search(known) or below and BELOW.search(known)
+        if (above and below) or any((score >= limit) != bool(above) for score, limit in shown) or not shown and not same:
+            return "comparaison au seuil non vérifiée"
+    words = NOT_A_CHANCE.sub("", said)
+    if "seuil" in said:  # These relations have just been compared with the scores.
+        words = BELOW.sub("", ABOVE.sub("", words))
+    if "risque" in RISK.sub("", said) and "risque" not in RISK.sub("", known):
+        return "score présenté comme un risque établi"
+    stems = {stem(word) for word in WORD.findall(known)}
+    if BLAME.search(said) and not BLAME.search(known) or any(word not in LINKS and not LINK_VERB.fullmatch(word) and stem(word) not in stems for word in WORD.findall(words)):
+        return "affirmation absente des faits"
     return None
+
+
+def left_out(sentences, facts):
+    """The facts that the text does not carry: never cited, or cited without all their figures."""
+    kept = []
+    for i, fact in enumerate(facts):
+        told = [row["text"] for row in sentences if i in row["facts"]]
+        if not told or figures(fact) - figures(" ".join(told)):
+            kept.append(fact)
+    return kept
+
+
+def standalone(text):
+    """The sentence without a first word that answers a removed sentence."""
+    text = OPENING.sub("", text)
+    return text[:1].upper() + text[1:]

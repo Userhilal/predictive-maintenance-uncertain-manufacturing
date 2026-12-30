@@ -28,7 +28,7 @@ def test_permissions_apply_before_vision_provider_is_called():
     class Model:
         model = "software-fixture"
 
-        reply = '{"visible":["Fixture."],"appearance":"INDETERMINATE","interpretation":"Fixture.","limitations":"Fixture."}'
+        reply = '{"component":"Fixture.","visible":["Fixture."],"appearance":"INDETERMINATE","interpretation":"Fixture.","limitations":"Fixture."}'
 
         def generate_structured(self, messages, schema, max_tokens):
             assert messages[0]["content"][1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
@@ -41,7 +41,7 @@ def test_permissions_apply_before_vision_provider_is_called():
     result = vision.upload(image, "image/png", analyze=True, consent=True)
     assert result["status"] == "EXPLORATORY_ANALYSIS"
     # A malformed reply is the fault of the provider, not of the picture.
-    for reply in ("Voici la réponse", "{}", Model.reply.replace("INDETERMINATE", "FISSURE")):
+    for reply in ("Voici la réponse", "{}", "[" * 200000, Model.reply.replace("INDETERMINATE", "FISSURE")):
         vision.model.reply = reply
         with pytest.raises(GroqError, match="format demandé"):
             vision.upload(image, "image/png", analyze=True, consent=True)
