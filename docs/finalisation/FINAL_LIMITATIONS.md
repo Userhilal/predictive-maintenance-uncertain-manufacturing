@@ -23,8 +23,10 @@
 - Un seul ordinateur, sans capteur en direct ni lien avec une GMAO ou un magasin. Les stocks et les plannings sont déclarés à la main.
 - La dérive demande au moins 100 relevés complets différents. La justesse réelle ne se mesure pas, car aucune panne constatée n'est enregistrée.
 - Les seuils d'orientation et de revue sont des propositions académiques.
+- Un diagnostic prend environ 0,3 seconde et une simulation 0,8 seconde. Avec huit personnes à la fois, le poste traite environ trois diagnostics par seconde.
+- Le stock baisse d'une unité par pièce utilisée. Les quantités supérieures à un ne se déclarent pas dans un planning.
 - Les coûts viennent de l'utilisateur. L'application n'en propose aucun.
-- Sans clé ni modèle de langage, l'agent suit des règles. Il se trompe parfois d'outil : 22 bons choix sur 28 questions nouvelles.
+- Sans clé ni modèle de langage, l'agent suit des règles. Il se trompe parfois d'outil : 23 bons choix sur 28 questions nouvelles. Groq n'a apporté aucun gain mesuré.
 
 ## Ce qui dépend d'une décision ou d'une personne
 
@@ -34,7 +36,7 @@
 | Étiquettes des photos | Expert de maintenance | Relecture des images |
 | Mise en service du modèle AI4I (G2) | Asmaa et Hind | Accord écrit |
 | Nouvelle calibration SCANIA | Asmaa et Hind | Protocole approuvé avant tout calcul |
-| Recherche multilingue | Asmaa et Hind | Accord pour un nouveau modèle, ou une clé Groq gratuite |
+| Recherche multilingue | Asmaa et Hind | Annotation indépendante des questions ([kit](../rag/independent_annotation_kit.md)). Les essais existants restent expérimentaux |
 | Seuils d'orientation | Encadrante ou exploitant | Validation |
 | Licence du dépôt | Asmaa et Hind | Choix |
 | Scénario M5 | Données | Aucune photo de fissure n'est reconnue avec assez de confiance |

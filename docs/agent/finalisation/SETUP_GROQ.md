@@ -18,7 +18,7 @@ Le commutateur est une attestation du titulaire, pas une détection automatique 
 
 L’instance dédiée est http://127.0.0.1:8768/. Si le port est occupé, utiliser `-Port 8770` ; aucun service existant n’est arrêté. La base QA reste locale, `data/processed/agent_finalisation/app.sqlite3`.
 
-4. Vérifier `/api/agent/status` : modèle listé par le compte, mode configuré, politique `extractive_fact_selection`. L’inventaire n’est pas un test de génération. Laisser les cases décochées pour rester local. Pour une question **publique**, cocher l’autorisation d’envoi pour cette demande. Elle est remise à zéro à l’envoi. Le modèle reçoit la question et les seuls faits des outils non documentaires à organiser ; aucune photo, fichier ou passage documentaire n’est envoyé par l’agent. Des noms de ressources ou coûts peuvent figurer parmi les faits : ne consentir qu’après vérification des données de la demande.
+4. Vérifier `/api/agent/status` : modèle listé par le compte, mode configuré, politique `extractive_fact_selection`. L’inventaire n’est pas un test de génération. Laisser les cases décochées pour rester local. Pour une question **publique**, cocher l’autorisation d’envoi pour cette demande. Elle est remise à zéro à l’envoi. Le modèle reçoit la question et les seuls résultats des modèles de prédiction. Depuis la consolidation du 30 décembre 2026, les coûts, le stock, le planning, les noms, les photos et les passages de documents ne sont jamais envoyés. Un seul appel distant par demande. La question elle-même part telle quelle : n’y écrivez rien de privé.
 5. Comparaison réelle, seulement après confirmation du modèle gratuit :
 
 ```powershell

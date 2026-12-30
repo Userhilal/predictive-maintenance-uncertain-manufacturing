@@ -85,6 +85,8 @@ Si le score atteint le seuil de revue, l'application crée une proposition d'ins
 
 Seul un approbateur peut décider, et jamais sur sa propre proposition industrielle. Une proposition ne peut être décidée qu'une fois. L'ordre de travail passe ensuite de « ouvert » à « en cours », puis « terminé » ou « annulé ». Il peut aussi être mis en pause.
 
+**Terminer une intervention.** Cliquez sur **Terminer l'intervention**, écrivez le compte rendu, puis cochez les pièces vraiment utilisées. Chaque pièce cochée sort du stock déclaré. Pour annuler un ordre, le motif est obligatoire. Le compte rendu ou le motif apparaît dans le rapport.
+
 ## Suivre le planning
 
 Dans **Centre de décisions**, l'onglet du planning liste les interventions approuvées. Deux interventions qui demandent la même personne ou la même ressource au même moment sont signalées. L'application ne déplace rien : changez vous-même la date, la durée ou les ressources.
@@ -118,7 +120,7 @@ Le texte reconnu sur une image peut contenir des erreurs : l'application le sign
 
 ## Demander à l'agent de maintenance
 
-L'agent est facultatif. Il apparaît si l'application a été lancée avec `-Agent`.
+L'agent démarre avec la commande principale du projet.
 
 1. Ouvrez **Assistant documentaire**, onglet **Agent de maintenance**.
 2. Écrivez votre demande. Ajoutez des mesures, un véhicule ou une image si vous en avez.
@@ -132,7 +134,7 @@ L'agent est facultatif. Il apparaît si l'application a été lancée avec `-Age
 | Règles seules | Aucun modèle de langage n'a servi |
 | Mode dégradé | Le modèle de langage a échoué. Les règles ont pris le relais |
 
-L'agent peut aussi évaluer l'impact, expliquer l'orientation, lire le planning et chercher dans les documents importés.
+L'agent peut aussi évaluer l'impact, expliquer l'orientation, lire le planning et le stock, classer les véhicules par risque et chercher dans les documents importés. Avec un diagnostic ouvert, il commence par rappeler son résultat.
 
 « Étapes du traitement » montre chaque outil appelé. Une proposition n'est créée que si vous la demandez, et elle attend toujours un approbateur dans **Centre de décisions**.
 
@@ -166,7 +168,8 @@ Ouvrez **Administration** :
 | --- | --- |
 | Le service local ne répond pas | Relancez l'application, puis cliquez sur **Réessayer** |
 | Modèle non installé | Le fichier du modèle manque. Suivez le [guide Windows](../dashboard/README.md#local-models-and-accounts) |
-| L'agent de maintenance n'est pas installé | Relancez l'application avec l'option `-Agent` |
+| L'agent de maintenance n'est pas installé | Relancez l'application avec la [commande principale](../README.md#lancer-lapplication) |
+| La base de données est occupée | Un autre programme l'utilise. Attendez un instant, puis recommencez |
 | Image de qualité insuffisante | Prenez une photo plus nette, plus grande ou mieux éclairée |
 | Aucune recommandation vérifiée | Les documents approuvés ne répondent pas. Consultez le manuel du constructeur |
 | Trop de tentatives de connexion | Attendez 15 minutes |

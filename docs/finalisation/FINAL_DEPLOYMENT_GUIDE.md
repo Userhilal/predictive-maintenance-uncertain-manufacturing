@@ -114,6 +114,8 @@ La sauvegarde est restaurée à blanc pour la vérifier. Une restauration va tou
 | Photos jamais analysées sous Docker | Ajoutez `compose.pictures.yaml` |
 | Compte bloqué | Attendez 15 minutes après cinq échecs |
 | Ordinateur lent | Fermez les autres programmes : la première photo charge 600 Mo de poids |
+| « La base de données ne s'ouvre pas » | Le fichier est abîmé et n'a pas été modifié. Restaurez une sauvegarde dans un nouveau dossier |
+| Docker Desktop s'arrête avec « dockerInference : The file cannot be accessed by the system » | Fermez Docker, renommez `%LOCALAPPDATA%\Docker\run` en `run-ancien`, puis relancez Docker. Ce dossier ne contient que des fichiers de communication, recréés au démarrage |
 | Construction Docker bloquée à la fin | Arrêtez avec `Ctrl+C`, puis lancez `docker compose up` sans `--build` |
 
 **À ne pas faire :** exposer l'application sur un réseau. Elle n'est pas prévue pour cela.

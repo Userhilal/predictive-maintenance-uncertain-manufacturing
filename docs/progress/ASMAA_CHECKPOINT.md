@@ -88,4 +88,4 @@ git switch asmaa/agentic-maintenance-mlops
 
 - Le stash `Sauvegarde avant synchronisation PFA` et `C:\PFA_BACKUPS` sont intacts. Ne pas les supprimer.
 - `data/processed/rag/scania-v2/index-groq-v1.crlf-manifest-20261216` est l'ancien index, conservé.
-- Le modèle local passe par Ollama. S'il est arrêté, l'agent continue en mode dégradé ou avec les règles.
+- Aucun modèle de langage local. Groq est facultatif et demande un accord pour chaque question. Sans lui, l'agent suit les règles.
