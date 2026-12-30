@@ -26,7 +26,7 @@ const DOUBTS = {
   SOURCES_DISAGREE: "Sources contradictoires", SEVERITY_UNKNOWN: "Gravité inconnue", SERVICE_UNAVAILABLE: "Service absent", ASSUMED_VALUES: "Valeurs saisies",
 };
 const SAMPLES = ["Quelle panne pour un couple de 60 Nm et une vitesse de 1350 tr/min ?", "Comment vérifier l'alignement d'un moteur ?",
-  "Le véhicule 1234 présente-t-il un risque ?"];
+  "Quels véhicules faut-il inspecter en premier ?"];
 const ABOUT = {"MANUFACTURING": ["Que montrent les mesures de ce diagnostic ?", "Pourquoi ce score ?", "Que faut-il faire maintenant ?"],
   "SCANIA": ["Quel est le risque de ce véhicule ?", "Quels capteurs expliquent ce résultat ?", "Que faut-il faire maintenant ?"]};
 const KEY = "maintenance-conversation", KEPT = 8;

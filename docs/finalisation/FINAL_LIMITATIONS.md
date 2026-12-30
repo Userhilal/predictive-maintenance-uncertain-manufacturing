@@ -18,7 +18,7 @@ Résumé à jour et blocages : [LIMITES_RESIDUELLES.md](LIMITES_RESIDUELLES.md).
 | SCANIA survie | Calibration refusée, 0 candidat sur 4 | Le Test officiel reste fermé |
 | Temps restant | Temps avant une réparation enregistrée, en pas anonymisés | Ce n'est pas une durée de vie physique |
 | Jeux de données | Aucune machine commune entre AI4I, les photos et SCANIA | Résultats jamais combinés en un score |
-| Recherche dans les manuels | 13 bonnes pages sur 18 questions de contrôle, dont 10 sur 14 en français | Vérifier la page citée. Reformuler, ou poser la question en anglais |
+| Recherche dans les manuels | 9 bonnes pages sur 16 au dernier jeu, écrit à l'aveugle, dont 8 sur 14 en français | Vérifier la page citée. Reformuler, ou poser la question en anglais |
 
 ## Limites du logiciel
 

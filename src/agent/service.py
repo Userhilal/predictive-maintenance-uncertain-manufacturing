@@ -113,11 +113,15 @@ def resume_request(request, memory, record_of, weak=False):
     if subject == "MANUFACTURING" and not request["diagnosis"] and not request["image_id"]:
         if memory.readings:
             missing = [field for field in READINGS if field not in memory.readings]
-            asks = "?" in text or planner.HOW.search(text)
+            supposes = planner.WHAT_IF.search(text)  # Without any result to simulate, a supposed value is one more value given.
+            asks = not supposes and ("?" in text or planner.HOW.search(text))
             given, unclear = ({}, []) if asks else guard.completion(request["question"], missing)
             given |= known["record"]
             unknown = bool(planner.UNKNOWN.search(text))
-            if given or unclear or unknown or planner.PREDICT.search(text) and not asks:
+            # The agent has just asked for readings. A figure it cannot place, or a question about nothing else, brings the same request again.
+            lost = not asks and guard.unplaced(request["question"], given)
+            idle = asks and not known["fixed"] and not any(pattern.search(text) for pattern in (*planner.WORDS.values(), *planner.OTHER_SUBJECTS))
+            if given or unclear or unknown or lost or idle or planner.PREDICT.search(text) and not asks:
                 inherited |= {"record": memory.readings | given, "unknown": unknown, "unclear": unclear}
         elif not known["record"] and memory.diagnosis:
             inherited["diagnosis"] = memory.diagnosis
@@ -159,6 +163,8 @@ def remember(memory, request, state, consent):
     else:
         kept["awaiting_vehicle"] = state.get("vehicle") is None and "Numéro du véhicule" in state["missing"]
         if state.get("vehicle") is not None:
+            if any(row.tool == "get_vehicle_history" and row.status == "INVALID_INPUT" for row in results):
+                return Memory(**kept)  # A number that names no vehicle does not become the subject of the conversation.
             read = any(row.tool == "get_vehicle_history" and row.status == "OK" for row in results)
             same = state["vehicle"] == memory.vehicle
             kept |= {"vehicle": state["vehicle"], "step": state.get("step") if read or same and state.get("step") == memory.step else None,

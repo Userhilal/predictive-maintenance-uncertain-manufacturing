@@ -18,6 +18,9 @@ from src.rag.manufacturing import DEFAULT_INDEX, ROOT, ManufacturingDocuments, f
 
 QUESTIONS = ROOT / "configs/manufacturing_rag_final_audit.json"
 CONTROL = ROOT / "configs/manufacturing_rag_final_audit_control.json"  # Written before the correction, read after it.
+ACCEPTANCE = ROOT / "configs/manufacturing_rag_final_acceptance.json"  # Written for the final acceptance. It led to the second extension.
+ACCEPTANCE_CONTROL = ROOT / "configs/manufacturing_rag_final_acceptance_control.json"  # Written after that extension, read once.
+SETS = {"audit": QUESTIONS, "control": CONTROL, "acceptance": ACCEPTANCE, "acceptance-control": ACCEPTANCE_CONTROL}
 
 
 def check(rows, manuals):
@@ -62,8 +65,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--control", action="store_true", help="Measure the control questions instead of those that led to the correction.")
+    parser.add_argument("--set", choices=SETS, default="audit", help="The questions to measure.")
     args, manuals = parser.parse_args(), ManufacturingDocuments()
-    output, source = args.output, CONTROL if args.control else QUESTIONS
+    output, source = args.output, SETS["control" if args.control else args.set]
     questions = json.loads(source.read_text(encoding="utf-8"))
     details = measure(manuals, questions)
     result = {"created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "questions_sha256": sha256_file(source), "questions": source.name, "retrieval": manuals.status()["retrieval"],

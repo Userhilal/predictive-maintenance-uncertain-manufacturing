@@ -32,6 +32,7 @@ EXPRESSIONS = {
     "lumiere du jour": "daylight", "lumiere naturelle": "daylight|natural light", "eau de javel": "bleach", "salle des machines": "mechanical room",
     "facteur d'utilisation": "load factor", "retour sur investissement": "payback", "temps de retour": "payback", "debit d'air": "airflow|air flow",
     "bande passante": "bandwidth", "mode d'emploi": "instructions", "hors service": "failed|out of service", "hors tension": "off|disconnect|de-energized",
+    "reservoir tampon": "receiver", "heures creuses": "off peak", "eau d'appoint": "make up|makeup",
     "station de pompage": "pumping station|pump station|pumping", "poste de pompage": "pumping station|pumping", "carte de controle": "control chart",
 }
 WORDS = {
@@ -150,6 +151,20 @@ WORDS = {
     "transmission": "transmission|drive", "usine": "plant|facility|factory", "usinage": "machining|cutting|drilling", "utilite": "purpose", "variation": "variation|change", "varier": "vary|variable|variation",
     "vetement": "clothing", "vider": "drain|empty", "visuel": "visual", "visuelle": "visual", "vis": "screw", "zone": "zone|area", "blessure": "injury", "blesser": "injury", "chute": "fall|drop",
     "electrocution": "shock|electrocution", "argent": "savings|cost|money", "nationale": "national|nation", "national": "national|nation", "optimal": "optimal|optimum", "optimiser": "optimize|optimizing",
+    # Second pass on the same list, for the final acceptance
+    "minimal": "minimum|minimal", "minimale": "minimum|minimal", "minimum": "minimum|minimal", "maximal": "maximum", "maximale": "maximum", "maximum": "maximum", "exigence": "requirement|required",
+    "requis": "required|requirement", "indispensable": "must|essential|necessary|required", "essentiel": "essential|must", "conception": "design", "concevoir": "design|designed",
+    "capacite": "capacity|capability", "dechet": "waste|debris", "debris": "debris", "gaspiller": "waste", "gaspillage": "waste", "ressource": "resource", "emplacement": "location|position", "position": "position",
+    "delai": "response|time", "reponse": "response", "mouvement": "motion|movement", "lentille": "lens", "refoulement": "discharge", "aspiration": "suction|intake|inlet", "appoint": "make up|makeup",
+    "bloquer": "stuck|blocked|closed", "bloque": "stuck|blocked|closed", "coincer": "stuck", "grippage": "seizing|seized|stuck", "soufflante": "blower", "crepine": "strainer|screen", "tamis": "screen|strainer",
+    "flotteur": "float", "chaudronnerie": "vessel", "commutateur": "switch", "gradateur": "dimmer|dimming", "gradation": "dimming", "enregistreur": "logger|recorder", "etiquette": "tag|label",
+    "etiquetage": "tagout|tag", "inscrire": "record|log|note", "inscription": "record|log", "formulaire": "form|sheet", "liste": "list|checklist", "retard": "delay", "attente": "standby", "secours": "backup|standby|emergency",
+    "urgence": "emergency", "ailette": "fin", "carter": "housing|casing", "boitier": "housing|enclosure", "cage": "cage", "bague": "ring|race",
+    "aimant": "magnet", "pole": "pole", "phase": "phase", "spire": "turn|winding", "charbon": "coal|brush", "balai": "brush", "champ": "field", "onde": "wave", "signal": "signal", "courbe": "curve",
+    "spectral": "spectrum", "cartographie": "map|image", "echantillon": "sample", "prelevement": "sample|sampling", "analyser": "analyze|analysis", "dissous": "dissolved", "solide": "solid|solids", "algue": "algae|biological",
+    "microbe": "biological|bacteria", "propre": "clean", "proprete": "cleanliness|clean", "resserrer": "tighten|tightened", "desserrer": "loose|loosened", "lache": "loose", "remettre": "reset|replace", "fente": "slot",
+    "obstruer": "blocked|obstruction|clogged", "obstruction": "obstruction|blockage", "entraver": "obstruction", "etrangler": "throttle|throttling", "etranglement": "throttle|throttling", "derivation": "bypass", "contourner": "bypass",
+    "nocturne": "night", "nuit": "night", "tarif": "rate", "facture": "bill|cost", "rentable": "cost effective|payback", "amortir": "payback", "investir": "investment",
     "groupe": "group", "regulierement": "regular|regularly|periodic", "simultanement": "group|simultaneously",
 }
 # Words that only shape a French sentence. Counting them would refuse most real questions. Words written the same in English with
@@ -169,6 +184,7 @@ SENTENCE = frozenset(
     "obtenir ont ou parce partie passer pendant perdre permet permettent peu pire place plusieurs plutot possible pouvoir "
     "premier premiere prendre present presente presenter produire produit propre provoque provoquer puis quelque quelques "
     "raison rapidement recommande recommandee recommander reconnaitre rendre reste rien savoir selon sera seul seule "
+    "tombe tombent tomber rencontre rencontrent rencontrer rencontree rencontrees dela lorsqu celui survient surviennent survenir subit subir "
     "seulement simple sinon soit souvent suite surtout tant tard tellement temps toucher toujours tous tout toute toutes "
     "travail travailler trop trouve trouver uniquement utile utiles utilisation utilise utiliser valeur venir vers veut "
     "viennent vient voir "
@@ -185,7 +201,7 @@ ASKING = re.compile(
     r"tien\w*|tenir|plac(?:er?|ent|ez)|met|mets|mettent|obtien\w*|obtenu\w*|consist\w+|cherch\w+|recherch\w+|existe\w*|sembl\w+|devien\w*|devenir|rest\w+|pass(?:er?|ent|ait)|compt\w+|permett\w+|"
     r"faut|fallait|faudrait|doive\w*|devrai\w*|devons|devez|devait|pourrai\w*|pouvait|pouvons|pouvez|peux|veux|voudrai\w*|voulez|sais|sait|saurai\w*|savez|vois|voit|voient|font|faisait|ferait|fera|"
     r"etait|etaient|serait|seraient|seront|avait|avaient|aurait|auront|avons|avez|vais|allez|allons|expliqu\w+|signifi\w+|choisi\w*|decrire|decri\w+|precis(?:er|ez|e)|propos\w+|demand\w+|"
-    r"provoqu\w+|entraine(?:r|nt)|caus(?:er|ent|ait)|cree\w*|creer|ajout\w+|essay\w+|pren\w+|pris\w*|gagn\w+|depend\w*|suffi\w*|convien\w*|necessit\w+|exig\w+|oblig\w+|parl\w+|connai\w+|connu\w*)")
+    r"provoqu\w+|entraine(?:r|nt)|caus(?:er|ent|ait)|cree\w*|creer|ajout\w+|essay\w+|pren\w+|pris\w*|gagn\w+|depend\w*|suffi\w*|convien\w*|necessit\w+|exig\w+|oblig\w+|parl\w+|connai\w+|connu\w*|apparai\w+|reconnai\w+|surveni\w+|agi[rt]\w*|import\w+|vaut|valent|recour\w+)")
 # Words that look alike and mean something else. They never become the English word by their spelling.
 FALSE_FRIENDS = frozenset("actuel actuelle actuellement eventuel eventuelle eventuellement location librairie journee ancien sensible realiser assister attendre blesser chance "
                           "coin crayon figure formation grappe hasard large lecture monnaie office passage patron phrase piece prevenir regard rester route stage tissu".split())
@@ -215,7 +231,10 @@ def cognate(word, vocabulary):
         candidate = word.removesuffix(ending) + english
         if word.endswith(ending) and len(candidate) >= 5 and candidate in vocabulary:
             return candidate
-    return None
+    # « centrifuge » and "centrifugal", « absolue » and "absolute": the same beginning, and an ending of a few letters.
+    start = word[:max(6, len(word) - 3)]
+    near = sorted((other for other in vocabulary if other.startswith(start) and abs(len(other) - len(word)) <= 3), key=lambda other: (abs(len(other) - len(word)), other))
+    return "|".join(near[:3]) or None
 
 
 def concepts(question, vocabulary=frozenset()):

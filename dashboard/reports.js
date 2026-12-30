@@ -49,7 +49,7 @@ function draw() {
     return;
   }
   const list = table("", ["Enregistrement", "Objet", "Résultat", "Date", "Personne", "Rapport"],
-    kept.map(row => [el("span", [icon(LOOKS[row.type]), TYPES[row.type] + " nº\u00a0" + row.id], "with-icon " + row.type), row.subject, row.result, moment(row.date), row.person, actions(row)]));
+    kept.map(row => [el("span", [icon(LOOKS[row.type]), TYPES[row.type] + " nº\u00a0" + row.id], "with-icon"), row.subject, row.result, moment(row.date), row.person, actions(row)]));
   list.className = "listing";
   const labels = Array.from(list.tHead.rows[0].cells, cell => cell.textContent);
   for (const row of list.tBodies[0].rows) {

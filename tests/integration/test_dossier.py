@@ -134,3 +134,15 @@ def test_every_step_with_a_record_has_its_page(platform):
     identifier = complete(platform)
     pages = [step["page"] for step in read(platform, identifier)["steps"]]
     assert pages == [f"diagnosis/{identifier}/{part}" for part in ("measures", "results", "results", "impact")] + [None]
+
+
+def test_a_report_is_dated_by_the_order_of_the_log_and_not_by_the_clock(platform, monkeypatch):
+    """Two events of the same millisecond carry the same time: an old report was then announced as up to date."""
+    monkeypatch.setattr("src.store.now", lambda: "2026-12-30T10:00:00.000+00:00")
+    identifier = complete(platform, status="NO_FAILURE_DETECTED", detected=[], modes=[])
+    platform.store.save_report("MANUFACTURING", identifier, {}, "omar")
+    assert read(platform, identifier)["report"]["up_to_date"] is True
+    platform.assess(identifier, VALUES | {"failures": {}}, "omar")
+    assert read(platform, identifier)["report"]["up_to_date"] is False
+    platform.store.save_report("MANUFACTURING", identifier, {}, "omar")
+    assert read(platform, identifier)["report"]["up_to_date"] is True

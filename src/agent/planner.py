@@ -8,41 +8,45 @@ WORDS = {
     "SCANIA": re.compile(r"\b(?:vehicules?|camions?|flotte|scania|composant x|releves?|readouts?|vehicles?|trucks?|fleet|censur\w*|"
                          r"kaplan\w*|survie|survival|landmark|time windows?)\b"),
     "MANUFACTURING": re.compile(r"\b(?:machines?|outils?|forets?|moteurs?|couple|usure|roulements?|fraise\w*|usinage|courroies?|broche|"
-                                r"lubri\w*|alignement|vibrations?|thermographie|temperature|equipements?|motors?|bearings?|drill|torque|wear|tools?|"
+                                r"perceuses?|mandrins?|lubri\w*|alignement|vibrations?|thermographie|temperature|equipements?|motors?|bearings?|drill|torque|wear|tools?|"
                                 r"puissance|surcharge|dissipation|pieces?|pompes?|pumps?|ventilat\w*|accouplement\w*|coupling\w*|alignment|belts?|"
                                 r"nm|rpm|tr/min)\b"),
 }
-PREDICT = re.compile(r"\b(?:pannes?|defaillances?|diagnosti\w*|predi\w*|risque|failure|que se passe|risks?)\b")
+PREDICT = re.compile(r"\b(?:pannes?|defaillances?|diagnosti\w*|predi\w*|risque|failure|que se passe|risks?|(?:va|vont|risquent? de) (?:\w+ )?(?:lacher|casser|ceder|tomber en panne))\b")
 # "What is the failure risk of..." asks for a result, although it starts like a question for the manuals.
 CHANCE = re.compile(r"\b(?:risques?|probabilites?|chances?|risk|probability)\W+(?:de |d.|of )?(?:une? |a )?(?:pannes?|defaillances?|failure)\b")
 PICTURE = re.compile(r"\b(?:photos?|images?|picture)\b")
 HOW = re.compile(r"\b(?:comment|pourquoi|procedure|verifi\w*|controler|frequence|quand faut|how|what|why|when|quel\w*|recommand\w*|entreten\w*|"
-                 r"lubri\w*|document\w*|manuel\w*)\b")
+                 r"lubri\w*|document\w*|manuel\w*|signifi\w*|veut dire|definition)\b")
 TIME = re.compile(r"\b(?:temps|combien|quand|duree|survie|restant|avant)\b")
 COST = re.compile(r"\b(?:cout\w*|cher|remplac\w*|repar(?:er|ation) ou|rentab\w*|impact|cost|replace)\b")
 PROPOSE = re.compile(r"\b(?:propos\w*|soumet\w*|planifi\w*|prepar\w*)\b")
 ASK_TO_SUBMIT = re.compile(r"\b(?:soumet\w*|prepar\w*|cre\w*|refai\w*|renouv\w*)\b.{0,35}\b(?:proposition|intervention)\b")
 ROUTE = re.compile(r"\b(?:orient\w*|decisions?|que faire|priorite|repar\w* ou (?:achet|remplac)\w*)\b")
 SCHEDULE = re.compile(r"\b(?:planning|conflits?|calendrier|interventions? (?:sont |est |deja )*(?:prevues?|planifiees?|en cours)|conflits? de ressources?)\b")
-STOCK = re.compile(r"\b(?:stocks?|pieces? de rechange|disponib\w*|ressources? (?:declarees?|libres?)|quels? techniciens?)\b")
+STOCK = re.compile(r"\b(?:stocks?|magasins?|inventaire|reste[- ]t[- ]il (?:encore |assez )?(?:des|de la|du|d')|combien (?:de |d')(?!pas\b|temps\b|jours?\b|heures?\b)(?:\w+ ){1,3}(?:reste|avons|a[- ]t[- ]on|disponib\w*)|combien de (?:forets?|pieces?|cles?)|pieces? de rechange|disponib\w*|ressources? (?:declarees?|libres?)|quels? techniciens?)\b")
 REPORT = re.compile(r"\b(?:rapport|compte rendu|report)\b")
 MAKE_REPORT = re.compile(r"\b(?:prepar\w*|cre\w*|gener\w*|fais|faire|edit\w*|etabli\w*|redig\w*|make|write)\b.{0,25}\b(?:rapport|compte rendu|report)\b")
 EXPLAIN = re.compile(r"\b(?:expliqu\w*|justifi\w*|contributions?|facteurs?|pourquoi|explain\w*|why|shap)\b")
 RANK = re.compile(r"\b(?:plus (?:a risque|risques?|critiques?|urgents?|eleves?)|(?:class|tri|list)\w* (?:les |des )?(?:vehicules|camions)|"
                   r"(?:quels|which) (?:vehicules|camions|vehicles|trucks)\b.*\b(?:risque|seuil|surveiller|inspecter|risk))\b")
-WHAT_IF = re.compile(r"\b(?:si (?:je|on|nous)|simul\w*|what if)\b")
-CONSULT = re.compile(r"\b(?:diagnostic|resultats?|signaux?|consulte\w*|resume\w*)\b")
+WHAT_IF = re.compile(r"\b(?:et si|si (?:je|on|nous)|simul\w*|what if)\b|"
+                     r"\bsi (?:l'|le |la |les )[^?]{0,40}\b(?:pass|baiss|augment|diminu|mont|descend|tomb|devien|deven|etai)\w*")
+CONSULT = re.compile(r"\b(?:diagnostic|resultats?|signaux?|consulte\w*|resume\w*|"
+                     r"(?:pannes?|defaillances?|anomalies?)\b.{0,20}\b(?:trouvee?s?|detectee?s?|predites?|annoncee?s?|identifiee?s?|signalee?s?|found|detected|predicted))\b")
 # A saved case named without its number, and a machine named without any reading.
 SAVED = re.compile(r"\b(?:ce|cet|cette|ces|du|au|mon|notre|dernier|this) (?:dernier |derniere )?(?:diagnostic|dossier|diagnosis|analyse)s?\b")
 ONE_MACHINE = re.compile(r"\b(?:cette|ma|notre|this) (?:machine|installation)\b")
 REFERS = re.compile(r"\b(?:ce|cet|cette|ces|mon|ma|mes|notre|nos|this|these|le diagnostic|le resultat)\b")
 # What to do now, the state of the work, and what comes first. The answers are read in the records.
 NEXT = re.compile(r"\b(?:que (?:faut[- ]il|dois[- ]je|doit[- ]on|devons[- ]nous) (?:faire|decider)|que faire|quoi faire|que (?:me |nous )?(?:conseilles?|recommandes?|preconises?|suggeres?)[- ]?(?:tu|vous)?|"
-                  r"(?:prochaines?|quelle) (?:etapes?|actions?)|et maintenant|la suite|what (?:should|do) (?:i|we) do|next steps?)\b")
+                  r"(?:prochaines?|quelle) (?:etapes?|actions?)|quelles? (?:interventions?|reparations?|maintenances?|operations?)\b.{0,20}\b(?:faut|prevoir|faire|envisager|programmer|recommand\w*)|"
+                  r"et maintenant|la suite|what (?:should|do) (?:i|we) do|next steps?)\b")
 STATE = re.compile(r"\b(?:ou en (?:est|sont|suis)|(?:etat|statut|avancement|suivi) (?:de |du |des |d')\W?(?:la |l'|cette |ce |mon |ma )?(?:proposition|intervention|ordre|dossier|rapport|decision)s?|"
-                   r"(?:proposition|intervention|ordre de travail)\b.{0,25}\b(?:approuvee?|validee?|refusee?|acceptee?|terminee?)|qui (?:a|doit|peut) (?:approuve|valide|decide|refuse)\w*)\b")
+                   r"(?:proposition|intervention|ordre de travail)\b.{0,25}\b(?:approuvee?|validee?|refusee?|acceptee?|terminee?)|qui (?:l'|les )?(?:a|doit|peut) (?:l'|les )?(?:approuve|valide|decide|refuse)\w*|"
+                   r"(?:quand|a quelle date)\b.{0,25}\b(?:intervention|reparation prevue|ordre de travail))\b")
 WORK = r"(?:interventions?|taches?|dossiers?|travaux|propositions?|ordres?)"
-PRIORITY = re.compile(rf"\b(?:{WORK}\b.{{0,30}}\b(?:priorit\w*|urgent\w*|en attente|en retard|a traiter)|(?:priorit\w*|urgent\w*)\b.{{0,25}}\b{WORK}|que (?:dois[- ]je|faut[- ]il) (?:traiter|faire en premier)|(?:a )?traiter en premier|par quoi (?:je )?commence\w*|(?:quelles?|mes|nos|vos) (?:sont )?(?:les |mes |nos )?(?:priorites?|urgences?)|what (?:is|are) (?:the |my )?(?:priorit\w+|urgent))\b")
+PRIORITY = re.compile(rf"\b(?:qu'est[- ]ce qui (?:est |reste )?(?:le plus |vraiment )?(?:urgent\w*|press\w*|prioritaires?|en retard|en attente)|{WORK}\b.{{0,30}}\b(?:priorit\w*|urgent\w*|en attente|en retard|a traiter)|(?:priorit\w*|urgent\w*)\b.{{0,25}}\b{WORK}|que (?:dois[- ]je|faut[- ]il) (?:traiter|faire en premier)|(?:a )?traiter en premier|par quoi (?:je )?commence\w*|(?:quelles?|mes|nos|vos) (?:sont )?(?:les |mes |nos )?(?:priorites?|urgences?)|what (?:is|are) (?:the |my )?(?:priorit\w+|urgent))\b")
 PLAN_IT = re.compile(rf"\b(?:planifi\w*|programme[rz]?|reprogramm\w*|repouss\w*|decal\w*)\b.{{0,30}}\b{WORK}\b")
 SENSORS = re.compile(r"\b(?:quels? capteurs?|sensors?)\b")
 ORDINAL = re.compile(r"\b(?:le|du|au) (premier|deuxieme|second|troisieme|quatrieme|cinquieme)\b(?! (?:releve|pas|score|seuil|diagnostic|capteur))")
@@ -50,6 +54,8 @@ RANKS = {"premier": 0, "deuxieme": 1, "second": 1, "troisieme": 2, "quatrieme": 
 NOT_MINE = "Je ne fixe pas la date d'une intervention. Un ordre de travail approuvé se planifie dans le Centre de décisions, qui vérifie les ressources et le stock."
 ONE_VEHICLE = re.compile(r"\b(?:ce|mon|notre) (?:vehicule|camion)\b")
 UNKNOWN = re.compile(r"\b(?:je (?:ne )?(?:connais|sais|dispose|possede) pas|(?:je n'ai|on n'a|nous n'avons) pas|inconnue?s?|pas (?:mesuree?s?|disponibles?|relevee?s?))\b")
+# A question that names one of these has its own subject, even in the middle of a list of readings.
+OTHER_SUBJECTS = (SCHEDULE, STOCK, REPORT, COST, PRIORITY, STATE, PICTURE, PLAN_IT, RANK)
 
 
 def direct(text, chosen, vehicle, how, follow_up):
@@ -127,7 +133,7 @@ def rules(request):
         unknown_case = bool(not chosen and not record and not request.get("image_id") and (SAVED.search(text) or ONE_MACHINE.search(text) and not how
                             and not (PREDICT.search(text) or PICTURE.search(text) or COST.search(text) or ROUTE.search(text))))
         # A question on method or upkeep, without any reading, goes to the manuals only.
-        if record or (PREDICT.search(text) and not how and not chosen and not unknown_case):
+        if record or (PREDICT.search(text) and not (how or chosen or unknown_case or COST.search(text))):
             tools.append("predict_failure_modes")
         supposed = bool(chosen and written and WHAT_IF.search(text))
         everything = bool(chosen and EVERYTHING.search(text))
@@ -156,7 +162,7 @@ def rules(request):
             tools = list(fallback)
     elif context == "SCANIA":
         explain = vehicle is not None and bool(EXPLAIN.search(text) or SENSORS.search(text))
-        document_only = follow_up and how and not (PREDICT.search(text) or TIME.search(text) or explain)
+        document_only = follow_up and how and named is None and not (PREDICT.search(text) or TIME.search(text) or explain)
         if vehicle is not None and not document_only:
             tools += ["get_vehicle_history", "predict_vehicle_risk"] + (["explain_vehicle_risk"] if explain else []) + (["estimate_remaining_time"] if TIME.search(text) else [])
         elif RANK.search(text):
@@ -200,6 +206,8 @@ def rules(request):
             if context == "MANUFACTURING" and request.get("diagnosis") and WHAT_IF.search(text) and not written else "")
     if asked and PLAN_IT.search(text) and not general:
         hint = NOT_MINE
+    if vehicle is not None and vehicle == named and (others := guard.other_vehicles(question)):
+        hint = " ".join(filter(None, [hint, f"Je lis un véhicule à la fois, ici le {vehicle}. Demandez ensuite : véhicule {', véhicule '.join(map(str, others))}."]))
     if ignored:
         hint = " ".join(filter(None, [hint, f"Je m'en suis tenu au diagnostic nº {chosen} : {', '.join(ignored)}, non utilisé pour cette réponse."]))
     known = [label for label, value in (("mesures", record), ("diagnostic enregistré", request.get("diagnosis")),

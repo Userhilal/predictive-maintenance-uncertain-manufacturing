@@ -56,9 +56,9 @@ Un score n'est pas une probabilité. Détails : [rapport d'évaluation](docs/mod
 | Installer, sauvegarder, dépanner | [Guide de déploiement](docs/finalisation/FINAL_DEPLOYMENT_GUIDE.md), [guide Windows](dashboard/README.md), [Docker](docs/architecture/docker.md) |
 | Comprendre la conception | [Architecture](docs/architecture/platform.md), [diagrammes](docs/architecture/uml.md), [agent](docs/architecture/agent.md), [MLflow](docs/architecture/mlops.md) |
 | Vérifier les modèles | [Fiches des modèles](docs/modeling/model_cards.md), [recherche documentaire](docs/finalisation/FINAL_RAG_EVALUATION.md), [données](docs/datasets/usage_matrix.md) |
-| Voir l'état du projet | [Audit final intégral](docs/finalisation/FINAL_DEEP_AUDIT.md), [limites](docs/finalisation/LIMITES_RESIDUELLES.md), [journal des changements](CHANGELOG.md) |
+| Voir l'état du projet | [Audit de la version finale](docs/finalisation/FINAL_RELEASE_AUDIT.md), [parcours exécutés](docs/finalisation/FINAL_END_TO_END_REPORT.md), [limites](docs/finalisation/LIMITES_RESIDUELLES.md), [journal des changements](CHANGELOG.md) |
 | Relancer les tests | [Commandes de test](tests/README.md), [recette](docs/acceptance/README.md) |
-| Présenter le projet | [Démonstration](docs/finalisation/FINAL_DEMO_GUIDE.md), [scénario de soutenance](docs/scenario_soutenance.md), [comparatif](docs/benchmark.md) |
+| Présenter le projet | [Checklist](docs/finalisation/FINAL_DEMO_CHECKLIST.md), [Démonstration](docs/finalisation/FINAL_DEMO_GUIDE.md), [scénario de soutenance](docs/scenario_soutenance.md), [comparatif](docs/benchmark.md) |
 | Restaurer les modèles | [Artefacts locaux](docs/progress/artifacts.md), [fichiers manquants](docs/progress/artefacts_manquants_hind.md) |
 
 ## Données

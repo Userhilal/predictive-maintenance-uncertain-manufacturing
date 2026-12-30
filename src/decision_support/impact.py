@@ -194,7 +194,9 @@ def compare(payload):
                            "downtime_cost": show(failure_downtime), "additional_failure_consequence": show(failure_cost),
                            # Never counted as zero in silence: the reader is told that the total leaves them out.
                            "indirect_costs_included": indirect is not None},
-        "missing_inputs": [key for key, value in values.items() if value is None],
+        # The duration of an action may be written on its own line instead. It is then given, not missing.
+        "missing_inputs": [key for key, value in values.items() if value is None and not any(
+            key == row["action"] + "_hours" and row["duration_hours"] is not None for row in rows)],
         "alternatives": rows, "ranking": ranking, "ranking_stable_over_ranges": stable, "formulas": FORMULAS,
         "requires_technical_confirmation": True, "operational_action_authorized": False,
     }

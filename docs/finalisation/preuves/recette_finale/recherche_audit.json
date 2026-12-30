@@ -1,0 +1,1079 @@
+{
+ "created_utc": "2026-12-30T21:46:04+00:00",
+ "questions_sha256": "2cd6c26a094253731d2c0192c28cc7468c43f93b3081bd92b6cebc150581d05f",
+ "questions": "manufacturing_rag_final_audit.json",
+ "retrieval": {
+  "method": "BM25_TFIDF_RRF"
+ },
+ "summary": {
+  "page_in_first_five": {
+   "right": 24,
+   "of": 26,
+   "wilson_95": [
+    0.7586,
+    0.9786
+   ]
+  },
+  "page_first": 17,
+  "silent": 0,
+  "mean_reciprocal_rank": 0.7756410256410255,
+  "refused_when_absent": {
+   "right": 12,
+   "of": 12,
+   "wilson_95": [
+    0.7575,
+    1.0
+   ]
+  },
+  "by_language": {
+   "fr": {
+    "right": 10,
+    "of": 11,
+    "wilson_95": [
+     0.6226,
+     0.9838
+    ]
+   },
+   "en": {
+    "right": 14,
+    "of": 15,
+    "wilson_95": [
+     0.7018,
+     0.9881
+    ]
+   }
+  },
+  "by_kind": {
+   "simple": {
+    "right": 15,
+    "of": 17,
+    "wilson_95": [
+     0.6566,
+     0.9671
+    ]
+   },
+   "reworded": {
+    "right": 5,
+    "of": 5,
+    "wilson_95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "complex": {
+    "right": 4,
+    "of": 4,
+    "wilson_95": [
+     0.5101,
+     1.0
+    ]
+   },
+   "absent": {
+    "right": 6,
+    "of": 6,
+    "wilson_95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "outside": {
+    "right": 4,
+    "of": 4,
+    "wilson_95": [
+     0.5101,
+     1.0
+    ]
+   },
+   "ambiguous": {
+    "right": 2,
+    "of": 2,
+    "wilson_95": [
+     0.3424,
+     1.0
+    ]
+   }
+  },
+  "median_ms": 9.2
+ },
+ "details": [
+  {
+   "id": "S1",
+   "kind": "simple",
+   "language": "en",
+   "question": "What are the two most common causes of steam trap failure?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     39
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     39
+    ],
+    [
+     "OM_9.pdf",
+     34
+    ]
+   ],
+   "rank": 1,
+   "ms": 12.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S2",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quelles sont les deux causes les plus fréquentes de défaillance d'un purgeur de vapeur ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     39
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     39
+    ],
+    [
+     "OM_9.pdf",
+     34
+    ],
+    [
+     "OM_9.pdf",
+     38
+    ]
+   ],
+   "rank": 1,
+   "ms": 12.3,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S3",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Pourquoi un purgeur trop grand finit-il par laisser passer la vapeur vive ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     39
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     41
+    ],
+    [
+     "OM_9.pdf",
+     39
+    ],
+    [
+     "OM_9.pdf",
+     34
+    ],
+    [
+     "OM_9.pdf",
+     40
+    ],
+    [
+     "OM_9.pdf",
+     43
+    ]
+   ],
+   "rank": 2,
+   "ms": 6.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S4",
+   "kind": "simple",
+   "language": "en",
+   "question": "How much of the electric energy used in manufacturing do motor systems consume?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     109
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     109
+    ],
+    [
+     "OM_9.pdf",
+     112
+    ],
+    [
+     "OM_9.pdf",
+     56
+    ]
+   ],
+   "rank": 1,
+   "ms": 12.5,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S5",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quelle part de l'énergie électrique de l'industrie les systèmes de moteurs consomment-ils ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     109
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     109
+    ],
+    [
+     "OM_9.pdf",
+     52
+    ],
+    [
+     "OM_9.pdf",
+     119
+    ],
+    [
+     "OM_9.pdf",
+     119
+    ],
+    [
+     "OM_9.pdf",
+     112
+    ]
+   ],
+   "rank": 1,
+   "ms": 9.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S6",
+   "kind": "complex",
+   "language": "en",
+   "question": "Where are the greatest efficiency opportunities in a motor-driven system, apart from the motor itself?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     109
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     109
+    ],
+    [
+     "OM_9.pdf",
+     102
+    ]
+   ],
+   "rank": 1,
+   "ms": 12.5,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S7",
+   "kind": "simple",
+   "language": "en",
+   "question": "How many motors does the MotorMaster+ list contain?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     115
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     115
+    ],
+    [
+     "OM_9.pdf",
+     112
+    ],
+    [
+     "OM_9.pdf",
+     115
+    ],
+    [
+     "OM_6.pdf",
+     5
+    ]
+   ],
+   "rank": 1,
+   "ms": 9.5,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S8",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Quel logiciel aide à repérer les moteurs surdimensionnés ou peu efficaces d'une usine ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     115
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     115
+    ],
+    [
+     "OM_9.pdf",
+     112
+    ]
+   ],
+   "rank": 1,
+   "ms": 9.1,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S9",
+   "kind": "simple",
+   "language": "en",
+   "question": "What should be written in the daily boiler log?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     27
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     24
+    ],
+    [
+     "OM_9.pdf",
+     15
+    ],
+    [
+     "OM_9.pdf",
+     26
+    ],
+    [
+     "OM_9.pdf",
+     26
+    ]
+   ],
+   "rank": null,
+   "ms": 9.7,
+   "right": false,
+   "untranslated": []
+  },
+  {
+   "id": "S10",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que faut-il noter chaque jour dans le journal de la chaudière ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     27
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     24
+    ],
+    [
+     "OM_9.pdf",
+     15
+    ],
+    [
+     "OM_9.pdf",
+     27
+    ],
+    [
+     "OM_9.pdf",
+     26
+    ],
+    [
+     "OM_9.pdf",
+     12
+    ]
+   ],
+   "rank": 3,
+   "ms": 7.5,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S11",
+   "kind": "complex",
+   "language": "en",
+   "question": "Which oxygen and carbon dioxide percentages are recommended in the flue gas of a natural gas boiler?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     27
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     26
+    ],
+    [
+     "OM_9.pdf",
+     27
+    ]
+   ],
+   "rank": 2,
+   "ms": 15.1,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S12",
+   "kind": "simple",
+   "language": "en",
+   "question": "What is the difference between axial-flow and centrifugal fans?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     87
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     87
+    ],
+    [
+     "OM_9.pdf",
+     88
+    ]
+   ],
+   "rank": 1,
+   "ms": 10.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S13",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quelle différence y a-t-il entre un ventilateur axial et un ventilateur centrifuge ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     87
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     87
+    ],
+    [
+     "OM_9.pdf",
+     88
+    ],
+    [
+     "OM_9.pdf",
+     88
+    ]
+   ],
+   "rank": 1,
+   "ms": 7.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S14",
+   "kind": "simple",
+   "language": "en",
+   "question": "Why is blowdown needed in a cooling tower?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     65
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     66
+    ],
+    [
+     "OM_9.pdf",
+     65
+    ],
+    [
+     "OM_9.pdf",
+     65
+    ],
+    [
+     "OM_9.pdf",
+     66
+    ],
+    [
+     "OM_9.pdf",
+     68
+    ]
+   ],
+   "rank": 2,
+   "ms": 10.4,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S15",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Pourquoi purge-t-on l'eau d'une tour de refroidissement ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     65
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     66
+    ],
+    [
+     "OM_9.pdf",
+     62
+    ],
+    [
+     "OM_9.pdf",
+     65
+    ],
+    [
+     "OM_9.pdf",
+     61
+    ],
+    [
+     "OM_9.pdf",
+     65
+    ]
+   ],
+   "rank": 3,
+   "ms": 6.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S16",
+   "kind": "complex",
+   "language": "en",
+   "question": "What evaporative loss should be expected for a 10°F water temperature drop across the tower?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     65
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     65
+    ]
+   ],
+   "rank": 1,
+   "ms": 14.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S17",
+   "kind": "simple",
+   "language": "en",
+   "question": "How can thermography be used on chillers?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     52
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     51
+    ],
+    [
+     "OM_9.pdf",
+     52
+    ],
+    [
+     "OM_6.pdf",
+     5
+    ],
+    [
+     "OM_9.pdf",
+     51
+    ],
+    [
+     "OM_6.pdf",
+     2
+    ]
+   ],
+   "rank": 2,
+   "ms": 10.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S18",
+   "kind": "simple",
+   "language": "fr",
+   "question": "À quoi sert la thermographie sur un groupe frigorifique ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     52
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     52
+    ]
+   ],
+   "rank": 1,
+   "ms": 5.4,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S19",
+   "kind": "reworded",
+   "language": "en",
+   "question": "Over what range is the chilled water temperature usually reset?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     54
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     54
+    ],
+    [
+     "OM_9.pdf",
+     53
+    ],
+    [
+     "OM_9.pdf",
+     54
+    ],
+    [
+     "OM_9.pdf",
+     49
+    ]
+   ],
+   "rank": 1,
+   "ms": 13.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S20",
+   "kind": "simple",
+   "language": "en",
+   "question": "How was the drill motor speed checked during each test series?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "nbsir77-1423.pdf",
+     11
+    ]
+   ],
+   "found": [
+    [
+     "nbsir77-1423.pdf",
+     11
+    ],
+    [
+     "nbsir77-1423.pdf",
+     10
+    ],
+    [
+     "nbsir77-1423.pdf",
+     12
+    ]
+   ],
+   "rank": 1,
+   "ms": 10.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S21",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Dans l'essai de perçage, comment s'assurait-on que la vitesse du moteur ne changeait pas ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "nbsir77-1423.pdf",
+     11
+    ]
+   ],
+   "found": [
+    [
+     "nbsir77-1423.pdf",
+     11
+    ],
+    [
+     "nbsir77-1423.pdf",
+     5
+    ],
+    [
+     "nbsir77-1423.pdf",
+     28
+    ],
+    [
+     "nbsir77-1423.pdf",
+     13
+    ],
+    [
+     "OM_9.pdf",
+     117
+    ]
+   ],
+   "rank": 1,
+   "ms": 10.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S22",
+   "kind": "complex",
+   "language": "en",
+   "question": "How much electricity and maintenance money did the pumping station project save each year?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     106
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     106
+    ]
+   ],
+   "rank": 1,
+   "ms": 13.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S23",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Combien la station de pompage a-t-elle économisé par an en maintenance après la modification ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     106
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     102
+    ],
+    [
+     "OM_9.pdf",
+     106
+    ]
+   ],
+   "rank": 2,
+   "ms": 9.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S24",
+   "kind": "simple",
+   "language": "en",
+   "question": "What is the greatest safety concern when dealing with lighting equipment?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     146
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     146
+    ],
+    [
+     "OM_9.pdf",
+     146
+    ]
+   ],
+   "rank": 1,
+   "ms": 12.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "S25",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quel est le principal danger quand on intervient sur l'éclairage ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     146
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     160
+    ]
+   ],
+   "rank": null,
+   "ms": 6.3,
+   "right": false,
+   "untranslated": []
+  },
+  {
+   "id": "S26",
+   "kind": "simple",
+   "language": "en",
+   "question": "Why should T12 lamps be replaced by T8 lamps?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     136
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     136
+    ],
+    [
+     "OM_9.pdf",
+     136
+    ],
+    [
+     "OM_9.pdf",
+     159
+    ],
+    [
+     "OM_9.pdf",
+     160
+    ]
+   ],
+   "rank": 1,
+   "ms": 9.5,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N1",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quel est le couple de serrage des boulons de la turbine Francis ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 1.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N2",
+   "kind": "absent",
+   "language": "en",
+   "question": "What is the warranty period of a Siemens Simotics motor?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 2.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N3",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Combien coûte un variateur Schneider Altivar ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 3.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N4",
+   "kind": "absent",
+   "language": "en",
+   "question": "Which torque should be applied to the spindle nut of a Mazak lathe?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 3.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N5",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Quelle est la capitale du Maroc ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 0.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N6",
+   "kind": "outside",
+   "language": "en",
+   "question": "Who won the football world cup in 2022?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 2.3,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N7",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Comment préparer un tajine aux pruneaux ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 9.2,
+   "right": true,
+   "untranslated": [
+    "tajine",
+    "pruneaux"
+   ]
+  },
+  {
+   "id": "N8",
+   "kind": "outside",
+   "language": "en",
+   "question": "How do I train a neural network with PyTorch?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 3.3,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N9",
+   "kind": "ambiguous",
+   "language": "fr",
+   "question": "Et ça, comment le vérifier ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 1.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N10",
+   "kind": "ambiguous",
+   "language": "en",
+   "question": "What about it?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 0.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "N11",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quelle est la durée de vie d'une batterie lithium-ion de chariot élévateur ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 9.1,
+   "right": true,
+   "untranslated": [
+    "chariot"
+   ]
+  },
+  {
+   "id": "N12",
+   "kind": "absent",
+   "language": "en",
+   "question": "How should the laser of an additive manufacturing machine be calibrated?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 10.4,
+   "right": true,
+   "untranslated": []
+  }
+ ]
+}

@@ -409,6 +409,7 @@
                   <div class="field"><label for="c-down">Arrêt en cas de panne (heures)</label><input id="c-down" name="failure_downtime_hours" type="number" min="0" step="any"></div>
                   <div class="field"><label for="c-hour">Coût d'une heure d'arrêt</label><input id="c-hour" name="downtime_cost_per_hour" type="number" min="0" step="any"></div>
                   <div class="field"><label for="c-direct">Coût direct après panne</label><input id="c-direct" name="failure_direct_cost" type="number" min="0" step="any"></div>
+                  <div class="field"><label for="c-indirect">Coûts indirects après panne</label><input id="c-indirect" name="failure_indirect_cost" type="number" min="0" step="any"></div>
                   <div class="field"><label for="c-slots">Créneaux d'inspection</label><input id="c-slots" name="inspection_slots" type="number" min="0" step="1"></div>
                 </div>
                 <div class="table-wrap cost-grid"><table class="entry"><caption>Interventions possibles</caption><thead><tr><th scope="col">Action</th><th scope="col">Coût direct</th><th scope="col">Durée (heures)</th><th scope="col">Probabilité résiduelle (0 à 1)</th></tr></thead><tbody id="impact-action-inputs"></tbody></table></div>

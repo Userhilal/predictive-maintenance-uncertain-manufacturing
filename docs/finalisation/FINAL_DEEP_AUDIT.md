@@ -1,5 +1,7 @@
 # Audit final intégral
 
+> Étape précédente. État de la version finale : [FINAL_RELEASE_AUDIT.md](FINAL_RELEASE_AUDIT.md).
+
 Audit du 30 décembre 2026, sur la branche `hind/refonte-interface`, commit `5646dba`, et sur les corrections qui le suivent. Hind a ensuite demandé leur envoi dans la demande de fusion 105. Chaque
 constat vient d'une exécution. Les preuves sont dans [preuves/audit_final](preuves/audit_final/). **« Validé » décrit le logiciel sur ce
 poste, jamais une qualification industrielle.**

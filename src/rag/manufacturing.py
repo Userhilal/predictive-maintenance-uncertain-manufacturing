@@ -23,7 +23,8 @@ DEFAULT_INDEX = ROOT / "data/processed/rag/manufacturing/index"
 ROLES = ("possible_cause", "inspection", "measurement", "prevention", "action", "repair_or_replace", "safety")
 TOP = 12  # Passages ranked before the check of their words.
 # Words of an English question that name no subject. « Can you tell me more about this? » asks for nothing that a manual holds.
-ASKING = {"about", "tell", "more", "know", "want", "need", "please", "explain", "happen", "happens", "mean", "means"}
+ASKING = {"about", "tell", "more", "know", "want", "need", "please", "explain", "happen", "happens", "mean", "means", "normal", "possible", "same",
+          "should", "would", "could", "must", "might", "shall"}
 NO_RECOMMENDATION = "Aucune recommandation vérifiée dans les documents approuvés."
 SOURCE_FIELDS = ("title", "source_reference", "source_owner", "document_version", "license", "rights_status",
                  "rights_evidence", "confidentiality", "remote_processing_allowed")

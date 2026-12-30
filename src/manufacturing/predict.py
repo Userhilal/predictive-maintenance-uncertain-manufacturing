@@ -104,7 +104,8 @@ class ModePredictor:
                 self.support["joint_centre"]
             distance = float(offset @ np.array(self.support["joint_precision"]) @ offset)
             if distance > self.support["joint_distance_limit"]:
-                reasons.append("Chaque relevé est dans sa plage, mais cette combinaison n'existe pas à l'entraînement.")
+                reasons.append("Chaque relevé est dans sa plage, mais leur combinaison est plus atypique que tous les "
+                               "relevés d'entraînement.")
         return reasons
 
     def _coalitions(self, values):

@@ -68,3 +68,10 @@ def free_port():
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
     yield port
+
+
+def test_two_starts_at_the_same_instant_keep_their_own_logs(tmp_path):
+    """Seen on 2026-12-30: the second start stopped with « Impossible de créer un fichier déjà existant »."""
+    moment = launcher.datetime(2026, 12, 30, 20, 35, tzinfo=launcher.timezone.utc)
+    folders = [launcher.log_folder(tmp_path / "runtime", moment) for _ in range(3)]
+    assert len(set(folders)) == 3 and all(folder.is_dir() for folder in folders)

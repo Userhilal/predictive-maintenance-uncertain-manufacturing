@@ -14,6 +14,11 @@ ABLE = re.compile(r"\b(?:que (?:peux|sais)[- ]tu(?: faire)?|que pouvez[- ]vous|q
 OTHER_ACTIVITY = re.compile(
     r"\b(?:ce|cette|ces|this|le|la) (?:meme )?(?:risque|resultat|diagnostic|panne|defaillance|machine|risk|score)\b.*\b(?:concern\w*|aussi|meme|valable|valent?|appliqu\w*|lien|also|apply)\b.*"
     r"\b(?:camions?|vehicules?|flotte|trucks?|vehicles?|fleet)\b")
+# « Mes camions et ma fraiseuse ont-ils le même problème ? » The two activities share no equipment.
+FLEET, MACHINE = r"\b(?:camions?|vehicules?|flotte|trucks?|vehicles?|fleet)\b", r"\b(?:machines?|fraiseuses?|perceuses?|outils?|moteurs?|atelier|motors?)\b"
+SAME = re.compile(r"\b(?:memes?|same|lien|rapport entre|compar\w*)\b")
+# « Un score de 0,8, c'est 80 % de chances de panne ? » is the misreading to correct first.
+MISREAD = re.compile(r"\bscores?\b.*(?:%|\b(?:pour ?cent|chances?|probabilites?|percent|probability|likely)\b)")
 GRAVITY = re.compile(r"\b(?:graves?|gravite|dangereu\w*|severe|severite|est[- ]ce urgent|c'est urgent|serious|severity)\b")
 
 # Key: the words that ask for it, its name, its text. The first group needs DEFINE, the second HOW_TO.
@@ -32,11 +37,11 @@ DEFINITIONS = {
                                                                                                             "Ce n'est pas une durée de vie physique, et l'estimation n'est pas calibrée."),
     "step": (r"pas(?: de temps)?|time steps?", "Pas", "Unité de temps anonymisée des véhicules. Un pas ne correspond ni à une heure, ni à un jour, ni à un kilomètre."),
     "uncertain": (r"incertain\w*|incertitude|uncertain\w*", "Résultat incertain", "Les versions du modèle ne sont pas d'accord : certaines dépassent le seuil, d'autres non. Une personne doit examiner la machine."),
-    "TWF": (r"usure de l'outil|tool wear", "Usure de l'outil", "L'outil atteint la fin de sa durée d'utilisation."),
-    "HDF": (r"dissipation(?: thermique)?|heat dissipation", "Défaut de dissipation thermique", "La chaleur du procédé n'est plus assez évacuée."),
-    "PWF": (r"defaut de puissance|power failure", "Défaut de puissance", "La puissance mécanique, produit du couple et de la vitesse, est trop faible ou trop forte."),
-    "OSF": (r"surcharge(?: mecanique)?|overstrain|overload", "Surcharge mécanique", "Le couple est trop élevé pour un outil déjà usé."),
-    "RNF": (r"defaillances? aleatoires?|random failures?", "Défaillance aléatoire", "Une panne sans lien avec les mesures. Aucun modèle ne la couvre ici : son absence n'est jamais annoncée."),
+    "TWF": (r"twf|usure de l'outil|tool wear", "Usure de l'outil", "L'outil atteint la fin de sa durée d'utilisation."),
+    "HDF": (r"hdf|dissipation(?: thermique)?|heat dissipation", "Défaut de dissipation thermique", "La chaleur du procédé n'est plus assez évacuée."),
+    "PWF": (r"pwf|defaut de puissance|power failure", "Défaut de puissance", "La puissance mécanique, produit du couple et de la vitesse, est trop faible ou trop forte."),
+    "OSF": (r"osf|surcharge(?: mecanique)?|overstrain|overload", "Surcharge mécanique", "Le couple est trop élevé pour un outil déjà usé."),
+    "RNF": (r"rnf|defaillances? aleatoires?|random failures?", "Défaillance aléatoire", "Une panne sans lien avec les mesures. Aucun modèle ne la couvre ici : son absence n'est jamais annoncée."),
 }
 PROCEDURES = {
     "plan": (r"planifi\w*|programmer|calendrier|plan|schedule", "Planifier une intervention",
@@ -50,7 +55,7 @@ PROCEDURES = {
 }
 SEVERITY = ("Gravité", "Le modèle ne mesure ni la gravité ni l'urgence d'une panne. Un score plus haut n'annonce pas une panne plus grave. "
                        "La gravité dépend de la criticité de l'équipement et de l'impact, que seule une personne peut renseigner.")
-APART = ("Données indépendantes", "Non, ce résultat ne dit rien sur vos véhicules. Les machines, les photos et la flotte viennent de trois sources sans équipement en commun. "
+APART = ("Données indépendantes", "Un résultat sur une machine ne dit rien sur vos véhicules, et inversement. Les machines, les photos et la flotte viennent de trois sources sans équipement en commun. "
                                   "Pour un véhicule, donnez son numéro : son score se lit à part.")
 WELCOME = ("Bonjour", "Je consulte les diagnostics, les véhicules, les interventions et les manuels de cette application. Posez votre question, ou ouvrez un dossier pour que je m'y réfère.")
 WELCOME_BACK = ("Avec plaisir", "Le contexte de la conversation reste disponible pour une autre question.")
@@ -64,6 +69,10 @@ def asked(text):
         return ["thanks"]
     if OTHER_ACTIVITY.search(text):
         return ["apart"]
+    if SAME.search(text) and re.search(FLEET, text) and re.search(MACHINE, text) and not re.search(r"\d", text):
+        return ["apart"]
+    if MISREAD.search(text) and "?" in text:
+        return ["probability"]
     # The word must come soon after the question, so that « qu'est-ce qui use un roulement, sous le seuil... » stays a search.
     found = [key for key, (words, *_) in DEFINITIONS.items() if re.search(rf"{DEFINE}\W+(?:\w+\W+){{0,5}}?(?:{words})\b", text)]
     found = found or [key for key, (words, *_) in PROCEDURES.items() if re.search(rf"{HOW_TO}.{{0,40}}\b(?:{words})\b.{{0,40}}\b(?:interventions?|propositions?|maintenance|intervention|rapports?|report|proposal)\b", text)

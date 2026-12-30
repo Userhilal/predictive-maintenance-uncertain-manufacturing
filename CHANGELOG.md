@@ -2,6 +2,21 @@
 
 ## `v1.0.0` · notes de version préparées
 
+### Recette finale du 30 décembre 2026
+
+- **Rapport à jour** : un rapport créé avant un nouvel événement est signalé à refaire, dans l'ordre du journal et non de l'horloge.
+- **Agent, valeurs** : « et si le couple passait à 40 Nm ? » simule sans rien enregistrer. Deux valeurs pour une même mesure et une valeur négative sont redemandées.
+- **Agent, limites** : le second véhicule d'une question est nommé au lieu d'être oublié. Le diagnostic nº 0 est refusé. Davantage de formulations d'approbation sont refusées.
+- **Assistant** : une question proposée citait un véhicule qui n'existe pas. Elle demande maintenant les véhicules à inspecter.
+- **Recherche** : trois mots du glossaire français ne servaient jamais. Deux nouveaux jeux de questions, dont un écrit sans regarder les réponses : 9 bonnes pages sur 16.
+- **Rapports** : fiches lisibles sous 1 180 px, noms d'enregistrement sans cadre parasite ni mot coupé.
+- **Interface** : un second clic retire une ressource, liens d'au moins 24 px de haut, question séparée du bouton « Rechercher ».
+- **Diagnostic** : un relevé atypique n'est plus dit « absent de l'entraînement ». Le calcul prouve seulement qu'il est plus éloigné que tous les relevés d'entraînement.
+- **Coûts** : les coûts indirects ont leur champ et leur nom français. Une durée saisie avec son action n'est plus annoncée comme manquante.
+- **Démarrage** : deux lancements au même instant ne se gênent plus.
+- **Contrôle** : `check_every_endpoint.py` appelle les 57 adresses de l'API avec des demandes valides et invalides.
+- **Modèles** : aucun modèle, seuil ou calibration n'a changé.
+
 ### Expérience visuelle du 30 décembre 2026
 
 - **Accueil** : moteur en coupe et camion animés, assistant en accès direct, étapes des interventions, résultats et risque de la flotte en graphiques.

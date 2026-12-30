@@ -1,0 +1,9 @@
+dossiers (5129, 38.286787)
+overview                   1321 ms
+attention                    41 ms
+unassessed                   29 ms
+monitoring                  832 ms
+records                       2 ms
+decision_center               6 ms
+decision_center(one)          3 ms
+case                          6 ms

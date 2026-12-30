@@ -226,6 +226,7 @@ class Toolbox:
         if unsupported:
             facts.append("Non pris en charge, faute de modèle : " + ", ".join(unsupported).lower() + ".")
         if prediction["status"] == "OUT_OF_DISTRIBUTION":
+            facts += prediction["reasons"]
             doubts += [Doubt(kind="OUT_OF_DISTRIBUTION", message=reason) for reason in prediction["reasons"]]
             review.append("Les mesures sortent du domaine du modèle.")
         else:
@@ -555,7 +556,8 @@ class Toolbox:
             facts.append(f"Orientation enregistrée : {case['impact']['route'].lower()}.")
         if case["proposal"]:
             row = case["proposal"]
-            facts.append(f"Proposition nº {row['id']}, {row['name'][:1].lower()}{row['name'][1:]} : {words(row['status']).lower()}.")
+            facts.append(f"Proposition nº {row['id']}, {row['name'][:1].lower()}{row['name'][1:]} : {words(row['status']).lower()}."
+                         + ("" if row["status"] == "PENDING" else " Le nom de la personne qui a décidé se lit dans l'historique du dossier."))
         if case["order"]:
             row = case["order"]
             facts.append(f"Ordre de travail nº {row['id']} : {words(row['status']).lower()}" + (f", prévu le {datetime.fromisoformat(row['start']):%d/%m/%Y à %H:%M}." if row["start"] else ", sans date."))
@@ -586,11 +588,17 @@ class Toolbox:
         facts += [f"Ordre nº {row['work_order_id']}, {row['equipment'] if self.user else 'équipement'} : "
                   f"le {datetime.fromisoformat(start):%d/%m/%Y à %H:%M}." for start, row in dated[:5]]
         others = [row for row in saved if row["context"] != self.context and row["work_order_status"] in ("OPEN", "IN_PROGRESS", "ON_HOLD")]
+        asked = sum(row["context"] != self.context and row["status"] == "PENDING" for row in saved)
+        pending = f", {asked} proposition{'s' if asked > 1 else ''} en attente" if asked else ""
         elsewhere = [f"Dans l'autre activité, {'flotte' if self.context == 'MANUFACTURING' else 'industrie'} : {len(others)} "
-                     f"ordre{'s' if len(others) > 1 else ''} de travail actif{'s' if len(others) > 1 else ''}."] if others else []
+                     f"ordre{'s' if len(others) > 1 else ''} de travail actif{'s' if len(others) > 1 else ''}{pending}."] if others or asked else []
         clashes = sorted({row["work_order_id"] or row["id"] for row in [*waiting, *active] if row["conflicts"]})
+        busy = [f"{'ordre' if row['work_order_id'] else 'proposition'} nº {row['work_order_id'] or row['id']} ({', '.join(sorted({name for item in row['conflicts'] for name in item['resources']}))})"
+                for row in [*waiting, *active] if row["conflicts"]] if self.user else []
+        facts.append("Aucun conflit de ressources." if not clashes else "Conflit, la même ressource est demandée au même moment : " + ", ".join(busy) + "." if busy else
+                     f"{len(clashes)} interventions demandent la même ressource au même moment.")
         return ToolResult(tool="read_intervention_schedule", status="OK" if rows else "NO_EVIDENCE",
-                          facts=[*(facts if rows else ["Aucune intervention n'est enregistrée pour cette activité." if others else
+                          facts=[*(facts if rows else ["Aucune intervention n'est enregistrée pour cette activité." if elsewhere else
                                                        "Aucune intervention n'est enregistrée."]), *elsewhere],
                           review=[f"{len(clashes)} interventions demandent la même ressource au même moment."] if clashes else [],
                           data={"pending": len(waiting), "active": len(active), "conflicts": len(clashes)})
@@ -694,13 +702,17 @@ def described(record):
     return "Mesures : " + ", ".join(f"{LABELS[field].lower()} {quantity(field, record[field])}" for field in LABELS if record.get(field) is not None) + "."
 
 
-def ask_for(record, absent, unknown=False, unclear=()):
+def ask_for(record, absent, unknown=False, unclear=(), unplaced=(), twice=()):
     """Ask for the missing readings, and say what is already kept. Nothing is filled in."""
     kept = [f"{LABELS[field].lower()} {quantity(field, record[field])}" for field in LABELS if record.get(field) is not None]
     names = [LABELS[field].lower() + (" (L, M ou H)" if field == "product_type" else " (en kelvins ou en °C)" if field.endswith("_K") else f" (en {UNITS[field]})")
              for field in LABELS if LABELS[field] in absent]
     text = f"J'ai noté : {', '.join(kept)}. " if kept else ""
     text += f"Pour lancer le diagnostic, il me manque : {', '.join(names)}."
+    if twice:
+        text += f" Vous donnez deux valeurs pour : {', '.join(LABELS[field].lower() for field in twice)}. Laquelle faut-il garder ?"
+    if unplaced and not unclear:
+        text += f" Je n'ai pas su à quelle mesure rattacher : {' ; '.join(unplaced)}. Nommez-la, par exemple « température de l'air 298 K »."
     if unclear:
         text += f" Précisez l'unité, kelvins ou °C, pour : {', '.join(LABELS[field].lower() for field in unclear)}."
     return text + (" Sans ces valeurs, le modèle ne peut pas répondre et je n'en suppose aucune. Je garde le reste : complétez quand vous les aurez."

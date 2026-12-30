@@ -1,5 +1,7 @@
 # Matrice de validation de bout en bout
 
+> Mesures de l'audit du 30 décembre. La version finale a sa propre matrice : [FINAL_TEST_MATRIX.json](FINAL_TEST_MATRIX.json) et [rapport](FINAL_END_TO_END_REPORT.md).
+
 Exécutée le 30 décembre 2026 avec les vrais modèles, sur des bases jetables. Les documents importés, l'équipement et le stock sont des valeurs
 d'essai. **« Réussi » décrit le logiciel.**
 
