@@ -102,6 +102,12 @@ def evaluate(documents, questions, index_dir=DEFAULT_INDEX, *, query=None, pdf_p
     }
 
 
+def shown(path):
+    """The path inside the project. The report is public, so a folder elsewhere keeps only its name."""
+    path = Path(path).resolve()
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.name
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--french", action="store_true")
@@ -123,7 +129,7 @@ def main(argv=None):
     result = {
         "schema": "manufacturing-rag-evaluation-v2",
         "questions_sha256": sha256_file(questions), "method": "BM25 and TF-IDF with reciprocal rank fusion",
-        "index_path": str(args.index), "index_chunks_sha256": sha256_file(args.index / "chunks.jsonl"),
+        "index_path": shown(args.index), "index_chunks_sha256": sha256_file(args.index / "chunks.jsonl"),
         "metric_definition": "First five passages; recall denominator is ALL judged relevant pages, not min(5, relevant pages), which is reported apart as capped recall. Reports of schema v1 used the capped definition. Duplicate pages count once for recall and nDCG; reciprocal rank uses passage rank.",
         "language_model": None, "relevance": "Binary, by page. A page is relevant when it was listed before the measure.",
         "limits": "Small set written by the developer. Expected pages were chosen by reading, not by an expert panel.",

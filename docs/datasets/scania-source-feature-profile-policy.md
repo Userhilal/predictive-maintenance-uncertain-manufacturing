@@ -40,7 +40,7 @@ From the user's existing repository root:
 ```powershell
 git pull origin main
 
-py -3.11 src/preprocessing/profile_scania_trainfit_sensors.py --audit "data/processed/scania_audit.json" --data-dir "C:\Users\hindh\Documents\2024-34-2\data" --manifest-dir "data/processed/scania_training_manifest" --output "data/processed/scania_trainfit_sensor_profile.json"
+py -3.11 src/preprocessing/profile_scania_trainfit_sensors.py --audit "data/processed/scania_audit.json" --data-dir "C:\donnees\scania" --manifest-dir "data/processed/scania_training_manifest" --output "data/processed/scania_trainfit_sensor_profile.json"
 ```
 
 The command displays a concise summary, not all 105 sensor profiles. To display the profile's top-level properties after successful execution:

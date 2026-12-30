@@ -205,7 +205,7 @@
      0.0783
     ]
    },
-   "reading": "Among tools worn 200 minutes or more, most rows do not fail and the label is a random draw. No model can reach a high F1 on this label."
+   "reading": "Among tools worn 200 minutes or more, most rows do not fail and the label is a random draw. The benchmark uses a random threshold for wear failure. Its unobserved draw limits what can be inferred from the supplied fields."
   }
  },
  "pictures": {

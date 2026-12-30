@@ -33,7 +33,7 @@ Use PowerShell in the existing local project directory:
 
 Then use only your already-downloaded SCANIA data:
 
-    py -3.11 src/preprocessing/audit_scania_cutoffs.py --audit "data/processed/scania_audit.json" --data-dir "C:\Users\hindh\Documents\2024-34-2\data" --index-dir "data/processed/scania_observation_index" --output "data/processed/scania_cutoff_audit.json"
+    py -3.11 src/preprocessing/audit_scania_cutoffs.py --audit "data/processed/scania_audit.json" --data-dir "C:\donnees\scania" --index-dir "data/processed/scania_observation_index" --output "data/processed/scania_cutoff_audit.json"
 
 Inspect:
 

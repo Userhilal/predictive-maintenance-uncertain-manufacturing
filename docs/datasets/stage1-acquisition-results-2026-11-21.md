@@ -33,9 +33,9 @@ The project owner ran the already merged `src/preprocessing/audit_stage1_collect
 
 **Original-source acquisition paths established by real execution:**
 
-- SCANIA originals were in `C:\Users\hindh\Documents\2024-34-2\data`, with source documentation in the sibling `documentation` folder.
+- SCANIA originals were in `C:\donnees\scania`, with source documentation in the sibling `documentation` folder.
 - AI4I original was extracted unchanged from a **nested original archive** `Predictive maintenance dataset.zip` to the user's local `data/raw/ai4i2020.csv`. SHA-256 of the extracted, unchanged original CSV: `dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e`. The outer archive's own fingerprint was recorded separately; do not conflate them.
-- Kaggle original `C:\Users\hindh\Downloads\archive.zip` matched previously owner-audited SHA-256 `d30ffdcdcda1258ac95d89dd90539fe7ffd7b398e693ada652b4f63c073c9b28`, with original expected source-image structure.
+- Kaggle original `C:\donnees\archive.zip` matched previously owner-audited SHA-256 `d30ffdcdcda1258ac95d89dd90539fe7ffd7b398e693ada652b4f63c073c9b28`, with original expected source-image structure.
 
 The first local inventory had genuinely returned **MISSING** for AI4I/image files because its guessed `data/raw` paths did not contain those originals. Both were subsequently located, the AI4I nested CSV SHA was checked before any extraction, and the final inventory was executed with **correct actual file locations and a new versioned output filename**. The earlier incomplete report remains preserved; no audit evidence was overwritten.
 

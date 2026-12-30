@@ -43,7 +43,7 @@ After merging the Stage 4 PR, run in the same Windows PowerShell clone:
 ```powershell
 git pull origin main
 
-py -3.11 src/preprocessing/verify_stage4_labels.py --scania-data "C:\Users\hindh\Documents\2024-34-2\data" --scania-audit "data/processed/scania_audit.json" --ai4i "data/raw/ai4i2020.csv" --stage3-dir "data/processed/stage3_cleaning" --output-dir "data/processed/stage4_label_verification"
+py -3.11 src/preprocessing/verify_stage4_labels.py --scania-data "C:\donnees\scania" --scania-audit "data/processed/scania_audit.json" --ai4i "data/raw/ai4i2020.csv" --stage3-dir "data/processed/stage3_cleaning" --output-dir "data/processed/stage4_label_verification"
 ```
 
 This script uses Python's **standard library only** and the already merged, read-only Stage 3 manifest reviewer. It does not require installing another package or obtaining another data source. It verifies the actual original source target CSV file digests against the previously executed raw Scania audit, validates original AI4I source bytes against its previous downloaded-source SHA-256, verifies Stage 3 original manifest hashes, and then writes only **local Git-ignored derived review metadata**:

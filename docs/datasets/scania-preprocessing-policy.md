@@ -36,7 +36,7 @@ Then create observation-index metadata using the original files already on the o
 ```powershell
 py -3.11 src/preprocessing/prepare_scania.py `
     --audit "data/processed/scania_audit.json" `
-    --data-dir "C:\Users\hindh\Documents\2024-34-2\data" `
+    --data-dir "C:\donnees\scania" `
     --output-dir "data/processed/scania_observation_index"
 ```
 

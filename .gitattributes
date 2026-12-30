@@ -97,3 +97,11 @@ configs/manufacturing_rag_multilingual_holdout.json text eol=lf
 /tests/prediction/test_scania_prevalence_sensitivity.py text eol=lf
 /docs/modeling/scania_prevalence_sensitivity.md text eol=lf
 tests/agent/questions.json text eol=lf
+# Hashed by reports, manifests or environments. The same bytes on Windows and Linux.
+/configs/decision_routing.json text eol=lf
+/configs/manufacturing_*.json text eol=lf
+/configs/model_registry.json text eol=lf
+/configs/scania_scientific_acceptance_v1.json text eol=lf
+/docs/modeling/manufacturing_rag_evaluation*.json text eol=lf
+/agent_env/uv.lock text eol=lf
+/mlops_env/uv.lock text eol=lf

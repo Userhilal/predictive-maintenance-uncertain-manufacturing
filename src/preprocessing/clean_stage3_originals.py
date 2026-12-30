@@ -12,7 +12,7 @@ Run from project root, after Stage 2 detailed risk-qualified sign-off:
       --stage2 data/processed/stage2_original_data_quality.json \
       --scania-audit data/processed/scania_audit.json \
       --ai4i data/raw/ai4i2020.csv \
-      --images "C:\Users\hindh\Downloads\archive.zip" \
+      --images "C:\donnees\archive.zip" \
       --review-file docs/datasets/fault-image-manual-review.csv \
       --output-dir data/processed/stage3_cleaning
 """

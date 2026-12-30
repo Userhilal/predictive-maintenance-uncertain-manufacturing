@@ -13,7 +13,7 @@ From the repository root:
       --stage1 data/processed/stage1_collection_inventory_verified.json \
       --scania-audit data/processed/scania_audit.json \
       --ai4i data/raw/ai4i2020.csv \
-      --images "C:\Users\hindh\Downloads\archive.zip" \
+      --images "C:\donnees\archive.zip" \
       --output data/processed/stage2_original_data_quality.json
 """
 from __future__ import annotations

@@ -47,7 +47,7 @@ py -3.11 -m pip install Pillow
 Run the Stage 2 source-only audit:
 
 ```powershell
-py -3.11 src/preprocessing/audit_stage2_quality.py --stage1 "data/processed/stage1_collection_inventory_verified.json" --scania-audit "data/processed/scania_audit.json" --ai4i "data/raw/ai4i2020.csv" --images "C:\Users\hindh\Downloads\archive.zip" --output "data/processed/stage2_original_data_quality.json"
+py -3.11 src/preprocessing/audit_stage2_quality.py --stage1 "data/processed/stage1_collection_inventory_verified.json" --scania-audit "data/processed/scania_audit.json" --ai4i "data/raw/ai4i2020.csv" --images "C:\donnees\archive.zip" --output "data/processed/stage2_original_data_quality.json"
 ```
 
 The script reads no other datasets. It writes exactly one local, Git-ignored source audit report and prints a compact summary. The JSON stores measured counts and **original image archive paths only**, never uploaded image bytes. No CSV/PDF/ZIP is changed; source files are not committed to GitHub. Existing output file is never overwritten. The cached SCANIA raw-file report was previously directly executed on the owner's nine actual source CSVs; Stage 2 **does not rerun the 1.5-million-readout full SCANIA pass** because Stage 1 already verified all nine original raw-file hashes against that actual earlier audit.

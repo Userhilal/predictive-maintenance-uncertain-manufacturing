@@ -35,7 +35,7 @@ After merging the Stage 7 implementation PR, from the Windows PowerShell reposit
 ```powershell
 git pull origin main
 
-py -3.11 src/preprocessing/validate_stage7_final_data.py --scania-data "C:\Users\hindh\Documents\2024-34-2\data" --images-zip "C:\Users\hindh\Downloads\archive.zip" --output-dir "data/processed/stage7_final_validation"
+py -3.11 src/preprocessing/validate_stage7_final_data.py --scania-data "C:\donnees\scania" --images-zip "C:\donnees\archive.zip" --output-dir "data/processed/stage7_final_validation"
 ```
 
 All other paths default to the **existing unchanged** `data/processed` and `data/raw` files verified in Stages 1–6. Uses only the existing Python 3.11 standard library and repo scripts; no Pillow, outside APIs, image uploads, external documents or source downloads required.

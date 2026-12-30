@@ -42,7 +42,7 @@ These targets are **computed from genuine recorded SCANIA endpoints**; they are 
 
 ```powershell
 git pull origin main
-py -3.11 src/preprocessing/build_scania_training_manifest.py --audit "data/processed/scania_audit.json" --horizon-audit "data/processed/scania_horizon48_audit.json" --data-dir "C:\Users\hindh\Documents\2024-34-2\data" --index-dir "data/processed/scania_observation_index" --output-dir "data/processed/scania_training_manifest"
+py -3.11 src/preprocessing/build_scania_training_manifest.py --audit "data/processed/scania_audit.json" --horizon-audit "data/processed/scania_horizon48_audit.json" --data-dir "C:\donnees\scania" --index-dir "data/processed/scania_observation_index" --output-dir "data/processed/scania_training_manifest"
 ```
 
 Review the compact source-derived report:

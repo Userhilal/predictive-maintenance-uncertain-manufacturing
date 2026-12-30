@@ -74,3 +74,9 @@ def test_cli_preserves_existing_report(tmp_path):
         evaluation.main(["--output", str(report)])
     assert caught.value.code == 2
     assert report.read_text(encoding="utf-8") == "historical evidence"
+
+
+def test_a_public_report_holds_no_personal_folder(tmp_path):
+    assert evaluation.shown(evaluation.ROOT / "data/index") == "data/index" and evaluation.shown(tmp_path / "index") == "index"
+    for path in (evaluation.ROOT / "docs/modeling").glob("*.json"):
+        assert "Users\\\\" not in path.read_text(encoding="utf-8"), path.name

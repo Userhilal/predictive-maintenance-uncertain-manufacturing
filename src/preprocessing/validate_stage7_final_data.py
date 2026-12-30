@@ -11,8 +11,8 @@ It cannot certify FULL three-source supervised multimodal readiness.
 
 PowerShell from repository root, after Stage 6 qualified signoff merged:
     py -3.11 src/preprocessing/validate_stage7_final_data.py \
-      --scania-data "C:\Users\hindh\Documents\2024-34-2\data" \
-      --images-zip "C:\Users\hindh\Downloads\archive.zip" \
+      --scania-data "C:\donnees\scania" \
+      --images-zip "C:\donnees\archive.zip" \
       --output-dir data/processed/stage7_final_validation
 """
 from __future__ import annotations
