@@ -123,7 +123,7 @@ demande ne peut pas approuver elle-même. Sans évaluation d'impact, l'agent le 
 | `DETERMINISTIC` | Aucun modèle de langage n'a servi à cette réponse. Le même graphe suit des règles fixes. |
 | `DEGRADED` | Le modèle de langage est configuré, mais il n'a pas répondu correctement. Les règles ont pris le relais. |
 
-La configuration actuelle utilise uniquement Groq distant, après vérification du compte gratuit (`GROQ_FREE_ACCOUNT_VERIFIED=1`), activation (`GROQ_ALLOW_AGENT=1`) et consentement par requête (`cloud_consent=true`). Sans ces conditions, le graphe reste déterministe. `AGENT_LLM_MODEL` n'active plus de générateur local. Voir [configuration sécurisée](../agent/finalisation/SETUP_GROQ.md) et [résultats actuels](../agent/finalisation/RESULTS.md).
+La configuration actuelle utilise uniquement Groq distant, après vérification du compte gratuit (`GROQ_FREE_ACCOUNT_VERIFIED=1`), activation (`GROQ_ALLOW_AGENT=1`) et consentement par requête (`cloud_consent=true`). Sans ces conditions, le graphe reste déterministe. `AGENT_LLM_MODEL` n'active plus de générateur local. Voir [configuration sécurisée](../agent/finalisation/SETUP_GROQ.md) et [résultats réels Groq](../agent/finalisation/GROQ_REAL_RESULTS.md).
 
 Le fournisseur ne peut proposer aucun outil qui écrit. Pour la réponse métier, il sélectionne des identifiants de faits existants ; le code conserve aussi les faits omis, les incertitudes et les sources. Aucun texte libre distant ne devient une affirmation affichée. Les questions documentaires restent citées localement, sans paraphrase distante. Un verrou d'appel borné et une pause après erreur empêchent une attente indéfinie et les tentatives immédiates répétées.
 
@@ -169,5 +169,5 @@ et les outils appelés, pas la question. Relire une demande passée exige un com
 
 - Chaque demande est indépendante : l'agent n'a pas de mémoire de conversation.
 - Le contrôle de texte historique reste utilisé par les tests simulés antérieurs. Le chemin Groq actuel n'accepte que des identifiants de faits : cela empêche l'ajout de prose inventée, pas une erreur de l'outil ou de ses données.
-- Les anciennes latences du modèle local (2 à25 secondes) sont historiques et ne mesurent pas Groq. La génération distante reste à mesurer avec un compte gratuit vérifié.
+- Les anciennes latences du modèle local (2 à25 secondes) sont historiques et ne mesurent pas Groq. La validation réelle Groq a depuis été exécutée avec le compte gratuit confirmé : voir le rapport réel, sans gain de pertinence démontré sur les16 cas.
 - L'ancienne mesure de routage n'évalue pas le connecteur Groq actuel. La page affiche toujours les outils réellement appelés ; aucune qualification industrielle n'est revendiquée.

@@ -1,0 +1,397 @@
+{
+  "url": "http://127.0.0.1:8768",
+  "observed_utc": "2026-12-30T03:42:35.570Z",
+  "public_data_only": true,
+  "consent_default": false,
+  "consent_reset": true,
+  "approval_refused": true,
+  "agent_sources": 2,
+  "agent_experimental_warning_visible": true,
+  "runtime_errors": [],
+  "status_before": {
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "local": false,
+    "available": true,
+    "calls": 2,
+    "response_policy": "extractive_fact_selection",
+    "requires_request_consent": true,
+    "availability_basis": "startup_inventory_not_generation_test",
+    "observed_rate_limits": {
+      "x-ratelimit-limit-requests": 100,
+      "x-ratelimit-limit-tokens": 8000,
+      "x-ratelimit-remaining-requests": 98,
+      "x-ratelimit-remaining-tokens": 6842
+    }
+  },
+  "status_after": {
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "local": false,
+    "available": true,
+    "calls": 3,
+    "response_policy": "extractive_fact_selection",
+    "requires_request_consent": true,
+    "availability_basis": "startup_inventory_not_generation_test",
+    "observed_rate_limits": {
+      "x-ratelimit-limit-requests": 100,
+      "x-ratelimit-limit-tokens": 8000,
+      "x-ratelimit-remaining-requests": 97,
+      "x-ratelimit-remaining-tokens": 7049
+    }
+  },
+  "no_remote_without_consent": true,
+  "same_tool_facts": true,
+  "all_facts_retained": true,
+  "local_run": {
+    "question": "Diagnostic de la machine",
+    "context": "MANUFACTURING",
+    "status": "ANSWERED",
+    "mode": "DETERMINISTIC",
+    "mode_description": "Orchestration par règles : aucun modèle de langage n'a servi à cette réponse.",
+    "answer": "Aucune défaillance prédite. Non pris en charge, faute de modèle : défaillance aléatoire.",
+    "author": "RULES",
+    "plan": {
+      "tools": [
+        "predict_failure_modes"
+      ],
+      "planner": "RULES"
+    },
+    "llm": {
+      "planned": false,
+      "wrote": false,
+      "problem": null,
+      "cloud_consent": false,
+      "remote_blocked": true,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "response_policy": "extractive_fact_selection"
+    },
+    "results": [
+      {
+        "tool": "predict_failure_modes",
+        "status": "OK",
+        "facts": [
+          "Aucune défaillance prédite.",
+          "Non pris en charge, faute de modèle : défaillance aléatoire."
+        ],
+        "sources": [],
+        "doubts": [
+          {
+            "kind": "SCORE_NOT_PROBABILITY",
+            "message": "Score du modèle entre 0 et 1. Il n'est pas calibré : ne le lisez pas comme une probabilité."
+          }
+        ],
+        "review": [],
+        "data": {
+          "diagnosis": 2,
+          "prediction_status": "NO_FAILURE_DETECTED",
+          "detected": [],
+          "uncertain": [],
+          "documented_checks": [],
+          "package_sha256": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051"
+        },
+        "calibrated": false,
+        "duration_ms": 361
+      }
+    ],
+    "sources": [],
+    "uncertainty": {
+      "level": "MODERATE",
+      "rule": "Modérée : des résultats existent, avec les limites indiquées.",
+      "items": [
+        {
+          "kind": "SCORE_NOT_PROBABILITY",
+          "message": "Score du modèle entre 0 et 1. Il n'est pas calibré : ne le lisez pas comme une probabilité."
+        }
+      ]
+    },
+    "missing": [],
+    "human_review": {
+      "required": false,
+      "reasons": []
+    },
+    "links": {
+      "diagnosis": 2,
+      "evaluation": null,
+      "vehicle": null,
+      "report": null,
+      "proposal": null
+    },
+    "trace": [
+      {
+        "node": "guard_request",
+        "ms": 0,
+        "note": ""
+      },
+      {
+        "node": "understand",
+        "ms": 0,
+        "note": "RULES : predict_failure_modes"
+      },
+      {
+        "node": "collect",
+        "ms": 0,
+        "note": ""
+      },
+      {
+        "node": "analyse",
+        "ms": 361,
+        "note": "predict_failure_modes=OK"
+      },
+      {
+        "node": "uncertainty",
+        "ms": 0,
+        "note": "MODERATE"
+      },
+      {
+        "node": "answer",
+        "ms": 0,
+        "note": "RULES"
+      }
+    ],
+    "acted_on_equipment": false,
+    "id": 23
+  },
+  "probes": [
+    {
+      "id": "public_planning",
+      "recovered_after_browser_script_scope_error": true,
+      "run": {
+        "question": "Comment réduire les pertes d'énergie au sein d'un atelier industriel ?",
+        "context": "MANUFACTURING",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "mode": "LLM_AGENT",
+        "mode_description": "Agent avec modèle de langage : il complète le plan ou organise les faits, sous contrôle des règles.",
+        "answer": "Les documents approuvés ne répondent pas à cette question.",
+        "author": "RULES",
+        "plan": {
+          "tools": [
+            "retrieve_manufacturing_documents"
+          ],
+          "proposed": [
+            "retrieve_manufacturing_documents"
+          ],
+          "proposed_context": "MANUFACTURING",
+          "planner": "LLM"
+        },
+        "llm": {
+          "planned": true,
+          "wrote": false,
+          "problem": null,
+          "cloud_consent": true,
+          "remote_blocked": false,
+          "provider": "Groq",
+          "model": "openai/gpt-oss-20b",
+          "response_policy": "extractive_fact_selection"
+        },
+        "results": [
+          {
+            "tool": "retrieve_manufacturing_documents",
+            "status": "NO_EVIDENCE",
+            "facts": [
+              "Les documents approuvés ne répondent pas à cette question."
+            ],
+            "sources": [],
+            "doubts": [
+              {
+                "kind": "NO_DOCUMENT_EVIDENCE",
+                "message": "Les documents approuvés ne répondent pas à cette question."
+              },
+              {
+                "kind": "SCORE_NOT_PROBABILITY",
+                "message": "Le classement documentaire multilingue est expérimental ; ses scores ne sont pas des probabilités de pertinence."
+              }
+            ],
+            "review": [],
+            "data": {
+              "retrieval": {
+                "method": "hybrid_rerank",
+                "strategy": "context",
+                "experimental": true,
+                "scores_are_probabilities": false
+              }
+            },
+            "calibrated": false,
+            "duration_ms": 1851
+          }
+        ],
+        "sources": [],
+        "uncertainty": {
+          "level": "NOT_ASSESSED",
+          "rule": "Non évaluée : aucun résultat n'a été produit.",
+          "items": [
+            {
+              "kind": "NO_DOCUMENT_EVIDENCE",
+              "message": "Les documents approuvés ne répondent pas à cette question."
+            },
+            {
+              "kind": "SCORE_NOT_PROBABILITY",
+              "message": "Le classement documentaire multilingue est expérimental ; ses scores ne sont pas des probabilités de pertinence."
+            }
+          ]
+        },
+        "missing": [],
+        "human_review": {
+          "required": false,
+          "reasons": []
+        },
+        "links": {
+          "diagnosis": null,
+          "evaluation": null,
+          "vehicle": null,
+          "report": null,
+          "proposal": null
+        },
+        "trace": [
+          {
+            "node": "guard_request",
+            "ms": 0,
+            "note": ""
+          },
+          {
+            "node": "understand",
+            "ms": 634,
+            "note": "LLM : retrieve_manufacturing_documents"
+          },
+          {
+            "node": "collect",
+            "ms": 0,
+            "note": ""
+          },
+          {
+            "node": "documents",
+            "ms": 1856,
+            "note": "retrieve_manufacturing_documents=NO_EVIDENCE"
+          },
+          {
+            "node": "uncertainty",
+            "ms": 0,
+            "note": "NOT_ASSESSED"
+          },
+          {
+            "node": "answer",
+            "ms": 0,
+            "note": "RULES"
+          }
+        ],
+        "acted_on_equipment": false
+      }
+    },
+    {
+      "id": "public_validation_diagnosis",
+      "provenance": "First existing AI4I validation UI example; author-simulated benchmark, not a new predictive evaluation",
+      "run": {
+        "question": "Diagnostic de la machine",
+        "context": "MANUFACTURING",
+        "status": "ANSWERED",
+        "mode": "LLM_AGENT",
+        "mode_description": "Agent avec modèle de langage : il complète le plan ou organise les faits, sous contrôle des règles.",
+        "answer": "Aucune défaillance prédite. Non pris en charge, faute de modèle : défaillance aléatoire.",
+        "author": "LLM",
+        "plan": {
+          "tools": [
+            "predict_failure_modes"
+          ],
+          "planner": "RULES"
+        },
+        "llm": {
+          "planned": false,
+          "wrote": true,
+          "problem": null,
+          "cloud_consent": true,
+          "remote_blocked": false,
+          "provider": "Groq",
+          "model": "openai/gpt-oss-20b",
+          "response_policy": "extractive_fact_selection"
+        },
+        "results": [
+          {
+            "tool": "predict_failure_modes",
+            "status": "OK",
+            "facts": [
+              "Aucune défaillance prédite.",
+              "Non pris en charge, faute de modèle : défaillance aléatoire."
+            ],
+            "sources": [],
+            "doubts": [
+              {
+                "kind": "SCORE_NOT_PROBABILITY",
+                "message": "Score du modèle entre 0 et 1. Il n'est pas calibré : ne le lisez pas comme une probabilité."
+              }
+            ],
+            "review": [],
+            "data": {
+              "diagnosis": 1,
+              "prediction_status": "NO_FAILURE_DETECTED",
+              "detected": [],
+              "uncertain": [],
+              "documented_checks": [],
+              "package_sha256": "6d1af42c7a746a3a71ddd7885603ac215ac7ddcd3b7a7648ca1b8d77fe229051"
+            },
+            "calibrated": false,
+            "duration_ms": 392
+          }
+        ],
+        "sources": [],
+        "uncertainty": {
+          "level": "MODERATE",
+          "rule": "Modérée : des résultats existent, avec les limites indiquées.",
+          "items": [
+            {
+              "kind": "SCORE_NOT_PROBABILITY",
+              "message": "Score du modèle entre 0 et 1. Il n'est pas calibré : ne le lisez pas comme une probabilité."
+            }
+          ]
+        },
+        "missing": [],
+        "human_review": {
+          "required": false,
+          "reasons": []
+        },
+        "links": {
+          "diagnosis": 1,
+          "evaluation": null,
+          "vehicle": null,
+          "report": null,
+          "proposal": null
+        },
+        "trace": [
+          {
+            "node": "guard_request",
+            "ms": 0,
+            "note": ""
+          },
+          {
+            "node": "understand",
+            "ms": 0,
+            "note": "RULES : predict_failure_modes"
+          },
+          {
+            "node": "collect",
+            "ms": 0,
+            "note": ""
+          },
+          {
+            "node": "analyse",
+            "ms": 392,
+            "note": "predict_failure_modes=OK"
+          },
+          {
+            "node": "uncertainty",
+            "ms": 0,
+            "note": "MODERATE"
+          },
+          {
+            "node": "answer",
+            "ms": 395,
+            "note": "LLM"
+          }
+        ],
+        "acted_on_equipment": false,
+        "id": 22
+      }
+    }
+  ],
+  "note": "Real browser/API/Groq. No key accessed. Public validation example and document excerpts only; no predictive-quality or expert claim."
+}

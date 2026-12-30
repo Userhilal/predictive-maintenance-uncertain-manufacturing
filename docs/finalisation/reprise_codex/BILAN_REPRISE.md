@@ -1,3 +1,5 @@
+> Validation Groq réelle achevée : voir `docs/agent/finalisation/GROQ_REAL_RESULTS.md`. Trois appels openai/gpt-oss-20b, comparatif16/16 sans gain sur les règles, navigateur et gardes HTTP vérifiés ;104 tests réussis. Clé/projet ne sont plus bloquants. Texte historique ci-dessous conservé.
+
 > Finalisation agent : voir `docs/agent/finalisation/RESULTS.md`. Consentement distant par requête, sélection extractive des faits, zéro outil d’approbation ;95 tests agent et250 intégration/Groq réussis,20 contrats finaux recoupants. Comparaison locale16/16 avant/après ; Groq réel BLOCKED faute de clé et compte gratuit confirmé. RAG Round2 intégralement conservé.
 
 > Mise à jour 2026-12-30 : Round2 terminé, voir `docs/rag/round2/RESULTS.md`. Nouveau final interne : FR9/10, EN10/10 contre7/10 et5/10 ancien candidat ; FA identiques1/6 et0/6. Lexical par défaut, validation humaine encore requise. 311 tests RAG/intégration et80 agent réussis ; dashboard/LangGraph réels sur8767. Résultats ci-dessous historiques.

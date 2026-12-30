@@ -1,3 +1,5 @@
+> Validation Groq réelle achevée : voir `docs/agent/finalisation/GROQ_REAL_RESULTS.md`. Trois appels openai/gpt-oss-20b, comparatif16/16 sans gain sur les règles, navigateur et gardes HTTP vérifiés ;104 tests réussis. Clé/projet ne sont plus bloquants. Texte historique ci-dessous conservé.
+
 > Mise à jour après confirmation utilisateur : compte organisation Free0$ confirmé, trois modèles disponibles et quotas10RPM/100RPD/8000TPM/200000TPD par modèle. Cette confirmation lève le blocage du forfait, pas celui de la clé ou du contrôle du projet. Aucun nouvel appel de génération exécuté. Précontrôle sans génération ajouté ;24 tests ciblés réussis. Résultats historiques ci-dessous inchangés.
 
 # Finalisation ciblée de l’agent — résultats

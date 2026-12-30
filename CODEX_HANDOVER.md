@@ -1,5 +1,21 @@
 # Reprise différentielle Maintenance Lab
 
+## Validation réelle Groq achevée sur8768
+
+| Travail | Statut | Preuve |
+|---|---|---|
+| Clé/projet/génération | COMPLETED | Clé saisie par titulaire, précontrôle ; trois appels réels openai/gpt-oss-20b sans accès Codex à la clé ; permissions de génération effectives |
+| Comparatif déclaré | COMPLETED |16/16 comme déterministe, un seul appel de planification,15 cas locaux ; aucun gain de pertinence revendiqué |
+| Navigateur distant réel | COMPLETED | Planification et sélection extractive exécutées ; abstention documentaire honnête ; diagnostic public et même diagnostic sans consentement/faits identiques/compteur inchangé |
+| Sécurité et citations | COMPLETED |7/7 gardes HTTP sans RPC ;16/16 occurrences de citations concordantes avec index public ;104 tests agent/Groq réussis, aucun saut/échec |
+| Quotas | COMPLETED |3 appels, dernier en-tête97/100 requêtes restantes,8000TPM ; aucun quota épuisé intentionnellement, aucun modèle alternatif |
+| Gain LLM / validation experte | BLOCKED | Aucun gain établi sur ce jeu ; annotations internes, expertise humaine séparée |
+
+Rapport actuel `docs/agent/finalisation/GROQ_REAL_RESULTS.md`. Source agent/config exécutées360bb19, protocoles3ebd622 etc454555. Aucun réglage après comparaison ; seulement correction de portée dans le script navigateur, trace déjà produite récupérée sans nouvel appel. Serveur titulaire8768 laissé actif, clé jamais lue ni publiée. RAG Round2 et modèles prédictifs inchangés ; aucun Test protégé. Les sections suivantes conservent les étapes historiques antérieures et leurs blocages datés.
+
+Prochaines tâches exactes : revue humaine des preuves/PR104 sans fusion ; si une évolution de prompt/routage est souhaitée, préparer un nouveau développement/jeu, pas de réglage sur ces16 cas ni sondes exposées. Ne pas réexécuter la comparaison réussie. Ne jamais demander au titulaire de partager la clé ; repli déterministe et consentement par requête préservés.
+
+
 ## Agent distant — finalisation ciblée depuis21793dc
 
 | Travail | Statut | Preuve |
@@ -8,9 +24,9 @@
 | Consentement et anti-hallucination | COMPLETED | cloud_consent par requête, remise à zéro UI, faits distants sélectionnés par identifiants uniquement ; aucun outil d’écriture offert au fournisseur |
 | Groq connecté à l’architecture | COMPLETED | Schéma strict, erreurs et repli, pause60s, statut des en-têtes de quotas ; tests simulés clairement distincts |
 | Compte gratuit organisation | COMPLETED | Titulaire confirme Free0$, modèles20b/120b/Qwen,10RPM/100RPD/8000TPM/200000TPD chacun ; déclaration utilisateur, pas audit API |
-| Projet, clé et génération réels | BLOCKED | Clé à saisir dans scripts/start_groq_agent.ps1 ; vérifier permissions/quotas du projet dans console puis précontrôle inventaire sans génération |
+| Projet, clé et génération réels | COMPLETED | Voir validation réelle ci-dessus ; clé jamais lue par Codex |
 | Jeu déclaré et comparaison locale | COMPLETED | Protocole3ebd622 ;16/16 avant et après, mêmes14 sources ; pas un gain scientifique de LLM |
-| Comparaison règles / Groq réel | BLOCKED | Utiliser scripts.evaluate_agent_remote --remote après configuration locale ; aucun réglage sur ces cas après ouverture |
+| Comparaison règles / Groq réel | COMPLETED |16/16, un seul appel distant dans les16 cas ; aucun réglage après lecture |
 | Dashboard réel et outils authentiques | COMPLETED | Edge8769, consentement false/reset, deux sources, refus approbation ; diagnostic/risques réels ; ressources vides explicites |
 | Proposition industrielle observée | BLOCKED | Premier véhicule sans condition de proposition ; aucune donnée/coût inventé pour la provoquer ; création PENDING couverte par fixtures logicielles |
 
