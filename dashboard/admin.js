@@ -1,6 +1,6 @@
 /* Administration: services, models, measured evaluation, data provenance and audit.
    Original dataset names belong here, next to the evidence they describe. */
-import {byId, el, empty, FAILURES, factList, facts, guarded, link, moment, number, onShow, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole, recordName} from "./core.js";
+import {bindForm, byId, el, empty, FAILURES, factList, facts, guarded, link, moment, number, onShow, post, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole, recordName} from "./core.js";
 import {lineChart, SERIES} from "./chart.js";
 import {showMonitoring} from "./monitoring.js";
 
@@ -16,26 +16,44 @@ const ESTIMATORS = {cox_ph: "Cox PH", weibull_aft: "Weibull AFT", kaplan_meier: 
 const digest = (value) => el("span", value, "digest");
 let list = [];
 
+const serviceGroup = (title, rows) => el("section", [
+  el("h3", title),
+  el("ul", rows.map(([name, status, ...notes]) => el("li", [el("div", [el("strong", name), ...notes.filter(Boolean).map(note => el("p", note))]), status])), "service-list"),
+], "service-group");
+
+/* Groq: the state comes from the last real reply since the server started, never from the settings alone. */
+const REMOTE = {agent: ["Agent de maintenance", "Choisit les outils et l'ordre des faits. Accord demandé pour chaque question."],
+  documents: ["Réponses sur les données de flotte", "Rédige à partir des extraits publics, avec citation vérifiée. Accord demandé pour chaque question."],
+  vision: ["Observation d'image", "Décrit ce qui est visible, sans diagnostic. Accord demandé pour chaque image."]};
+const REMOTE_STATES = {OPERATIONAL: ["Opérationnel", "ok"], CONFIGURED: ["Configuré, pas encore vérifié", "warn"], FAILING: ["En échec", "warn"],
+  CREDENTIALS_MISSING: ["Clé absente"], FREE_PLAN_NOT_CONFIRMED: ["Plan gratuit non confirmé", "warn"], MODEL_NOT_CONFIGURED: ["Aucun modèle choisi"],
+  MODEL_NOT_AVAILABLE_TO_ACCOUNT: ["Modèle absent du compte", "warn"], PROVIDER_UNAVAILABLE: ["Groq injoignable au démarrage", "warn"], NOT_ALLOWED: ["Désactivé"]};
+function showGroq(services) {
+  const rows = Object.entries(REMOTE).map(([use, [name, role]]) => [name, services[use], role]), ready = rows.some(([, row]) => "answers" in row);
+  byId("groq-view").replaceChildren(serviceGroup("Services en ligne, Groq gratuit", rows.map(([name, row, role]) => [name, tag(...REMOTE_STATES[row.state]), role,
+    row.answers === undefined ? null : row.model + ". " + (row.replied_utc ? "Dernière réponse : " + moment(row.replied_utc) : "Aucune réponse depuis le démarrage") + ". Demandes servies : " + whole.format(row.answers) + ".",
+    row.problem || row.detail])));
+  const left = new Map(rows.filter(([, row]) => row.limits?.["x-ratelimit-limit-requests"]).map(([, row]) =>
+    [row.model, row.model + " : " + whole.format(row.limits["x-ratelimit-remaining-requests"] ?? 0) + " demandes restantes sur " + whole.format(row.limits["x-ratelimit-limit-requests"])]));
+  byId("groq-quota").textContent = left.size ? "Quota du jour annoncé par Groq. " + [...left.values()].join(". ") + "." : "";
+  byId("groq-form").hidden = !ready || !state.account;
+  byId("groq-note").textContent = !ready ? "Non configuré. L'application fonctionne sans Groq. Pour l'activer, suivez le guide de configuration de Groq."
+    : state.account ? "La vérification envoie un petit calcul et un carré de couleur, sans aucune de vos données. Elle utilise deux demandes du quota gratuit."
+      : "Connectez-vous pour lancer une vérification réelle.";
+}
+bindForm("groq", async () => {
+  showGroq((await post("/api/groq/check", {})).groq);
+  return "Vérification terminée. L'état ci-dessus vient des réponses reçues.";
+}, "Vérification auprès de Groq…");
+
 /* System state */
 async function showHealth() {
-  const [{monitoring, operations}, agent] = await Promise.all([request("/api/platform"), request("/api/agent/status")]), groq = state.status?.groq || {};
+  const [{monitoring, operations}, agent, {groq}] = await Promise.all([request("/api/platform"), request("/api/agent/status"), request("/api/health")]);
   const counted = (values, labels = {}) => Object.entries(values).map(([key, count]) => (labels[key] || say(key)).toLowerCase() + " : " + count).join(", ") || "Rien pour l'instant";
-  const outside = kind => groq[kind]?.state === "MODEL_AVAILABLE" ? tag("Disponible", "ok") : tag("Non configuré");
-  const group = (title, rows) => el("section", [
-    el("h3", title),
-    el("ul", rows.map(([name, status, role]) => el("li", [
-      el("div", [el("strong", name), el("p", role)]), status,
-    ])), "service-list"),
-  ], "service-group");
-  byId("health-view").replaceChildren(
-    group("Services locaux", list.map(([name, up, role]) => [name, up ? tag("Disponible", "ok") : tag("Non installé", "warn"), role])),
-    group("Agent et options en ligne", [
-      ["Agent de maintenance", agent.mode ? tag(say(agent.mode), agent.mode === "DEGRADED" ? "warn" : "ok") : tag("Non installé"), "Il consulte les services sans approuver d’intervention."],
-      ["Modèle de langage de l'agent", agent.llm ? tag(agent.llm.available ? "Disponible" : "Ne répond pas", agent.llm.available ? "ok" : "warn") : tag("Non configuré"),
-        agent.llm ? agent.llm.model + ", service externe " + agent.llm.provider : "L’agent utilise les règles locales."],
-      ["Rédaction de réponses (Groq)", outside("text"), "La recherche locale fonctionne sans Groq."],
-      ["Observation d'image (Groq)", outside("vision"), "Chaque image nécessite un accord."]]),
-  );
+  byId("health-view").replaceChildren(serviceGroup("Services locaux", [
+    ...list.map(([name, up, role]) => [name, up ? tag("Disponible", "ok") : tag("Non installé", "warn"), role]),
+    ["Agent de maintenance", agent.mode ? tag(say(agent.mode), agent.mode === "DEGRADED" ? "warn" : "ok") : tag("Non installé"), "Il consulte les services sans approuver d’intervention."]]));
+  showGroq(groq);
   facts(byId("activity-view"), [["Analyses", counted(monitoring.predictions)], ["Résultats des diagnostics", counted(monitoring.manufacturing_outcomes)],
     ["Résultats de la flotte", counted(monitoring.fleet_levels)], ["Propositions", counted(monitoring.proposals)], ["Décisions humaines", counted(monitoring.decisions)],
     ["Ordres de travail", counted(monitoring.work_orders)], ["Demandes à l'agent", counted(monitoring.agent_runs, {ANSWERED: "Réponse complète"})], ["Modes de l'agent", counted(monitoring.agent_modes)], ["Comptes", String(monitoring.users)]]);

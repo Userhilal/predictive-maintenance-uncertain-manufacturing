@@ -16,7 +16,7 @@ from src.decision_support.impact import compare
 from src.integration.evidence import Evidence
 from src.integration.scania_research import ScaniaResearch
 from src.integration.vision import MAX_IMAGE_BYTES, Vision
-from src.rag.groq import GroqError, configure_groq
+from src.rag.groq import GroqError, Services, configure_groq
 from src.rag.scania import DEFAULT_INDEX, ScaniaDocuments
 from src import registry, reports
 from src.store import Store
@@ -72,12 +72,12 @@ class DashboardServer(ThreadingHTTPServer):
     # On Windows, address reuse would let a second server share the port while the old one keeps answering.
     allow_reuse_address = os.name != "nt"
 
-    def __init__(self, port, evidence, documents=None, *, groq_status=None, vision=None, scania=None, platform=None, address="127.0.0.1"):
+    def __init__(self, port, evidence, documents=None, *, groq=None, vision=None, scania=None, platform=None, address="127.0.0.1"):
         super().__init__((address, port), Handler)
         self.posts, self.logins = RateLimit(), RateLimit()
         self.evidence = evidence
         self.documents = documents
-        self.groq_status = groq_status or {}
+        self.groq = groq or Services()
         self.vision = vision
         self.scania = scania
         self.platform = platform
@@ -158,7 +158,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.reply(200, page.encode(), "text/html; charset=utf-8")
         elif path == "/api/health":
-            self.json_reply(200, {"status": "READY", "groq": self.server.groq_status})
+            self.json_reply(200, {"status": "READY", "groq": self.server.groq.status()})
         elif path == "/api/readiness":
             platform = self.server.platform
             ready = {"ai4i_modes": bool(platform and platform.modes), "vision_defects": bool(platform and platform.inspector),
@@ -175,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
                 statuses["vision"].update(self.server.vision.status())
             if self.server.scania:
                 statuses["scania"]["research_inference"] = self.server.scania.status()
-            statuses["groq"] = self.server.groq_status
+            statuses["groq"] = self.server.groq.status()
             if self.server.platform:
                 statuses["platform"] = self.server.platform.status()
             self.json_reply(200, statuses)
@@ -224,6 +224,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.platform and path in platform_api.POST:
             self.server.platform.dispatch(self, "POST", path, query)
             return
+        if self.path == "/api/groq/check":
+            self.check_groq()
+            return
         if self.path in ("/api/vision/upload", "/api/vision/analyze"):
             self.upload_image()
             return
@@ -266,6 +269,24 @@ class Handler(BaseHTTPRequestHandler):
             self.json_reply(400, {"error": str(exc)})
             return
         self.json_reply(503 if result["status"] == "MODEL_PACKAGE_UNAVAILABLE" else 200, result)
+
+    def check_groq(self):
+        """Ask each configured model one harmless question. It spends the free quota, so visitors cannot do it."""
+        length = self.headers.get("Content-Length", "0")
+        if not length.isdecimal() or int(length) > 64 or self.headers.get("Transfer-Encoding"):
+            self.close_connection = True  # The body was not read.
+            self.json_reply(413, {"error": "Cette adresse n'attend aucun contenu."})
+            return
+        self.rfile.read(int(length))
+        if not self.server.platform or not self.server.platform.user(self):
+            self.json_reply(403, {"error": "Connectez-vous pour vérifier les services Groq."})
+            return
+        try:
+            self.json_reply(200, {"groq": self.server.groq.check()})
+        except GroqError as exc:
+            self.json_reply(exc.status, {"error": str(exc)})
+        except ValueError as exc:
+            self.json_reply(503, {"error": str(exc)})
 
     def upload_image(self):
         if self.server.vision is None:
@@ -370,15 +391,15 @@ def main():
             parser.error(f"AI4I package verification failed: {exc}")
     documents = None
     models, groq_status = configure_groq()
-    allow_excerpts = os.getenv("GROQ_ALLOW_PUBLIC_PDF_EXCERPTS") == "1"
+    groq = Services(models, groq_status)
     if DEFAULT_INDEX.exists():
         try:
-            documents = ScaniaDocuments(llm=models.get("text") if allow_excerpts else None, allow_cloud=allow_excerpts,
+            documents = ScaniaDocuments(llm=groq.models.get("documents"), allow_cloud="documents" in groq.models,
                                         hybrid=os.getenv("RAG_ENABLE_LOCAL_HYBRID") == "1")
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(f"SCANIA PDF index failed verification: {exc}")
     try:
-        vision = Vision(args.vision_archive, models.get("vision"), allow_uploads=os.getenv("GROQ_ALLOW_IMAGE_UPLOADS") == "1")
+        vision = Vision(args.vision_archive, groq.models.get("vision"), allow_uploads="vision" in groq.models)
     except (OSError, ValueError) as exc:
         parser.error(f"Vision archive verification failed: {exc}")
     scania = None
@@ -394,13 +415,13 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         parser.error(f"A registered model package failed verification: {exc}")
     try:
-        platform.agent = load_agent(platform, evidence, documents, models.get("text"), groq_status["text"]["state"])
+        platform.agent = load_agent(platform, evidence, documents, groq.models.get("agent"), groq_status["text"]["state"])
     except (ValueError, PermissionError) as exc:
         parser.error(f"The agent language model is not configured correctly: {exc}")
     if platform.agent:
         print(f"Maintenance agent: {platform.agent.status()['mode']}", flush=True)
     try:
-        server = DashboardServer(args.port, evidence, documents, groq_status=groq_status, vision=vision, scania=scania, platform=platform,
+        server = DashboardServer(args.port, evidence, documents, groq=groq, vision=vision, scania=scania, platform=platform,
                                  address="0.0.0.0" if args.container else "127.0.0.1")
     except OSError as exc:
         parser.error(f"Port {args.port} is not available. Close the other window that uses it, or choose another --port. ({exc})")

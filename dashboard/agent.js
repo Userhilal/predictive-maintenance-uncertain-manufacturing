@@ -172,7 +172,7 @@ export async function startAgent() {
   ready = status.status === "AGENT_AVAILABLE";
   for (const id of ["agent-question", "agent-submit"]) byId(id).disabled = !ready;
   for (const id of ["diagnosis-agent", "fleet-agent", "impact-agent"]) byId(id).hidden = !ready;
-  byId("agent-note").textContent = !ready ? "L'agent n'est pas installé. Lancez l'application avec l'option -Agent. Les autres pages fonctionnent sans lui."
+  byId("agent-note").textContent = !ready ? "L'agent n'est pas installé. Lancez l'application avec la commande principale du projet. Les autres pages fonctionnent sans lui."
     : status.description + (model?.available ? " Modèle distant : " + model.model + ". Rien n'est envoyé sans votre accord pour la demande." : "");
   byId("agent-consent").hidden = !["MODEL_AVAILABLE", "PAUSED_AFTER_ERROR"].includes(model?.state);
   purposes = Object.fromEntries(status.tools.map(row => [row.name, row.purpose.charAt(0).toUpperCase() + row.purpose.slice(1)]));

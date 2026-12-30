@@ -483,7 +483,7 @@ input[type=checkbox] {min-height:1.1rem}
 .tabs a {font-size:.92rem;padding-left:.2rem;padding-right:.2rem}
 .tabs a[aria-current] {color:var(--accent)}
 .system-panel>h2 {margin-bottom:1.25rem}
-#health-view {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem}
+.service-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem}
 .service-group h3 {margin-top:0;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;padding-bottom:.6rem}
 .service-list li {display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start;padding:1rem 0;border-top:1px solid var(--line)}
 .service-list li>div {min-width:0;overflow-wrap:anywhere}
@@ -505,7 +505,7 @@ input[type=checkbox] {min-height:1.1rem}
 }
 @media(max-width:1150px){
   #diagnosis .wide-left {grid-template-columns:1fr}
-  #health-view {grid-template-columns:1fr;gap:1.2rem}
+  .service-columns {grid-template-columns:1fr;gap:1.2rem}
   .steps button {padding:.6rem .4rem}
 }
 @media(max-width:900px){

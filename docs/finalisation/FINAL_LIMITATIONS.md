@@ -26,7 +26,10 @@
 - Un diagnostic prend environ 0,3 seconde et une simulation 0,8 seconde. Avec huit personnes à la fois, le poste traite environ trois diagnostics par seconde.
 - Le stock baisse d'une unité par pièce utilisée. Les quantités supérieures à un ne se déclarent pas dans un planning.
 - Les coûts viennent de l'utilisateur. L'application n'en propose aucun.
-- Sans clé ni modèle de langage, l'agent suit des règles. Il se trompe parfois d'outil : 23 bons choix sur 28 questions nouvelles. Groq n'a apporté aucun gain mesuré.
+- Sans clé ni modèle de langage, l'agent suit des règles. Il se trompe parfois d'outil : 23 bons choix sur 28 questions nouvelles. Groq n'a apporté aucun gain mesuré à l'agent.
+- Avec Groq, une question en français sur la flotte est traduite avant la recherche. Sur le dernier petit jeu jamais vu, 2 questions sur 4 ont reçu une bonne réponse et les 2 questions hors sujet sont restées sans réponse. Aucune réponse fausse n'a été affichée dans ces essais, mais l'assistant s'abstient souvent.
+- La même question peut recevoir une réponse ou une abstention : 3 réponses et 1 abstention sur 4 essais. Mesures : [essais réels de Groq](preuves/2026-12-30/groq_real_check.json).
+- Le modèle d'images de Groq est en préversion. Il n'a été essayé que sur une figure publique, pas sur une photo de machine.
 
 ## Ce qui dépend d'une décision ou d'une personne
 

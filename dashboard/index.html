@@ -435,7 +435,7 @@
               <div id="agent-chat" class="chat" role="log" aria-label="Demandes à l'agent"></div>
               <form id="agent-form" class="composer"><p id="agent-attached" class="attached" hidden></p>
                 <label for="agent-question">Votre demande</label><textarea id="agent-question" name="question" rows="2" maxlength="600" required disabled></textarea>
-                <label id="agent-consent" hidden><input id="agent-cloud-consent" name="cloud_consent" type="checkbox"> Pour cette demande seulement, j'autorise l'envoi à Groq de ma question et des résultats des modèles. Les documents, les photos, les personnes, les stocks et les coûts restent sur ce poste.</label>
+                <label class="check" id="agent-consent" hidden><input id="agent-cloud-consent" name="cloud_consent" type="checkbox"> Pour cette demande seulement, j'autorise l'envoi à Groq de ma question et des résultats des modèles. Les documents, les photos, les personnes, les stocks et les coûts restent sur ce poste.</label>
                 <details id="agent-data"><summary>Ajouter des données</summary>
                   <div class="fields three">
                     <div class="field"><label for="a-context">Activité</label><select id="a-context" name="context"><option value="">Selon la demande</option><option value="MANUFACTURING">Équipement industriel</option><option value="SCANIA">Flotte</option></select></div>
@@ -480,7 +480,11 @@
           <header class="page-head"><div><h1 id="admin-title" tabindex="-1">Administration</h1><p>État des services, modèles, mesures scientifiques et origine des données.</p></div></header>
           <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Modèles</a><a href="#admin/experiments">Expériences</a><a href="#admin/evaluation">Évaluation</a><a href="#admin/monitoring">Suivi et dérive</a><a href="#admin/data">Données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils</a></nav>
           <p class="message" id="admin-message" role="status"></p>
-          <div data-view="health" class="stack"><section class="panel system-panel"><h2>Services</h2><p class="hint">Les services locaux sont vérifiés au démarrage de la page. Les options en ligne restent facultatives.</p><div id="health-view"></div></section><section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section>
+          <div data-view="health" class="stack"><section class="panel system-panel"><h2>Services</h2><p class="hint">Les services locaux sont vérifiés au démarrage de la page. Les options en ligne restent facultatives.</p>
+              <div class="service-columns"><div id="health-view"></div>
+                <div><div id="groq-view"></div><p class="hint" id="groq-quota"></p><p class="hint" id="groq-note"></p>
+                  <form id="groq-form" hidden><button type="submit" class="secondary"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Vérifier maintenant</button></form><p class="message" id="groq-message" role="status"></p></div></div></section>
+            <section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section>
             <section class="panel table-wrap"><h2>Suivi technique du serveur</h2><p class="hint">Requêtes, erreurs et temps de réponse du logiciel. Ces chiffres ne décrivent ni un modèle ni une machine.</p><div id="operations-view"></div></section></div>
           <div data-view="models" class="stack" hidden><div id="models-view" class="stack"></div></div>
           <div data-view="experiments" class="stack" hidden><p class="hint">Suivi MLflow, en complément du registre SHA-256. Les résultats historiques sont importés depuis leurs fichiers de preuve : aucun entraînement n'a été relancé.</p><div id="experiments-view" class="stack"></div></div>

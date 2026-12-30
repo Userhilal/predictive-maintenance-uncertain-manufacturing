@@ -23,7 +23,7 @@ VOCABULARY = {
     r"survie|kaplan|risque": "survival time to event risk",
     r"limit\w*|irreguli\w*|sporadi\w*": "limitation uneven frequencies sporadic sampled",
 }
-FRENCH = re.compile(r"\b(?:quel\w*|comment|pourquoi|combien|sont|est|les|des|une|dans|avec|releves|reparations)\b")
+FRENCH = re.compile(r"\b(?:quel\w*|qui|quand|le|la|du|aux|comment|pourquoi|combien|sont|est|les|des|une|dans|avec|releves|reparations)\b")
 OFF_SCOPE = re.compile(
     r"\b(?:payroll|salary|salaire|bank|bancaire|iban|dirham\w*|purchase price|replacement price|"
     r"prix|cout reel|repair instructions|procedure de reparation|actual component identity|identite reelle)\b"

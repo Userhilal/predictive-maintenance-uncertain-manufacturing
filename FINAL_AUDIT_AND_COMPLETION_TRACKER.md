@@ -38,7 +38,7 @@ revue d'Asmaa et le contrôle de l'image Docker. Les limites scientifiques reste
 | Agent | Planning, photo | Demandait une précision inutile | Réponse à côté | Basse | Activité exigée | Lecture directe | `planner.py` | 2 ajoutés | `1d79ee2` | COMPLETED |
 | Agent | Panne d'un outil | Aucune trace | Diagnostic impossible | Moyenne | Exception silencieuse | Journal sans le texte saisi | `tools.py`, `telemetry.py` | 1 ajouté | `1d79ee2` | COMPLETED |
 | Agent | Données envoyées à Groq | Coûts et noms possibles | Fuite possible | Haute | Tous les faits étaient partagés | Seuls les résultats des modèles partent, un appel par demande | `graph.py`, `llm.py` | Suite agent | `f6dd1db` | COMPLETED |
-| Agent | Groq avec la clé de Hind | Non configuré | Aucun essai sur ce poste | Basse | Clé personnelle nécessaire | Procédure prête | [SETUP_GROQ](docs/agent/finalisation/SETUP_GROQ.md) | Validé chez Asmaa, sans gain | Action de Hind | BLOCKED |
+| Agent, RAG, Vision | Groq avec la clé de Hind | Non configuré | Aucun essai sur ce poste | Basse | Clé personnelle nécessaire | Clé chiffrée, trois services actifs après accord, état tiré de vraies réponses | `src/groq_settings.py`, `src/rag/groq.py`, `grounded_groq.py`, `scania.py` | 16 contrôles réels sur 16, puis essai dans le navigateur. Réponses en français instables | [Preuve](docs/finalisation/preuves/2026-12-30/groq_real_check.json) | COMPLETED |
 | RAG | Mesure du rappel | Limitée à cinq pages | Rappel surestimé | Moyenne | Définition | Toutes les pages comptent : 0,882 au lieu de 0,907 | `evaluate_manufacturing_rag.py` | Suite RAG | `9555a6c` | COMPLETED |
 | RAG | Empreintes | Différentes sous Windows | Preuves non reproductibles | Moyenne | Fins de ligne | Règles LF | `.gitattributes` | Comparaison SHA-256 | `9555a6c` | COMPLETED |
 | RAG | Français | 2 bonnes pages sur 10 | Recherche par mots | Haute | Manuels en anglais | Deux essais mesurés, aucun promu | `docs/rag/` | Lots séparés | Annotation indépendante requise | BLOCKED |
@@ -79,6 +79,5 @@ L'application occupe environ 590 Mo de mémoire. Huit personnes à la fois : 2,9
 | Envoyer les fichiers manquants par un lien privé | Asmaa |
 | Relire la branche consolidée | Asmaa |
 | Réparer Docker Desktop, puis lancer `docker compose up --build` | Hind |
-| Configurer sa clé Groq, facultatif | Hind |
 | Annoter de nouvelles questions sans voir le moteur | Une personne extérieure de préférence. Asmaa et Hind ont réglé le moteur |
 | Choisir la licence | Asmaa et Hind |

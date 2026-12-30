@@ -82,7 +82,7 @@ def test_agent_uses_strict_schema_without_provider_tools(monkeypatch):
         sent.append(payload)
         return {'choices':[{'finish_reason':'stop','message':{'content':'{"fact_ids":[0]}'}}]}
     monkeypatch.setattr(client,'request',request)
-    model = LanguageModel(GroqModel(client,'fixture'),'Groq','fixture')
+    model = LanguageModel(GroqModel(client,'openai/gpt-oss-20b'),'Groq','openai/gpt-oss-20b')
     assert model.organize('question',['Fait autorisé.']) == ['Fait autorisé.']
     assert sent[0]['response_format']['json_schema']['strict'] is True
     assert 'tools' not in sent[0] and sent[0]['max_completion_tokens'] == 768

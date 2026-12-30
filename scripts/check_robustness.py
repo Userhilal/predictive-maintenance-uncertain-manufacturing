@@ -29,12 +29,12 @@ from src.store import Store
 class Server:
     """One run of the application. `stop` ends it, `kill` cuts it like a power failure."""
 
-    def __init__(self, database, log):
+    def __init__(self, database, log, groq=None):
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
         self.log = log.open("a", encoding="utf-8")
-        environment = {key: value for key, value in os.environ.items() if not key.startswith("GROQ_")}  # Nothing leaves this computer.
+        environment = {key: value for key, value in os.environ.items() if not key.startswith("GROQ_")} | (groq or {})  # Without `groq`, nothing leaves this computer.
         started = time.perf_counter()
         self.process = subprocess.Popen([sys.executable, "-m", "dashboard.server", "--port", str(self.port), "--database", str(database)],
                                         cwd=ROOT, env=environment, stdout=self.log, stderr=self.log)
@@ -46,11 +46,11 @@ class Server:
                 time.sleep(.1)
         self.start_seconds = round(time.perf_counter() - started, 1)
 
-    def call(self, method, path, body=None, cookie=None, kind="application/json"):
+    def call(self, method, path, body=None, cookie=None, kind="application/json", headers=None):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=60)
         data = body if isinstance(body, bytes) else json.dumps(body).encode() if method == "POST" else None
         try:
-            connection.request(method, path, data, {"Content-Type": kind} | ({"Cookie": cookie} if cookie else {}))
+            connection.request(method, path, data, {"Content-Type": kind} | ({"Cookie": cookie} if cookie else {}) | (headers or {}))
             response = connection.getresponse()
             text = response.read()
         finally:

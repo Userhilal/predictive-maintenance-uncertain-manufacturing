@@ -17,6 +17,8 @@ import subprocess
 import time
 from urllib.request import urlopen
 
+from src import groq_settings
+
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "data/raw/industrial_fault_images.zip"
 
@@ -69,6 +71,20 @@ def tracking(port):
             "--default-artifact-root", (store / "artifacts").as_uri()], None
 
 
+def groq_environment(wanted):
+    """The variables for the application only, and one sentence about them. The key itself is never shown."""
+    if not wanted:
+        return {}, "désactivé pour ce lancement"
+    own = {key: value for key, value in os.environ.items() if key.startswith("GROQ_")}
+    if own.get("GROQ_API_KEY"):
+        return own, "clé fournie par cette fenêtre"
+    try:
+        saved = groq_settings.environment()
+    except (ValueError, OSError) as exc:
+        return {}, str(exc)
+    return saved, "clé enregistrée chargée" if saved else "non configuré. Les règles et la recherche locales suffisent. Pour l'activer : python -m scripts.configure_groq"
+
+
 def wait_ready(process, url, deadline):
     while time.monotonic() < deadline:
         if process.poll() is not None:
@@ -102,6 +118,7 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--mlflow-port", type=int, default=5000)
     parser.add_argument("--no-mlflow", action="store_true", help="start the application only")
+    parser.add_argument("--no-groq", action="store_true", help="ignore the saved Groq key, so that nothing can leave this computer")
     parser.add_argument("--vision-archive", type=Path, help="owner-local pinned Kaggle ZIP, default data/raw/industrial_fault_images.zip if present")
     parser.add_argument("--scania-train-dir", type=Path)
     parser.add_argument("--ai4i-package", type=Path)
@@ -117,7 +134,9 @@ def main(argv=None):
         services.append(("mlflow", mlflow, f"http://127.0.0.1:{args.mlflow_port}/health"))
     folder = ROOT / "data/processed/app/runtime" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     folder.mkdir(parents=True)
-    env = {"OPENBLAS_NUM_THREADS": "2", "OMP_NUM_THREADS": "2"} | os.environ | {
+    groq, groq_note = groq_environment(not args.no_groq)
+    clean = {key: value for key, value in os.environ.items() if not key.startswith("GROQ_")}  # MLflow never receives the key.
+    env = {"OPENBLAS_NUM_THREADS": "2", "OMP_NUM_THREADS": "2"} | clean | {
         "MLFLOW_DISABLE_TELEMETRY": "true", "DO_NOT_TRACK": "true", "MLFLOW_DISABLE_AGENT_HINT": "1",
         "MAINTENANCE_LAB_MLFLOW_PORT": str(args.mlflow_port), "PYTHONUTF8": "1"}
     running, logs = [], []
@@ -126,7 +145,7 @@ def main(argv=None):
             log = (folder / f"{name}.log").open("w", encoding="utf-8")
             logs.append(log)
             options = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-            running.append(subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=log, **options))
+            running.append(subprocess.Popen(command, cwd=ROOT, env=env | (groq if name == "application" else {}), stdout=log, stderr=log, **options))
         print("Démarrage, environ une minute…", flush=True)
         deadline = time.monotonic() + 120
         statuses = [wait_ready(process, url, deadline) for process, (_, _, url) in zip(running, services, strict=True)]
@@ -136,6 +155,7 @@ def main(argv=None):
         (folder / "readiness.json").write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"Maintenance Lab : http://127.0.0.1:{args.port}/", flush=True)
         print(f"MLflow : http://127.0.0.1:{args.mlflow_port}/" if mlflow else f"MLflow non démarré : {absent}.", flush=True)
+        print(f"Groq : {groq_note}.", flush=True)
         print(f"Logs : {folder}", flush=True)
         if not args.check:
             print("Ctrl+C arrête uniquement les services de ce lancement.", flush=True)

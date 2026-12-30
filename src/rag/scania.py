@@ -1,11 +1,12 @@
 """Local document search over the two approved SCANIA Version 2 PDFs."""
 import hashlib
 import json
+from itertools import zip_longest
 from pathlib import Path
 
 from .index import HybridLexicalIndex, tokenize
 from .ingest import load_chunks, sha256_file
-from .grounded_groq import grounded_answer
+from .grounded_groq import english_query, grounded_answer
 from .scania_query import OFF_SCOPE, normalize, retrieval_query
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -105,14 +106,34 @@ class ScaniaDocuments:
             raise ValueError("Choose an approved SCANIA PDF.")
         if page is not None and (type(page) is not int or not 1 <= page <= 10):
             raise ValueError("Choose a physical PDF page from 1 to 10.")
+        translated = None
+        if french and self.llm is not None and use_cloud:
+            try:
+                translated = english_query(question, self.llm)
+            except (RuntimeError, ValueError):
+                pass  # The local vocabulary is still there.
+            else:
+                if OFF_SCOPE.search(normalize(translated)):
+                    return {"status": "INSUFFICIENT_EVIDENCE", "answer": refusal, "citations": [], "evidence": [], "translated_query": translated}
+        matches, terms = self._matches(search, french, document, page)
+        if translated:  # Each search finds pages that the other one misses.
+            english, words = self._matches(translated, False, document, page)
+            both = [row for pair in zip_longest(english, matches) for row in pair if row]
+            matches, terms = list({row["chunk_id"]: row for row in both}.values())[:6], terms | words
+        result = self._answer(question, matches, terms, french, refusal, use_reviewed_answers, use_cloud)
+        return result | ({"translated_query": translated} if translated else {})
+
+    def _matches(self, search, french, document, page):
         terms = {term for term in tokenize(search) if len(term) > 1} - STOP_WORDS
         minimum_matches = max(1, min(3, len(terms)) if french else (len(terms) + 1) // 2)
-        matches = [
+        return [
             row for row in self.index.search(search, top_k=50 if document or page else 10)
             if len(terms.intersection(tokenize(row["text"]))) >= minimum_matches
             and (document is None or row["source_reference"].endswith("/" + document))
             and (page is None or row["page"] == page)
-        ][:5]
+        ][:5], terms
+
+    def _answer(self, question, matches, terms, french, refusal, use_reviewed_answers, use_cloud):
         if not matches:
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": refusal,
                     "citations": [], "evidence": []}
@@ -134,8 +155,7 @@ class ScaniaDocuments:
                                                         else "Review the matching PDF passages below."),
                     "citations": [], "evidence": evidence}
         try:
-            context = [row | {"text": snippet(row["text"], terms, maximum=850)} for row in matches[:3]]
-            answer, citations = grounded_answer(question, context, self.llm, french)
+            answer, citations, removed = grounded_answer(question, matches, self.llm, french)  # Six passages of 1200 characters at most.
         except RuntimeError as exc:
             return {"status": "EVIDENCE_ONLY", "answer": ("Groq est indisponible. Consultez les extraits retrouvés." if french
                                                         else "Groq is unavailable. Review the retrieved passages."),
@@ -145,4 +165,4 @@ class ScaniaDocuments:
                                                         else "The reply failed citation verification. Review the retrieved passages."),
                     "citations": [], "evidence": evidence}
         return {"status": "ANSWERED" if answer else "INSUFFICIENT_EVIDENCE", "answer": answer or refusal,
-                "citations": citations, "evidence": evidence}
+                "citations": citations, "evidence": evidence} | ({"removed_claims": removed} if removed else {})
