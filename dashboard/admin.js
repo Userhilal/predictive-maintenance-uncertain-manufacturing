@@ -31,9 +31,10 @@ async function showHealth() {
 }
 
 /* Software figures only: no question, reading or vehicle is stored with them. */
-function showOperations({requests, refused, errors, routes, limits_ms: limit, since, abstention}) {
+function showOperations({requests, refused, errors, routes, limits_ms: limit, since, abstention, pending_requests: pending}) {
+  const queued = pending ? el("p", whole.format(pending) + " mesure(s) en attente d’écriture dans le registre local.", "hint") : null;
   if (!requests) {
-    byId("operations-view").replaceChildren(empty("Aucune requête mesurée pour l'instant."));
+    byId("operations-view").replaceChildren(queued || empty("Aucune requête mesurée pour l'instant."));
     return;
   }
   byId("operations-view").replaceChildren(factList([["Requêtes depuis le " + new Date(since).toLocaleDateString("fr"), whole.format(requests)],
@@ -43,6 +44,7 @@ function showOperations({requests, refused, errors, routes, limits_ms: limit, si
   table("Les adresses les plus demandées", ["Adresse", "Requêtes", "Refus", "Erreurs", "Moyenne", "Maximum", "Plus de " + number(limit[1]) + " ms"],
     routes.slice(0, 12).map(row => [row.route, whole.format(row.requests), String(row.refused), String(row.errors), number(row.mean_ms, 1) + " ms",
       number(row.max_ms, 0) + " ms", String(row.buckets.slice(2).reduce((sum, count) => sum + count, 0))])));
+  if (queued) byId("operations-view").append(queued);
 }
 
 /* MLflow runs, read from the file its import script exported */

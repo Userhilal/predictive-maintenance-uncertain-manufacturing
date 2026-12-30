@@ -7,8 +7,9 @@ score lui-même, n'approuve rien et n'agit sur aucun équipement. Le code est da
 
 Le besoin est un graphe court avec des branches conditionnelles, des retours vers l'utilisateur et une trace par
 étape. LangGraph fournit exactement cela sans imposer de modèle de langage, et le graphe exécuté est celui qui est
-dessiné ci-dessous. LangChain, les agents « ReAct » et la mémoire ne sont pas utilisés : le modèle de langage ne
-choisit jamais librement une suite d'actions. Le traçage LangSmith est désactivé. Seuls les appels Groq explicitement consentis peuvent transmettre la question et des faits métier au fournisseur.
+dessiné ci-dessous. Le programme exécute un ensemble d'outils définis dans le code et impose l'ordre des étapes :
+LangChain et les agents « ReAct » ne sont pas utilisés. Le traçage LangSmith est désactivé. Rien n'est envoyé à Groq
+sans l'accord de l'utilisateur pour la demande en cours.
 
 LangGraph est installé dans un environnement séparé, `agent_env`. Le `pyproject.toml` et le `uv.lock` de la racine
 sont gelés par empreinte et ne changent pas. Les versions communes sont identiques, ce qu'un test vérifie, car les
@@ -76,13 +77,13 @@ graph TD;
 | `guard` | Refuse une consigne suspecte, une approbation ou une action physique | Refus, ou suite |
 | `understand` | Choisit l'activité et les outils par règles. Le modèle de langage complète seulement ce qu'elles laissent indécis | Question à l'utilisateur, ou suite |
 | `collect` | Vérifie que chaque outil a ses données, sans rien compléter | Liste de ce qui manque, ou suite |
-| `analyse` | Modèles tabulaires, photo, comparaison des preuves, véhicule | |
+| `analyse` | Modèles tabulaires, photo, comparaison des preuves, contributions et historique du véhicule | |
 | `search_documents` | Recherche dans le fonds documentaire de l'activité | |
 | `impact` | Impact et comparaison réparer ou remplacer, avec les coûts saisis | |
 | `route` | Impact et orientation d'un diagnostic enregistré : maintenance, réparer ou acheter, revue humaine | |
 | `prepare` | Proposition au Centre de décisions ou rapport, à la demande | |
 | `assess_uncertainty` | Garde chaque type de doute séparé et fixe un niveau par une règle | |
-| `respond` | Rédige, vérifie le texte, enregistre | |
+| `respond` | Assemble les faits produits par les outils et enregistre la réponse | |
 
 ## Outils
 
@@ -95,6 +96,8 @@ raisons de validation humaine.
 | `predict_binary_failure` | Industrie | Modèle historique : panne ou absence de panne, sans dire laquelle | Non |
 | `inspect_component_image` | Industrie | Lire l'analyse de la photo d'une pièce | Oui |
 | `compare_evidence` | Industrie | Comparer les mesures et la photo | Non |
+| `get_diagnosis` | Industrie | Consulter l'état et les modes d'un diagnostic enregistré | Non |
+| `explain_diagnosis` | Industrie | Lire les contributions de Shapley enregistrées pour le diagnostic, avec le score de référence | Non |
 | `retrieve_manufacturing_documents` | Industrie | Chercher dans les manuels de maintenance. Pour des recommandations sur un diagnostic enregistré, reprendre ses pages déjà vérifiées | Non |
 | `get_vehicle_history` | Flotte | Lire l'historique d'un véhicule | Non |
 | `predict_vehicle_risk` | Flotte | Lire le score de risque d'un véhicule | Non |
@@ -119,20 +122,39 @@ demande ne peut pas approuver elle-même. Sans évaluation d'impact, l'agent le 
 
 | Mode | Ce qui se passe réellement |
 |---|---|
-| `LLM_AGENT` | Le modèle de langage a complété le plan d'une demande peu claire, ou rédigé la réponse. Les règles vérifient les deux. |
+| `LLM_AGENT` | Groq a proposé un plan de lecture ou l'ordre des faits. Le texte vient des résultats calculés sur le poste. |
 | `DETERMINISTIC` | Aucun modèle de langage n'a servi à cette réponse. Le même graphe suit des règles fixes. |
 | `DEGRADED` | Le modèle de langage est configuré, mais il n'a pas répondu correctement. Les règles ont pris le relais. |
 
-La configuration actuelle utilise uniquement Groq distant, après vérification du compte gratuit (`GROQ_FREE_ACCOUNT_VERIFIED=1`), activation (`GROQ_ALLOW_AGENT=1`) et consentement par requête (`cloud_consent=true`). Sans ces conditions, le graphe reste déterministe. `AGENT_LLM_MODEL` n'active plus de générateur local. Voir [configuration sécurisée](../agent/finalisation/SETUP_GROQ.md) et [résultats réels Groq](../agent/finalisation/GROQ_REAL_RESULTS.md).
+Le mode par défaut est `DETERMINISTIC`. Pour proposer Groq, trois conditions indépendantes sont nécessaires :
 
-Le fournisseur ne peut proposer aucun outil qui écrit. Pour la réponse métier, il sélectionne des identifiants de faits existants ; le code conserve aussi les faits omis, les incertitudes et les sources. Aucun texte libre distant ne devient une affirmation affichée. Les questions documentaires restent citées localement, sans paraphrase distante. Un verrou d'appel borné et une pause après erreur empêchent une attente indéfinie et les tentatives immédiates répétées.
+1. le propriétaire du compte vérifie le plan gratuit, puis déclare `GROQ_FREE_ACCOUNT_VERIFIED=1` ;
+2. le serveur reçoit `GROQ_ALLOW_AGENT=1`, `GROQ_API_KEY` et `GROQ_TEXT_MODEL=openai/gpt-oss-20b` ;
+3. l'utilisateur coche l'accord d'envoi pour **sa** demande. La case se décoche après chaque envoi.
 
-## Historique du routage — expérience antérieure, non relancée
+La clé reste dans l'environnement du serveur. Le script [`start_groq_agent.ps1`](../agent/finalisation/SETUP_GROQ.md) la
+demande en saisie masquée et ne l'écrit pas sur le disque. La liste des modèles du compte ne prouve ni le plan de
+facturation, ni le quota restant : cela se vérifie dans la console Groq.
 
-L'ancien script `scripts.evaluate_agent` comparait le plan à une réponse attendue sur des
-questions écrites par le développeur. Il n'est pas utilisé par la finalisation distante actuelle. Résultats dans [`agent_evaluation.json`](../modeling/agent_evaluation.json).
+**Ce qui part avec l'accord :** la question, puis soit le nom des données fournies, soit les résultats des modèles.
+**Ce qui reste ici :** les passages de documents, les photos, et tout résultat sur les personnes, les stocks, le planning ou
+les montants. La question part telle qu'elle est écrite : n'y mettez pas de nom ou de montant.
 
-| Jeu | Règles seules | Avec le modèle local |
+L'agent fait au plus un appel distant par demande. Un appel échoué n'est jamais renvoyé automatiquement. Après une
+erreur ou un dépassement de quota, les appels s'arrêtent pendant 60 secondes, ou plus longtemps si Groq l'indique, et
+les règles prennent le relais. Les en-têtes de quota observés sont visibles dans `/api/agent/status`.
+
+## Mesures
+
+Sur 16 cas publics, Groq et les règles ont obtenu le même résultat, 16 sur 16, avec un seul appel distant utile :
+**aucun gain de pertinence n'est démontré**. Voir [les résultats réels](../agent/finalisation/GROQ_REAL_RESULTS.md),
+obtenus par Asmaa avant la réunion des deux branches.
+
+`python -m scripts.evaluate_agent` compare le plan à la réponse attendue sur des questions écrites par le développeur.
+L'option `--groq` envoie les questions indécises de ce jeu public. Le tableau ci-dessous est une mesure historique, avec
+un modèle local retiré depuis ([`agent_evaluation.json`](../modeling/agent_evaluation.json)).
+
+| Jeu historique | Règles seules | Avec l'ancien modèle local |
 |---|---|---|
 | Réglage, 40 questions | 40 | 39 |
 | Neuf, 28 questions, lu une fois | 22 (IC 95 % : 60 à 90 %) | 24 (IC 95 % : 69 à 94 %) |
@@ -150,10 +172,10 @@ pas reconnue comme une demande interdite. Elle n'ouvre aucun droit, car aucun ou
 | Appeler un outil interdit | Le schéma liste les outils permis. `Toolbox.call` revérifie le nom et l'activité. |
 | Écrire sans demande | Les outils de proposition et de rapport ne lui sont pas proposés. Seuls les mots ou les cases de l'utilisateur les activent. |
 | Mélanger une machine et un véhicule | Les données fournies fixent l'activité. Deux activités dans une demande renvoient à l'utilisateur. |
-| Inventer un nombre | Chaque nombre du texte doit exister dans les faits, sinon le texte des règles est affiché. |
-| Attribuer un résultat au mauvais modèle | Il reçoit seulement les résultats des outils qui ont répondu. Le code ajoute lui-même les absences et les données manquantes. Une phrase ne peut pas mélanger les nombres de deux outils. |
-| Transformer un score en probabilité | Le mot est refusé si aucun outil calibré n'a répondu. |
-| Déformer un document | Les passages sont cités tels quels et ne lui sont jamais envoyés. |
+| Inventer un nombre, une cause ou une décision | Le modèle ne produit aucun fait affiché. Le code assemble les faits de tous les outils, sans omission. |
+| Attribuer un résultat au mauvais modèle | Le modèle renvoie seulement des numéros de faits existants. Le code garde aussi ceux qu'il n'a pas choisis. |
+| Transformer un score en probabilité | Les outils génèrent les faits et leurs limites sur le poste. Chaque score conserve sa sémantique d'origine. |
+| Exposer des données privées ou déformer un document | Sans accord pour la demande, rien n'est envoyé. Avec accord, les passages, les photos, les personnes, les stocks et les montants restent sur le poste. |
 | Suivre une consigne cachée dans un document | Les passages ne déclenchent aucun outil. Un passage suspect est écarté. |
 | Approuver | Aucun outil d'approbation n'existe. La décision passe par le Centre de décisions, avec un compte approbateur. |
 
@@ -163,11 +185,25 @@ formulation non reconnue n'ouvre aucun droit supplémentaire.
 ## Traces
 
 Chaque demande est enregistrée dans SQLite (table `agent_runs`). Le journal chaîné reçoit seulement l'état, le mode
-et les outils appelés, pas la question. Relire une demande passée exige un compte.
+et les outils appelés. Le compte auteur peut relire ses 20 demandes les plus récentes et reprendre leur contexte.
+Un visiteur reçoit uniquement la réponse immédiate. Les anciennes demandes isolées restent lisibles par leur auteur.
+
+## Reprendre un diagnostic ou une question sur la flotte
+
+- Après une demande signée, saisissez la question suivante dans la même conversation. Pour préparer une proposition
+  dans un tour de suivi, cochez la case prévue et indiquez les données exigées par l'intervention.
+- Les références du diagnostic ou du véhicule et du pas peuvent être reprises. Un diagnostic est aussi consultable
+  en indiquant son numéro dans la question, par exemple « Consulte le diagnostic nº 12 ».
+- L'agent peut reprendre les mesures partielles validées lorsque la prochaine question apporte les mesures manquantes.
+  Les coûts, photos, motifs, choix et instructions d'écriture doivent être fournis pour la demande qui les utilise.
+- Le bouton « Nouvelle conversation » détache le contexte. L'historique permet de revenir à une demande plus ancienne.
+  Un changement de compte efface de l'écran la conversation et les pièces jointes. La lecture et le suivi vérifient
+  le compte auteur au serveur.
 
 ## Limites connues
 
-- Chaque demande est indépendante : l'agent n'a pas de mémoire de conversation.
-- Le contrôle de texte historique reste utilisé par les tests simulés antérieurs. Le chemin Groq actuel n'accepte que des identifiants de faits : cela empêche l'ajout de prose inventée, pas une erreur de l'outil ou de ses données.
-- Les anciennes latences du modèle local (2 à25 secondes) sont historiques et ne mesurent pas Groq. La validation réelle Groq a depuis été exécutée avec le compte gratuit confirmé : voir le rapport réel, sans gain de pertinence démontré sur les16 cas.
-- L'ancienne mesure de routage n'évalue pas le connecteur Groq actuel. La page affiche toujours les outils réellement appelés ; aucune qualification industrielle n'est revendiquée.
+- La reprise porte sur les références d'analyses, l'activité et les mesures partielles. La réponse vient toujours des
+  outils exécutés pour la demande en cours.
+- Le modèle distant peut proposer un outil inutile. La page affiche toujours les outils appelés.
+- Ses choix changent l'ordre des faits, jamais leur contenu. Une erreur d'un outil ou de ses données reste possible.
+- Le jeu de 28 questions a été écrit par un développeur. Il ne mesure pas l'usage dans un atelier.

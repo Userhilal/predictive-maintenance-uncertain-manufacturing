@@ -13,7 +13,69 @@ const DOUBTS = {
 };
 const SAMPLES = ["Quelle panne pour un couple de 60 Nm et une vitesse de 1350 tr/min ?", "Comment vérifier l'alignement d'un moteur ?",
   "Le véhicule 1234 présente-t-il un risque ?"];
-let attached = null, purposes = {}, samples = null;
+let attached = null, purposes = {}, samples = null, ready = false, parentRun = null, conversation = 0;
+
+function resume(id) {
+  parentRun = id;
+  const note = byId("agent-continuation");
+  note.hidden = !id;
+  note.textContent = id ? "Votre prochaine question pourra reprendre le contexte de la demande nº " + id + "." : "";
+}
+
+function resetConversation() {
+  conversation++;
+  resume(null);
+  attach(null);
+  byId("agent-form").reset();
+  byId("agent-history").open = false;
+  byId("agent-previous").replaceChildren();
+  byId("agent-history-status").textContent = "";
+  byId("agent-chat").replaceChildren(...(samples ? [samples] : []));
+  byId("agent-conversation").hidden = !ready || !state.account;
+}
+
+function addTurn(question) {
+  const answer = el("div", "Analyse en cours…", "answer"), turn = el("article", [el("p", question, "query"), answer]);
+  samples?.remove();
+  byId("agent-chat").append(turn);
+  return {answer, turn};
+}
+
+window.addEventListener("account-changed", resetConversation);
+byId("agent-new").addEventListener("click", resetConversation);
+byId("agent-history").addEventListener("toggle", async event => {
+  const status = byId("agent-history-status"), select = byId("agent-previous"), current = conversation;
+  if (!event.target.open || !state.account) return;
+  select.disabled = true;
+  status.textContent = "Chargement des demandes…";
+  try {
+    const {runs} = await request("/api/agent/runs");
+    if (current !== conversation) return;
+    select.replaceChildren(new Option("Choisir une demande", ""), ...runs.map(run =>
+      new Option("Nº " + run.id + " · " + (run.question || "Demande enregistrée").slice(0, 95), run.id)));
+    status.textContent = runs.length ? "" : "Aucune demande enregistrée pour votre compte.";
+  } catch (error) {
+    if (current === conversation) status.textContent = error.message;
+  } finally {
+    if (current === conversation) select.disabled = false;
+  }
+});
+byId("agent-previous").addEventListener("change", async event => {
+  const id = event.target.value, current = ++conversation;
+  if (!id || !state.account) return;
+  const status = byId("agent-history-status");
+  status.textContent = "Ouverture de la demande…";
+  try {
+    const run = await request("/api/agent/run?id=" + encodeURIComponent(id));
+    if (current !== conversation) return;
+    resetConversation();
+    show(addTurn(run.question).answer, run);
+    resume(run.id);
+    byId("agent-question").focus();
+  } catch (error) {
+    if (current === conversation) status.textContent = error.message;
+  }
+});
 
 function showAttached() {
   byId("agent-attached").replaceChildren(...(attached ? [el("span", "Joint : " + attached.label), button("Retirer", () => attach(null), "link-button")] : []));
@@ -25,6 +87,7 @@ export function attach(item, question) {
   showAttached();
   if (question) byId("agent-question").value = question;
   if (item) {
+    resume(null);
     location.hash = "#assistant/agent";
     byId("agent-question").focus({preventScroll: true});
   }
@@ -35,7 +98,8 @@ function details(title, ...nodes) {
 }
 function follow({diagnosis, proposal, report}, tools) {
   const used = new Set(tools.map(row => row.tool));
-  return [diagnosis && used.has("predict_failure_modes") ? ["Diagnostic nº " + diagnosis + " enregistré", "#diagnosis/" + diagnosis] : null,
+  return [diagnosis && ["predict_failure_modes", "get_diagnosis", "explain_diagnosis"].some(name => used.has(name))
+    ? ["Ouvrir le diagnostic nº " + diagnosis, "#diagnosis/" + diagnosis] : null,
     proposal ? ["Proposition nº " + proposal + " dans le Centre de décisions", "#decisions/pending"] : null,
     report ? ["Ouvrir le rapport nº " + report, "/reports/" + report] : null].filter(Boolean).map(([text, href]) => el("p", link(text, href)));
 }
@@ -56,9 +120,10 @@ function show(target, run) {
   }
   target.append(details("Étapes du traitement", el("div", table("", ["Étape", "Détail", "Durée"],
     run.trace.map(row => [say("STEP_" + row.node), row.note || "—", number(row.ms) + " ms"])), "table-wrap"), el("p", run.mode_description, "hint")));
-  target.append(el("p", "Demande nº " + run.id + ". " + (run.author === "LLM" ? (llm.response_policy === "extractive_fact_selection"
-    ? "Faits sélectionnés par " + llm.model + ", texte conservé depuis les outils." : "Texte rédigé par " + llm.model + ", nombres contrôlés par les règles.")
-    : "Texte produit par les règles, sans rédaction automatique.") + (llm.problem ? " Remarque : " + llm.problem + "." : "") + " Aucune action sur un équipement.", "hint"));
+  const assistance = llm.planned ? "Plan assisté par " + llm.model + ". " : llm.ordered ? "Ordre des faits proposé par " + llm.model + ". " : "";
+  if (run.parent_run && run.reused?.length) target.append(el("p", "Contexte repris de la demande nº " + run.parent_run + ".", "hint"));
+  target.append(el("p", "Demande nº " + run.id + ". " + assistance + "Faits assemblés sur ce poste. " +
+    (llm.problem ? "Remarque : " + llm.problem + ". " : "") + "Aucune action sur un équipement.", "hint"));
 }
 
 function payload(form) {
@@ -74,32 +139,38 @@ function payload(form) {
   if (form.get("priority")) data.plan = {priority: form.get("priority"), start: null, hours: null, resources: [], assignee: null, note: null};
   if (form.has("propose")) data.propose = true;
   if (form.has("report")) data.report = true;
+  if (parentRun && state.account) data.parent_run = parentRun;
   return {...data, ...attached?.fields};
 }
 bindForm("agent", async (form) => {
-  const data = payload(form);
-  byId("agent-cloud-consent").checked = false;
-  samples?.remove();
-  const answer = el("div", "Analyse en cours…", "answer"), turn = el("article", [el("p", data.question, "query"), answer]);
-  byId("agent-chat").append(turn);
+  const data = payload(form), current = conversation, {answer, turn} = addTurn(data.question);
+  byId("agent-cloud-consent").checked = false;  // One consent is worth one request.
   try {
     const run = await post("/api/agent/ask", data);
+    if (current !== conversation) return "";
     show(answer, run);
+    if (state.account && run.status !== "REFUSED") {
+      resume(run.id);
+      attach(null);
+      byId("agent-form").reset();
+    }
     if (run.status === "NEEDS_INPUT") byId("agent-data").open = true;
     else if (byId("agent-question").value.trim() === data.question) byId("agent-question").value = "";
   } catch (error) {
-    answer.textContent = error.message;
+    if (current === conversation) answer.textContent = error.message;
   }
   turn.scrollIntoView({block: "nearest"});
   return "";
-}, "Le modèle local peut demander jusqu'à une minute.");
+}, "Consultation des outils et des données…");
 
 export async function startAgent() {
-  const status = await request("/api/agent/status"), ready = status.status === "AGENT_AVAILABLE", model = status.llm;
+  const status = await request("/api/agent/status"), model = status.llm;
+  ready = status.status === "AGENT_AVAILABLE";
   for (const id of ["agent-question", "agent-submit"]) byId(id).disabled = !ready;
   for (const id of ["diagnosis-agent", "fleet-agent", "impact-agent"]) byId(id).hidden = !ready;
   byId("agent-note").textContent = !ready ? "L'agent n'est pas installé. Lancez l'application avec l'option -Agent. Les autres pages fonctionnent sans lui."
-    : status.description + (model ? " Modèle : " + model.model + (model.local ? ", sur cet ordinateur." : ", service externe " + model.provider + ".") : "");
+    : status.description + (model?.available ? " Modèle distant : " + model.model + ". Rien n'est envoyé sans votre accord pour la demande." : "");
+  byId("agent-consent").hidden = !["MODEL_AVAILABLE", "PAUSED_AFTER_ERROR"].includes(model?.state);
   purposes = Object.fromEntries(status.tools.map(row => [row.name, row.purpose.charAt(0).toUpperCase() + row.purpose.slice(1)]));
   byId("agent-tools").replaceChildren(...status.tools.map(row => el("li", [purposes[row.name],
     el("small", [row.available ? "Disponible" : "Non installé", row.only_on_request ? "seulement à votre demande" : null].filter(Boolean).join(", "))])));
@@ -111,5 +182,5 @@ export async function startAgent() {
     byId("agent-question").value = text;
     byId("agent-form").requestSubmit();
   })), "samples")]);
-  byId("agent-chat").replaceChildren(samples);
+  resetConversation();
 }

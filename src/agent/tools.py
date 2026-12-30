@@ -15,7 +15,7 @@ from src.decision_support import impact
 from src.manufacturing.fusion import CLASS_NAMES, COMPONENTS, NAMES
 from src.manufacturing.predict import LABELS, shown, validate
 from src.registry import Unavailable
-from src.decision_support.labels import IMPACT_FIELDS, OPTION_NAMES, VERDICTS
+from src.decision_support.labels import IMPACT_FIELDS, OPTION_NAMES, OWNER_INPUT, VERDICTS
 from src.reports import words
 from src.store import ACTIONS, Conflict
 from . import guard
@@ -135,6 +135,8 @@ CATALOG = {
     "predict_binary_failure": (("MANUFACTURING",), Readings, False, "modèle historique : panne ou absence de panne, sans dire laquelle"),
     "inspect_component_image": (("MANUFACTURING",), Picture, True, "lire l'analyse de la photo d'une pièce"),
     "compare_evidence": (("MANUFACTURING",), Diagnosis, False, "comparer les mesures et la photo"),
+    "get_diagnosis": (("MANUFACTURING",), Diagnosis, False, "lire le résultat d'un diagnostic enregistré"),
+    "explain_diagnosis": (("MANUFACTURING",), Diagnosis, False, "expliquer le score avec les contributions des mesures enregistrées"),
     "retrieve_manufacturing_documents": (("MANUFACTURING",), Search, False, "chercher dans les manuels de maintenance"),
     "get_vehicle_history": (("SCANIA",), Vehicle, False, "lire l'historique d'un véhicule"),
     "predict_vehicle_risk": (("SCANIA",), Observation, False, "lire le score de risque d'un véhicule"),
@@ -263,6 +265,42 @@ class Toolbox:
             review=["Une personne qualifiée doit inspecter la machine."] if fusion["human_inspection_recommended"] else [],
             data={"state": fusion["state"], "combined_score": None})
 
+    def _explain_diagnosis(self, diagnosis):
+        prediction = self.platform.store.prediction(diagnosis, "MANUFACTURING")["prediction"]
+        available = [{"mode": row["mode"], "name": row["name"], "score": row["score"],
+                      "threshold": row["threshold"], "median_score": row["median_score"], "contributions": row["contributions"]}
+                     for row in prediction["modes"] if row.get("contributions")]
+        if not available:
+            outside = prediction["status"] == "OUT_OF_DISTRIBUTION"
+            message = ("Aucune explication de score retenue hors du domaine du modèle." if outside else
+                       "Ce diagnostic ne contient pas de contributions calculées.")
+            return ToolResult(tool="explain_diagnosis", status="NO_EVIDENCE", facts=[message],
+                              doubts=[Doubt(kind="OUT_OF_DISTRIBUTION" if outside else "MISSING_DATA", message=message)],
+                              review=["Un expert doit examiner les mesures hors du domaine du modèle."] if outside else [])
+        facts = ["Les contributions de Shapley répartissent l'écart au score de référence aux médianes. "
+                 "Elles décrivent le modèle et ne démontrent pas la cause d'une défaillance."]
+        for row in available:
+            leader = next((factor for factor in row["contributions"] if factor["contribution"] != 0), None)
+            effect = (f" Contribution principale : {leader['factor']} ({shown(leader['contribution'], '+.3f')})."
+                      if leader else " Contributions nulles.")
+            facts.append(f"{row['name']} : score {shown(row['score'], '.3f')}, référence {shown(row['median_score'], '.3f')}." + effect)
+        return ToolResult(tool="explain_diagnosis", status="OK", facts=facts,
+                          doubts=[Doubt(kind="SCORE_NOT_PROBABILITY", message=prediction["score_semantics"])],
+                          data={"diagnosis": diagnosis, "method": "Valeurs exactes de Shapley", "modes": available,
+                                "package_sha256": prediction["package_sha256"]})
+
+    def _get_diagnosis(self, diagnosis):
+        saved = self.platform.store.prediction(diagnosis, "MANUFACTURING")
+        prediction = saved["prediction"]
+        modes = [f"{row['name']} : {words(row['status']).lower()}." for row in prediction["modes"]]
+        outside = prediction["status"] == "OUT_OF_DISTRIBUTION"
+        doubts = ([Doubt(kind="OUT_OF_DISTRIBUTION", message=reason) for reason in prediction["reasons"]] if outside
+                  else [Doubt(kind="SCORE_NOT_PROBABILITY", message=prediction["score_semantics"])])
+        return ToolResult(tool="get_diagnosis", status="OK", facts=[f"Diagnostic nº {diagnosis}. {words(prediction['status'])}.", *modes],
+                          doubts=doubts, review=["Une personne qualifiée doit examiner le diagnostic."]
+                          if outside or prediction["detected"] or prediction.get("uncertain") else [],
+                          data={"diagnosis": diagnosis, "prediction_status": prediction["status"], "package_sha256": prediction["package_sha256"]})
+
     def _documents(self, name, answer):
         found = [row for row in answer["evidence"] if not guard.injected(row["snippet"])]
         cited = {row["chunk_id"] for row in answer["citations"]}
@@ -357,7 +395,7 @@ class Toolbox:
 
     def _retrieve_scania_documents(self, question):
         papers = need(self.papers, "L'index des documents de flotte n'est pas construit sur cet ordinateur.")
-        return self._documents("retrieve_scania_documents", papers.query(question))
+        return self._documents("retrieve_scania_documents", papers.query(question, use_cloud=False))
 
     def _search_imported_documents(self, question):
         """Passages of the documents this person may read. Their titles and text never reach the language model."""
@@ -378,6 +416,8 @@ class Toolbox:
         """Read the saved assessment, or save the one supplied. The rules decide the direction, never the language model."""
         case = (self.platform.assess(diagnosis, values, self.actor) if values else
                 self.platform.store.prediction(diagnosis, "MANUFACTURING")).get("assessment")
+        if case and case.get("context") == OWNER_INPUT and not self.user:
+            raise PermissionError("Connectez-vous pour consulter cette évaluation d'impact d'exploitation.")
         if case is None:
             message = "L'impact de ce diagnostic n'est pas évalué. Renseignez l'étape « Impact et décision »."
             return ToolResult(tool="route_decision", status="NO_EVIDENCE", facts=[message], doubts=[Doubt(kind="MISSING_DATA", message=message)])
@@ -408,7 +448,8 @@ class Toolbox:
         active = [row for row in rows if row["work_order_status"] in ("OPEN", "IN_PROGRESS", "ON_HOLD")]
         dated = sorted((row["work_order_plan"]["start"], row) for row in active if (row["work_order_plan"] or {}).get("start"))
         facts = [f"Propositions en attente : {len(waiting)}. Ordres de travail actifs : {len(active)}, dont {len(dated)} avec une date."]
-        facts += [f"Ordre nº {row['work_order_id']}, {row['equipment']} : le {datetime.fromisoformat(start):%d/%m/%Y à %H:%M}." for start, row in dated[:5]]
+        facts += [f"Ordre nº {row['work_order_id']}, {row['equipment'] if self.user else 'équipement'} : "
+                  f"le {datetime.fromisoformat(start):%d/%m/%Y à %H:%M}." for start, row in dated[:5]]
         clashes = sorted({row["work_order_id"] or row["id"] for row in [*waiting, *active] if row["conflicts"]})
         return ToolResult(tool="read_intervention_schedule", status="OK" if rows else "NO_EVIDENCE",
                           facts=facts if rows else ["Aucune intervention n'est enregistrée."],
@@ -442,6 +483,8 @@ class Toolbox:
 
     # Costs, proposal and report
     def _estimate_failure_impact(self, costs):
+        if costs.get("context") == OWNER_INPUT and not self.user:
+            raise PermissionError("Connectez-vous pour calculer un impact d'exploitation.")
         result = impact.compare(costs)
         facts = [f"{label} : {impact.figure(value['base'], '')}{unit}, de {impact.figure(value['low'], '')} à {impact.figure(value['high'], '')}."
                  for key, label, unit in (("lost_production_units", "Unités perdues en cas de panne", ""),
@@ -451,6 +494,8 @@ class Toolbox:
                            bool(facts))
 
     def _compare_repair_or_replacement(self, costs):
+        if costs.get("context") == OWNER_INPUT and not self.user:
+            raise PermissionError("Connectez-vous pour comparer des coûts d'exploitation.")
         result = impact.compare(costs)
         facts = [f"{impact.ACTION_NAMES[row['action']].capitalize()} : coût planifié {impact.figure(row['planned_cost']['base'], '')} {result['currency']}."
                  for row in result["alternatives"] if row["planned_cost"]]

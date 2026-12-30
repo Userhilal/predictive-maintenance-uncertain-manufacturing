@@ -3,6 +3,7 @@
 A separate collection from the SCANIA papers. Nothing here generates text: search returns
 passages, and guidance statements load only when their quotation is on the cited page.
 """
+import hashlib
 import json
 import os
 import re
@@ -22,6 +23,8 @@ DEFAULT_INDEX = ROOT / "data/processed/rag/manufacturing/index"
 ROLES = ("possible_cause", "inspection", "measurement", "prevention", "action", "repair_or_replace", "safety")
 TOP = 12  # Passages ranked before the check of their words.
 NO_RECOMMENDATION = "Aucune recommandation vérifiée dans les documents approuvés."
+SOURCE_FIELDS = ("title", "source_reference", "source_owner", "document_version", "license", "rights_status",
+                 "rights_evidence", "confidentiality", "remote_processing_allowed")
 
 
 def flat(text):
@@ -47,12 +50,25 @@ class ManufacturingDocuments:
             raise ValueError("The manufacturing index does not match the approved source manifest.")
         self.sources = manifest["documents"]
         by_digest = {row["content_sha256"]: row for row in self.sources}
+        self.sources_by_digest = by_digest
         pages = {}
+        seen = set()
         for row in chunks:
             source = by_digest.get(row["document_id"])
-            if source is None or not 1 <= row["page"] <= source["page_count"]:
+            page, digest = row["page"], row["document_id"]
+            key = f"{digest}|{page}|{row['start_char']}|{row['end_char']}|{row['text']}"
+            chunk_id = hashlib.sha256(key.encode()).hexdigest()
+            if (source is None or type(page) is not int or not 1 <= page <= source["page_count"]
+                    or row.get("content_sha256") != digest or row["chunk_id"] != chunk_id or chunk_id in seen
+                    or any(row.get(field) != source.get(field) for field in SOURCE_FIELDS)):
                 raise ValueError("The manufacturing index holds an unapproved passage.")
-            pages.setdefault((source["path"], row["page"]), []).append(flat(row["text"]))
+            seen.add(chunk_id)
+            pages.setdefault((source["path"], page), []).append(flat(row["text"]))
+        expected_pages = {(source["path"], page) for source in self.sources
+                          for page in range(1, source["page_count"] + 1)
+                          if page not in source.get("pages_without_text", [])}
+        if pages.keys() != expected_pages:
+            raise ValueError("The manufacturing index does not cover the approved PDF pages.")
         self.index = HybridLexicalIndex(chunks)
         self.vocabulary = {stem(word) for row in chunks for word in tokenize(row["text"])}
         guidance = json.loads(GUIDANCE.read_text(encoding="utf-8"))
@@ -114,9 +130,14 @@ class ManufacturingDocuments:
                     "unknown_names": unknown, "untranslated": missing}
         return {"status": "EVIDENCE_ONLY", "answer": "Consultez les pages correspondantes ci-dessous.", "citations": [],
                 "untranslated": missing,
-                "evidence": [{field: row[field] for field in
-                              ("chunk_id", "title", "source_reference", "page", "license")}
-                             | {"snippet": snippet(row["text"], terms)} for row in matches]}
+                "evidence": [self.evidence(row, snippet(row["text"], terms)) for row in matches]}
+
+    def evidence(self, row, quotation):
+        fields = ("chunk_id", "title", "source_reference", "page", "license", "content_sha256",
+                  "extraction_method", "ocr_confidence", "region")
+        return {field: row[field] for field in fields} | {
+            "document": self.sources_by_digest[row["document_id"]]["path"], "snippet": quotation,
+        }
 
 
 def unavailable(modes):

@@ -1,5 +1,5 @@
 # Import the documented results, then serve MLflow on this computer only.
-param([switch]$Import, [switch]$ImportOnly)
+param([switch]$Import, [switch]$ImportOnly, [ValidateRange(1, 65535)][int]$Port = 5000)
 
 $ErrorActionPreference = 'Stop'
 $env:MLFLOW_DISABLE_TELEMETRY = 'true'
@@ -14,10 +14,11 @@ try {
     }
     $store = Join-Path (Get-Location) 'data\processed\mlflow'
     if (-not (Test-Path -LiteralPath (Join-Path $store 'mlflow.db'))) { throw 'Nothing is imported yet. Add -Import.' }
-    if (Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue) { throw 'Port 5000 is already used on this computer.' }
+    $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $Port)
+    try { $probe.Start() } catch { throw "Le port $Port est déjà utilisé. Choisissez un autre port MLflow." } finally { $probe.Stop() }
     $path = $store.Replace('\', '/')
-    Write-Host 'MLflow at http://127.0.0.1:5000/ (Ctrl+C to stop)'
-    uv run --locked --project mlops_env --python 3.11.9 mlflow server --host 127.0.0.1 --port 5000 `
+    Write-Host "MLflow sur http://127.0.0.1:$Port/ (Ctrl+C pour arrêter)"
+    uv run --locked --project mlops_env --python 3.11.9 mlflow server --host 127.0.0.1 --port $Port `
         --backend-store-uri "sqlite:///$path/mlflow.db" --default-artifact-root "file:///$path/artifacts" --workers 1
     exit $LASTEXITCODE
 } finally {

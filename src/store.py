@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from src.decision_support import planning
+from src.decision_support.labels import OWNER_INPUT
 
 DEFAULT = Path(__file__).resolve().parents[1] / "data/processed/app/maintenance.sqlite3"
 ROLES = ("operator", "approver")
@@ -241,7 +242,10 @@ class Store:
                 raise Conflict("Une intervention est déjà approuvée pour cette analyse. Lancez une nouvelle analyse.")
             if active and role != "approver" and active["submitted_by"] != actor:
                 raise PermissionError("Une proposition attend une décision. Seuls son auteur ou un approbateur peuvent modifier cette analyse.")
-            if before is not None and json.loads(row["payload"]) != {key: before[key] for key in before if key not in ("id", "created", "actor")}:
+            saved = json.loads(row["payload"])
+            if role is None and any((item.get("assessment") or {}).get("context") == OWNER_INPUT for item in (saved, payload)):
+                raise PermissionError("Connectez-vous avec un compte habilité pour modifier des valeurs d'exploitation.")
+            if before is not None and saved != {key: before[key] for key in before if key not in ("id", "created", "actor")}:
                 raise Conflict("Cette analyse a changé entre-temps. Rechargez-la et recommencez.")
             db.execute("UPDATE predictions SET payload=? WHERE id=?", (json.dumps(payload), identifier))
             visual, case = payload["visual"], payload.get("assessment")
@@ -563,16 +567,28 @@ class Store:
         with self._write() as db:
             identifier = db.execute("INSERT INTO agent_runs(context,status,mode,payload,created,actor) VALUES(?,?,?,?,?,?)",
                                     (run["context"], run["status"], run["mode"], json.dumps(run), now(), actor)).lastrowid
+            context = {"parent_run": run["parent_run"], "reused": run["reused"]} if run.get("parent_run") is not None else {}
             self._audit(db, actor, "AGENT_REFUSED" if run["status"] == "REFUSED" else "AGENT_ANSWERED", f"agent_run:{identifier}",
-                        {"status": run["status"], "mode": run["mode"], "tools": [[row["tool"], row["status"]] for row in run["results"]]})
+                        {"status": run["status"], "mode": run["mode"], "tools": [[row["tool"], row["status"]] for row in run["results"]]} | context)
         return identifier
 
-    def agent_run(self, identifier):
+    def agent_run(self, identifier, reader):
+        """An authenticated author can reopen their own conversation, including existing records."""
         with self._open() as db:
-            row = db.execute("SELECT * FROM agent_runs WHERE id=?", (identifier,)).fetchone()
+            row = (db.execute("SELECT * FROM agent_runs WHERE id=? AND actor=?", (identifier, reader)).fetchone()
+                   if self._role(db, reader) else None)
         if row is None:
-            raise ValueError("Cette demande à l'agent n'existe pas.")
+            raise PermissionError("Cette demande à l'agent n'est pas accessible pour ce compte.")
         return json.loads(row["payload"]) | {"id": row["id"], "created": row["created"], "actor": row["actor"]}
+
+    def recent_agent_runs(self, reader):
+        """Bounded history of an account, including records made before continuations existed."""
+        with self._open() as db:
+            if not self._role(db, reader):
+                raise PermissionError("Connectez-vous pour relire vos demandes.")
+            rows = db.execute("SELECT id, context, status, created, json_extract(payload, '$.question') AS question "
+                              "FROM agent_runs WHERE actor=? ORDER BY id DESC LIMIT 20", (reader,)).fetchall()
+        return [dict(row) for row in rows]
 
     # Software monitoring
     def add_requests(self, rows):

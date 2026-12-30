@@ -4,8 +4,8 @@
 
 Each middle step runs only when the plan needs it. A refusal, an unclear request or missing data goes
 straight to `respond`, which returns to the user.
-Models, thresholds, evidence checks and refusals stay in Python. The language model may only choose
-among the allowed tools and word the result.
+Models, thresholds, facts and refusals stay in Python. The language model may only suggest read-only
+tools or choose which existing facts come first.
 """
 import operator
 import os
@@ -16,6 +16,7 @@ from typing import Annotated, Any, TypedDict
 os.environ.update(LANGSMITH_TRACING="false", LANGCHAIN_TRACING_V2="false")
 
 from langgraph.graph import END, START, StateGraph  # noqa: E402
+from src.rag.groq import GroqError  # noqa: E402
 
 from . import guard, planner  # noqa: E402
 from .tools import Doubt, Toolbox, ToolResult, missing_readings  # noqa: E402
@@ -33,6 +34,17 @@ QUOTED = {*DOCUMENTS.values(), IMPORTED}
 SUBMIT = ("prepare_maintenance_proposal", "prepare_intervention_proposal", "generate_diagnostic_report")
 COSTS = ("estimate_failure_impact", "compare_repair_or_replacement")
 FLEET = ("get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time", "prepare_maintenance_proposal")
+ANALYSIS = ("predict_failure_modes", "inspect_component_image", "compare_evidence", "explain_diagnosis", "get_diagnosis", *FLEET)
+# The consent of a request covers the question and the results of the models. Quotations, people, stocks, dates and amounts stay here.
+SHARED = set(ANALYSIS) - {"prepare_maintenance_proposal"}
+
+
+def _remote_problem(stage, exc):
+    if isinstance(exc, GroqError) and exc.status == 429:
+        return f"{stage} : quota Groq atteint"
+    if isinstance(exc, GroqError):
+        return f"{stage} : service Groq indisponible ou réponse incomplète"
+    return f"{stage} : réponse structurée invalide"
 
 
 class State(TypedDict, total=False):
@@ -42,6 +54,7 @@ class State(TypedDict, total=False):
     plan: dict[str, Any]
     todo: list[str]
     record: dict[str, Any]
+    pending_readings: dict[str, Any] | None
     vehicle: int | None
     step: float | None
     diagnosis: int | None
@@ -84,14 +97,14 @@ def build(services, model, actor, user=None):
     def understand(state):
         request = state["request"]
         rules = planner.rules(request)
-        plan, llm = rules | {"planner": "RULES"}, {"planned": False, "wrote": False, "problem": None}
+        plan, llm = rules | {"planner": "RULES"}, {"planned": False, "ordered": False, "problem": None}
         if model is not None and planner.undecided(rules):
             try:
                 context, names = model.plan(request["question"], rules["known"])
                 plan = planner.merge(rules, context, names)
                 llm["planned"] = True
-            except Exception as exc:  # An absent or confused model falls back to the rules.
-                llm["problem"] = f"planification : {type(exc).__name__}"
+            except (GroqError, ValueError, OSError) as exc:
+                llm["problem"] = _remote_problem("planification", exc)
         if plan["context"] is None:
             return {"plan": plan, "llm": llm, "context": None, "status": "NEEDS_INPUT", "missing": ["Activité concernée"], "message": (
                 "Votre demande mélange une machine et un véhicule. Traitez-les séparément : leurs données sont indépendantes." if plan["mixed"]
@@ -103,6 +116,8 @@ def build(services, model, actor, user=None):
     def collect(state):
         """Check that each planned tool has its inputs. Ask for what is missing, never fill it in."""
         todo, missing, message = list(state["todo"]), [], ""
+        confirmation = state["plan"]["confirmation"]
+        pending = None
 
         def drop(names, wanted):
             nonlocal todo
@@ -118,10 +133,11 @@ def build(services, model, actor, user=None):
                 absent, message = [], str(exc)
                 drop({"predict_failure_modes"}, ["Mesure à corriger"])
             if absent:
+                pending = state["record"]
                 drop({"predict_failure_modes"}, absent)
         if state["diagnosis"] is None and "predict_failure_modes" not in todo:
             drop({"inspect_component_image", "compare_evidence"}, ["Diagnostic enregistré avec sa photo"])
-            drop({"route_decision", "prepare_intervention_proposal"}, ["Diagnostic enregistré"])
+            drop({"explain_diagnosis", "get_diagnosis", "route_decision", "prepare_intervention_proposal"}, ["Diagnostic enregistré"])
         wanted = [label for label, name in (("Intervention à proposer", "action"), ("Motif de la proposition", "reason"),
                                             ("Priorité, et date si elle est connue", "plan")) if not state["request"].get(name)]
         if wanted:
@@ -131,7 +147,10 @@ def build(services, model, actor, user=None):
         if not state["request"].get("costs"):
             drop(set(COSTS), ["Coûts et durées de chaque action, avec leur source"])
         missing = list(dict.fromkeys(missing))
-        update = {"todo": todo, "missing": missing, "note": ", ".join(missing)}
+        if confirmation:
+            message = " ".join(filter(None, [message, *confirmation])) + "."
+            missing.extend(confirmation)
+        update = {"todo": todo, "missing": missing, "pending_readings": pending, "note": ", ".join(missing)}
         if not todo:
             text = message or ("Il manque : " + ", ".join(missing).lower() + "." if missing else
                                "Aucun outil ne correspond à cette demande. Décrivez une machine, un véhicule ou une question de maintenance.")
@@ -159,6 +178,11 @@ def build(services, model, actor, user=None):
                 todo = [*todo, "compare_evidence"]
         if "compare_evidence" in todo and diagnosis is not None:
             results.append(call("compare_evidence", diagnosis=diagnosis))
+        if "get_diagnosis" in todo and diagnosis is not None:
+            results.append(call("get_diagnosis", diagnosis=diagnosis))
+        if "explain_diagnosis" in todo:
+            results.append(call("explain_diagnosis", diagnosis=diagnosis) if diagnosis is not None else ToolResult(
+                tool="explain_diagnosis", status="NO_EVIDENCE", facts=["Aucune explication : le diagnostic n'a pas abouti."]))
         step = state["step"]
         if set(todo) & set(FLEET):
             history = call("get_vehicle_history", vehicle=state["vehicle"])
@@ -224,7 +248,7 @@ def build(services, model, actor, user=None):
         return update | {"results": results, "evaluation": evaluation, "note": ", ".join(f"{row.tool}={row.status}" for row in results)}
 
     def answer(state):
-        llm = dict(state.get("llm") or {"planned": False, "wrote": False, "problem": None})
+        llm = dict(state.get("llm") or {"planned": False, "ordered": False, "problem": None})
         if state["status"] in ("REFUSED", "NEEDS_INPUT"):
             return {"answer": state["message"], "author": "RULES", "llm": llm}
         results = state["results"]
@@ -239,26 +263,19 @@ def build(services, model, actor, user=None):
                   "UNAVAILABLE" if any(row.status in ("UNAVAILABLE", "ERROR") for row in results) else
                   "INVALID_INPUT" if any(row.status == "INVALID_INPUT" for row in results) else "INSUFFICIENT_EVIDENCE")
         facts = list(dict.fromkeys(fact for row in results for fact in row.facts))
+        # One remote call at most for a request. Quotations keep their own order, next to their page.
+        shared = list(dict.fromkeys(fact for row in usable if row.tool in SHARED for fact in row.facts))
+        if model is not None and not llm["planned"] and llm["problem"] is None and len(shared) > 1:
+            try:
+                chosen = model.organize(state["request"]["question"], shared)
+                facts = chosen + [fact for fact in facts if fact not in shared]
+                llm["ordered"] = True
+            except (GroqError, ValueError, OSError) as exc:
+                llm["problem"] = _remote_problem("organisation des faits", exc)
         lines = facts + ([state["message"]] if state.get("message") else []) + (
             ["Il manque : " + ", ".join(state["missing"]).lower() + "."] if state["missing"] else [])
-        text, author = " ".join(lines), "RULES"
-        # Documents are quoted, never paraphrased. The model only words the tools that answered: told about a missing
-        # model too, it once credited that model with the probability of another one.
-        worded = [row for row in usable if row.tool not in QUOTED]
-        if model is not None and llm["problem"] is None and worded:
-            try:
-                groups = [[*row.facts, *(doubt.message for doubt in row.doubts)] for row in worded]
-                told = list(dict.fromkeys(fact for row in worded for fact in row.facts))
-                kept = [line for line in lines if line not in told]
-                draft = model.write(state["request"]["question"], told, list(dict.fromkeys(doubt.message for row in worded for doubt in row.doubts)))
-                refused = guard.verify(draft, groups, calibrated=any(row.calibrated for row in worded))
-                if refused:
-                    llm["problem"] = "rédaction refusée : " + refused
-                else:
-                    text, author, llm["wrote"] = " ".join([draft, *kept]), "LLM", True
-            except Exception as exc:
-                llm["problem"] = f"rédaction : {type(exc).__name__}"
-        return {"answer": text, "author": author, "status": status, "llm": llm, "note": author}
+        return {"answer": " ".join(lines), "author": "RULES", "status": status, "llm": llm,
+                "note": "Tri Groq, faits locaux" if llm["ordered"] else "RULES"}
 
     graph = StateGraph(State)
     for name, function in (("guard", guard_request), ("understand", understand), ("collect", collect), ("analyse", analyse),
@@ -272,7 +289,7 @@ def build(services, model, actor, user=None):
     def after_collect(state):
         if state["status"] == "NEEDS_INPUT":
             return "respond"
-        if planned(state, ("predict_failure_modes", "inspect_component_image", "compare_evidence", *FLEET)):
+        if planned(state, ANALYSIS):
             return "analyse"
         return after_analyse(state)
 

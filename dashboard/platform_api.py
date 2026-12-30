@@ -17,7 +17,7 @@ from src.mlops import summary
 from src.store import ACTIONS, SESSION_HOURS, VISITOR, Conflict, PlanConflict
 
 GET = {"/api/evaluations", "/api/monitoring", "/api/resources", "/api/session", "/api/platform", "/api/manufacturing/examples",
-       "/api/fleet/vehicles", "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run",
+       "/api/fleet/vehicles", "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run", "/api/agent/runs",
        "/api/experiments", "/api/manufacturing/diagnosis", "/api/decision/rules",
        "/api/documents", "/api/documents/file", "/api/documents/page"}
 POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufacturing/simulate", "/api/manufacturing/image",
@@ -159,10 +159,15 @@ class Platform:
                         "abstention": telemetry.abstention(counts["manufacturing_outcomes"])}}
         if path == "/api/agent/status":
             return self.agent.status() if self.agent else {"status": "AGENT_UNAVAILABLE", "mode": None, "tools": []}
-        if path == "/api/agent/run":
-            if not self.user(handler):  # A question may name a person or a site.
-                raise PermissionError("Connectez-vous pour relire une demande.")
-            return self.store.agent_run(integer(args.get("id"), "demande"))
+        if path in ("/api/agent/run", "/api/agent/runs"):
+            user = self.user(handler)
+            if not user:
+                raise PermissionError("Connectez-vous pour relire vos demandes.")
+            if path == "/api/agent/runs":
+                return {"runs": self.store.recent_agent_runs(user["username"])}
+            run = self.store.agent_run(integer(args.get("id"), "demande"), user["username"])
+            run.pop("continuation", None)
+            return run
         if path == "/api/monitoring":
             return monitoring.summary(self.store.diagnoses(), self.modes.sha256 if self.modes else None)
         if path == "/api/resources":

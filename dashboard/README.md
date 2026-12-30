@@ -4,21 +4,21 @@ The application runs on this computer only, at `127.0.0.1`. Its interface is in 
 
 ## Quick start
 
-Sur ce poste déjà installé, une commande démarre l'application avec LangGraph et MLflow, sans installation ni entraînement :
+On an installed computer, one command starts the application, its agent and MLflow. It installs and trains nothing:
 
 ```powershell
 .\agent_env\.venv\Scripts\python.exe -m scripts.start_platform
 ```
 
-Elle exige les environnements existants, l'archive authentique `data/raw/industrial_fault_images.zip` et l'historique MLflow déjà importé. Les services sont accessibles sur `127.0.0.1:8765` et `127.0.0.1:5000`. `Ctrl+C` arrête uniquement les processus de ce lancement ; un port occupé provoque un refus sans arrêter le service existant. `--check` vérifie les deux services puis les arrête. Les logs et la preuve de disponibilité restent dans `data/processed/app/runtime/`, hors Git. Sans clé distante, l'agent fonctionne explicitement par règles.
+Open [127.0.0.1:8765](http://127.0.0.1:8765/). MLflow is at [127.0.0.1:5000](http://127.0.0.1:5000/). `Ctrl+C` stops only what this command started. `--port 8790 --mlflow-port 5001` chooses other ports, `--check` verifies both services then stops them, and `--help` lists the optional research files. The picture archive is used when `data/raw/industrial_fault_images.zip` exists. Logs stay in `data/processed/app/runtime/`, outside Git.
 
-You need Windows 10 or 11, [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). uv installs Python 3.11.9 and the locked packages on first launch. From the repository root:
+**First time on a computer.** You need Windows 10 or 11, [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). uv installs Python 3.11.9 and the locked packages on first launch. From the repository root, this command prepares the environments, imports the MLflow history, then starts everything:
 
 ```powershell
-.\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
+.\scripts\start_platform.ps1
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765/) when the terminal prints the address. Press Ctrl+C to stop. Without `-VisionArchive`, everything works except the picture catalog.
+To start the application alone, without the agent or MLflow, use `.\scripts\start_dashboard.ps1`.
 
 If PowerShell refuses to run the script, start the server directly:
 
@@ -30,7 +30,7 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 
 | Problem | Solution |
 | --- | --- |
-| The port is already used | Add `-Port 8790` and open that address |
+| The port is already used | Add `--port 8790` (`-Port 8790` for a `.ps1` script) and open that address |
 | « SHA-256 mismatch » at startup | A model file changed. Restore the original, do not edit the registry |
 | « SCANIA index does not match the approved source manifest » | The index was built with other line endings. Rename `data/processed/rag/scania-v2/index-groq-v1`, then [build it again](#document-index-and-optional-assets) |
 | A page says « Non installé » | That package is missing. Build it as described below |
@@ -39,19 +39,17 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 
 ## Maintenance agent
 
-### Recherche multilingue locale, option expérimentale
-
-L'instance d'essai sur ce poste utilise `MANUFACTURING_RAG_CONFIG=configs/manufacturing_rag_multilingual_frozen.json`. Définissez cette variable avant un nouveau lancement `-Agent` (ou dans le fichier passé à `-EnvFile`). Une valeur vide préserve le moteur lexical. Le candidat utilise des encodeurs non génératifs locaux déjà installés, sans Ollama ni transfert de documents ; le dashboard indique son caractère expérimental et un éventuel retour lexical. [Résultats, coûts RAM/latence, index versionné et procédure](../docs/rag/multilingual/RESULTS.md). La bibliothèque de documents privés et la collection de flotte ne sont pas modifiées.
-
 ```powershell
 .\scripts\start_dashboard.ps1 -Agent
 ```
 
-L'agent ouvre **Assistant documentaire**, onglet **Agent de maintenance**. Sans fournisseur distant, les règles choisissent les outils et rédigent la réponse ; l'interface signale ce mode explicitement.
+The agent is in **Assistant documentaire**, tab **Agent de maintenance**. Fixed rules choose the tools, and every answer is assembled on this computer from their results.
 
-Pour cette finalisation, utiliser uniquement le connecteur Groq existant, après vérification du compte gratuit, du modèle et des quotas. Suivre [le guide de configuration sécurisée](../docs/agent/finalisation/SETUP_GROQ.md). Renseigner `GROQ_API_KEY`, `GROQ_TEXT_MODEL`, `GROQ_FREE_ACCOUNT_VERIFIED=1` et `GROQ_ALLOW_AGENT=1` dans un environnement privé, puis lancer `-Agent -EnvFile .env`. Laisser `AGENT_LLM_MODEL` vide. Aucun modèle génératif local n'est nécessaire.
+Groq is optional. To offer it, check the Free plan of the account, then follow the [secure setup guide](../docs/agent/finalisation/SETUP_GROQ.md), which asks for the key without writing it to disk. The page then shows a consent box. Without a tick, nothing leaves the computer. With a tick, that single request sends the question and the results of the models. Quotations, pictures, people, stocks and costs stay here. The page always shows which mode answered. Tools, modes, limits and measures: [agent documentation](../docs/architecture/agent.md), in French.
 
-Avec `GROQ_ALLOW_AGENT=1` et un compte gratuit vérifié, les questions et faits sélectionnés ne quittent cet ordinateur que si le consentement de la demande est coché. Les passages documentaires et photos ne sont pas envoyés par l'agent. Sans clé, l'application reste en mode règles ; ce fonctionnement ne valide pas la génération distante. L'API de liste des modèles ne prouve ni la gratuité du compte ni son quota restant. Vérifier ces conditions dans la console du fournisseur avant tout appel de génération. Outils, modes, limites et mesures : [documentation de l'agent](../docs/architecture/agent.md).
+### Multilingual search of the manuals, experimental
+
+The default search compares words, and is weak when a French question targets an English manual. An experimental search is available: set `MANUFACTURING_RAG_CONFIG=configs/manufacturing_rag_round2_frozen.json` before the start. It needs its own index and encoders on this computer. If one is missing, the application uses the word search and says so on the page. [Method, results and limits](../docs/rag/round2/RESULTS.md).
 
 ## MLflow
 
@@ -173,13 +171,14 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 
 | Request | Contract |
 | --- | --- |
-| `GET /api/health`, `GET /api/status` | Readiness, account model state and source contracts |
+| `GET /api/health`, `GET /api/status` | Réponse du serveur, état des fournisseurs et provenance scientifique. |
+| `GET /api/readiness` | État des six modules locaux. Code 503 et liste des modules indisponibles en mode dégradé. |
 | `POST /api/ai4i` | JSON with `ai4i:` context and six physical fields |
 | `POST /api/scania/predict` | JSON with one listed original holdout `context_id`; uncalibrated risks, model spread and hashes |
 | `GET /api/vision/search?q=wear`, `GET /api/vision?image_id=<sha256>` | Retained Kaggle metadata search and exact lookup |
 | `GET /api/vision/preview?image_id=<sha256>` | Sanitized local JPEG from the authenticated ZIP |
 | `POST /api/vision/upload`, `POST /api/vision/analyze` | Raw still image with matching MIME type, up to 4 MiB. Cloud analysis also needs `X-Image-Cloud-Consent: yes` |
-| `POST /api/rag` | JSON `question`, optional approved `document` filename and physical `page`; grounded answer or refusal and cited evidence |
+| `POST /api/rag` | `question`, filtres facultatifs `document` et `page`. La rédaction Groq, si elle est configurée, exige `cloud_consent: true` pour chaque question publique. La recherche locale renvoie les citations ou motive son refus. |
 | `POST /api/decision/impact` | Equipment/context/provenance, currency, optional inputs, action costs/durations and business rule. Returns partial impact, constraints, calculation trace and review status |
 
 ### Platform routes
@@ -198,7 +197,7 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `POST /api/manufacturing/documents` | JSON `question`; matching manual pages |
 | `GET /api/manufacturing/diagnosis?id=<id>` | A saved diagnosis with its impact and proposal |
 | `GET /api/decision/rules` | Routing rules in use, with version and SHA-256 |
-| `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. Impact, spread, routing and options. `values: null` removes the assessment |
+| `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. `values: null` retire l’évaluation. Les valeurs d’exploitation exigent un compte pour la lecture et la modification. Le scénario hypothétique reste disponible en démonstration. |
 | `POST /api/manufacturing/proposal` | JSON `diagnosis`, `action`, `reason`, `plan`. Needs sign-in |
 | `GET /api/documents`, `GET /api/documents/page?id=<id>&page=<n>`, `GET /api/documents/file?id=<id>` | Imported documents the reader may see |
 | `POST /api/documents/declare`, `POST /api/documents/upload?document=<id>`, `POST /api/documents/decide` | Declaration, file, then decision by another person. Needs sign-in |
@@ -210,7 +209,7 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`, optional `accept_conflicts`. Needs sign-in. Answers 409 for a conflict or a stock shortage |
 | `GET /api/resources`, `POST /api/resources/save` | Declared people, tools and parts. Needs sign-in |
 | `GET /api/monitoring` | Data quality, drift of the readings and score distribution, or the reason why there is none |
-| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/run?id=<id>` | Agent state, a request, and a saved request. Reading one back needs sign-in |
+| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/runs`, `GET /api/agent/run?id=<id>` | Agent state and request, with optional `cloud_consent` and `parent_run`. Saved requests are readable by their signed-in author only |
 | `GET /api/experiments` | Summary of the MLflow history |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/records` | The latest 200 analyses with their newest report |

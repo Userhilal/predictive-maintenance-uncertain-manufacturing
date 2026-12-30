@@ -2,14 +2,20 @@
 import json
 import math
 import os
-from time import sleep
+from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, build_opener
-
-from .llm import NoRedirect
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 BASE_URL = "https://api.groq.com/openai/v1"
 MAX_REPLY_BYTES = 1024 * 1024
+QUOTA_HEADERS = ("x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
+                 "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens")
+
+
+class NoRedirect(HTTPRedirectHandler):
+    """The key must never follow a redirection to another host."""
+    def redirect_request(self, request, fp, code, msg, headers, new_url):
+        return None
 
 
 class GroqError(RuntimeError):
@@ -28,24 +34,30 @@ class GroqClient:
         self.timeout = timeout
         self._opener = build_opener(NoRedirect())
         self.observed_limits = {}
+        self._blocked_until, self._blocked_status = 0.0, 503
+
+    def cooling_down(self):
+        return monotonic() < self._blocked_until
+
+    def _cooldown(self, seconds, status):
+        self._blocked_until, self._blocked_status = monotonic() + seconds, status
 
     def _limits(self, headers):
-        # Only numeric quota headers, never arbitrary provider content or credentials.
-        for name in ("x-ratelimit-limit-requests", "x-ratelimit-limit-tokens",
-                     "x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens"):
-            value = headers.get(name, "")
-            if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 16:
-                self.observed_limits[name] = int(value)
+        if headers is not None:
+            self.observed_limits = {key: int(value) for key in QUOTA_HEADERS
+                          if (value := headers.get(key, "")).isascii() and value.isdigit() and len(value) <= 12}
 
     def request(self, path, payload=None):
         body = json.dumps(payload, allow_nan=False).encode() if payload is not None else None
+        if body is not None and self.cooling_down():
+            raise GroqError("Groq is temporarily paused after a provider error.", self._blocked_status)
         request = Request(BASE_URL + path, data=body, headers={
             "Authorization": "Bearer " + self._key, "Content-Type": "application/json", "User-Agent": "MaintenanceLab/1.0",
         })
         for attempt in range(3):
             try:
                 with self._opener.open(request, timeout=self.timeout) as response:
-                    self._limits(getattr(response, "headers", {}))
+                    self._limits(getattr(response, "headers", None))
                     data = response.read(MAX_REPLY_BYTES + 1)
                 if len(data) > MAX_REPLY_BYTES:
                     raise GroqError("Groq returned an oversized response.", 502)
@@ -55,17 +67,26 @@ class GroqClient:
                 self._limits(exc.headers)
                 retry_after = exc.headers.get("Retry-After", "")
                 exc.close()
+                try:
+                    delay_hint = float(retry_after)
+                    if not math.isfinite(delay_hint) or delay_hint < 0:
+                        delay_hint = None
+                except ValueError:
+                    delay_hint = None
                 if status in (401, 403):
+                    if body is not None:
+                        self._cooldown(60, 503)
                     raise GroqError("Groq rejected the configured credentials or permissions.") from None
-                if status in (429, 502, 503, 504) and attempt < 2:
-                    delay = 0.5 * 2 ** attempt
-                    try:
-                        delay = max(delay, float(retry_after))
-                    except ValueError:
-                        pass
-                    if delay <= 8:
-                        sleep(delay)
-                        continue
+                if status in (429, 502, 503, 504):
+                    if body is not None:
+                        fallback = 30 if status == 429 else 5
+                        self._cooldown(max(1, min(86400, delay_hint)) if delay_hint is not None else fallback,
+                                       429 if status == 429 else 503)
+                    elif attempt < 2:
+                        delay = max(0.5 * 2 ** attempt, delay_hint or 0)
+                        if delay <= 8:
+                            sleep(delay)
+                            continue
                 if status == 429:
                     raise GroqError("Groq rate limit reached. Try again later.", 429) from None
                 raise GroqError("Groq did not accept or complete the configured request.", 502) from None
@@ -74,6 +95,8 @@ class GroqClient:
                 if payload is None and attempt < 2:
                     sleep(0.5 * 2 ** attempt)
                     continue
+                if body is not None:
+                    self._cooldown(5, 503)
                 raise GroqError("Could not reach Groq within the configured timeout.") from None
             except (ValueError, UnicodeError):
                 raise GroqError("Groq returned invalid JSON.", 502) from None
@@ -88,14 +111,13 @@ class GroqClient:
         return {row["id"] for row in rows if row.get("active", True) is True}
 
     def complete(self, model, messages, output_tokens, *, schema=None):
-        request = {
+        format_ = {"type": "json_object"} if schema is None else {"type": "json_schema", "json_schema": {
+            "name": "maintenance_reply", "strict": True, "schema": schema}}
+        payload = self.request("/chat/completions", {
             "model": model, "messages": messages, "temperature": 0,
-            "max_completion_tokens": output_tokens, "response_format": {"type": "json_object"},
-        }
-        if schema is not None:
-            request["response_format"] = {"type": "json_schema", "json_schema": {
-                "name": "maintenance_agent", "strict": True, "schema": schema}}
-        payload = self.request("/chat/completions", request)
+            "max_completion_tokens": output_tokens, "response_format": format_,
+            **({"reasoning_effort": "low", "include_reasoning": False} if schema is not None else {}),
+        })
         try:
             choice = payload["choices"][0]
             content = choice["message"]["content"]
@@ -118,6 +140,7 @@ class GroqModel:
         return self.client.complete(self.model, messages, 360)
 
     def generate_structured(self, messages, schema, max_tokens):
+        # The reasoning of the model counts in its output, so a short answer still needs room.
         return self.client.complete(self.model, messages, max(768, max_tokens), schema=schema)
 
 

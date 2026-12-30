@@ -2,7 +2,7 @@
 
 **Maintenance Lab** is an academic application for studying predictive maintenance when the evidence is incomplete. It runs on one computer, in French, and never acts on its own.
 
-**Status, 2026-12-23:** the final version is in `main`. No release is published yet, because the license is not chosen.
+**Soutenance PFA.** La version intégrée du 23 décembre est sur `main`. La [recette de finalisation](docs/finalisation/RECETTE_2026-12-29.md) distingue les résultats historiques des contrôles rejoués et des conditions encore ouvertes. La publication de `v1.0.0` reste liée au choix de la licence.
 
 **Differential validation, 2026-12-29:** [reprise audit and evidence](docs/finalisation/reprise_codex/BILAN_REPRISE.md), [handover](CODEX_HANDOVER.md) and [defense material](docs/finalisation/reprise_codex/SOUTENANCE.md). The dedicated branch corrects retrieval evaluation and browser diagnostics, and provides a tested one-command launcher for the installed application and MLflow. It does not retrain any frozen model or claim improved French retrieval. On an installed Windows checkout: `.\agent_env\.venv\Scripts\python.exe -m scripts.start_platform`.
 
@@ -13,11 +13,13 @@ It has two independent contexts:
 
 Only an approver account can accept or refuse a proposal, and never the author's own proposal for industrial equipment. A chained journal keeps every decision. Visitors without an account do not see who proposed, planned or decided, nor their comments.
 
+Après [l’installation des artefacts locaux](dashboard/README.md), lancez l’application, l’agent et MLflow depuis PowerShell.
+
 ```powershell
-.\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
+.\scripts\start_platform.ps1
 ```
 
-Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md). The application then opens at http://127.0.0.1:8765/. It is not made to be exposed on a network.
+L’interface et l’API partagent l’adresse [127.0.0.1:8765](http://127.0.0.1:8765/). MLflow s’ouvre sur [127.0.0.1:5000](http://127.0.0.1:5000/). Pour lancer uniquement l’application et son agent, utilisez `.\scripts\start_dashboard.ps1 -Agent -VisionArchive data/raw/industrial_fault_images.zip`.
 
 ## Results in short
 
@@ -33,7 +35,7 @@ Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so
 
 ## Documentation
 
-**For the defense:** [release readiness](docs/finalisation/FINAL_RELEASE_READINESS.md), [demo guide](docs/finalisation/FINAL_DEMO_GUIDE.md) and [limits](docs/finalisation/FINAL_LIMITATIONS.md), in French, in [docs/finalisation](docs/finalisation/).
+Pour la soutenance, consultez le [dossier PFA](docs/finalisation/soutenance/), le [guide de démonstration](docs/finalisation/FINAL_DEMO_GUIDE.md) et les [limites scientifiques](docs/finalisation/FINAL_LIMITATIONS.md).
 
 | To | Read |
 | --- | --- |

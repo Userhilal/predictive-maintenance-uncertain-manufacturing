@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 # Requests that compute or write, by address and by minute. Far above a person's use: they stop a loop, not a user.
 MAXIMUM_POSTS, MAXIMUM_LOGINS = 600, 30
 ROUTES = platform_api.GET | platform_api.POST | {
-    "/api/health", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
+    "/api/health", "/api/readiness", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
     "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"}
 
 
@@ -122,9 +122,8 @@ class Handler(BaseHTTPRequestHandler):
             action()
         except (ConnectionError, TimeoutError):
             raise  # The browser left. Nobody waits for an answer.
-        except Exception:
-            # The person gets an answer, without any detail. The detail is for the log of the server.
-            logging.getLogger(__name__).exception("Unexpected error on %s", route(self.path))
+        except Exception as exc:
+            logging.getLogger(__name__).error("Unexpected error on %s (%s)", route(self.path), type(exc).__name__)
             if self.answered is None:
                 self.close_connection = True
                 self.json_reply(500, {"error": "Une erreur interne est survenue. Actualisez la page pour voir ce qui a été enregistré, puis réessayez."})
@@ -157,6 +156,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200, page.encode(), "text/html; charset=utf-8")
         elif path == "/api/health":
             self.json_reply(200, {"status": "READY", "groq": self.server.groq_status})
+        elif path == "/api/readiness":
+            platform = self.server.platform
+            ready = {"ai4i_modes": bool(platform and platform.modes), "vision_defects": bool(platform and platform.inspector),
+                     "scania_fleet": bool(platform and platform.fleet), "manufacturing_documents": bool(platform and platform.documents),
+                     "scania_documents": bool(self.server.documents), "agent": bool(platform and platform.agent)}
+            unavailable = [name for name, available in ready.items() if not available]
+            self.json_reply(503 if unavailable else 200, {"status": "DEGRADED" if unavailable else "READY",
+                                                         "modules": ready, "unavailable": unavailable})
         elif path == "/api/status":
             statuses = self.server.evidence.status()
             if self.server.documents:
@@ -279,13 +286,16 @@ class Handler(BaseHTTPRequestHandler):
             self.json_reply(422, {"error": "Envoyez une image fixe JPEG, PNG ou WebP valide de moins de 20 mégapixels."})
 
     def query_documents(self, payload):
-        if not isinstance(payload, dict) or "question" not in payload or set(payload) - {"question", "document", "page"}:
+        if not isinstance(payload, dict) or "question" not in payload or set(payload) - {"question", "document", "page", "cloud_consent"}:
             raise ValueError("Fournissez une question, avec un filtre de document ou de page si besoin.")
+        cloud_consent = payload.get("cloud_consent", False)
+        if type(cloud_consent) is not bool:
+            raise ValueError("Le consentement à l'envoi externe doit être explicite.")
         if not self.server.documents:
             self.json_reply(503, {"error": "Construisez l'index documentaire de la flotte pour activer la recherche."})
             return
         filters = {key: payload[key] for key in ("document", "page") if key in payload}
-        self.json_reply(200, self.server.documents.query(payload["question"], **filters))
+        self.json_reply(200, self.server.documents.query(payload["question"], use_cloud=cloud_consent, **filters))
 
 
 def load_platform(vision, database=None):
@@ -318,7 +328,7 @@ def load_platform(vision, database=None):
     return platform_api.Platform(Store(database) if database else Store(), vision=vision, **services)
 
 
-def load_agent(platform, evidence, papers, groq=None):
+def load_agent(platform, evidence, papers, groq=None, groq_state="CREDENTIALS_MISSING"):
     """The agent needs LangGraph, which only the agent environment installs. Without it the application is unchanged."""
     try:
         from src.agent.llm import from_environment
@@ -327,7 +337,7 @@ def load_agent(platform, evidence, papers, groq=None):
         if exc.name and exc.name.partition(".")[0] in ("langgraph", "pydantic"):
             return None
         raise
-    return Agent(platform, evidence, papers, from_environment(groq))
+    return Agent(platform, evidence, papers, from_environment(groq, groq_state))
 
 
 def main():
@@ -376,7 +386,7 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         parser.error(f"A registered model package failed verification: {exc}")
     try:
-        platform.agent = load_agent(platform, evidence, documents, models.get("text"))
+        platform.agent = load_agent(platform, evidence, documents, models.get("text"), groq_status["text"]["state"])
     except (ValueError, PermissionError) as exc:
         parser.error(f"The agent language model is not configured correctly: {exc}")
     if platform.agent:

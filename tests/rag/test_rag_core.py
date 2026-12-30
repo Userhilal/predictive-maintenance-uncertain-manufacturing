@@ -6,7 +6,6 @@ import pytest
 from src.rag.chunking import chunk_page
 from src.rag.index import HybridLexicalIndex
 from src.rag.ingest import ingest_manifest, load_chunks
-from src.rag.llm import LocalOpenAICompatibleLLM
 from src.rag.pipeline import answer_question
 from src.rag.visual_gate import admit_visual_evidence
 
@@ -117,15 +116,6 @@ def test_current_vision_contract_is_blocked_from_rag():
     }
     with pytest.raises(PermissionError):
         admit_visual_evidence(current)
-
-
-def test_remote_llm_requires_explicit_opt_in_and_valid_endpoint():
-    with pytest.raises(PermissionError):
-        LocalOpenAICompatibleLLM("https://example.com/v1", "model")
-    client = LocalOpenAICompatibleLLM(
-        "https://example.com/v1", "model", allow_remote=True
-    )
-    assert client.is_local is False
 
 
 def test_ingest_manifest_plain_text_is_rights_gated_and_hash_checked(tmp_path):

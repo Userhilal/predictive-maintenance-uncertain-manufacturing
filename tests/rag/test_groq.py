@@ -48,6 +48,46 @@ def test_timeout_never_retries_post_or_leaks_provider_detail(monkeypatch):
     assert "software-secret-fixture" not in str(error.value)
 
 
+def test_structured_request_collects_only_numeric_quota_headers(monkeypatch):
+    client = groq.GroqClient("software-secret-fixture")
+
+    def response(request, timeout):
+        body = json.loads(request.data)
+        assert body["response_format"]["json_schema"]["strict"] is True and body["reasoning_effort"] == "low"
+        reply = io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')
+        reply.headers = {"x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": "99",
+                         "x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "unexpected",
+                         "x-other": "software-secret-fixture"}
+        return reply
+
+    monkeypatch.setattr(client._opener, "open", response)
+    assert client.complete("software-model", [], 512, schema={"type": "object"}) == "{}"
+    assert client.observed_limits == {"x-ratelimit-limit-requests": 100, "x-ratelimit-remaining-requests": 99,
+                            "x-ratelimit-limit-tokens": 8000}
+
+
+def test_completion_respects_retry_after_without_sending_again(monkeypatch):
+    client, clock, calls = groq.GroqClient("software-fixture"), [0], []
+    monkeypatch.setattr(groq, "monotonic", lambda: clock[0])
+
+    def response(*args, **kwargs):
+        calls.append(True)
+        if len(calls) == 1:
+            raise HTTPError("", 429, "", {"Retry-After": "20"}, None)
+        return io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')
+
+    monkeypatch.setattr(client._opener, "open", response)
+    with pytest.raises(groq.GroqError) as limited:
+        client.complete("test", [], 32)
+    assert limited.value.status == 429
+    clock[0] = 19
+    with pytest.raises(groq.GroqError) as cooling:
+        client.complete("test", [], 32)
+    assert cooling.value.status == 429 and len(calls) == 1
+    clock[0] = 20
+    assert client.complete("test", [], 32) == "{}" and len(calls) == 2
+
+
 def test_config_marks_unlisted_model_and_invalid_completion(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "software-secret-fixture")
     monkeypatch.setenv("GROQ_TEXT_MODEL", "available")

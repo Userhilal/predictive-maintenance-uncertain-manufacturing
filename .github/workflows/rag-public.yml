@@ -37,7 +37,6 @@ jobs:
           src/rag/chunking.py
           src/rag/index.py
           src/rag/ingest.py
-          src/rag/llm.py
           src/rag/pipeline.py
           src/rag/visual_gate.py
           src/rag/cli.py

@@ -82,7 +82,7 @@ def _listed(folder, manifest, digest=None):
     return f"{len(files)} files match {manifest}"
 
 
-def inventory():
+def inventory(*, vision_archive=None, scania_train_dir=None):
     """Every artifact the project knows, checked on this computer. Protected Test files are never opened."""
     from src.prediction.vision.numpy_clip import DEFAULT_WEIGHTS, WEIGHTS_SHA256
     from src.rag.manufacturing import DEFAULT_INDEX as MANUALS, ManufacturingDocuments
@@ -121,8 +121,16 @@ def inventory():
          "expected_sha256": None, "expected_file": "index_manifest.json",
          "restore": "python -m scripts.build_manufacturing_rag --download", **_state(lambda: index(MANUALS, ManufacturingDocuments))},
     ]
-    rows += [{"name": name, "kind": "source data", "path": path, "expected_sha256": digest, "expected_file": Path(path).name,
-              **_state(lambda p=ROOT / path, d=digest: pinned(p, d))} for name, (path, digest) in SOURCES.items()]
+    for name, (path, digest) in SOURCES.items():
+        source = ROOT / path
+        location = path
+        if name == "Kaggle pictures" and vision_archive is not None:
+            source, location = Path(vision_archive), "--vision-archive"
+        elif name.startswith("SCANIA training") and scania_train_dir is not None:
+            source = Path(scania_train_dir) / source.name
+            location = f"--scania-train-dir/{source.name}"
+        rows.append({"name": name, "kind": "source data", "path": location, "expected_sha256": digest,
+                     "expected_file": Path(path).name, **_state(lambda: pinned(source, digest))})
     rows += [{"name": Path(path).name, "kind": "protected Test", "path": path, "expected_sha256": None, "expected_file": None,
               "status": "PRESENT_NOT_OPENED" if (ROOT / path).exists() else "ABSENT", "detail": "Never opened by this command"}
              for path in PROTECTED]

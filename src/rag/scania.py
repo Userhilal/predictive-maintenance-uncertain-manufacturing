@@ -93,7 +93,7 @@ class ScaniaDocuments:
             "retrieval": self.retrieval,
         }
 
-    def query(self, question, *, use_reviewed_answers=True, document=None, page=None):
+    def query(self, question, *, use_reviewed_answers=True, document=None, page=None, use_cloud=True):
         if not isinstance(question, str) or not 1 <= len(question.strip()) <= 600:
             raise ValueError("Enter a question of 1–600 characters")
         search, french = retrieval_query(question)
@@ -129,7 +129,7 @@ class ScaniaDocuments:
                         and row["page"] == page and anchor in " ".join(row["text"].lower().split())):
                     return {"status": "VERIFIED_REFERENCE_ANSWER", "answer": answer,
                             "citations": [passage], "evidence": evidence}
-        if self.llm is None:
+        if self.llm is None or not use_cloud:
             return {"status": "EVIDENCE_ONLY", "answer": ("Consultez les extraits correspondants ci-dessous." if french
                                                         else "Review the matching PDF passages below."),
                     "citations": [], "evidence": evidence}

@@ -1,9 +1,10 @@
-r"""Start the installed Windows platform and MLflow without installing or training.
+r"""Start the installed application, its agent and MLflow with one command. Nothing is installed or trained.
 
     .\agent_env\.venv\Scripts\python.exe -m scripts.start_platform
 
---check starts both services, verifies their health, then stops its own process trees.
-Logs and the readiness record stay in the Git-ignored runtime directory.
+--check starts the services, verifies their health, then stops its own processes.
+Logs and the readiness record stay in the Git-ignored runtime directory. Without an imported MLflow history the
+application starts alone and says so.
 """
 import argparse
 from datetime import datetime, timezone
@@ -17,6 +18,7 @@ import time
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "data/raw/industrial_fault_images.zip"
 
 
 def available_ports(ports):
@@ -32,27 +34,39 @@ def available_ports(ports):
                 raise ValueError(f"Le port {port} est occupé. Aucun service existant ne sera arrêté.") from None
 
 
-def commands(port, mlflow_port, archive, database):
-    """Use only the installed locked environments and the existing tracking store."""
-    def interpreter(folder):
-        path = ROOT / folder / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-        if not path.is_file():
-            raise ValueError(f"Environnement installé manquant : {folder}. Voir dashboard/README.md.")
-        return str(path)
+def interpreter(folder):
+    path = ROOT / folder / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    return path if path.is_file() else None
 
-    tracking = ROOT / "data/processed/mlflow"
-    if not (tracking / "mlflow.db").is_file():
-        raise ValueError("Historique MLflow absent. Exécutez scripts/start_mlflow.ps1 -ImportOnly.")
-    if not archive.is_file():
-        raise ValueError("Archive des photos absente. Indiquez --vision-archive avec le fichier authentique.")
-    return [
-        ("application", [interpreter("agent_env"), "-m", "dashboard.server", "--port", str(port),
-                         "--vision-archive", str(archive), "--database", str(database)]),
-        ("mlflow", [interpreter("mlops_env"), "-m", "mlflow", "server", "--host", "127.0.0.1",
-                    "--port", str(mlflow_port), "--workers", "1", "--backend-store-uri",
-                    "sqlite:///" + (tracking / "mlflow.db").as_posix(), "--default-artifact-root",
-                    (tracking / "artifacts").as_uri()]),
-    ]
+
+def application(args):
+    python = interpreter("agent_env")
+    if python is None:
+        raise ValueError("Environnement installé manquant : agent_env. Lancez une fois scripts/start_dashboard.ps1 -Agent.")
+    if (args.ai4i_package is None) != (args.ai4i_integrity_sha256 is None) or (args.ai4i_explain and not args.ai4i_package):
+        raise ValueError("Pour charger le modèle H1, donnez son dossier et son empreinte SHA-256.")
+    archive = args.vision_archive or (ARCHIVE if ARCHIVE.is_file() else None)
+    for path in filter(None, (archive, args.scania_train_dir, args.ai4i_package)):
+        if not path.exists():
+            raise ValueError(f"Fichier ou dossier introuvable : {path}")
+    command = [str(python), "-m", "dashboard.server", "--port", str(args.port), "--database", str(args.database.resolve())]
+    for option, value in (("--vision-archive", archive), ("--scania-train-dir", args.scania_train_dir), ("--ai4i-package", args.ai4i_package)):
+        command += [option, str(value.resolve())] if value else []
+    if args.ai4i_package:
+        command += ["--ai4i-integrity-sha256", args.ai4i_integrity_sha256] + (["--ai4i-explain"] if args.ai4i_explain else [])
+    return command
+
+
+def tracking(port):
+    """The MLflow command, or None with the reason. The application does not need MLflow to work."""
+    store, python = ROOT / "data/processed/mlflow", interpreter("mlops_env")
+    if python is None:
+        return None, "environnement mlops_env absent"
+    if not (store / "mlflow.db").is_file():
+        return None, "historique non importé, exécutez scripts/start_mlflow.ps1 -ImportOnly"
+    return [str(python), "-m", "mlflow", "server", "--host", "127.0.0.1", "--port", str(port), "--workers", "1",
+            "--backend-store-uri", "sqlite:///" + (store / "mlflow.db").as_posix(),
+            "--default-artifact-root", (store / "artifacts").as_uri()], None
 
 
 def wait_ready(process, url, deadline):
@@ -84,34 +98,45 @@ def stop(process):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--mlflow-port", type=int, default=5000)
-    parser.add_argument("--vision-archive", type=Path, default=ROOT / "data/raw/industrial_fault_images.zip")
+    parser.add_argument("--no-mlflow", action="store_true", help="start the application only")
+    parser.add_argument("--vision-archive", type=Path, help="owner-local pinned Kaggle ZIP, default data/raw/industrial_fault_images.zip if present")
+    parser.add_argument("--scania-train-dir", type=Path)
+    parser.add_argument("--ai4i-package", type=Path)
+    parser.add_argument("--ai4i-integrity-sha256")
+    parser.add_argument("--ai4i-explain", action="store_true")
     parser.add_argument("--database", type=Path, default=ROOT / "data/processed/app/maintenance.sqlite3")
-    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--check", action="store_true", help="verify the health of the services, then stop them")
     args = parser.parse_args(argv)
-    if os.getenv("AGENT_LLM_MODEL", "").strip():
-        raise ValueError("Laissez AGENT_LLM_MODEL vide : cette reprise n'utilise aucun LLM génératif local.")
-    available_ports([args.port, args.mlflow_port])
-    services = commands(args.port, args.mlflow_port, args.vision_archive.resolve(), args.database.resolve())
+    mlflow, absent = (None, "désactivé pour ce lancement") if args.no_mlflow else tracking(args.mlflow_port)
+    available_ports([args.port, *([args.mlflow_port] if mlflow else [])])
+    services = [("application", application(args), f"http://127.0.0.1:{args.port}/api/health")]
+    if mlflow:
+        services.append(("mlflow", mlflow, f"http://127.0.0.1:{args.mlflow_port}/health"))
     folder = ROOT / "data/processed/app/runtime" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     folder.mkdir(parents=True)
-    env = dict(os.environ, MLFLOW_DISABLE_TELEMETRY="true", DO_NOT_TRACK="true", MLFLOW_DISABLE_AGENT_HINT="1")
+    env = {"OPENBLAS_NUM_THREADS": "2", "OMP_NUM_THREADS": "2"} | os.environ | {
+        "MLFLOW_DISABLE_TELEMETRY": "true", "DO_NOT_TRACK": "true", "MLFLOW_DISABLE_AGENT_HINT": "1",
+        "MAINTENANCE_LAB_MLFLOW_PORT": str(args.mlflow_port), "PYTHONUTF8": "1"}
     running, logs = [], []
     try:
-        for name, command in services:
+        for name, command, _ in services:
             log = (folder / f"{name}.log").open("w", encoding="utf-8")
             logs.append(log)
             options = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
             running.append(subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=log, **options))
-        urls = [f"http://127.0.0.1:{args.port}/api/health", f"http://127.0.0.1:{args.mlflow_port}/health"]
+        print("Démarrage, environ une minute…", flush=True)
         deadline = time.monotonic() + 120
-        statuses = [wait_ready(process, url, deadline) for process, url in zip(running, urls)]
-        record = {"observed_utc": datetime.now(timezone.utc).isoformat(), "health_urls": urls,
-                  "http_status": statuses, "scope": "Service readiness only, not model or provider validation."}
-        (folder / "readiness.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
-        print(f"Maintenance Lab : http://127.0.0.1:{args.port}/\nMLflow : http://127.0.0.1:{args.mlflow_port}/\nLogs : {folder}", flush=True)
+        statuses = [wait_ready(process, url, deadline) for process, (_, _, url) in zip(running, services, strict=True)]
+        record = {"observed_utc": datetime.now(timezone.utc).isoformat(), "health_urls": [url for _, _, url in services],
+                  "http_status": statuses, "mlflow": "STARTED" if mlflow else absent,
+                  "scope": "Service readiness only, not model or provider validation."}
+        (folder / "readiness.json").write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Maintenance Lab : http://127.0.0.1:{args.port}/", flush=True)
+        print(f"MLflow : http://127.0.0.1:{args.mlflow_port}/" if mlflow else f"MLflow non démarré : {absent}.", flush=True)
+        print(f"Logs : {folder}", flush=True)
         if not args.check:
             print("Ctrl+C arrête uniquement les services de ce lancement.", flush=True)
             while all(process.poll() is None for process in running):

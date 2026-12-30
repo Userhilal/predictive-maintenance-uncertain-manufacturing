@@ -14,6 +14,8 @@ Ouvrez http://127.0.0.1:8765/. `Ctrl+C` arrête l'application. Les enregistremen
 
 La première construction prend environ 8 minutes et l'image pèse 1,3 Go. Ensuite, `docker compose up` suffit.
 
+Le conteneur limite BLAS et OpenMP à deux threads par défaut. `MAINTENANCE_LAB_THREADS` permet d’adapter ce plafond. Le contrôle Compose confirme que le serveur HTTP répond. `GET /api/readiness` indique séparément si les six modules locaux sont chargés, avec un code 503 si certains manquent.
+
 **Pour analyser les photos,** le conteneur doit voir les poids publics CLIP du cache Hugging Face de votre compte. Sans eux, l'application le dit au démarrage et le reste fonctionne :
 
 ```powershell

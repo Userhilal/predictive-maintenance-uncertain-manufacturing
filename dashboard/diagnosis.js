@@ -330,8 +330,9 @@ function showVisual() {
 /* Step 4: impact and direction. The form is drawn again only when another diagnosis is shown. */
 function showDecision(form) {
   if (form) fillAssessment(diagnosis);
+  byId("assessment-form").hidden = Boolean(diagnosis.assessment_restricted);
   byId("assessment-clear").hidden = !diagnosis.assessment;
-  showAssessment(diagnosis.assessment);
+  showAssessment(diagnosis.assessment, diagnosis.assessment_restricted);
   showProposal(diagnosis, refreshProposal);
 }
 async function refreshProposal() {
@@ -389,7 +390,8 @@ function showSummary() {
       : [el("p", "Aucune défaillance prédite, donc aucune documentation recherchée.")])),
     importedPart(diagnosis.documents),
     ...(assessment ? [impactPart(assessment), economicsPart(assessment), routingPart(assessment)]
-      : [part("Impact et orientation", el("p", "Non évalués. Vous pouvez les ajouter à l'étape 4."))]),
+      : [part("Impact et orientation", el("p", diagnosis.assessment_restricted ? "Connectez-vous pour consulter les valeurs d’exploitation." :
+        "Non évalués. Vous pouvez les ajouter à l'étape 4."))]),
     assessment ? part("Intervention proposée", proposal ? factList(proposalFacts(proposal)) : el("p", "Aucune intervention n'est proposée.")) : null,
     part("Incertitudes et limites", bullets([prediction.score_semantics, ...found.map(mode => mode.name + " : " + mode.limitation),
       ...(visual ? [visual.limitation] : []), fusion.method, "Modèle entraîné sur un banc d'essai simulé, non validé sur des machines d'usine."]))].filter(Boolean));
@@ -425,6 +427,19 @@ onShow.diagnosis = (detail) => {
   if (/^\d+$/.test(detail) && Number(detail) !== diagnosis?.id) reopen(detail);
   else if (diagnosis) showDecision(false);
 };
+
+window.addEventListener("account-changed", () => {
+  if (!diagnosis) return;
+  if (state.account && diagnosis.assessment_restricted) {
+    reopen(diagnosis.id);
+    return;
+  }
+  if (!state.account && diagnosis.assessment?.context === "OWNER_OPERATING_INPUT") {
+    diagnosis = {...diagnosis, assessment: null, assessment_restricted: true};
+  }
+  showDecision(true);
+  if (step === 5) showSummary();
+});
 
 /* Start with what the server really has. */
 export function startDiagnosis(status) {

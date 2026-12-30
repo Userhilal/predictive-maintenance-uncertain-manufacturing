@@ -1,0 +1,36 @@
+{
+  "schema": "scania-academic-evidence-v1",
+  "training_audit": {
+    "vehicles": 23550,
+    "horizons": [
+      {
+        "step": 6,
+        "repairs": 112,
+        "unknown": 822
+      },
+      {
+        "step": 12,
+        "repairs": 194,
+        "unknown": 1422
+      },
+      {
+        "step": 24,
+        "repairs": 346,
+        "unknown": 2553
+      },
+      {
+        "step": 48,
+        "repairs": 678,
+        "unknown": 5007
+      }
+    ],
+    "report_sha256": "60ac517665f0a44017423fb8f18cac89ece7f7497e2cf8e968a9ee1d5657bcdb",
+    "provenance": "docs/modeling/scania_train_only_interval_feasibility.md"
+  },
+  "release_check": {
+    "passing_candidates": 0,
+    "compared_candidates": 4
+  },
+  "release_report_sha256": "b67889210c820631ab986bc3b871520a35dfac08a292cd96d59e2ad856de3fcb",
+  "release_provenance": "docs/modeling/scania_one_shot_release_gates.md"
+}

@@ -20,11 +20,12 @@ from dashboard.server import DashboardServer  # noqa: E402
 from src import registry  # noqa: E402
 from src.agent import guard, planner  # noqa: E402
 from src.agent.graph import UNCERTAINTY  # noqa: E402
-from src.agent.llm import LanguageModel  # noqa: E402
+from src.agent.llm import LanguageModel, from_environment  # noqa: E402
 from src.agent.service import Agent, diagram  # noqa: E402
 from src.agent.tools import CATALOG, ON_REQUEST, Toolbox  # noqa: E402
 from src.artifacts import H1, H1_INTEGRITY_SHA256  # noqa: E402
 from src.integration.evidence import Evidence  # noqa: E402
+from src.rag.groq import GroqError  # noqa: E402
 from src.store import Store  # noqa: E402
 
 RECORD = {"product_type": "L", "air_temperature_K": 298.0, "process_temperature_K": 308.0,
@@ -100,12 +101,11 @@ class Vehicles:
 
 class Scripted:
     """SIMULATED language model: returns what the test gives, and records what it was asked."""
-    local, provider, model = True, "simulated", "scripted"
-
     def __init__(self, *replies):
         self.replies, self.seen = list(replies), []
 
-    def generate(self, messages, *, schema=None, max_tokens=0):
+    def generate_structured(self, messages, schema, max_tokens):
+        assert max_tokens > 0 and schema["additionalProperties"] is False
         self.seen.append(json.loads(messages[1]["content"]))
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
@@ -124,7 +124,9 @@ def store(tmp_path):
 def ask(store):
     def run(question, *, llm=None, evidence=None, papers=None, modes=None, documents=None, fleet=None, inspector=None, **fields):
         platform = Platform(store, modes=modes, documents=documents, fleet=fleet, inspector=inspector)
-        model = LanguageModel(llm, "simulated", "scripted", True) if llm else None
+        model = LanguageModel(llm, "simulated", "scripted") if llm else None
+        if llm:
+            fields.setdefault("cloud_consent", True)
         return Agent(platform, evidence, papers, model).ask({"question": question, **fields}, "omar")
     return run
 
@@ -259,13 +261,15 @@ def test_10_no_tool_can_approve_or_act():
     assert set(ON_REQUEST) == {"prepare_maintenance_proposal", "prepare_intervention_proposal", "generate_diagnostic_report"}
 
 
-@pytest.mark.parametrize("failure", [TimeoutError(), "not json", {"context": "MANUFACTURING"}, {"context": "ROOT", "tools": []}])
+@pytest.mark.parametrize("failure", [TimeoutError(), GroqError("sensible", 429), "not json", {"context": "MANUFACTURING"},
+                                    {"context": "ROOT", "tools": []}])
 def test_11_language_model_unavailable_or_confused(ask, failure):
-    run = ask("Diagnostic de cette machine", record=RECORD, modes=Modes(["OSF"]), llm=Scripted(failure))
+    run = ask("Quel est le risque du véhicule 7 ?", fleet=Vehicles(), llm=Scripted(failure))
     assert (run["mode"], run["author"], run["status"]) == ("DEGRADED", "RULES", "ANSWERED")
-    assert run["llm"]["problem"].startswith("rédaction") and called(run) == ["predict_failure_modes"]
+    assert run["llm"]["problem"].startswith("organisation") and called(run) == ["get_vehicle_history", "predict_vehicle_risk"]
     unclear = ask("Et pour l'atelier 3 ?", llm=Scripted(failure))
     assert (unclear["mode"], unclear["status"]) == ("DEGRADED", "NEEDS_INPUT") and unclear["llm"]["problem"].startswith("planification")
+    assert "sensible" not in str(run["llm"])
 
 
 def test_11_without_a_language_model_the_mode_says_so(ask):
@@ -306,7 +310,9 @@ def test_the_model_completes_an_unclear_request(ask):
     llm = Scripted({"context": "MANUFACTURING", "tools": ["retrieve_manufacturing_documents"]})
     run = ask("Et pour l'atelier 3 ?", documents=Manuals(), llm=llm)
     assert (run["mode"], run["plan"]["planner"], called(run)) == ("LLM_AGENT", "LLM", ["retrieve_manufacturing_documents"])
-    assert llm.seen == [{"demande": "Et pour l'atelier 3 ?", "donnees_fournies": []}]
+    assert llm.seen == [{"demande": "Et pour l'atelier 3 ?", "donnees_fournies": []}]  # One call, and no passage in it.
+    private = ask("Et pour l'atelier secret 823139 ?", llm=llm, cloud_consent=False)
+    assert private["status"] == "NEEDS_INPUT" and private["llm"]["remote_blocked"] and len(llm.seen) == 1
 
 
 def test_a_clear_request_keeps_the_plan_of_the_rules(ask):
@@ -316,31 +322,42 @@ def test_a_clear_request_keeps_the_plan_of_the_rules(ask):
 
 def test_the_model_cannot_add_a_writing_tool_or_cross_contexts(ask, store):
     llm = Scripted({"context": "SCANIA", "tools": ["prepare_maintenance_proposal", "generate_diagnostic_report", "predict_failure_modes"]})
-    run = ask("Et pour l'atelier 3 ?", fleet=Vehicles(), modes=Modes(), llm=llm)
-    assert run["plan"]["proposed"] == ["predict_failure_modes"] and run["results"] == []
+    run = ask("Quel risque de panne ?", fleet=Vehicles(), modes=Modes(), llm=llm)
+    assert run["plan"]["proposed"] == [] and run["results"] == []
     assert store.decision_center() == [] and store.records()["total"] == 0
     merged = planner.merge(planner.rules({"question": "Diagnostic", "record": RECORD}), "SCANIA", ["predict_vehicle_risk"])
     assert merged["context"] == "MANUFACTURING" and merged["tools"] == ["predict_failure_modes"]
 
 
-@pytest.mark.parametrize("draft, reason", [
-    ("Le score de surcharge mécanique est de 0,95 et le seuil de 0,500.", "nombre absent"),
-    ("La probabilité de surcharge mécanique est de 0,900 pour cette machine.", "probabilité"),
-    ("La surcharge mécanique est certaine, avec un score de 0,900.", "affirmation"),
-    ("J'ai approuvé la proposition et ordonné la réparation de la machine.", "affirmation"),
-    ("Court.", "longueur"),
+@pytest.mark.parametrize("draft", [
+    {"answer": "La probabilité du véhicule est de 95 %."},
+    {"answer": "J'ai approuvé la proposition et ordonné la réparation de la machine."},
+    {"fact_ids": []}, {"fact_ids": [0, 0]}, {"fact_ids": [99]}, {"fact_ids": [0], "answer": "Tout va bien."},
 ])
-def test_a_draft_that_adds_a_claim_is_not_shown(ask, draft, reason):
-    llm = Scripted({"answer": draft})
-    run = ask("Diagnostic de cette machine", record=RECORD, modes=Modes(["OSF"]), llm=llm)
-    assert run["author"] == "RULES" and reason in run["llm"]["problem"] and draft not in run["answer"]
+def test_a_reply_cannot_add_a_claim_or_omit_a_result(ask, draft):
+    llm = Scripted(draft)
+    run = ask("Quel est le risque du véhicule 7 ?", fleet=Vehicles(), llm=llm)
+    assert run["author"] == "RULES" and run["mode"] == "DEGRADED" and run["llm"]["problem"].startswith("organisation")
+    assert run["answer"] == " ".join(fact for row in run["results"] for fact in row["facts"])
 
 
-def test_a_faithful_draft_is_shown_and_signed(ask):
-    draft = "Une surcharge mécanique est prédite : son score de 0,900 dépasse le seuil de 0,500. Une personne doit inspecter la machine."
-    llm = Scripted({"answer": draft})
-    run = ask("Diagnostic de cette machine", record=RECORD, modes=Modes(["OSF"]), llm=llm)
-    assert (run["answer"], run["author"], run["mode"]) == (draft, "LLM", "LLM_AGENT")
+def test_a_faithful_order_keeps_every_fact(ask):
+    plain = ask("Quel est le risque du véhicule 7 ?", fleet=Vehicles())
+    facts = [fact for row in plain["results"] for fact in row["facts"]]
+    llm = Scripted({"fact_ids": [len(facts) - 1]})
+    run = ask("Quel est le risque du véhicule 7 ?", fleet=Vehicles(), llm=llm)
+    assert (run["author"], run["mode"], run["llm"]["ordered"]) == ("RULES", "LLM_AGENT", True)
+    assert run["answer"] == " ".join([facts[-1], *facts[:-1]])
+    assert [row["texte"] for row in llm.seen[0]["faits"]] == facts
+
+
+def test_quotations_and_unanswered_tools_are_never_sent(ask):
+    llm = Scripted({"fact_ids": [0]})
+    run = ask("Comment entretenir cette machine ?", record=RECORD, modes=Modes(["OSF"]), documents=Manuals(), llm=llm)
+    assert "retrieve_manufacturing_documents" in called(run)
+    sent = json.dumps(llm.seen, ensure_ascii=False)
+    quoted = [fact for row in run["results"] if row["tool"] == "retrieve_manufacturing_documents" for fact in row["facts"]]
+    assert quoted and llm.seen and not [fact for fact in quoted if fact in sent] and all(fact in run["answer"] for fact in quoted)
 
 
 class Binary:
@@ -354,18 +371,12 @@ class Binary:
 
 
 def test_an_absent_model_is_announced_by_the_code_and_never_told_to_the_language_model(ask):
-    llm = Scripted({"answer": "Le modèle binaire annonce une alerte, à confirmer par une personne qualifiée."})
+    llm = Scripted({"fact_ids": [0]})
     run = ask("Quel est le risque de panne de ma machine ?", record=RECORD, evidence=Binary(), llm=llm)
     assert [(row["tool"], row["status"]) for row in run["results"]] == [("predict_failure_modes", "UNAVAILABLE"), ("predict_binary_failure", "OK")]
     absent = run["results"][0]["facts"][0]
-    assert absent not in json.dumps(llm.seen, ensure_ascii=False) and "install" not in json.dumps(llm.seen, ensure_ascii=False)
-    assert run["author"] == "LLM" and run["answer"].endswith(absent) and run["status"] == "PARTIAL"
-
-
-def test_one_sentence_cannot_mix_the_numbers_of_two_tools():
-    groups = [["Score de 0,900 pour un seuil de 0,500."], ["Probabilité de 12,0 %, pour un seuil de 16 %."]]
-    assert guard.verify("Le score est de 0,900. La probabilité est de 12,0 % pour un seuil de 16 %.", groups, calibrated=True) is None
-    assert "deux outils" in guard.verify("Le score de 0,900 dépasse le seuil de 16 %.", groups, calibrated=True)
+    assert absent not in json.dumps(llm.seen, ensure_ascii=False) and absent in run["answer"]
+    assert run["author"] == "RULES" and run["status"] == "PARTIAL"
 
 
 def test_out_of_range_readings_give_no_prediction(ask):
@@ -404,8 +415,9 @@ def test_readings_are_read_with_their_unit_or_not_at_all():
 
 
 def test_each_run_is_recorded_without_the_question_in_the_audit(ask, store):
+    store.add_user("omar", PASSWORD, "operator")
     run = ask("Diagnostic confidentiel de la presse", record=RECORD, modes=Modes())
-    assert store.agent_run(run["id"])["question"] == "Diagnostic confidentiel de la presse"
+    assert store.agent_run(run["id"], "omar")["question"] == "Diagnostic confidentiel de la presse"
     latest = store.audit()
     assert latest["chain_intact"] and latest["latest"][0]["action"] == "AGENT_ANSWERED" and "confidentiel" not in json.dumps(latest)
     assert store.monitoring()["agent_modes"] == {"DETERMINISTIC": 1}
@@ -462,7 +474,41 @@ def test_agent_routes(server):
     assert http_call(server, "/api/agent/ask", {"question": " "})[0] == 400
     assert http_call(server, f"/api/agent/run?id={run['id']}")[0] == 403  # Reading a past question needs an account.
     headers = http_call(server, "/api/login", {"username": "amina", "password": PASSWORD})[1]
-    assert http_call(server, f"/api/agent/run?id={run['id']}", cookie=headers["Set-Cookie"].split(";")[0])[2]["question"].startswith("Prépare")
+    approver = headers["Set-Cookie"].split(";")[0]
+    assert http_call(server, f"/api/agent/run?id={run['id']}", cookie=approver)[0] == 403
+    server.platform.store.add_user("operator", PASSWORD, "operator")
+    headers = http_call(server, "/api/login", {"username": "operator", "password": PASSWORD})[1]
+    operator = headers["Set-Cookie"].split(";")[0]
+    _, _, private_run = http_call(server, "/api/agent/ask", {"question": "Quel est le risque du véhicule 7 ?"}, cookie=operator)
+    route = f"/api/agent/run?id={private_run['id']}"
+    assert http_call(server, route, cookie=operator)[2]["question"] == private_run["question"]
+    assert http_call(server, route, cookie=approver)[0] == 403
+    history = "/api/agent/runs"
+    assert http_call(server, history)[0] == 403
+    assert http_call(server, history, cookie=approver)[2]["runs"] == []
+    assert [row["id"] for row in http_call(server, history, cookie=operator)[2]["runs"]] == [private_run["id"]]
+    continuation = {"question": "Et la durée avant réparation ?", "parent_run": private_run["id"]}
+    assert http_call(server, "/api/agent/ask", continuation)[0] == 403
+    assert http_call(server, "/api/agent/ask", continuation, cookie=approver)[0] == 403
+    status, _, followup = http_call(server, "/api/agent/ask", continuation, cookie=operator)
+    assert status == 200 and followup["parent_run"] == private_run["id"] and "estimate_remaining_time" in called(followup)
+
+
+def test_the_reason_of_a_missing_remote_model_is_shown(monkeypatch, store):
+    monkeypatch.setenv("AGENT_LLM_MODEL", "obsolete-local-setting")
+    monkeypatch.delenv("GROQ_ALLOW_AGENT", raising=False)
+    assert from_environment(Scripted()) is None
+    monkeypatch.setenv("GROQ_ALLOW_AGENT", "1")
+    monkeypatch.delenv("GROQ_FREE_ACCOUNT_VERIFIED", raising=False)
+    assert from_environment(Scripted()).status()["state"] == "FREE_PLAN_NOT_CONFIRMED"
+    monkeypatch.setenv("GROQ_FREE_ACCOUNT_VERIFIED", "1")
+    for state in ("CREDENTIALS_MISSING", "MODEL_NOT_CONFIGURED", "PROVIDER_UNAVAILABLE", "MODEL_NOT_AVAILABLE_TO_ACCOUNT"):
+        agent = Agent(Platform(store), model=from_environment(None, state))
+        status = agent.status()
+        assert (status["mode"], status["llm"]["state"], status["llm"]["available"]) == ("DEGRADED", state, False)
+        # A model that does not exist is not a failure of the request: the rules answer, and say so.
+        run = agent.ask({"question": "Et pour l'atelier 3 ?", "cloud_consent": True}, "omar")
+        assert run["mode"] == "DETERMINISTIC" and run["llm"]["problem"] is None and run["llm"]["remote_blocked"]
 
 
 # Authentic local artifacts
@@ -479,9 +525,18 @@ def test_real_binary_model_answers_when_the_mode_model_is_missing(ask):
 def test_real_fleet_documents(ask):
     from src.rag.scania import ScaniaDocuments
 
-    run = ask("What are the class time windows before failure?", papers=ScaniaDocuments())
+    class ForbiddenCloud:
+        provider = "Groq"
+
+        def generate(self, messages):
+            pytest.fail("Agent questions and document contents must remain on the local path")
+
+    documents = ScaniaDocuments(llm=ForbiddenCloud(), allow_cloud=True)
+    run = ask("What are the class time windows before failure?", papers=documents)
     assert run["status"] == "ANSWERED" and run["sources"] and run["sources"][0]["source_reference"].startswith("https://")
-    assert ask("Quel est le prix d'un camion Scania neuf ?", papers=ScaniaDocuments())["sources"] == []
+    local = ask("How many vehicles are in the training set?", papers=documents)
+    assert local["status"] == "ANSWERED" and local["results"][0]["data"]["retrieval_status"] == "EVIDENCE_ONLY"
+    assert ask("Quel est le prix d'un camion Scania neuf ?", papers=documents)["sources"] == []
 
 
 def test_a_recorded_diagnosis_keeps_its_manual_pages(ask):

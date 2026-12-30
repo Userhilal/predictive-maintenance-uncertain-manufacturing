@@ -73,7 +73,17 @@ def test_predict_reports_unavailable_and_validates_requests(server):
     assert status == 503
     assert json.loads(body)["status"] == "MODEL_PACKAGE_UNAVAILABLE"
     assert request(server, "POST", "/api/ai4i", body="{", headers=headers)[0] == 400
+    invalid = json.dumps({"context_id": "ai4i:local-case", "record": record | {"torque_Nm": None}})
+    assert request(server, "POST", "/api/ai4i", body=invalid, headers=headers)[0] == 400
     assert request(server, "POST", "/api/ai4i", body=payload)[0] == 415
+
+
+def test_liveness_and_local_module_readiness_are_distinct(server):
+    assert request(server, "GET", "/api/health")[0] == 200
+    status, _, body = request(server, "GET", "/api/readiness")
+    result = json.loads(body)
+    assert status == 503 and result["status"] == "DEGRADED"
+    assert set(result["unavailable"]) == set(result["modules"])
 
 
 @pytest.mark.parametrize("headers", [
@@ -93,15 +103,20 @@ def test_catalog_search_and_unconfigured_document_route(server):
     assert "index documentaire de la flotte" in json.loads(body)["error"]
 
 
-def test_document_route_accepts_question_payload_and_preserves_refusal(server):
+@pytest.mark.parametrize("consent, expected", [(None, False), (False, False), (True, True)])
+def test_document_route_accepts_question_payload_and_preserves_refusal(server, consent, expected):
     class FixtureDocuments:
-        def query(self, question):
+        def query(self, question, *, use_cloud):
             assert question == "Unsupported fixture question"
+            assert use_cloud is expected
             return {"status": "INSUFFICIENT_EVIDENCE", "answer": "Software fixture", "evidence": [], "citations": []}
 
     server.documents = FixtureDocuments()
+    payload = {"question": "Unsupported fixture question"}
+    if consent is not None:
+        payload["cloud_consent"] = consent
     status, _, body = request(server, "POST", "/api/rag",
-                              body='{"question":"Unsupported fixture question"}',
+                              body=json.dumps(payload),
                               headers={"Content-Type": "application/json"})
     assert status == 200
     assert json.loads(body)["status"] == "INSUFFICIENT_EVIDENCE"

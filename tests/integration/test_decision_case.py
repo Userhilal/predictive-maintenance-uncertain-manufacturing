@@ -189,9 +189,24 @@ def test_one_low_criterion_is_not_enough_but_one_high_criterion_is():
 
 
 def test_every_rule_is_listed_and_the_rules_are_identified():
-    result = case(links=[LINK])["routing"]
+    result = case(links=[LINK], machines={LINK["target"]: {"downtime_cost_per_hour": 50}})["routing"]
     assert len(result["criteria"]) == 9 and {row["status"] for row in result["criteria"]} == {"NOT_TRIGGERED", "KNOWN"}
     assert result["rules"] == {"version": RULES["version"], "status": "ACADEMIC_PROPOSAL", "sha256": RULES["sha256"]}
+
+
+def test_incomplete_propagation_does_not_count_as_a_known_budget_ratio():
+    result = case(links=[LINK])["routing"]
+    criterion = next(row for row in result["criteria"] if row["criterion"] == "failure_cost_over_budget")
+    assert criterion["status"] == "UNKNOWN" and criterion["level"] is None
+    assert result["evidence_assessment"]["status"] == "LIMITED"
+
+
+def test_no_agreement_is_claimed_when_the_readings_are_missing():
+    result = case(prediction("INSUFFICIENT_INFORMATION", ()), "INSUFFICIENT_EVIDENCE", failures={})["routing"]
+    details = {row["criterion"]: row["text"] for row in result["criteria"]}
+    assert "indéterminé" in details["UNCERTAIN_PREDICTION"]
+    assert "ne peut pas" in details["OUTSIDE_DOMAIN"]
+    assert result["evidence_assessment"]["status"] == "INDETERMINATE"
 
 
 def test_contradictory_rules_are_refused(tmp_path):

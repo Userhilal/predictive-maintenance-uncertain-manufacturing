@@ -34,14 +34,37 @@ def test_no_response_at_deadline_is_an_explicit_failure():
         launcher.wait_ready(SimpleNamespace(poll=lambda: None), "http://fixture", time.monotonic() - 1)
 
 
-def test_missing_tracking_store_never_starts_or_installs_services(tmp_path, monkeypatch):
+def installed(root, *folders):
+    """Empty files at the place of the interpreters. They are looked up, never run."""
+    for folder in folders:
+        python = root / folder / ".venv" / ("Scripts/python.exe" if launcher.os.name == "nt" else "bin/python")
+        python.parent.mkdir(parents=True)
+        python.touch()
+
+
+def test_missing_tracking_store_starts_the_application_alone(tmp_path, monkeypatch):
     monkeypatch.setattr(launcher, "ROOT", tmp_path)
-    with pytest.raises(ValueError, match="Historique MLflow absent"):
-        launcher.commands(8765, 5000, tmp_path / "images.zip", tmp_path / "records.sqlite3")
+    assert launcher.tracking(5000) == (None, "environnement mlops_env absent")
+    installed(tmp_path, "mlops_env")
+    command, reason = launcher.tracking(5000)
+    assert command is None and "-ImportOnly" in reason
 
 
-def test_local_model_configuration_is_rejected_before_launch(monkeypatch):
-    monkeypatch.setenv("AGENT_LLM_MODEL", "software-fixture-not-a-model")
-    monkeypatch.setattr(launcher.subprocess, "Popen", lambda *a, **k: pytest.fail("No model may be started"))
-    with pytest.raises(ValueError, match="aucun LLM génératif local"):
-        launcher.main(["--check"])
+def test_wrong_inputs_stop_before_any_process(tmp_path, monkeypatch):
+    monkeypatch.setattr(launcher, "ROOT", tmp_path)
+    monkeypatch.setattr(launcher.subprocess, "Popen", lambda *a, **k: pytest.fail("No service may be started"))
+    port = str(next(free_port()))
+    with pytest.raises(ValueError, match="agent_env"):
+        launcher.main(["--check", "--no-mlflow", "--port", port])
+    installed(tmp_path, "agent_env")
+    with pytest.raises(ValueError, match="introuvable"):
+        launcher.main(["--check", "--no-mlflow", "--port", port, "--vision-archive", str(tmp_path / "absent.zip")])
+    with pytest.raises(ValueError, match="empreinte"):
+        launcher.main(["--check", "--no-mlflow", "--port", port, "--ai4i-package", str(tmp_path)])
+
+
+def free_port():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    yield port
