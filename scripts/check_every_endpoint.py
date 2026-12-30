@@ -32,7 +32,8 @@ class Tour(Campaign):
         address = path.partition("?")[0]
         right = status in (expected if isinstance(expected, set) else {expected}) and (check is None or bool(check(reply)))
         self.seen.setdefault(f"{method} {address if not address.startswith('/reports/') else '/reports/'}", []).append(
-            {"request": path if method == "GET" else json.dumps(body, ensure_ascii=False)[:160] if not isinstance(body, bytes) else f"{len(body)} octets", "as": who or "visiteur",
+            {"request": path if method == "GET" else f"{len(body)} octets" if isinstance(body, bytes) else
+             json.dumps({**body, "password": "masqué"} if isinstance(body, dict) and "password" in body else body, ensure_ascii=False)[:160], "as": who or "visiteur",
              "status": status, "error": reply.get("error") if isinstance(reply, dict) else None, "right": right, "valid_request": status < 400})
         if not right:
             print("FAILED", method, path, status, str(reply)[:200], flush=True)
