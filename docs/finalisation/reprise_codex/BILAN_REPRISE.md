@@ -1,3 +1,5 @@
+> Mise à jour 2026-12-30 : Round2 terminé, voir `docs/rag/round2/RESULTS.md`. Nouveau final interne : FR9/10, EN10/10 contre7/10 et5/10 ancien candidat ; FA identiques1/6 et0/6. Lexical par défaut, validation humaine encore requise. 311 tests RAG/intégration et80 agent réussis ; dashboard/LangGraph réels sur8767. Résultats ci-dessous historiques.
+
 # Audit différentiel et préparation à la soutenance
 
 Reprise du 29 décembre 2026, depuis `67b363b5e4c27116c10c8e9a92e1e1c3872973d5`. Branche `codex/finalisation-pfa`, [PR 104 en brouillon](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/pull/104). Ce document complète les preuves de Hind HILAL et Asmaa El Rherari ; il ne les remplace pas.

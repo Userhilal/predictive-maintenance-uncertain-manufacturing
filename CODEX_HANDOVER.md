@@ -1,5 +1,24 @@
 # Reprise différentielle Maintenance Lab
 
+## Reprise Round 2 achevée — 2026-12-30
+
+Référence gelée : `0fae382bccbd0ad9d1ebb06d9624f329fc2c5fbc`. Branche `codex/finalisation-pfa`, PR #104 sans fusion.
+
+| Travail | Statut | Preuve |
+|---|---|---|
+| Préservation et gel | COMPLETED | Modifications interrompues conservées ; configurations antérieures intactes ; SELECTION.md et configuration committées avant final |
+| Nouveau final scellé | COMPLETED | docs/rag/round2/final.json ; FR 7/10→9/10, EN 5/10→10/10 vs ancien candidat ; FA FR1/6 et EN0/6 inchangées ; aucun réglage après exposition |
+| Tests ciblés | COMPLETED | 311 RAG/intégration +80 agent, aucun échec ni saut ; logs docs/rag/round2 |
+| Dashboard et LangGraph | COMPLETED | Instance dédiée8767, vrai Edge ;2 sources, refus sans passages, avertissement expérimental, zéro erreur runtime ; ui_validation.json |
+| Validation humaine/citations sémantiques | BLOCKED | Annotations IA internes seulement ; nouveau final humain et revue experte indispensables |
+| Promotion du défaut | BLOCKED | Lexical maintenu par défaut jusqu’à validation humaine ; nouveau candidat opt-in uniquement |
+| Nouvel index FP32 / entraînement | NOT APPLICABLE | Encodage inchangé, ancien index conservé ; INT8 rejeté avant qualité pour mémoire |
+
+Rapport exhaustif et comparaisons : `docs/rag/round2/RESULTS.md`. Config opt-in : `configs/manufacturing_rag_round2_frozen.json`. Décision : meilleur candidat interne selon critères préannoncés, pas validation experte ni passage en production. Aucun changement prédictif ou accès aux Test protégés.
+
+Prochaines tâches exactes : faire annoter un nouveau final humain via le kit indépendant ; examiner pertinence des extraits et le faux accepté français ; toute évolution nécessite nouveau développement/final, jamais réglage sur Round2 désormais exposé. Conserver le lexical et les configurations gelées ; lire la CI du dernier SHA de PR104, ne pas fusionner. Les sections suivantes sont l’historique Round1 et plateforme.
+
+
 ## Mission prioritaire RAG multilingue (reprise depuis05aaf4a)
 
 | Travail | Statut | Preuve |
