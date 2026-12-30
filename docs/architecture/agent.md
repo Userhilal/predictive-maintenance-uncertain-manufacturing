@@ -8,8 +8,7 @@ score lui-même, n'approuve rien et n'agit sur aucun équipement. Le code est da
 Le besoin est un graphe court avec des branches conditionnelles, des retours vers l'utilisateur et une trace par
 étape. LangGraph fournit exactement cela sans imposer de modèle de langage, et le graphe exécuté est celui qui est
 dessiné ci-dessous. LangChain, les agents « ReAct » et la mémoire ne sont pas utilisés : le modèle de langage ne
-choisit jamais librement une suite d'actions. Le traçage LangSmith est désactivé dans le code, donc rien ne quitte
-l'ordinateur.
+choisit jamais librement une suite d'actions. Le traçage LangSmith est désactivé. Seuls les appels Groq explicitement consentis peuvent transmettre la question et des faits métier au fournisseur.
 
 LangGraph est installé dans un environnement séparé, `agent_env`. Le `pyproject.toml` et le `uv.lock` de la racine
 sont gelés par empreinte et ne changent pas. Les versions communes sont identiques, ce qu'un test vérifie, car les
@@ -124,13 +123,14 @@ demande ne peut pas approuver elle-même. Sans évaluation d'impact, l'agent le 
 | `DETERMINISTIC` | Aucun modèle de langage n'a servi à cette réponse. Le même graphe suit des règles fixes. |
 | `DEGRADED` | Le modèle de langage est configuré, mais il n'a pas répondu correctement. Les règles ont pris le relais. |
 
-Le modèle recommandé ici est local : `qwen3-vl:2b-instruct` avec Ollama. Groq reste possible, mais il faut
-`GROQ_ALLOW_AGENT=1`, car la demande et les résultats quittent alors l'ordinateur. Aucune clé n'est nécessaire.
+La configuration actuelle utilise uniquement Groq distant, après vérification du compte gratuit (`GROQ_FREE_ACCOUNT_VERIFIED=1`), activation (`GROQ_ALLOW_AGENT=1`) et consentement par requête (`cloud_consent=true`). Sans ces conditions, le graphe reste déterministe. `AGENT_LLM_MODEL` n'active plus de générateur local. Voir [configuration sécurisée](../agent/finalisation/SETUP_GROQ.md) et [résultats actuels](../agent/finalisation/RESULTS.md).
 
-## Mesure du routage
+Le fournisseur ne peut proposer aucun outil qui écrit. Pour la réponse métier, il sélectionne des identifiants de faits existants ; le code conserve aussi les faits omis, les incertitudes et les sources. Aucun texte libre distant ne devient une affirmation affichée. Les questions documentaires restent citées localement, sans paraphrase distante. Un verrou d'appel borné et une pause après erreur empêchent une attente indéfinie et les tentatives immédiates répétées.
 
-`python -m scripts.evaluate_agent --model qwen3-vl:2b-instruct` compare le plan à la réponse attendue, sur des
-questions écrites par le développeur. Résultats dans [`agent_evaluation.json`](../modeling/agent_evaluation.json).
+## Historique du routage — expérience antérieure, non relancée
+
+L'ancien script `scripts.evaluate_agent` comparait le plan à une réponse attendue sur des
+questions écrites par le développeur. Il n'est pas utilisé par la finalisation distante actuelle. Résultats dans [`agent_evaluation.json`](../modeling/agent_evaluation.json).
 
 | Jeu | Règles seules | Avec le modèle local |
 |---|---|---|
@@ -168,7 +168,6 @@ et les outils appelés, pas la question. Relire une demande passée exige un com
 ## Limites connues
 
 - Chaque demande est indépendante : l'agent n'a pas de mémoire de conversation.
-- La vérification du texte contrôle les nombres et quelques affirmations, pas chaque nuance de sens. Le texte peut
-  aussi oublier le seuil ou le verdict. Les faits bruts restent affichés sous la réponse et font foi.
-- Sur cet ordinateur sans carte graphique, une demande avec le modèle local prend de 2 à 25 secondes.
-- Le routage se trompe sur environ une demande neuve sur cinq. La page affiche toujours les outils appelés.
+- Le contrôle de texte historique reste utilisé par les tests simulés antérieurs. Le chemin Groq actuel n'accepte que des identifiants de faits : cela empêche l'ajout de prose inventée, pas une erreur de l'outil ou de ses données.
+- Les anciennes latences du modèle local (2 à25 secondes) sont historiques et ne mesurent pas Groq. La génération distante reste à mesurer avec un compte gratuit vérifié.
+- L'ancienne mesure de routage n'évalue pas le connecteur Groq actuel. La page affiche toujours les outils réellement appelés ; aucune qualification industrielle n'est revendiquée.

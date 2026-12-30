@@ -1,5 +1,23 @@
 # Reprise différentielle Maintenance Lab
 
+## Agent distant — finalisation ciblée depuis21793dc
+
+| Travail | Statut | Preuve |
+|---|---|---|
+| Graphe et outils existants | COMPLETED | Graphe inchangé ;95 tests agent +250 intégration/Groq ;20 contrats finaux recoupants |
+| Consentement et anti-hallucination | COMPLETED | cloud_consent par requête, remise à zéro UI, faits distants sélectionnés par identifiants uniquement ; aucun outil d’écriture offert au fournisseur |
+| Groq connecté à l’architecture | COMPLETED | Schéma strict, erreurs et repli, pause60s, statut des en-têtes de quotas ; tests simulés clairement distincts |
+| Compte gratuit, clé et génération réels | BLOCKED | Aucun secret configuré ni compte confirmé ; aucune génération distante effectuée |
+| Jeu déclaré et comparaison locale | COMPLETED | Protocole3ebd622 ;16/16 avant et après, mêmes14 sources ; pas un gain scientifique de LLM |
+| Comparaison règles / Groq réel | BLOCKED | Utiliser scripts.evaluate_agent_remote --remote après configuration locale ; aucun réglage sur ces cas après ouverture |
+| Dashboard réel et outils authentiques | COMPLETED | Edge8769, consentement false/reset, deux sources, refus approbation ; diagnostic/risques réels ; ressources vides explicites |
+| Proposition industrielle observée | BLOCKED | Premier véhicule sans condition de proposition ; aucune donnée/coût inventé pour la provoquer ; création PENDING couverte par fixtures logicielles |
+
+Rapport `docs/agent/finalisation/RESULTS.md`, guide `SETUP_GROQ.md`. Lancement sécurisé depuis le dépôt : `./scripts/start_groq_agent.ps1 -Model "openai/gpt-oss-20b" -VerifiedFree`, saisie masquée, aucune écriture de clé. Le modèle cité est candidat selon documentation officielle, pas vérifié sur un compte. Instance déterministe QA active8769 ;8768 réservé au lancement distant par le titulaire. Préserver8765/8766/8767/MLflow.
+
+Prochaines tâches exactes : confirmer Free/modèle/quotas dans console Groq, lancer le script local, puis une seule comparaison distante vers un nouveau fichier `data/processed/agent_finalisation/groq_actual.json` et validation UI consentie. Pas de génération sans ces prérequis, pas de clé dans le chat. Examiner la CI et PR104 sans fusion. RAG Round2, index, modèles prédictifs et Test protégés intacts. Aucun audit ni expérience RAG repris.
+
+
 ## Reprise Round 2 achevée — 2026-12-30
 
 Référence gelée : `0fae382bccbd0ad9d1ebb06d9624f329fc2c5fbc`. Branche `codex/finalisation-pfa`, PR #104 sans fusion.

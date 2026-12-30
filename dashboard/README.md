@@ -49,9 +49,9 @@ L'instance d'essai sur ce poste utilise `MANUFACTURING_RAG_CONFIG=configs/manufa
 
 L'agent ouvre **Assistant documentaire**, onglet **Agent de maintenance**. Sans fournisseur distant, les règles choisissent les outils et rédigent la réponse ; l'interface signale ce mode explicitement.
 
-Pour cette finalisation, utiliser uniquement le connecteur Groq existant, après vérification du compte gratuit, du modèle et des quotas. Renseigner `GROQ_API_KEY`, `GROQ_TEXT_MODEL` et `GROQ_ALLOW_AGENT=1` dans un environnement privé, puis lancer `-Agent -EnvFile .env`. Laisser `AGENT_LLM_MODEL` vide. Aucun modèle génératif local n'est nécessaire.
+Pour cette finalisation, utiliser uniquement le connecteur Groq existant, après vérification du compte gratuit, du modèle et des quotas. Suivre [le guide de configuration sécurisée](../docs/agent/finalisation/SETUP_GROQ.md). Renseigner `GROQ_API_KEY`, `GROQ_TEXT_MODEL`, `GROQ_FREE_ACCOUNT_VERIFIED=1` et `GROQ_ALLOW_AGENT=1` dans un environnement privé, puis lancer `-Agent -EnvFile .env`. Laisser `AGENT_LLM_MODEL` vide. Aucun modèle génératif local n'est nécessaire.
 
-Avec `GROQ_ALLOW_AGENT=1`, les questions et les résultats sélectionnés quittent cet ordinateur pour Groq. Sans clé, l'application reste en mode règles ; ce fonctionnement ne valide pas la génération distante. L'API de liste des modèles ne prouve ni la gratuité du compte ni son quota restant. Vérifier ces conditions dans la console du fournisseur avant tout appel de génération. Outils, modes, limites et mesures : [documentation de l'agent](../docs/architecture/agent.md).
+Avec `GROQ_ALLOW_AGENT=1` et un compte gratuit vérifié, les questions et faits sélectionnés ne quittent cet ordinateur que si le consentement de la demande est coché. Les passages documentaires et photos ne sont pas envoyés par l'agent. Sans clé, l'application reste en mode règles ; ce fonctionnement ne valide pas la génération distante. L'API de liste des modèles ne prouve ni la gratuité du compte ni son quota restant. Vérifier ces conditions dans la console du fournisseur avant tout appel de génération. Outils, modes, limites et mesures : [documentation de l'agent](../docs/architecture/agent.md).
 
 ## MLflow
 
