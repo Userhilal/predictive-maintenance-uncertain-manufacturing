@@ -218,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
         path, _, query = self.path.partition("?")
         address = self.client_address[0]
         if not self.server.posts.accept(address, MAXIMUM_POSTS) or (path == "/api/login" and not self.server.logins.accept(address, MAXIMUM_LOGINS)):
-            self.close_connection = True  # The body was not read.
+            self.discard_body()
             self.json_reply(429, {"error": "Trop de demandes en une minute. Attendez un peu, puis recommencez."}, {"Retry-After": "60"})
             return
         if self.server.platform and path in platform_api.POST:
@@ -270,11 +270,21 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.json_reply(503 if result["status"] == "MODEL_PACKAGE_UNAVAILABLE" else 200, result)
 
+    def discard_body(self):
+        """Read a small refused body, then close. Windows can cut the answer of a connection closed with unread data."""
+        self.close_connection = True
+        length = self.headers.get("Content-Length", "0")
+        if length.isascii() and length.isdecimal() and int(length) <= 65536:
+            try:
+                self.rfile.read(int(length))
+            except OSError:  # The sender stopped or is too slow.
+                pass
+
     def check_groq(self):
         """Ask each configured model one harmless question. It spends the free quota, so visitors cannot do it."""
         length = self.headers.get("Content-Length", "0")
         if not length.isdecimal() or int(length) > 64 or self.headers.get("Transfer-Encoding"):
-            self.close_connection = True  # The body was not read.
+            self.discard_body()
             self.json_reply(413, {"error": "Cette adresse n'attend aucun contenu."})
             return
         self.rfile.read(int(length))
