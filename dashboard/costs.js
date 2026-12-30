@@ -6,7 +6,7 @@ import {attach} from "./agent.js";
 const ACTIONS = {inspection: "Inspection", monitoring: "Surveillance", repair: "Réparation", replacement: "Remplacement", expert_escalation: "Avis d'un expert"};
 const WORDS = {
   production_units_per_hour: "unités par heure", failure_downtime_hours: "arrêt en cas de panne",
-  downtime_cost_per_hour: "coût d'une heure d'arrêt", failure_direct_cost: "coût direct de la panne",
+  downtime_cost_per_hour: "coût d'une heure d'arrêt", failure_direct_cost: "coût direct de la panne", failure_indirect_cost: "coûts indirects de la panne",
   inspection_slots: "créneaux d'inspection", repair_hours: "durée de réparation", replacement_hours: "durée de remplacement",
   duration_hours: "durée", direct_cost: "coût direct", residual_probability: "probabilité résiduelle",
   additional_failure_consequence: "conséquence de la panne", USER_SCENARIO: "hypothèses de scénario",
@@ -35,7 +35,7 @@ bindForm("impact", async (form) => {
   byId("impact-drawing").replaceChildren();
   byId("impact-result").hidden = byId("impact-comparison").hidden = true;
   const inputs = Object.fromEntries(["production_units_per_hour", "failure_downtime_hours", "downtime_cost_per_hour", "failure_direct_cost",
-    "inspection_slots"].map(key => [key, numeric(form, key)]));
+    "failure_indirect_cost", "inspection_slots"].map(key => [key, numeric(form, key)]));
   const low = numeric(form, "failure_low"), high = numeric(form, "failure_high");
   if (low !== undefined || high !== undefined) {
     if ([low, high, inputs.failure_downtime_hours].includes(undefined)) throw new Error("Renseignez l'arrêt attendu et ses deux bornes.");
