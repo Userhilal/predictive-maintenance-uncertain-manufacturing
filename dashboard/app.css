@@ -610,6 +610,7 @@ input[type="file"] {padding:.4rem}
 input::file-selector-button {color:var(--accent-dark);border:0;background:#deeeec;border-radius:6px;padding:.45rem .7rem;cursor:pointer}
 :where(.field,.stack,.split,.panel,.chat,.vehicle-main,.composer,.chat article,.fields,fieldset,form) {min-width:0}
 .panel-head h2, .badge, .sources, .empty, .service-list, .privacy-note, .message {overflow-wrap:anywhere}
+td .badge,th .badge {overflow-wrap:normal}
 .badge {font-size:.8rem;white-space:normal;line-height:1.4;border-radius:.375rem;padding:.19rem .5rem}
 h2 .badge {letter-spacing:normal;font-family:inherit;vertical-align:middle}
 .check input {margin-top:.1rem}
@@ -770,6 +771,7 @@ details[open]>summary {color:var(--accent-dark)}
 #reports-view .empty {padding:1.6rem}
 #reports-view .empty a {display:block}
 #reports-view .listing :is(td,th) {overflow-wrap:anywhere}
+#reports-view .listing td[data-label=Personne] {min-width:8.5rem}
 #admin .system-panel>h2 {margin-bottom:0}
 #admin .system-panel>.hint {margin-bottom:1.5rem;font-size:.88rem}
 #admin .stack>.hint:first-child {margin:0;max-width:90ch;font-size:.91rem}
@@ -783,8 +785,7 @@ details[open]>summary {color:var(--accent-dark)}
 #models-view dd {font-size:.9rem}
 #models-view .digest {font-size:.82rem}
 #experiments-view .digest {display:block;min-width:9rem}
-#experiments-view tr>td:first-of-type {overflow-wrap:anywhere}
-#experiments-view tbody th {word-break:normal;overflow-wrap:anywhere}
+#experiments-view :is(td,th) {overflow-wrap:normal}
 #activity-view>div {padding:.72rem 0}
 #operations-view .facts {margin-top:.65rem}
 #evaluation-view .badge,#audit-view .badge {white-space:normal}

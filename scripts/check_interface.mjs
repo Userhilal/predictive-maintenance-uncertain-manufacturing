@@ -196,6 +196,20 @@ const inspect = () => {
     const large = parseFloat(style.fontSize) >= 24 || parseFloat(style.fontSize) >= 18.66 && style.fontWeight >= 700;
     if (ratio < (large ? 3 : 4.5) - .01) found.push("contrast " + ratio.toFixed(2) + ": " + walker.currentNode.textContent.trim().slice(0, 40));
   }
+  // A word cut in the middle in a table: the column is narrower than its own text. Fingerprints may be cut.
+  for (const cell of document.querySelectorAll("td, th")) {
+    if (!seen(cell)) continue;
+    const words = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      if (words.currentNode.parentElement.closest(".digest")) continue;
+      for (const word of words.currentNode.textContent.matchAll(/[\p{L}\p{N}_.]{2,}/gu)) {
+        const range = document.createRange();
+        range.setStart(words.currentNode, word.index);
+        range.setEnd(words.currentNode, word.index + word[0].length);
+        if (new Set([...range.getClientRects()].map(box => Math.round(box.top))).size > 1) found.push("cut word: " + word[0]);
+      }
+    }
+  }
   return [...new Set(found)];
 };
 
@@ -205,17 +219,18 @@ await settle();
 await until(() => document.getElementById("connection").textContent.includes("sur"), "services");
 
 if (phase === "first") {
-  await step("UI-00", "Le contrôle sait trouver un défaut", "Quatre défauts ajoutés exprès dans la page ouverte", {}, "Les quatre défauts sont trouvés, puis retirés", async () => {
+  await step("UI-00", "Le contrôle sait trouver un défaut", "Cinq défauts ajoutés exprès dans la page ouverte", {}, "Les cinq défauts sont trouvés, puis retirés", async () => {
     await run(() => {
       const box = document.createElement("div");
       box.id = "account";
-      box.innerHTML = "<button></button><input><p>gris clair</p><hr>";
+      box.innerHTML = "<button></button><input><p>gris clair</p><table><tr><td><i>développement</i></td></tr></table><hr>";
       box.children[2].style.color = "#ccc";
+      Object.assign(box.querySelector("i").style, {display: "block", width: "20px", overflowWrap: "anywhere"});
       box.lastChild.style.width = "3000px";
       document.querySelector("main").append(box);
     });
     const found = (await run(inspect)).join(" | ");
-    for (const word of ["duplicated id account", "no name", "no label", "contrast", "wider than the screen"]) check(found.includes(word), "Not found: " + word);
+    for (const word of ["duplicated id account", "no name", "no label", "contrast", "cut word: développement", "wider than the screen"]) check(found.includes(word), "Not found: " + word);
     await run(() => document.querySelector("main").lastChild.remove());
     return found.slice(0, 300);
   });
@@ -541,6 +556,7 @@ if (phase === "first") {
     await contains("#library-list", "Consigne de contrôle", "Approuvé");
     await go("reports");
     const shown = await contains("#reports-view", "Rapport");
+    check(!(await run(inspect)).length, "Rapports : " + (await run(inspect)).join(" | "));
     await shot("rapports");
     await go("admin/audit");
     await contains("#audit-view", "Chaîne d'empreintes intacte");

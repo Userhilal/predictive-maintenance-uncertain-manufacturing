@@ -41,7 +41,7 @@ function draw() {
     (!form.get("report") || (form.get("report") === "yes") === Boolean(row.report)) &&
     (!from || new Date(row.date) >= new Date(from + "T00:00")) &&
     (!text || [row.subject, "nº " + row.id, row.person].some(value => value.toLowerCase().includes(text))));
-  byId("reports-message").textContent = rows.length ? whole.format(kept.length) + " enregistrements sur " + whole.format(rows.length) + "." + totals : "";
+  byId("reports-message").textContent = rows.length ? whole.format(kept.length) + (kept.length > 1 ? " enregistrements sur " : " enregistrement sur ") + whole.format(rows.length) + "." + totals : "";
   if (!kept.length) {
     const nothing = empty(rows.length ? "Aucun enregistrement ne correspond à ces filtres." : "Rien n'est encore enregistré.",
       rows.length ? null : link("Commencer un diagnostic", "#diagnosis"));

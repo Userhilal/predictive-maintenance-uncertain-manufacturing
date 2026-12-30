@@ -11,6 +11,8 @@
 - **Interface** : codes internes remplacés par des noms français, ordres actifs avant les ordres terminés.
 - **Preuves** : rappel documentaire plus strict (0,882 au lieu de 0,907, même recherche), empreintes identiques sous Windows et Linux.
 - **Groq** : clé chiffrée par Windows, trois services facultatifs, état affiché d'après de vraies réponses. Les questions en français sont traduites avant la recherche. Une phrase sans citation exacte n'est jamais affichée.
+- **Refonte visuelle** : nouvelle navigation, vue d'ensemble Atelier et Flotte, totaux du planning, écrans pour téléphone et tablette. Le moteur et le camion affichés sont des illustrations, pas des données du projet.
+- **Lisibilité** : plus de mot coupé dans les tableaux. `scripts/check_interface.mjs` le vérifie sur trois tailles d'écran.
 - **Contrôle** : `scripts/check_robustness.py` rejoue 14 situations dégradées et mesure les temps de réponse.
 - **Modèles** : aucun modèle, seuil ou calibration n'a changé.
 
