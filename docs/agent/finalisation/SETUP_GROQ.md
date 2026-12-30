@@ -53,10 +53,10 @@ Sources : [modèles](https://console.groq.com/docs/models), [limites](https://co
 
 Les 16 contrôles de `scripts.check_groq` ont réussi au deuxième passage. Le premier en avait réussi 15 : la recherche en français ne trouvait pas la bonne page. L'assistant reste prudent et irrégulier : une même question a reçu 3 réponses et 1 abstention sur 4 essais. Reposez la question en anglais ou lisez les extraits proposés. [Résultats complets](../../finalisation/preuves/2026-12-30/groq_real_check.json).
 
-Pour rejouer ces contrôles, avec environ dix demandes du quota :
+Pour rejouer ces contrôles, avec environ dix demandes du quota, donnez une image que vous avez le droit d'envoyer à Groq :
 
 ```powershell
-.\agent_env\.venv\Scripts\python.exe -m scripts.check_groq
+.\agent_env\.venv\Scripts\python.exe -m scripts.check_groq --output data\processed\groq\essai.json --picture C:\chemin\photo.jpg
 ```
 
 ## Validation précédente d'Asmaa
