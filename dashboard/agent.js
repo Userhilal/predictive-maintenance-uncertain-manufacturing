@@ -5,6 +5,7 @@ import {bindForm, bullets, button, byId, el, link, number, post, request, say, s
 const NUMBERS = ["air_temperature_K", "process_temperature_K", "rotational_speed_rpm", "torque_Nm", "tool_wear_min"];
 const STATUS = {ANSWERED: "Réponse complète", INSUFFICIENT_EVIDENCE: "Preuves insuffisantes"};
 const DOUBTS = {
+  EXPLANATION_SCOPE: "Portée de l'explication",
   SCORE_NOT_PROBABILITY: "Score, pas une probabilité", NOT_CALIBRATED: "Non calibré", CALIBRATED_ON_BENCHMARK_ONLY: "Calibré sur un banc d'essai seulement",
   MODEL_DISAGREEMENT: "Modèles en désaccord", WEAK_MODEL: "Modèle peu fiable", MISSING_DATA: "Données manquantes",
   OUT_OF_DISTRIBUTION: "Hors du domaine connu", NO_DOCUMENT_EVIDENCE: "Aucune preuve documentaire", VISUAL_AMBIGUITY: "Photo ambiguë", RECOGNISED_TEXT: "Texte reconnu",

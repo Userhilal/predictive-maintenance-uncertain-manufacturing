@@ -9,6 +9,7 @@ from time import perf_counter
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from src.manufacturing.interpretation import XAI_SCOPE
 
 from src.decision_support import impact
 from src.manufacturing.fusion import CLASS_NAMES, COMPONENTS, NAMES
@@ -89,7 +90,7 @@ class Source(BaseModel):
 
 class Doubt(BaseModel):
     """One reason to be careful. The kinds stay separate: they do not mean the same thing."""
-    kind: Literal["SCORE_NOT_PROBABILITY", "NOT_CALIBRATED", "CALIBRATED_ON_BENCHMARK_ONLY", "MODEL_DISAGREEMENT",
+    kind: Literal["EXPLANATION_SCOPE", "SCORE_NOT_PROBABILITY", "NOT_CALIBRATED", "CALIBRATED_ON_BENCHMARK_ONLY", "MODEL_DISAGREEMENT",
                   "WEAK_MODEL", "MISSING_DATA", "OUT_OF_DISTRIBUTION", "NO_DOCUMENT_EVIDENCE", "VISUAL_AMBIGUITY", "RECOGNISED_TEXT",
                   "SOURCES_DISAGREE", "SEVERITY_UNKNOWN", "SERVICE_UNAVAILABLE", "ASSUMED_VALUES"]
     message: str
@@ -208,6 +209,8 @@ class Toolbox:
             review.append("Une défaillance est prédite ou incertaine.")
             doubts.append(Doubt(kind="SEVERITY_UNKNOWN", message="Le modèle ne mesure ni la gravité ni l'urgence d'une panne."))
         sources, checks, undocumented = advice(diagnosis)
+        if any(mode.get("contributions") for mode in prediction["modes"]):
+            doubts.append(Doubt(kind="EXPLANATION_SCOPE", message=XAI_SCOPE))
         return ToolResult(tool="predict_failure_modes", status="OK", facts=facts, sources=sources, doubts=doubts + undocumented, review=review,
                           data={"diagnosis": diagnosis["id"], "prediction_status": prediction["status"], "detected": prediction["detected"],
                                 "uncertain": prediction.get("uncertain", []), "documented_checks": checks,
@@ -335,7 +338,8 @@ class Toolbox:
     def _estimate_remaining_time(self, vehicle, step):
         result = self._evaluation(vehicle, step)
         left, survival = result["remaining_time"], result["survival"]
-        doubts = [Doubt(kind="NOT_CALIBRATED", message="Ces estimations ne sont pas calibrées : aucun candidat n'a passé le contrôle.")]
+        doubts = [Doubt(kind="NOT_CALIBRATED", message="Ces estimations ne sont pas calibrées : aucun candidat n'a passé le contrôle. "
+                        "Les quantiles ne sont pas un intervalle de confiance ; leur couverture individuelle n'est pas validée.")]
         last = survival["horizons"][-1]
         doubts.append(Doubt(kind="MODEL_DISAGREEMENT", message=(
             f"À {last['horizon']} pas, les deux modèles donnent {shown(last['cox_ph'], '.1%')} et {shown(last['weibull_aft'], '.1%')}, non calibrés.")))

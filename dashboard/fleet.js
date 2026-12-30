@@ -104,8 +104,8 @@ function showSurvival({survival, remaining_time: left}) {
   byId("survival-view").replaceChildren(
     survival.extrapolated ? el("p", "Entrées inhabituelles : ces estimations sont extrapolées. Ne les utilisez pas.", "alert warning")
       : factList([["Temps médian avant une réparation enregistrée", number(left.median) + " pas"],
-        ["Intervalle du modèle (10 % à 90 %)", number(left.q10) + " à " + number(left.q90) + " pas"]]),
-    el("p", "Ce n'est pas un temps avant panne, et ces valeurs ne sont pas calibrées." +
+        ["Quantiles du modèle (10 % et 90 %)", number(left.q10) + " à " + number(left.q90) + " pas"]]),
+    el("p", "Ce n'est pas un temps avant panne, et ces valeurs ne sont pas calibrées. Ces quantiles ne forment pas un intervalle de confiance : leur couverture sur un véhicule individuel n'est pas validée." +
       (beyond.length ? " Aucun suivi n'a été observé au-delà de " + number(left.observed_follow_up) + " pas." : ""), "message"),
     el("h3", "Part estimée sans réparation enregistrée"), plot,
     el("div", table("Réparation estimée avant chaque horizon", ["Pas à venir", "Cox PH", "Weibull AFT"],

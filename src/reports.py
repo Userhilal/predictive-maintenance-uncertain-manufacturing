@@ -6,6 +6,7 @@ from src.decision_support.impact import figure
 from src.decision_support.routing import LEVEL_NAMES
 from src.manufacturing.fusion import COMPONENTS, NAMES
 from src.manufacturing.predict import LABELS, UNITS, shown
+from src.manufacturing.interpretation import XAI_SCOPE
 from src.store import ACTIONS
 
 ROLES = {"possible_cause": "Cause possible, à confirmer", "inspection": "Vérification recommandée",
@@ -219,7 +220,7 @@ def manufacturing(diagnosis, proposal=None, history=()):
     prediction, visual, fusion = (diagnosis[key] for key in ("prediction", "visual", "fusion"))
     record = diagnosis["record"]
     modes = [[f"{m['name']} ({m['mode']})", words(m["status"]),
-              "—" if m["score"] is None else f"{shown(m['score'], '.3f')} / {shown(m['threshold'], '.3f')}",
+              "—" if m["score"] is None or m["status"] == "ABSTAINED" else f"{shown(m['score'], '.3f')} / {shown(m['threshold'], '.3f')}",
               m["limitation"]] for m in prediction["modes"]]
     factors = [f"{m['name']} : {f['factor']} à {f['value']} (médiane d'entraînement {f['median']}) change le score de "
                f"{shown(f['score_change'], '+.3f')}." for m in prediction["modes"] for f in m["factors"]]
@@ -242,10 +243,12 @@ def manufacturing(diagnosis, proposal=None, history=()):
             {"title": "Prédiction du modèle", "columns": ["Défaillance", "Résultat", "Score / seuil", "Fiabilité"],
              "rows": modes, "notes": prediction["reasons"] + [prediction["score_semantics"]]},
             {"title": "Mesures qui ont le plus pesé", "columns": ["Défaillance", "Mesure", "Valeur", "Médiane d'entraînement", "Contribution au score"],
-             "rows": shares, "notes": ["Une contribution positive aggrave le score, une négative le protège. Leur somme donne l'écart avec le score "
-                                       "d'une machine aux valeurs médianes.", "Effet sur le score du modèle, pas une cause de panne."]} if shares else
+             "rows": shares, "notes": ["Une contribution positive augmente le score, une négative le diminue. Leur somme donne l'écart avec le score "
+                                       "de référence ; les valeurs affichées sont arrondies.", XAI_SCOPE]} if shares else
             {"title": "Mesures qui ont le plus pesé", "notes": factors + ["Effet sur le score du modèle, pas une cause de panne."]
-             if factors else ["Aucune défaillance prédite, donc aucun facteur à afficher."]},
+             if factors else ["Aucune explication retenue hors du domaine du modèle." if prediction["status"] == "OUT_OF_DISTRIBUTION" else
+                              "Aucune explication disponible avec des mesures manquantes." if prediction["status"] == "INSUFFICIENT_INFORMATION" else
+                              "Aucune défaillance prédite, donc aucun facteur à afficher."]},
             {"title": "Image", "rows": [
                 ["Résultat", words(visual["status"]) if visual else "Aucune image fournie"],
                 *([["Observation", visual["message"]], ["SHA-256 de l'image", visual["image_sha256"]],
@@ -307,7 +310,7 @@ def scania(evaluation, proposal, history):
                 [label, f"{remaining[key]:.0f} {remaining['unit']}"
                  + (" (au-delà de tout suivi observé)" if key in remaining["beyond_observed_follow_up"] else "")]
                 for label, key in (("Quantile 10 %", "q10"), ("Médiane", "median"), ("Quantile 90 %", "q90"))],
-             "notes": [remaining["target"] + ". Quantiles non calibrés du modèle."]},
+             "notes": [remaining["target"] + ". Quantiles non calibrés du modèle, pas un intervalle de confiance ; couverture individuelle non validée."]},
             {"title": "Incertitude", "notes": evaluation["warnings"] or ["Aucun avertissement sur les données de ce pas."]},
             {"title": "Proposition et décision humaine", "rows": [
                 ["Proposition", f"nº {proposal['id']}, inspecter le composant X" if proposal else "Aucune à ce pas"],
