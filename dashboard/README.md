@@ -205,7 +205,7 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `GET /api/fleet/vehicles?q=<digits>&sort=risk&offset=<n>`, `GET /api/fleet/vehicle?id=<number>&sensor=<name>` | Vehicle list and history |
 | `POST /api/fleet/evaluate` | JSON `vehicle`, `step`. Repeating it returns the saved evaluation |
 | `GET /api/decisions`, `POST /api/decisions/decide` | Proposals; approver decision with `proposal`, `version`, `decision`, `reason` |
-| `POST /api/work-orders/advance` | JSON `work_order`, `status`. Needs sign-in |
+| `POST /api/work-orders/advance` | JSON `work_order`, `status`, optional `version`. Needs sign-in. `DONE` and `CANCELLED` need a `note`. `DONE` takes the planned parts from the declared stock, or only those listed in `used` |
 | `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`, optional `accept_conflicts`. Needs sign-in. Answers 409 for a conflict or a stock shortage |
 | `GET /api/resources`, `POST /api/resources/save` | Declared people, tools and parts. Needs sign-in |
 | `GET /api/monitoring` | Data quality, drift of the readings and score distribution, or the reason why there is none |

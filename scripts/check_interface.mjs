@@ -490,6 +490,23 @@ if (phase === "first") {
     await contains("#audit-view", "Chaîne d'empreintes intacte");
     return follow.slice(follow.indexOf("Diagnostics enregistrés"), follow.indexOf("Diagnostics enregistrés") + 160);
   });
+  await step("UI-25", "Fin d'une intervention", "Ordre de UI-11, opérateur connecté, une pièce en stock", {note: "Foret remplacé, essai correct"}, "Compte rendu exigé, pièce retirée du stock, ordre terminé", async () => {
+    if (await run(() => document.getElementById("account-name").textContent.trim())) await signOut();
+    await signIn("operator");
+    await go("decisions/approved");
+    await click("#proposal-list button", "Terminer l'intervention");
+    await click("#proposal-list button", "Enregistrer la fin");
+    await contains("#proposal-list", "Écrivez le compte rendu avant de terminer", "Foret de rechange");
+    await shot("fin-intervention");
+    await write(await run(() => document.querySelector("#proposal-list .closing textarea").id), "Foret remplacé, essai correct");
+    await click("#proposal-list button", "Enregistrer la fin");
+    const shown = await contains("#decide-message", "terminé", "Sorties du stock : Foret de rechange");
+    await contains("#proposal-list", "Foret remplacé, essai correct", "Terminé");
+    await go("decisions/resources");
+    const stock = await run(() => [...document.querySelectorAll("#resources-view tr")].find(row => row.textContent.includes("Foret de rechange")).textContent);
+    check(!stock.includes("1"), "The used part is still in stock: " + stock);
+    return shown;
+  });
   await step("UI-21", "Service coupé pendant l'utilisation", "Réseau coupé par le navigateur", {}, "Message clair, aucun résultat de remplacement", async () => {
     await go("diagnosis");
     await run(() => { const node = document.getElementById("modes-example"); node.selectedIndex = 1; node.dispatchEvent(new Event("change", {bubbles: true})); });
@@ -503,7 +520,7 @@ if (phase === "first") {
   await step("UI-22", "Tout est relu après un redémarrage du serveur", "Serveur arrêté puis relancé sur la même base", {}, "Décisions, ordre, ressources, document et rapport présents", async () => {
     await signIn("approver");
     await go("decisions/approved");
-    await contains("#proposal-list", "Tour de test", "En cours");
+    await contains("#proposal-list", "Tour de test", "Terminé", "Foret remplacé, essai correct");
     await go("decisions/rejected");
     await contains("#proposal-list", "Pièce absente");
     await go("decisions/resources");

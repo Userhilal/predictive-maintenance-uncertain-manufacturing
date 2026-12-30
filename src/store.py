@@ -18,6 +18,7 @@ ACTIONS = {"INSPECT": "Inspecter", "MONITOR": "Surveiller", "MAINTAIN": "Entrete
 DONE = {"APPROVED": "approuvée", "REJECTED": "refusée", "SUPERSEDED": "remplacée"}
 TRANSITIONS = {"OPEN": ("IN_PROGRESS", "ON_HOLD", "CANCELLED"), "IN_PROGRESS": ("DONE", "ON_HOLD", "CANCELLED"),
                "ON_HOLD": ("IN_PROGRESS", "CANCELLED"), "DONE": (), "CANCELLED": ()}
+STATUS = {"OPEN": "ouvert", "IN_PROGRESS": "en cours", "ON_HOLD": "en pause", "DONE": "terminé", "CANCELLED": "annulé"}
 SESSION_HOURS = 8
 RESOURCES = ("PERSON", "TOOL", "PART")
 VISITOR = "visiteur local"  # Name written in the journal for somebody who is not signed in. No account may take it.
@@ -29,7 +30,7 @@ PROPOSALS = """(id INTEGER PRIMARY KEY, prediction_id INTEGER NOT NULL REFERENCE
   created TEXT NOT NULL, submitted_by TEXT NOT NULL, plan TEXT)"""
 WORK_ORDERS = """(id INTEGER PRIMARY KEY, proposal_id INTEGER NOT NULL UNIQUE REFERENCES proposals, equipment TEXT NOT NULL,
   vehicle INTEGER, action TEXT NOT NULL, status TEXT NOT NULL, version INTEGER NOT NULL, created TEXT NOT NULL,
-  created_by TEXT NOT NULL REFERENCES users, plan TEXT)"""
+  created_by TEXT NOT NULL REFERENCES users, plan TEXT, closing TEXT)"""
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY, salt BLOB NOT NULL, hash BLOB NOT NULL,
   role TEXT NOT NULL CHECK(role IN ('operator','approver')), created TEXT NOT NULL);
@@ -90,6 +91,8 @@ class Store:
             db.executescript(SCHEMA)
             if "context" not in {row["name"] for row in db.execute("PRAGMA table_info(proposals)")}:
                 self._upgrade(db)
+            if "closing" not in {row["name"] for row in db.execute("PRAGMA table_info(work_orders)")}:
+                db.execute("ALTER TABLE work_orders ADD COLUMN closing TEXT")  # Older orders keep an empty closing note.
             # One proposal at a time for an analysis. A refused or replaced one allows a new submission.
             db.executescript("CREATE UNIQUE INDEX IF NOT EXISTS one_active_proposal ON proposals(prediction_id) "
                              f"WHERE status IN ('PENDING','APPROVED'); PRAGMA user_version={VERSION};")
@@ -109,7 +112,7 @@ class Store:
                      "p.reason, p.package_sha256, p.status, p.version, p.created, r.actor, NULL FROM proposals p "
                      "JOIN predictions r ON r.id=p.prediction_id"),
                     ("work_orders", WORK_ORDERS, "SELECT id, proposal_id, 'Véhicule '||vehicle, vehicle, action, status, 1, created, "
-                     "created_by, NULL FROM work_orders")):
+                     "created_by, NULL, NULL FROM work_orders")):
                     before = db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
                     db.execute(f"CREATE TABLE upgraded_{table}{columns}")
                     if db.execute(f"INSERT INTO upgraded_{table} {query}").rowcount != before:
@@ -376,18 +379,42 @@ class Store:
                 self._audit(db, user["username"], "WORK_ORDER_CREATED", f"work_order:{order}", {"proposal": proposal_id})
         return {"proposal_id": proposal_id, "decision": decision, "work_order_id": order}
 
-    def advance(self, order_id, status, user):
+    def advance(self, order_id, status, user, *, note=None, used=None, version=None):
+        """Move a work order. Its end needs a written note, and a finished intervention takes its parts from the declared stock.
+
+        `used` names the planned parts that were really used, all of them by default.
+        """
         if not user:
             raise PermissionError("Connectez-vous pour modifier un ordre de travail.")
         with self._write() as db:
-            row = db.execute("SELECT status FROM work_orders WHERE id=?", (order_id,)).fetchone()
+            row = db.execute("SELECT status, version, plan FROM work_orders WHERE id=?", (order_id,)).fetchone()
             if row is None:
                 raise ValueError("Cet ordre de travail n'existe pas.")
             if status not in TRANSITIONS[row["status"]]:
-                raise Conflict(f"Un ordre de travail ne peut pas passer de {row['status']} à {status}.")
-            db.execute("UPDATE work_orders SET status=?, version=version+1 WHERE id=?", (status, order_id))
-            self._audit(db, user["username"], "WORK_ORDER_UPDATED", f"work_order:{order_id}",
-                        {"from": row["status"], "to": status})
+                raise Conflict(f"Un ordre de travail ne peut pas passer de « {STATUS[row['status']]} » à « {STATUS.get(status, 'inconnu')} ».")
+            if version is not None and row["version"] != version:
+                raise Conflict("Cet ordre de travail a changé depuis son ouverture. Rechargez-le et relisez-le.")
+            detail, closing = {"from": row["status"], "to": status}, None
+            if status in ("DONE", "CANCELLED"):
+                note = _text(note, "un compte rendu" if status == "DONE" else "le motif de l'annulation")
+                parts = self._parts(db, json.loads(row["plan"] or "null")) if status == "DONE" else {}
+                chosen = list(parts) if used is None else used
+                if not isinstance(chosen, list) or not all(isinstance(name, str) and name.casefold() in parts for name in chosen):
+                    raise ValueError("Indiquez seulement des pièces prévues pour cette intervention.")
+                chosen = [parts[key] for key in dict.fromkeys(name.casefold() for name in chosen)]
+                empty = [part["name"] for part in chosen if not part["quantity"]]
+                if empty:
+                    raise Conflict(f"Stock déclaré à zéro : {', '.join(empty)}. Mettez le stock à jour, ou retirez la pièce des pièces utilisées.")
+                for part in chosen:
+                    db.execute("UPDATE resources SET quantity=quantity-1, version=version+1, updated=?, updated_by=? WHERE key=?",
+                               (now(), user["username"], part["key"]))
+                    self._audit(db, user["username"], "PART_USED", f"resource:{part['name']}",
+                                {"work_order": order_id, "quantity": part["quantity"] - 1})
+                closing = {"note": note, "by": user["username"], "at": now(), "used": [part["name"] for part in chosen]}
+                detail |= {"note": note}
+            db.execute("UPDATE work_orders SET status=?, version=version+1, closing=? WHERE id=?",
+                       (status, json.dumps(closing) if closing else None, order_id))
+            self._audit(db, user["username"], "WORK_ORDER_UPDATED", f"work_order:{order_id}", detail)
         return {"work_order_id": order_id, "status": status}
 
     def plan(self, order_id, version, plan, user, *, accept_conflicts=False):
@@ -442,6 +469,13 @@ class Store:
     def _stock(db):
         return {row["key"]: (row["kind"], row["quantity"]) for row in db.execute("SELECT key, kind, quantity FROM resources")}
 
+    @staticmethod
+    def _parts(db, plan):
+        """The declared parts of a plan, by key."""
+        names = planning._names(plan) if plan else {}
+        return {row["key"]: dict(row) for row in db.execute("SELECT key, name, quantity FROM resources WHERE kind='PART' ORDER BY key")
+                if row["key"] in names}
+
     def save_resource(self, name, kind, quantity, note, version, user):
         """Declare a resource, or change it when `version` is the one that was read. A quantity of zero keeps its history."""
         if not user:
@@ -489,18 +523,20 @@ class Store:
                 "json_extract(r.payload,'$.assessment.routing.impact_range') AS impact, "
                 "d.decision, d.username AS decided_by, d.reason AS decision_reason, d.created AS decided, "
                 "w.id AS work_order_id, w.status AS work_order_status, w.created AS work_order_created, "
-                "w.version AS work_order_version, w.plan AS work_order_plan FROM proposals p "
+                "w.version AS work_order_version, w.plan AS work_order_plan, w.closing FROM proposals p "
                 "JOIN predictions r ON r.id=p.prediction_id LEFT JOIN decisions d ON d.proposal_id=p.id "
                 "LEFT JOIN work_orders w ON w.proposal_id=p.id WHERE ?1 IS NULL OR p.prediction_id=?1 "
                 "ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100", (prediction,)).fetchall()
             busy, stock = self._busy(db), self._stock(db)
+            parts = {row["id"]: [part["name"] for part in self._parts(db, json.loads(row["work_order_plan"])).values()]
+                     for row in proposals if row["work_order_plan"]}
         overlaps, short = planning.conflicts(busy, stock), planning.shortages(busy, stock)
         rows = []
         for row in map(dict, proposals):
-            for key in ("plan", "work_order_plan", "detected", "impact"):
+            for key in ("plan", "work_order_plan", "closing", "detected", "impact"):
                 row[key] = json.loads(row[key]) if row[key] else None
             subject = f"work_order:{row['work_order_id']}" if row["work_order_id"] else f"proposal:{row['id']}"
-            rows.append(row | {"next_statuses": list(TRANSITIONS.get(row["work_order_status"], ())),
+            rows.append(row | {"planned_parts": parts.get(row["id"], []), "next_statuses": list(TRANSITIONS.get(row["work_order_status"], ())),
                                "conflicts": overlaps.get(subject, []), "shortages": short.get(subject, [])})
         return rows
 

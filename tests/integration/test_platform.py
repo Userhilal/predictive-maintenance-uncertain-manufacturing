@@ -129,11 +129,11 @@ def test_work_order_lifecycle(store):
     with pytest.raises(PermissionError):
         store.advance(order, "IN_PROGRESS", None)
     with pytest.raises(Conflict):
-        store.advance(order, "DONE", OPERATOR)
+        store.advance(order, "DONE", OPERATOR, note="Fini.")
     store.advance(order, "IN_PROGRESS", OPERATOR)
-    store.advance(order, "DONE", OPERATOR)
+    store.advance(order, "DONE", OPERATOR, note="Composant inspecté, aucun défaut.")
     with pytest.raises(Conflict):
-        store.advance(order, "CANCELLED", OPERATOR)
+        store.advance(order, "CANCELLED", OPERATOR, note="Doublon.")
     assert [row["action"] for row in store.history(7)][-2:] == ["WORK_ORDER_UPDATED"] * 2
 
 

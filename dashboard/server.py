@@ -3,6 +3,7 @@ import argparse
 import json
 import logging
 import os
+import traceback
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -123,7 +124,10 @@ class Handler(BaseHTTPRequestHandler):
         except (ConnectionError, TimeoutError):
             raise  # The browser left. Nobody waits for an answer.
         except Exception as exc:
-            logging.getLogger(__name__).error("Unexpected error on %s (%s)", route(self.path), type(exc).__name__)
+            # The type and the place are enough to find the cause. The message may hold what the person typed.
+            place = traceback.extract_tb(exc.__traceback__)[-1]
+            logging.getLogger(__name__).error("Unexpected error on %s (%s, %s line %s)", route(self.path), type(exc).__name__,
+                                              Path(place.filename).name, place.lineno)
             if self.answered is None:
                 self.close_connection = True
                 self.json_reply(500, {"error": "Une erreur interne est survenue. Actualisez la page pour voir ce qui a été enregistré, puis réessayez."})
@@ -148,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
             self.server.platform.dispatch(self, "GET", path, query)
         elif self.server.platform and path.startswith("/reports/"):
             try:
-                saved = self.server.platform.store.report(int(path.removeprefix("/reports/")))
+                saved = self.server.platform.store.report(platform_api.integer(path.removeprefix("/reports/"), "rapport"))
                 page = reports.html(reports.readable(saved, self.server.platform.user(self)))
             except ValueError:
                 self.json_reply(404, {"error": "Ce rapport n'existe pas."})
@@ -240,7 +244,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_reply(415, {"error": "Envoyez un contenu JSON."})
                 return
             payload = json.loads(body.decode("utf-8"))
-        except (ValueError, TimeoutError):
+        except (ValueError, TimeoutError, RecursionError):
             self.json_reply(400, {"error": "Le contenu doit être du JSON UTF-8 valide."})
             return
         try:

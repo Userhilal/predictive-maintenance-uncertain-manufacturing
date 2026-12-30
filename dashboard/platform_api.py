@@ -101,6 +101,8 @@ class Platform:
             status, body, headers = 409, {"error": str(exc), "status": "RESOURCE_CONFLICT"}, {}
         except Conflict as exc:
             status, body, headers = 409, {"error": str(exc)}, {}
+        except UnicodeEncodeError:  # Half of an emoji, for example. It cannot be stored.
+            status, body, headers = 400, {"error": "Le texte contient un caractère non valide."}, {}
         except (ValueError, TimeoutError) as exc:
             status, body, headers = 400, {"error": str(exc)}, {}
         handler.json_reply(status, body, headers)
@@ -117,7 +119,7 @@ class Platform:
             raise ValueError("Envoyez un contenu JSON.")
         try:
             return json.loads(self.body(handler, limit).decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
             raise ValueError("Le contenu doit être du JSON UTF-8 valide.") from None
 
     # Reads
@@ -293,8 +295,10 @@ class Platform:
         if path == "/api/agent/ask":
             agent = self.need(self.agent, "L'agent de maintenance n'est pas installé. Lancez l'application avec l'option -Agent.")
             return 200, agent.ask(payload, self.actor(handler), self.user(handler)), {}
-        fields(payload, ("work_order", "status"))
-        return 200, self.store.advance(integer(payload["work_order"], "ordre de travail"), payload["status"], self.user(handler)), {}
+        fields(payload, ("work_order", "status"), ("note", "used", "version"))
+        return 200, self.store.advance(integer(payload["work_order"], "ordre de travail"), payload["status"], self.user(handler),
+                                       note=payload.get("note"), used=payload.get("used"),
+                                       version=integer(payload["version"], "version") if "version" in payload else None), {}
 
     def evaluate(self, vehicle, step, actor):
         """Score one recorded readout and save it. The store applies the proposal rule."""

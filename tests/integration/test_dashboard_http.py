@@ -7,8 +7,10 @@ from threading import Thread
 
 import pytest
 
+from dashboard.platform_api import Platform
 from dashboard.server import SCRIPTS, DashboardServer
 from src.integration.evidence import AI4I_FIELDS, PHOTO_INDEX, Evidence
+from src.store import Store
 
 
 @pytest.fixture
@@ -157,3 +159,22 @@ def test_a_burst_of_connections_is_queued():
 def test_a_second_server_cannot_take_the_same_port():
     with DashboardServer(0, None) as first, pytest.raises(OSError):
         DashboardServer(first.server_address[1], None)
+
+
+def test_malformed_requests_are_refused_without_an_internal_error(server, tmp_path):
+    """Four requests found by sending random values to the running application on 2026-12-30."""
+    server.platform = Platform(Store(tmp_path / "http.sqlite3"))
+    headers = {"Content-Type": "application/json"}
+    for path in ("/api/rag", "/api/login"):
+        assert request(server, "POST", path, body="[" * 8000, headers=headers)[0] == 400
+    status, _, body = request(server, "POST", "/api/login", body=json.dumps({"username": "\ud800", "password": "x"}), headers=headers)
+    assert status == 400 and "caractère" in json.loads(body)["error"]
+    assert request(server, "GET", "/reports/" + "9" * 20)[0] == 404
+
+
+def test_an_internal_error_is_logged_with_its_place_and_without_what_was_typed(server, tmp_path, caplog, monkeypatch):
+    server.platform = Platform(Store(tmp_path / "http.sqlite3"))
+    monkeypatch.setattr(server.platform.store, "login", lambda *_: {}["texte privé"])
+    status, _, body = request(server, "POST", "/api/login", body=json.dumps({"username": "a", "password": "b"}), headers={"Content-Type": "application/json"})
+    assert status == 500 and "erreur interne" in json.loads(body)["error"]
+    assert "KeyError" in caplog.text and "test_dashboard_http.py line" in caplog.text and "texte privé" not in caplog.text

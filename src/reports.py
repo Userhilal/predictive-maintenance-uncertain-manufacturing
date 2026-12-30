@@ -31,7 +31,7 @@ WORDS = {
     "IMAGE_EVIDENCE_ADDED": "Image ajoutée", "IMAGE_EVIDENCE_REMOVED": "Image retirée", "WORK_ORDER_PLANNED": "Intervention planifiée",
     "PROPOSAL_CREATED": "Proposition créée", "PROPOSAL_APPROVED": "Proposition approuvée",
     "PROPOSAL_REJECTED": "Proposition refusée", "PROPOSAL_SUPERSEDED": "Proposition remplacée",
-    "WORK_ORDER_CREATED": "Ordre de travail créé", "WORK_ORDER_UPDATED": "Ordre de travail modifié",
+    "WORK_ORDER_CREATED": "Ordre de travail créé", "WORK_ORDER_UPDATED": "Ordre de travail modifié", "PART_USED": "Pièce sortie du stock",
     "REPORT_CREATED": "Rapport créé", "VEHICLE_EVALUATED": "Véhicule analysé",
 }
 POLICY = ("Revue quand le score atteint les 5 % les plus élevés, mesurés sur un relevé par véhicule. "
@@ -46,9 +46,10 @@ PROVENANCE = {"c1_package_sha256": "SHA-256 du score de risque (C1)", "c1_run_id
 RESERVED = "Texte réservé aux personnes connectées"
 VISITOR, HIDDEN = "visiteur local", "Nom masqué"
 UNSAID = "Connectez-vous pour lire ce texte."  # A text typed by a person may name somebody.
-PEOPLE = ("actor", "assignee", "decided_by", "submitted_by")
+PEOPLE = ("actor", "assignee", "by", "decided_by", "submitted_by")
 TYPED_ROWS = ("Motif", "Remarque")
 NAMED_ROWS = ("Proposée par", "Responsable", "Ressources")  # A resource may be a person: its list needs an account too.
+CLOSING = {"DONE": "Compte rendu", "CANCELLED": "Motif de l'annulation"}
 OPERATING_SECTIONS = ("Impact de la panne", "Effet sur les autres machines", "Analyse économique : réparer ou acheter", "Orientation de la décision")
 
 
@@ -72,9 +73,9 @@ def masked(value):
                 shown[key] = UNSAID
             else:
                 shown[key] = masked(item)
-                inside = {"detail": "reason", "plan": "note", "work_order_plan": "note"}.get(key)
-                if inside and isinstance(item, dict) and item.get(inside):
-                    shown[key][inside] = UNSAID
+                for inside in {"detail": ("reason", "note"), "plan": ("note",), "work_order_plan": ("note",), "closing": ("note",)}.get(key, ()):
+                    if isinstance(item, dict) and item.get(inside):
+                        shown[key][inside] = UNSAID
         return shown
     return value
 
@@ -85,6 +86,8 @@ def _masked_row(section, row):
     if len(row) == 2 and row[0] in NAMED_ROWS:
         return [row[0], HIDDEN]
     if section["title"] == "Intervention proposée" and row[0] in TYPED_ROWS:
+        return [row[0], UNSAID]
+    if len(row) == 2 and row[0] in CLOSING.values():
         return [row[0], UNSAID]
     if len(row) == 2 and row[0] == "Décision" and " par " in row[1]:
         return [row[0], row[1].split(" par ")[0] + ". Connectez-vous pour lire par qui et pourquoi."]
@@ -233,7 +236,16 @@ def _planned(proposal):
             ["État", words(proposal["status"])],
             ["Décision", f"{words(proposal['decision'])} par {proposal['decided_by']} : {proposal['decision_reason']}" if proposal["decision"] else "En attente d'un approbateur"
              if proposal["status"] == "PENDING" else "Sans objet"],
-            ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"]]}]
+            ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"], *_closing(proposal)]}]
+
+
+def _closing(proposal):
+    """How the intervention ended, in the words of the person who closed it."""
+    end = proposal and proposal.get("closing")
+    if not end:
+        return []
+    parts = f" Pièces utilisées : {', '.join(end['used'])}." if end["used"] else ""
+    return [[CLOSING[proposal["work_order_status"]], f"{end['note']} ({end['by']}, le {end['at'][:16].replace('T', ' à ')} UTC).{parts}"]]
 
 
 def manufacturing(diagnosis, proposal=None, history=()):
@@ -342,7 +354,7 @@ def scania(evaluation, proposal, history):
                 ["Proposition", f"nº {proposal['id']}, inspecter le composant X" if proposal else "Aucune à ce pas"],
                 ["Décision", f"{words(proposal['decision'])} par {proposal['decided_by']} : {proposal['decision_reason']}"
                  if proposal and proposal["decision"] else words(proposal["status"]) if proposal else "Sans objet"],
-                ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"]]},
+                ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"], *_closing(proposal)]},
             {"title": "Historique d'audit", "columns": ["Heure (UTC)", "Personne", "Événement", "Enregistrement"],
              "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), row["object"]]
                       for row in history]},

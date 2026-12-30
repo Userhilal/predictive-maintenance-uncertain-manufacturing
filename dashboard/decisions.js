@@ -6,7 +6,7 @@ import {showResources} from "./resources.js";
 const VIEWS = {pending: "PENDING", approved: "APPROVED", rejected: "REJECTED", superseded: "SUPERSEDED"};
 const NOTHING = {pending: "Aucune proposition en attente. Une proposition vient d'un diagnostic dont vous avez évalué l'impact, ou d'un véhicule qui atteint le seuil de revue.",
   approved: "Aucune proposition approuvée.", rejected: "Aucune proposition refusée.", superseded: "Aucune proposition remplacée par une analyse plus récente."};
-const MOVES = {IN_PROGRESS: "Commencer l'intervention", ON_HOLD: "Mettre en pause", DONE: "Marquer comme terminée", CANCELLED: "Annuler l'ordre"};
+const MOVES = {IN_PROGRESS: "Commencer l'intervention", ON_HOLD: "Mettre en pause", DONE: "Terminer l'intervention", CANCELLED: "Annuler l'ordre"};
 const ORDER = ["URGENT", "HIGH", "MEDIUM", "LOW"];
 let proposals = [], view = "pending";
 
@@ -84,14 +84,50 @@ function orderBlock(card, row) {
   const block = el("div", el("div", [el("strong", "Ordre de travail nº " + row.work_order_id),
     tag(say(row.work_order_status), row.work_order_status === "DONE" ? "ok" : "")], "panel-head"), "order");
   if (row.work_order_plan) block.append(factList(planFacts(row.work_order_plan)));
+  if (row.closing) block.append(factList([[row.work_order_status === "DONE" ? "Compte rendu" : "Motif de l'annulation", row.closing.note],
+    ["Fin", moment(row.closing.at) + ", par " + row.closing.by], ...(row.closing.used.length ? [["Pièces utilisées", row.closing.used.join(", ")]] : [])]));
   if (!row.next_statuses.length) return block;
-  block.append(state.account ? el("div", row.next_statuses.map(status => button(status === "IN_PROGRESS" && row.work_order_status === "ON_HOLD" ? "Reprendre l'intervention" : MOVES[status], () =>
-    act(card, "/api/work-orders/advance", {work_order: row.work_order_id, status},
-      () => "Ordre de travail nº " + row.work_order_id + " : " + say(status).toLowerCase() + "."), ["CANCELLED", "ON_HOLD"].includes(status) ? "secondary" : "")), "actions")
-    : el("p", "Connectez-vous pour faire avancer cet ordre.", "hint"));
+  const moves = el("div", undefined, "actions");
+  moves.append(...row.next_statuses.map(status => button(status === "IN_PROGRESS" && row.work_order_status === "ON_HOLD" ? "Reprendre l'intervention" : MOVES[status], () => {
+    if (["DONE", "CANCELLED"].includes(status)) {
+      const form = closingForm(card, row, status);
+      moves.replaceWith(form.node);
+      form.focus();
+    } else {
+      act(card, "/api/work-orders/advance", {work_order: row.work_order_id, status, version: row.work_order_version},
+        () => "Ordre de travail nº " + row.work_order_id + " : " + say(status).toLowerCase() + ".");
+    }
+  }, ["CANCELLED", "ON_HOLD"].includes(status) ? "secondary" : "")));
+  block.append(state.account ? moves : el("p", "Connectez-vous pour faire avancer cet ordre.", "hint"));
   const plan = schedule(card, row);
   if (plan) block.append(plan);
   return block;
+}
+
+/* The end of an intervention is written by a person: what was done, or why it was cancelled. */
+function closingForm(card, row, status) {
+  const done = status === "DONE", id = "closing-" + row.work_order_id, note = el("textarea"), error = el("p", "", "field-error");
+  const label = el("label", done ? "Compte rendu : ce qui a été constaté et fait" : "Motif de l'annulation");
+  const boxes = done ? row.planned_parts.map(name => Object.assign(el("input"), {type: "checkbox", checked: true, value: name})) : [];
+  Object.assign(note, {id, rows: 3, maxLength: 500});
+  label.htmlFor = id;
+  note.addEventListener("input", () => { error.textContent = ""; note.removeAttribute("aria-invalid"); });
+  const send = () => {
+    if (!note.value.trim()) {
+      error.textContent = done ? "Écrivez le compte rendu avant de terminer." : "Écrivez le motif avant d'annuler.";
+      note.setAttribute("aria-invalid", "true");
+      note.focus();
+      return;
+    }
+    const used = boxes.filter(box => box.checked).map(box => box.value);
+    act(card, "/api/work-orders/advance", {work_order: row.work_order_id, status, version: row.work_order_version, note: note.value.trim(), ...(done ? {used} : {})}, () => {
+      forgetResources();
+      return "Ordre de travail nº " + row.work_order_id + " : " + say(status).toLowerCase() + "." + (used.length ? " Sorties du stock : " + used.join(", ") + "." : "");
+    });
+  };
+  return {focus: () => note.focus(), node: el("div", [label, note, error,
+    ...(boxes.length ? [el("fieldset", [el("legend", "Pièces utilisées, à retirer du stock"), ...boxes.map(box => el("label", [box, " " + box.value], "check"))])] : []),
+    el("div", [button(done ? "Enregistrer la fin de l'intervention" : "Confirmer l'annulation", send), button("Retour", () => load(), "secondary")], "actions")], "closing")};
 }
 
 const industrial = (row) => row.context === "MANUFACTURING";
