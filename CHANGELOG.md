@@ -7,6 +7,7 @@
 - **Rapport à jour** : un rapport créé avant un nouvel événement est signalé à refaire, dans l'ordre du journal et non de l'horloge.
 - **Agent, valeurs** : « et si le couple passait à 40 Nm ? » simule sans rien enregistrer. Deux valeurs pour une même mesure et une valeur négative sont redemandées.
 - **Agent, limites** : le second véhicule d'une question est nommé au lieu d'être oublié. Le diagnostic nº 0 est refusé. Davantage de formulations d'approbation sont refusées.
+- **Assistant** : une question proposée citait un véhicule qui n'existe pas. Elle demande maintenant les véhicules à inspecter.
 - **Recherche** : trois mots du glossaire français ne servaient jamais. Deux nouveaux jeux de questions, dont un écrit sans regarder les réponses : 9 bonnes pages sur 16.
 - **Rapports** : fiches lisibles sous 1 180 px, noms d'enregistrement sans cadre parasite ni mot coupé.
 - **Interface** : un second clic retire une ressource, liens d'au moins 24 px de haut, question séparée du bouton « Rechercher ».

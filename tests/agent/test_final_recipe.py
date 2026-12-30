@@ -2,9 +2,12 @@
 
 SIMULATED: the models and the manuals are the hand-written stand-ins of test_agent.py.
 """
+import re
+from pathlib import Path
+
 import pytest
 
-from src.agent import planner, terms
+from src.agent import guard, planner, terms
 from src.agent.guard import doubled, forbidden, plain, readings, unplaced
 from test_agent import RECORD, called, store  # noqa: F401
 from test_agent_decisions import APPROVER, OPERATOR, ask, platform  # noqa: F401
@@ -72,6 +75,16 @@ def test_the_second_vehicle_of_a_question_is_named_and_not_forgotten(ask):  # no
     run = ask("Compare les véhicules 7 et 5700")
     assert run["links"]["vehicle"] == 7 and "Je lis un véhicule à la fois, ici le 7. Demandez ensuite : véhicule 5700." in run["answer"]
     assert "à la fois" not in ask("Quel est le score du véhicule 7 ?")["answer"]
+
+
+def test_a_question_offered_by_the_page_gets_an_answer(ask, platform, monkeypatch):  # noqa: F811
+    """« Le véhicule 1234 présente-t-il un risque ? » was offered on the page. No vehicle has this number."""
+    script = (Path(__file__).resolve().parents[2] / "dashboard/agent.js").read_text(encoding="utf-8")
+    offered = re.findall(r'"([^"]+)"', script[script.index("const SAMPLES"):script.index("const ABOUT")])
+    monkeypatch.setattr(platform.fleet, "vehicles", lambda **_: {"total": 1, "threshold": .1, "vehicles": [{"vehicle": 7, "last_score": .4}]}, raising=False)
+    assert len(offered) == 3 and not any(guard.vehicle(text) or guard.diagnosis(text) for text in offered)
+    for text in offered:
+        assert ask(text)["status"] in ("ANSWERED", "NEEDS_INPUT"), text
 
 
 # What the agent never does
