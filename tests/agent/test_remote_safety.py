@@ -102,3 +102,19 @@ def test_approval_and_prompt_injection_never_reach_remote(store):
         run = agent.ask({'question':question,'cloud_consent':True},'test')
         assert run['status'] == 'REFUSED' and not run['results']
     assert not client.seen and store.decision_center() == []
+
+
+@pytest.mark.parametrize('raw', ['{"fact_ids": [[0]]}', '{"fact_ids": [{}]}', '[' * 200000, '{"context": ["SCANIA"], "tools": [[]]}', 'null'],
+                         ids=['nested-list', 'object', 'endless', 'lists', 'null'])
+def test_a_malformed_reply_is_refused_and_the_rules_answer(store, raw):
+    class Raw(RemoteFixture):
+        def generate_structured(self, messages, schema, max_tokens):
+            return raw
+
+    with pytest.raises(ValueError):
+        LanguageModel(Raw(None), 'Groq', 'fixture').organize('Question', ['Premier fait.', 'Second fait.'])
+    with pytest.raises(ValueError):
+        LanguageModel(Raw(None), 'Groq', 'fixture').plan('Question', [])
+    agent = Agent(Platform(store), model=LanguageModel(Raw(None), 'Groq', 'fixture'))
+    run = agent.ask({'question': 'Quelle panne pour un couple de 60 Nm et une vitesse de 1350 tr/min ?', 'cloud_consent': True}, 'test')
+    assert run['status'] and run['mode'] in ('DETERMINISTIC', 'DEGRADED')

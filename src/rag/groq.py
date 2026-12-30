@@ -5,6 +5,7 @@ import json
 import math
 import os
 from datetime import datetime, timezone
+from http.client import HTTPException
 from secrets import choice
 from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
@@ -102,7 +103,7 @@ class GroqClient:
                 if body is not None:
                     self._cooldown(5, 503)
                 raise GroqError("Groq n'a pas répondu dans le délai prévu.") from None
-            except (ValueError, UnicodeError):
+            except (ValueError, RecursionError, HTTPException):  # Unreadable, endlessly nested or cut reply.
                 raise GroqError("La réponse de Groq est illisible.", 502) from None
 
     def models(self):
