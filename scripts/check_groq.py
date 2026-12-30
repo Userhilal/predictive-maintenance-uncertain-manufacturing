@@ -54,13 +54,13 @@ def documents(check):
     for line in (DEFAULT_INDEX / "chunks.jsonl").read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         pages[row["chunk_id"]] = (row["page"], " ".join(row["text"].split()))
-    for question in QUESTIONS:
+    for question, sent in zip(QUESTIONS, (1, 2)):  # A French question is translated first.
         before = check.served()["documents"]
         status, reply = check.ask("/api/rag", {"question": question, "cloud_consent": True})
         cited = reply.get("citations", [])
         exact = all(pages[row["chunk_id"]][0] == row["page"] and row["quote"] in pages[row["chunk_id"]][1] for row in cited)
         check.note(f"Réponse rédigée avec citations exactes : {question}", status == 200 and reply["status"] == "ANSWERED" and cited and exact
-                   and check.served()["documents"] == before + 1, {key: reply.get(key) for key in ("status", "answer", "reason", "citations")})
+                   and check.served()["documents"] == before + sent, {key: reply.get(key) for key in ("status", "translated_query", "answer", "removed_claims", "reason", "citations")})
     before = check.served()["documents"]
     reply = check.ask("/api/rag", {"question": QUESTIONS[0]}, remote=False)[1]
     check.note("Même question sans accord : extraits locaux, rien envoyé", reply["status"] == "EVIDENCE_ONLY" and check.served()["documents"] == before, reply["status"])

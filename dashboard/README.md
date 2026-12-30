@@ -45,7 +45,7 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 
 The agent is in **Assistant documentaire**, tab **Agent de maintenance**. Fixed rules choose the tools, and every answer is assembled on this computer from their results.
 
-Groq is optional. To offer it, check the Free plan of the account, then follow the [secure setup guide](../docs/agent/finalisation/SETUP_GROQ.md), which asks for the key without writing it to disk. The page then shows a consent box. Without a tick, nothing leaves the computer. With a tick, that single request sends the question and the results of the models. Quotations, pictures, people, stocks and costs stay here. The page always shows which mode answered. Tools, modes, limits and measures: [agent documentation](../docs/architecture/agent.md), in French.
+Groq is optional. To offer it, check the Free plan of the account, then follow the [secure setup guide](../docs/agent/finalisation/SETUP_GROQ.md), which saves the key encrypted, outside the repository. The page then shows a consent box. Without a tick, nothing leaves the computer. With a tick, that single request sends the question and the results of the models. Quotations, pictures, people, stocks and costs stay here. The page always shows which mode answered. Tools, modes, limits and measures: [agent documentation](../docs/architecture/agent.md), in French.
 
 ### Multilingual search of the manuals, experimental
 

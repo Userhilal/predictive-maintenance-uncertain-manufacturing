@@ -37,6 +37,8 @@ La commande liste les modèles de votre compte, sans générer de texte. Elle en
 
 Ne partent jamais : les coûts, les stocks, le planning, les noms, les documents importés, les manuels industriels et les photos du jeu Kaggle. Votre question part telle quelle : n'y écrivez rien de privé.
 
+Une question en français sur la flotte utilise deux demandes : Groq la traduit d'abord, car les documents sont en anglais, puis rédige la réponse. La page montre la traduction utilisée. Chaque citation est recherchée dans le document : une phrase sans passage exact est retirée.
+
 L'agent appelle les outils sur votre ordinateur. Groq peut seulement proposer lesquels, quand les règles ne suffisent pas, ou choisir l'ordre des faits. Il ne peut ni approuver, ni enregistrer, ni modifier.
 
 ## Vérifier
@@ -46,6 +48,16 @@ L'agent appelle les outils sur votre ordinateur. Groq peut seulement proposer le
 Limites publiées par Groq le 30 décembre 2026 pour chacun de ces modèles : 10 demandes par minute, 100 par jour, 8 000 jetons par minute. [Vos limites réelles](https://console.groq.com/settings/limits) peuvent être plus basses. Quota atteint ou erreur : l'application revient seule aux règles et aux extraits locaux.
 
 Sources : [modèles](https://console.groq.com/docs/models), [limites](https://console.groq.com/docs/rate-limits), [images](https://console.groq.com/docs/vision), [données](https://console.groq.com/docs/your-data).
+
+## Essais réels du 30 décembre 2026
+
+Les 16 contrôles de `scripts.check_groq` ont réussi au deuxième passage. Le premier en avait réussi 15 : la recherche en français ne trouvait pas la bonne page. L'assistant reste prudent et irrégulier : une même question a reçu 3 réponses et 1 abstention sur 4 essais. Reposez la question en anglais ou lisez les extraits proposés. [Résultats complets](../../finalisation/preuves/2026-12-30/groq_real_check.json).
+
+Pour rejouer ces contrôles, avec environ dix demandes du quota :
+
+```powershell
+.\agent_env\.venv\Scripts\python.exe -m scripts.check_groq
+```
 
 ## Validation précédente d'Asmaa
 

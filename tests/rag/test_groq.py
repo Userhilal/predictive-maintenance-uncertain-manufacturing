@@ -7,7 +7,8 @@ from urllib.error import HTTPError
 import pytest
 
 from src.rag import groq
-from src.rag.grounded_groq import grounded_answer
+from src.rag.grounded_groq import grounded_answer, original_quote
+from src.rag.scania import DEFAULT_INDEX, ScaniaDocuments
 
 
 def test_retry_after_and_no_retry_on_auth_failure(monkeypatch):
@@ -111,23 +112,29 @@ def test_config_marks_unlisted_model_and_invalid_completion(monkeypatch):
 def test_exact_quotation_required_and_private_excerpt_never_sent():
     class FixtureModel:
         calls = 0
-        quote = "This is the actual fixture passage."
+        quotes = ["This is the actual fixture passage."]
+        answerable = True
 
         def generate_structured(self, messages, schema, max_tokens):
             self.calls += 1
-            return json.dumps({"claims": [{"text": "Fixture statement.", "source": "S1", "quote": self.quote}]})
+            return json.dumps({"answerable": self.answerable, "claims": [{"text": f"Statement {i}.", "source": "S1", "quote": quote} for i, quote in enumerate(self.quotes)]})
 
     model = FixtureModel()
     row = {"chunk_id": "id", "title": "Fixture", "source_reference": "reference", "page": 2,
-           "license": "fixture", "text": model.quote, "confidentiality": "PUBLIC",
+           "license": "fixture", "text": model.quotes[0], "confidentiality": "PUBLIC",
            "remote_processing_allowed": True}
     assert grounded_answer("Question?", [row], model, False)[1][0]["page"] == 2
-    model.quote = "This sentence was never retrieved."
+    model.quotes.append("This sentence was never retrieved.")
+    answer, citations, removed = grounded_answer("Question?", [row], model, False)
+    assert (answer, len(citations), removed) == ("Statement 0.", 1, 1)  # The other claim is dropped, not shown.
+    model.answerable = False
+    assert grounded_answer("Question?", [row], model, False) == ("", [], 0)
+    model.quotes, model.answerable = model.quotes[1:], True
     with pytest.raises(ValueError, match="quotation"):
         grounded_answer("Question?", [row], model, False)
     with pytest.raises(PermissionError):
         grounded_answer("Question?", [row | {"remote_processing_allowed": False}], model, False)
-    assert model.calls == 2
+    assert model.calls == 4
 
 
 def test_vision_model_gets_no_strict_schema_and_no_hidden_reasoning(monkeypatch):
@@ -177,3 +184,40 @@ def test_a_service_is_operational_only_after_a_real_reply(monkeypatch):
     monkeypatch.setenv("GROQ_ALLOW_IMAGE_UPLOADS", "0")
     assert groq.Services(services.models and {"vision": services.models["vision"]}, listed).status()["vision"]["state"] == "NOT_ALLOWED"
     assert {row["state"] for row in groq.Services().status().values()} == {"CREDENTIALS_MISSING"}
+
+
+@pytest.mark.skipif(not DEFAULT_INDEX.exists(), reason="the fleet document index is not built locally")
+def test_french_question_is_translated_for_the_search_only_with_consent():
+    """Found with the real model: it received a page without the answer, because the French words were searched in English papers."""
+    class Translator:
+        """SIMULATED model."""
+        provider, model, calls = "Groq", "simulated", 0
+        query = "How many vehicles are in the training set?"
+
+        def generate_structured(self, messages, schema, max_tokens):
+            self.calls += 1
+            if "query" in schema["properties"]:
+                if self.query is None:
+                    raise groq.GroqError("Simulated failure.")
+                return json.dumps({"query": self.query})
+            self.passages = " ".join(row["passage"] for row in json.loads(messages[1]["content"])["evidence"])
+            return '{"answerable": false, "claims": []}'
+
+    model = Translator()
+    documents, question = ScaniaDocuments(llm=model, allow_cloud=True), "Combien de véhicules contient le jeu d'entraînement ?"
+    local = documents.query(question, use_cloud=False)
+    assert model.calls == 0 and "translated_query" not in local
+    assert documents.query(question)["translated_query"] == model.query and "23550" in model.passages
+    model.query = "What is the purchase price of a truck?"
+    assert documents.query(question)["status"] == "INSUFFICIENT_EVIDENCE" and model.calls == 3  # Nothing more is sent.
+    model.query = None
+    assert documents.query(question)["evidence"] == local["evidence"]
+
+
+def test_quotation_is_shown_as_the_paper_wrote_it_and_no_word_may_change():
+    """Found with the real model: right quotations were refused for a dash, a capital letter or an ellipsis."""
+    passage = "Using PCA and t-SNE\ntechniques, the \u201cvalidation\u201d data is shown in two dimensions."
+    shown = 'Using PCA and t-SNE techniques, the \u201cvalidation\u201d data'
+    assert original_quote('\u2026using PCA and t\u2011SNE techniques, the "validation" data', passage) == shown
+    for wrong in ("Using PCA and UMAP techniques, the data", "Using PCA and t-SNE techniques, the test data", "PCA and t-SNE", "\u2026" * 30):
+        assert original_quote(wrong, passage) is None

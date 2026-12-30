@@ -110,7 +110,7 @@ def test_manufacturing_passage_cannot_claim_a_different_source(documents):
 def test_every_browser_call_and_element_exists():
     routes = platform_api.GET | platform_api.POST | {
         "/api/health", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
-        "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"}
+        "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact", "/api/groq/check"}
     called = {path.rstrip("/") for path in re.findall(r'"(/api/[a-z0-9/-]+)', SCRIPTS + PAGE)}
     assert called <= routes, called - routes
     present = set(re.findall(r'\bid="([^"]+)"', PAGE))
@@ -121,6 +121,12 @@ def test_every_browser_call_and_element_exists():
              for views in re.findall(r'data-view="([^"]+)"', body) for view in views.split()}
     linked = set(re.findall(r'href="#([a-z]+/[a-z]+)"', PAGE)) | set(re.findall(r'"#((?:decisions|assistant|admin)/[a-z]+)"', SCRIPTS))
     assert linked and linked <= views, linked - views
+
+
+def test_every_consent_box_has_the_checkbox_layout():
+    """Found on a screen capture: the box of the agent was as large as a text field."""
+    boxes = re.findall(r'<label([^>]*)>\s*<input[^>]*id="[a-z-]*(?:consent|cloud)"', PAGE)
+    assert len(boxes) == 3 and all('class="check"' in label for label in boxes)
 
 
 def test_every_import_between_browser_modules_exists():
