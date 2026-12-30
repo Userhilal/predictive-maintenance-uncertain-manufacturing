@@ -3,12 +3,15 @@ import csv
 import http.client
 import json
 import socket
+import sqlite3
+import subprocess
+import sys
 from threading import Thread
 
 import pytest
 
 from dashboard.platform_api import Platform
-from dashboard.server import SCRIPTS, DashboardServer
+from dashboard.server import SCRIPTS, DashboardServer, load_platform
 from src.integration.evidence import AI4I_FIELDS, PHOTO_INDEX, Evidence
 from src.store import Store
 
@@ -178,3 +181,20 @@ def test_an_internal_error_is_logged_with_its_place_and_without_what_was_typed(s
     status, _, body = request(server, "POST", "/api/login", body=json.dumps({"username": "a", "password": "b"}), headers={"Content-Type": "application/json"})
     assert status == 500 and "erreur interne" in json.loads(body)["error"]
     assert "KeyError" in caplog.text and "test_dashboard_http.py line" in caplog.text and "texte privé" not in caplog.text
+
+
+def test_a_locked_database_is_said_and_an_unreadable_one_stops_the_start(server, tmp_path, monkeypatch):
+    server.platform = Platform(Store(tmp_path / "http.sqlite3"))
+
+    def locked(*_):
+        raise sqlite3.OperationalError("database is locked")
+    monkeypatch.setattr(server.platform.store, "login", locked)
+    status, _, body = request(server, "POST", "/api/login", body=json.dumps({"username": "a", "password": "b"}), headers={"Content-Type": "application/json"})
+    assert status == 503 and "occupée" in json.loads(body)["error"]
+    broken = tmp_path / "broken.sqlite3"
+    broken.write_bytes(b"not a database" * 300)
+    with pytest.raises(SystemExit, match="n'a pas été modifiée"):
+        load_platform(None, broken)
+    assert broken.read_bytes() == b"not a database" * 300
+    done = subprocess.run([sys.executable, "-m", "src.backup", "restore", str(broken), str(tmp_path / "new")], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 1 and "abîmé" in done.stderr and "Traceback" not in done.stderr

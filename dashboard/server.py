@@ -6,6 +6,7 @@ import os
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from sqlite3 import DatabaseError
 from threading import Lock
 from time import monotonic, perf_counter
 from urllib.parse import parse_qs
@@ -304,6 +305,11 @@ def load_platform(vision, database=None):
     """Load each registered local package. A missing one disables its feature, a changed one stops startup."""
     from src.rag import manufacturing
 
+    try:
+        store = Store(database) if database else Store()
+    except DatabaseError as exc:
+        raise SystemExit(f"La base de données ne s'ouvre pas ({exc}). Elle n'a pas été modifiée. Restaurez une sauvegarde : "
+                         "python -m src.backup restore SAUVEGARDE.zip NOUVEAU_DOSSIER") from None
     services = {}
     path, digest = registry.entry("ai4i_modes")
     if path.exists():
@@ -327,7 +333,7 @@ def load_platform(vision, database=None):
     if path.exists() and survival.exists():
         from src.fleet import Fleet
         services["fleet"] = Fleet(path, digest, survival, survival_digest)
-    return platform_api.Platform(Store(database) if database else Store(), vision=vision, **services)
+    return platform_api.Platform(store, vision=vision, **services)
 
 
 def load_agent(platform, evidence, papers, groq=None, groq_state="CREDENTIALS_MISSING"):

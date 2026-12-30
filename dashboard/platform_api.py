@@ -2,6 +2,7 @@
 import io
 import json
 from http.cookies import CookieError, SimpleCookie
+from sqlite3 import OperationalError
 from urllib.parse import parse_qs
 from zipfile import ZipFile
 
@@ -103,6 +104,10 @@ class Platform:
             status, body, headers = 409, {"error": str(exc)}, {}
         except UnicodeEncodeError:  # Half of an emoji, for example. It cannot be stored.
             status, body, headers = 400, {"error": "Le texte contient un caractère non valide."}, {}
+        except OperationalError as exc:
+            if "locked" not in str(exc):
+                raise
+            status, body, headers = 503, {"error": "La base de données est occupée par un autre programme. Réessayez dans un instant."}, {}
         except (ValueError, TimeoutError) as exc:
             status, body, headers = 400, {"error": str(exc)}, {}
         handler.json_reply(status, body, headers)
