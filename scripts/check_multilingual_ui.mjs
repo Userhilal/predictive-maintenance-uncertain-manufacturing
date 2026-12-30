@@ -9,8 +9,8 @@ const base = process.argv[2] || "http://127.0.0.1:8766", output = process.argv[3
 if (!output) throw new Error("Pass a new output folder after the URL.");
 if (existsSync(join(output, "result.json"))) throw new Error("A previous UI proof cannot be overwritten.");
 mkdirSync(output, {recursive: true});
-const questions = JSON.parse(readFileSync("configs/manufacturing_rag_multilingual_dev.json", "utf8")).sets.development_fr;
-const question = questions.answerable[3].question, unsupported = questions.unsupported[1].question;
+const questions = JSON.parse(readFileSync(process.argv[4] || "configs/manufacturing_rag_multilingual_dev.json", "utf8")).sets.development_fr;
+const question = questions.answerable[Number(process.argv[5] || 3)].question, unsupported = questions.unsupported[1].question;
 const program = [process.env.BROWSER_PATH, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].filter(Boolean).find(existsSync);
 if (!program) throw new Error("A real browser is required.");
