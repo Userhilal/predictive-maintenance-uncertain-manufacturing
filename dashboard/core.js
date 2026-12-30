@@ -45,6 +45,14 @@ const names = {
 };
 export const say = (code) => names[code] || String(code).charAt(0) + String(code).slice(1).toLowerCase().replaceAll("_", " ");
 
+/* The object of an audit event in words, as in src/reports.py. */
+const RECORDS = {prediction: "Analyse", proposal: "Proposition", work_order: "Ordre de travail", report: "Rapport", document: "Document",
+  agent_run: "Demande à l'agent", user: "Compte", resource: "Ressource"};
+export function recordName(code) {
+  const [kind, ...rest] = String(code).split(":"), name = rest.join(":");
+  return RECORDS[kind] ? RECORDS[kind] + (/^\d+$/.test(name) ? " nº " : " ") + name : String(code);
+}
+
 export const whole = new Intl.NumberFormat("fr");
 const percent = new Intl.NumberFormat("fr", {style: "percent", maximumFractionDigits: 1});
 export const rate = (value) => percent.format(value);

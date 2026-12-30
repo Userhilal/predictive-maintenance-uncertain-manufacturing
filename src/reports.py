@@ -34,6 +34,9 @@ WORDS = {
     "WORK_ORDER_CREATED": "Ordre de travail créé", "WORK_ORDER_UPDATED": "Ordre de travail modifié", "PART_USED": "Pièce sortie du stock",
     "REPORT_CREATED": "Rapport créé", "VEHICLE_EVALUATED": "Véhicule analysé",
 }
+RECORDS = {"prediction": "Analyse", "proposal": "Proposition", "work_order": "Ordre de travail", "report": "Rapport",
+           "document": "Document", "agent_run": "Demande à l'agent", "user": "Compte", "resource": "Ressource"}
+ALGORITHMS = {"logistic": "Régression logistique", "forest": "Forêt aléatoire", "extra_trees": "Arbres extrêmement aléatoires", "boosting": "Boosting par histogrammes"}
 POLICY = ("Revue quand le score atteint les 5 % les plus élevés, mesurés sur un relevé par véhicule. "
           "Proposition académique, non approuvée pour l'exploitation.")
 ORIGINS = {"NEW_PICTURE": "Absente de la bibliothèque de référence", "CATALOG_TEST_PICTURE": "Bibliothèque de référence, réservée au test",
@@ -119,6 +122,22 @@ def readable(report, user):
 
 def words(code):
     return WORDS.get(code, str(code).replace("_", " ").capitalize())
+
+
+def record_name(code):
+    """The object of an audit event in words: `work_order:3` becomes « Ordre de travail nº 3 »."""
+    kind, _, name = str(code).partition(":")
+    label = RECORDS.get(kind)
+    return code if label is None else f"{label} nº {name}" if name.isdecimal() else f"{label} {name}"
+
+
+def algorithm(code):
+    """The name of a compared model in words: `forest_physical`."""
+    family = next((name for name in ALGORITHMS if code.startswith(name)), None)
+    if family is None:
+        return code
+    return (ALGORITHMS[family] + (", classes équilibrées" if "balanced" in code else "") +
+            (", avec grandeurs physiques" if code.endswith("physical") else ", mesures brutes" if code.endswith("raw") else ""))
 
 
 def _range(levels, unit=""):
@@ -302,10 +321,10 @@ def manufacturing(diagnosis, proposal=None, history=()):
                 ["Inspection humaine", "Recommandée" if fusion["human_inspection_recommended"] else "Surveillance habituelle"]]},
             *_planned(proposal),
             {"title": "Historique", "columns": ["Heure (UTC)", "Personne", "Événement", "Enregistrement"],
-             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), row["object"]] for row in history]},
+             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), record_name(row["object"])] for row in history]},
             {"title": "Provenance", "rows": [
                 ["Données d'entraînement", prediction["source"] + ". Machines simulées, pas des mesures d'usine."],
-                ["Modèle des mesures", f"{prediction['model']}, exécution {prediction['run_id']}"],
+                ["Modèle des mesures", f"{algorithm(prediction['model'])}, exécution {prediction['run_id']}"],
                 ["SHA-256 du modèle des mesures", prediction["package_sha256"]],
                 *([["Modèle d'images", visual["source"]], ["SHA-256 du modèle d'images", visual["package_sha256"]]] if visual else []),
                 *([["SHA-256 des règles d'orientation", case["routing"]["rules"]["sha256"]]] if case else [])]},
@@ -356,7 +375,7 @@ def scania(evaluation, proposal, history):
                  if proposal and proposal["decision"] else words(proposal["status"]) if proposal else "Sans objet"],
                 ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"], *_closing(proposal)]},
             {"title": "Historique d'audit", "columns": ["Heure (UTC)", "Personne", "Événement", "Enregistrement"],
-             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), row["object"]]
+             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), record_name(row["object"])]
                       for row in history]},
             {"title": "Provenance", "rows": [
                 ["Source", evaluation["source"]],

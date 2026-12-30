@@ -185,6 +185,9 @@ function draw() {
     fleet.sort((a, b) => b.score - a.score);
     machines.sort((a, b) => ORDER.indexOf(a.plan.priority) - ORDER.indexOf(b.plan.priority) || a.id - b.id);
   }
+  if (view === "approved") {  // What is left to do comes before what is finished.
+    for (const list of [machines, fleet]) list.sort((a, b) => Number(!a.next_statuses.length) - Number(!b.next_statuses.length));
+  }
   const group = (title, list) => list.length ? [...(machines.length && fleet.length ? [el("h2", title + " (" + list.length + ")")] : []),
     ...list.map((row, index) => proposalCard(row, index + 1, list.length))] : [];
   byId("proposal-list").replaceChildren(...(rows.length ? [...group("Équipements industriels", machines), ...group("Flotte", fleet)]

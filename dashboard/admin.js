@@ -1,10 +1,14 @@
 /* Administration: services, models, measured evaluation, data provenance and audit.
    Original dataset names belong here, next to the evidence they describe. */
-import {byId, el, empty, FAILURES, factList, facts, guarded, link, moment, number, onShow, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole} from "./core.js";
+import {byId, el, empty, FAILURES, factList, facts, guarded, link, moment, number, onShow, rate, request, say, source, state, table, tag, VISUAL_CLASSES, whole, recordName} from "./core.js";
 import {lineChart, SERIES} from "./chart.js";
 import {showMonitoring} from "./monitoring.js";
 
-const MODELS = {ai4i_modes: ["Diagnostic industriel", "Cinq défaillances, chacune vérifiée séparément", "manufacturing"],
+const ALGORITHMS = {logistic: "Régression logistique", forest: "Forêt aléatoire", extra_trees: "Arbres extrêmement aléatoires", boosting: "Boosting par histogrammes"};
+const algorithm = (code) => (ALGORITHMS[Object.keys(ALGORITHMS).find(name => code.startsWith(name))] || code) +
+  (code.includes("balanced") ? ", classes équilibrées" : "") + (code.endsWith("physical") ? ", avec grandeurs physiques" : code.endsWith("raw") ? ", mesures brutes" : "");
+
+const MODELS = {ai4i_modes: ["Diagnostic industriel", "Quatre défaillances prédites séparément. La cinquième n'a pas de modèle", "manufacturing"],
   vision_defects: ["Analyse d'image", "Anomalie visible sur une photo", "inspection"],
   scania_c1: ["Score de risque de la flotte", "Réparation enregistrée sous 48 pas", "fleet"],
   scania_survival: ["Survie de la flotte", "Courbe de survie et temps avant réparation enregistrée", "fleet"]};
@@ -21,7 +25,7 @@ async function showHealth() {
     ...list.map(([name, up, role]) => [name, up ? tag("Disponible", "ok") : tag("Non installé", "warn"), role]),
     ["Agent de maintenance", agent.mode ? tag(say(agent.mode), agent.mode === "DEGRADED" ? "warn" : "ok") : tag("Non installé"), "Facultatif. Il appelle les services ci-dessus, sans rien approuver."],
     ["Modèle de langage de l'agent", agent.llm ? tag(agent.llm.available ? "Disponible" : "Ne répond pas", agent.llm.available ? "ok" : "warn") : tag("Non configuré"),
-      agent.llm ? agent.llm.model + (agent.llm.local ? ", sur cet ordinateur" : ", service externe " + agent.llm.provider) : "Facultatif. Sans lui, l'agent suit des règles fixes."],
+      agent.llm ? agent.llm.model + ", service externe " + agent.llm.provider : "Facultatif. Sans lui, l'agent suit des règles fixes."],
     ["Rédaction de réponses (Groq)", outside("text"), "Facultative. La recherche locale fonctionne sans elle."],
     ["Observation d'image (Groq)", outside("vision"), "Facultative. Exige un accord pour chaque image."]]));
   facts(byId("activity-view"), [["Analyses", counted(monitoring.predictions)], ["Résultats des diagnostics", counted(monitoring.manufacturing_outcomes)],
@@ -120,7 +124,7 @@ function ai4iPanels({comparison, status, importance}) {
   if (comparison) {
     const rows = Object.entries(comparison.comparison.candidates).sort((a, b) => b[1].macro_oof_pr_auc - a[1].macro_oof_pr_auc);
     nodes.push(panel("Diagnostic industriel : modèles comparés", table("Précision moyenne hors pli, entraînement seulement",
-      ["Modèle", "Moyenne", "TWF", "HDF", "PWF", "OSF"], rows.map(([name, row]) => [name.replaceAll("_", " ") +
+      ["Modèle", "Moyenne", "TWF", "HDF", "PWF", "OSF"], rows.map(([name, row]) => [algorithm(name) +
         (name === comparison.comparison.served ? " (retenu)" : ""), number(row.macro_oof_pr_auc, 3),
         ...["TWF", "HDF", "PWF", "OSF"].map(mode => number(row.oof_pr_auc[mode], 3))])),
       el("p", "Les règles publiées obtiennent un F1 de 1 sur HDF, PWF et OSF : ces scores mesurent une formule retrouvée, pas une compétence industrielle.", "minor")));
@@ -234,7 +238,7 @@ async function showAudit() {
   byId("audit-view").replaceChildren(el("p", [tag(audit.chain_intact ? "Chaîne d'empreintes intacte" : "Chaîne d'empreintes rompue", audit.chain_intact ? "ok" : "bad"),
     " " + whole.format(audit.events) + " événements enregistrés." + (audit.chain_intact ? "" : " Un enregistrement a été modifié.")]),
   audit.latest.length ? table("Les " + audit.latest.length + " derniers événements", ["Date", "Personne", "Événement", "Enregistrement"],
-    audit.latest.map(row => [moment(row.created), row.actor, say(row.action), row.object])) : empty(audit.events ? "Connectez-vous pour lire le détail des événements." : "Rien n'est encore enregistré."));
+    audit.latest.map(row => [moment(row.created), row.actor, say(row.action), recordName(row.object)])) : empty(audit.events ? "Connectez-vous pour lire le détail des événements." : "Rien n'est encore enregistré."));
 }
 
 const VIEWS = {health: showHealth, models: showModels, experiments: showExperiments, evaluation: showEvaluation, monitoring: showMonitoring, data: showData, audit: showAudit};

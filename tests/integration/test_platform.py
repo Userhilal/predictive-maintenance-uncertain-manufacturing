@@ -425,3 +425,10 @@ def test_a_visitor_never_reads_the_names_of_the_people_with_an_account(server, s
         shown = call(server, path)[2]
         assert "omar" not in str(shown) and "Nom masqué" in str(shown), path
         assert "amina" not in str(shown), path  # Neither in the reason of the decision.
+
+
+def test_a_report_names_its_records_and_its_model_in_words():
+    assert [reports.record_name(code) for code in ("work_order:3", "resource:Foret 5 mm", "other:1")] == [
+        "Ordre de travail nº 3", "Ressource Foret 5 mm", "other:1"]
+    assert reports.algorithm("forest_physical") == "Forêt aléatoire, avec grandeurs physiques"
+    assert reports.algorithm("boosting_balanced_raw") == "Boosting par histogrammes, classes équilibrées, mesures brutes" and reports.algorithm("test") == "test"
