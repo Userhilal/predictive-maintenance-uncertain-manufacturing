@@ -33,7 +33,7 @@ La commande liste les modèles de votre compte, sans générer de texte. Elle en
 |---|---|---|---|
 | Agent de maintenance | Assistant, **Agent de maintenance** | `openai/gpt-oss-20b` | La question et les résultats des modèles de prédiction |
 | Réponses sur les données de flotte | Assistant, **Données de flotte** | `openai/gpt-oss-20b` | La question et des extraits publics. Chaque phrase doit citer un passage exact |
-| Observation d'image | Administration, **Outils de recherche** | `qwen/qwen3.8-27b`, en préversion | L'image, sans ses métadonnées |
+| Observation d'image | Administration, **Outils** | `qwen/qwen3.8-27b`, en préversion | L'image, sans ses métadonnées |
 
 Ne partent jamais : les coûts, les stocks, le planning, les noms, les documents importés, les manuels industriels et les photos du jeu Kaggle. Votre question part telle quelle : n'y écrivez rien de privé.
 
