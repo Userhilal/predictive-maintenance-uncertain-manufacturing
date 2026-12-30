@@ -34,7 +34,7 @@ QUOTED = {*DOCUMENTS.values(), IMPORTED}
 SUBMIT = ("prepare_maintenance_proposal", "prepare_intervention_proposal", "generate_diagnostic_report")
 COSTS = ("estimate_failure_impact", "compare_repair_or_replacement")
 FLEET = ("get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time", "prepare_maintenance_proposal")
-ANALYSIS = ("predict_failure_modes", "inspect_component_image", "compare_evidence", "explain_diagnosis", "get_diagnosis", *FLEET)
+ANALYSIS = ("predict_failure_modes", "inspect_component_image", "compare_evidence", "explain_diagnosis", "get_diagnosis", "rank_vehicles", *FLEET)
 # The consent of a request covers the question and the results of the models. Quotations, people, stocks, dates and amounts stay here.
 SHARED = set(ANALYSIS) - {"prepare_maintenance_proposal"}
 
@@ -115,7 +115,7 @@ def build(services, model, actor, user=None):
 
     def collect(state):
         """Check that each planned tool has its inputs. Ask for what is missing, never fill it in."""
-        todo, missing, message = list(state["todo"]), [], ""
+        todo, missing, message = list(state["todo"]), [], state["plan"]["hint"]
         confirmation = state["plan"]["confirmation"]
         pending = None
 
@@ -130,7 +130,7 @@ def build(services, model, actor, user=None):
             try:
                 absent = missing_readings(state["record"])
             except ValueError as exc:
-                absent, message = [], str(exc)
+                absent, message = [], " ".join(filter(None, [message, str(exc)]))
                 drop({"predict_failure_modes"}, ["Mesure à corriger"])
             if absent:
                 pending = state["record"]
@@ -170,6 +170,8 @@ def build(services, model, actor, user=None):
             elif result.status == "UNAVAILABLE":  # The historical model answers a narrower question. It is named as such.
                 results.append(call("predict_binary_failure", record=state["record"]))
         diagnosis = update.get("diagnosis", state["diagnosis"])
+        if "get_diagnosis" in todo and diagnosis is not None:
+            results.append(call("get_diagnosis", diagnosis=diagnosis))
         if "inspect_component_image" in todo and diagnosis is not None:
             request = state["request"]
             results.append(call("inspect_component_image", diagnosis=diagnosis, image_id=request.get("image_id"),
@@ -178,11 +180,11 @@ def build(services, model, actor, user=None):
                 todo = [*todo, "compare_evidence"]
         if "compare_evidence" in todo and diagnosis is not None:
             results.append(call("compare_evidence", diagnosis=diagnosis))
-        if "get_diagnosis" in todo and diagnosis is not None:
-            results.append(call("get_diagnosis", diagnosis=diagnosis))
         if "explain_diagnosis" in todo:
             results.append(call("explain_diagnosis", diagnosis=diagnosis) if diagnosis is not None else ToolResult(
                 tool="explain_diagnosis", status="NO_EVIDENCE", facts=["Aucune explication : le diagnostic n'a pas abouti."]))
+        if "rank_vehicles" in todo:
+            results.append(call("rank_vehicles"))
         step = state["step"]
         if set(todo) & set(FLEET):
             history = call("get_vehicle_history", vehicle=state["vehicle"])

@@ -23,10 +23,13 @@ COST = re.compile(r"\b(?:cout\w*|cher|remplac\w*|repar(?:er|ation) ou|rentab\w*|
 PROPOSE = re.compile(r"\b(?:propos\w*|soumet\w*|planifi\w*|prepar\w*)\b")
 ASK_TO_SUBMIT = re.compile(r"\b(?:soumet\w*|prepar\w*|cre\w*|refai\w*|renouv\w*)\b.{0,35}\b(?:proposition|intervention)\b")
 ROUTE = re.compile(r"\b(?:orient\w*|decisions?|que faire|priorite|repar\w* ou (?:achet|remplac)\w*)\b")
-SCHEDULE = re.compile(r"\b(?:planning|calendrier|interventions? (?:prevues?|planifiees?|en cours)|conflits? de ressources?)\b")
+SCHEDULE = re.compile(r"\b(?:planning|calendrier|interventions? (?:sont |est |deja )*(?:prevues?|planifiees?|en cours)|conflits? de ressources?)\b")
 STOCK = re.compile(r"\b(?:stocks?|pieces? de rechange|disponib\w*|ressources? (?:declarees?|libres?)|quels? techniciens?)\b")
 REPORT = re.compile(r"\b(?:rapport|compte rendu|report)\b")
 EXPLAIN = re.compile(r"\b(?:expliqu\w*|justifi\w*|contributions?|facteurs?|pourquoi|explain\w*|why|shap)\b")
+RANK = re.compile(r"\b(?:plus (?:a risque|risques?|critiques?|urgents?|eleves?)|(?:class|tri|list)\w* (?:les |des )?(?:vehicules|camions)|"
+                  r"(?:quels|which) (?:vehicules|camions|vehicles|trucks)\b.*\b(?:risque|seuil|surveiller|inspecter|risk))\b")
+WHAT_IF = re.compile(r"\b(?:si (?:je|on|nous)|simul\w*|what if)\b")
 CONSULT = re.compile(r"\b(?:diagnostic|resultats?|signaux?|consulte\w*|resume\w*)\b")
 
 
@@ -48,6 +51,8 @@ def rules(request):
             context = max(counts, key=counts.get)
         elif request.get("costs"):  # A cost comparison names an equipment. It needs no model of either activity.
             context, fixed = "MANUFACTURING", True
+        elif request.get("parent_run") is None and not any(counts.values()) and (SCHEDULE.search(text) or STOCK.search(text) or PICTURE.search(text)):
+            context = "MANUFACTURING"  # Only a machine has a photo. The plans and the stock are read for both activities.
     if mixed or (context == "SCANIA" and machine) or (context == "MANUFACTURING" and vehicle is not None):
         mixed, context, fixed = True, None, True
     tools = []
@@ -66,9 +71,10 @@ def rules(request):
             tools.append("explain_diagnosis")
         if consult:
             tools.append("get_diagnosis")
-        if ((request.get("diagnosis") and not (explain or consult or follow_up)) or request.get("image_id")
-                or (PICTURE.search(text) and (request.get("diagnosis") or not how))):
-            tools += ["inspect_component_image", "compare_evidence"]
+        if request.get("diagnosis") and not (explain or consult or follow_up):  # Its recorded result comes first, whatever is asked.
+            tools += ["get_diagnosis", "compare_evidence"]
+        if request.get("image_id") or (PICTURE.search(text) and (request.get("diagnosis") or not how)):
+            tools = [name for name in tools if name != "compare_evidence"] + ["inspect_component_image", "compare_evidence"]
         if how and not (explain or consult or (record and PREDICT.search(text))):
             tools.append("retrieve_manufacturing_documents")
         if not tools:  # Without data or a prediction request, the manuals are the only useful source.
@@ -77,6 +83,8 @@ def rules(request):
         document_only = follow_up and how and not (PREDICT.search(text) or TIME.search(text))
         if vehicle is not None and not document_only:
             tools += ["get_vehicle_history", "predict_vehicle_risk"] + (["estimate_remaining_time"] if TIME.search(text) else [])
+        elif RANK.search(text):
+            tools.append("rank_vehicles")
         elif how or not PREDICT.search(text):
             tools.append("retrieve_scania_documents")
         else:
@@ -105,10 +113,12 @@ def rules(request):
     if confirmation and not (PREDICT.search(text) or how or STOCK.search(text) or SCHEDULE.search(text)):
         tools = [name for name in tools if name not in {"retrieve_manufacturing_documents", "retrieve_scania_documents",
                                                       "get_vehicle_history", "predict_vehicle_risk"}]
+    hint = ("Pour changer une mesure et recalculer le score, ouvrez le diagnostic et utilisez la simulation de l'étape Résultats."
+            if context == "MANUFACTURING" and request.get("diagnosis") and WHAT_IF.search(text) else "")
     known = [label for label, value in (("mesures", record), ("diagnostic enregistré", request.get("diagnosis")),
                                         ("numéro de véhicule", vehicle is not None), ("coûts", request.get("costs"))) if value]
     return {"context": context, "fixed": fixed, "mixed": mixed, "tools": tools, "required": tools, "record": record,
-            "vehicle": vehicle, "step": step, "known": known, "confirmation": confirmation}
+            "vehicle": vehicle, "step": step, "known": known, "confirmation": confirmation, "hint": hint}
 
 
 def undecided(plan):

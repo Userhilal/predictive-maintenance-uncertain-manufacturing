@@ -113,7 +113,11 @@ function show(target, run) {
     target.append(el("h3", "Incertitudes et limites"), bullets(uncertainty.items.map(item => (DOUBTS[item.kind] || item.kind) + " : " + item.message)));
   }
   const passages = run.sources.map(row => el("div", [source(row, row.title + ", p. " + row.page), el("p", row.exact_quote ? "« " + row.text + " »" : row.text)], "passage"));
-  if (passages.length) target.append(details("Sources (" + passages.length + ")", ...passages));
+  if (passages.length) {
+    const sources = details("Sources (" + passages.length + ")", ...passages);
+    sources.open = run.results.every(row => row.tool.startsWith("retrieve_"));  // The quotations are the answer here.
+    target.append(sources);
+  }
   if (run.results.length) {
     target.append(details("Résultats des outils (" + run.results.length + ")", el("div", table("", ["Outil", "État", "Résultat", "Durée"],
       run.results.map(row => [purposes[row.tool] || row.tool, say(row.status), row.facts.join(" "), number(row.duration_ms) + " ms"])), "table-wrap")));

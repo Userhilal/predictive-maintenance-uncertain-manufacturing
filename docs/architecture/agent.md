@@ -99,6 +99,7 @@ raisons de validation humaine.
 | `get_diagnosis` | Industrie | Consulter l'état et les modes d'un diagnostic enregistré | Non |
 | `explain_diagnosis` | Industrie | Lire les contributions de Shapley enregistrées pour le diagnostic, avec le score de référence | Non |
 | `retrieve_manufacturing_documents` | Industrie | Chercher dans les manuels de maintenance. Pour des recommandations sur un diagnostic enregistré, reprendre ses pages déjà vérifiées | Non |
+| `rank_vehicles` | Flotte | Classer les véhicules par score de risque | Non |
 | `get_vehicle_history` | Flotte | Lire l'historique d'un véhicule | Non |
 | `predict_vehicle_risk` | Flotte | Lire le score de risque d'un véhicule | Non |
 | `estimate_remaining_time` | Flotte | Estimer le temps avant une réparation enregistrée | Non |

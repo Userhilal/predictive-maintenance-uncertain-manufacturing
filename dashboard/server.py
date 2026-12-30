@@ -3,7 +3,6 @@ import argparse
 import json
 import logging
 import os
-import traceback
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,6 +19,7 @@ from src.rag.groq import GroqError, configure_groq
 from src.rag.scania import DEFAULT_INDEX, ScaniaDocuments
 from src import registry, reports
 from src.store import Store
+from src.telemetry import place
 
 from . import platform_api
 
@@ -125,9 +125,7 @@ class Handler(BaseHTTPRequestHandler):
             raise  # The browser left. Nobody waits for an answer.
         except Exception as exc:
             # The type and the place are enough to find the cause. The message may hold what the person typed.
-            place = traceback.extract_tb(exc.__traceback__)[-1]
-            logging.getLogger(__name__).error("Unexpected error on %s (%s, %s line %s)", route(self.path), type(exc).__name__,
-                                              Path(place.filename).name, place.lineno)
+            logging.getLogger(__name__).error("Unexpected error on %s (%s, %s)", route(self.path), type(exc).__name__, place(exc))
             if self.answered is None:
                 self.close_connection = True
                 self.json_reply(500, {"error": "Une erreur interne est survenue. Actualisez la page pour voir ce qui a été enregistré, puis réessayez."})

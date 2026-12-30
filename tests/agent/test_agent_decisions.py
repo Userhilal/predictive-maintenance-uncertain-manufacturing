@@ -194,3 +194,41 @@ def test_recorded_operating_costs_stay_signed_in(ask, platform):
     assert result(visitor, "route_decision")["status"] == "INVALID_INPUT" and "1530000" not in visitor["answer"]
     signed = ask("Quel coût pour ce diagnostic ?", diagnosis=diagnosis)
     assert result(signed, "route_decision")["status"] == "OK" and "1530000" in signed["answer"]
+
+
+# Questions asked to the real application on 2026-12-30, whose answers were beside the point
+@pytest.mark.parametrize("question", ["Quelle est la probabilité de panne ?", "Que se passe-t-il si je réduis le couple ?", "Que faire de ce résultat ?"])
+def test_a_question_on_a_diagnosis_starts_with_its_recorded_result(ask, platform, question):
+    run = ask(question, diagnosis=platform.predict(RECORD, "omar")["id"])
+    assert run["answer"].startswith("Diagnostic nº 1. Défaillance prédite.") and "n'est pas une probabilité" in run["answer"]
+    assert ("simulation" in run["answer"]) == (" si je " in question)
+
+
+def test_the_schedule_needs_no_activity_and_names_the_other_one(ask, platform):
+    for question in ("Quelles interventions sont prévues ?", "Montre le planning"):
+        run = ask(question)
+        assert called(run) == ["read_intervention_schedule"] and "Aucune intervention n'est enregistrée." in run["answer"]
+    fleet = ask("Évalue le véhicule 7 et propose une inspection", propose=True)
+    proposal, = platform.store.decision_center()
+    platform.store.decide(proposal["id"], 1, "APPROVED", "Vu", {"username": "amina", "role": "approver"}, platform.fleet.sha256)
+    assert fleet["context"] == "SCANIA" and "flotte : 1 ordre de travail actif." in ask("Quelles interventions sont prévues ?")["answer"]
+
+
+def test_the_riskiest_vehicle_is_read_from_the_fleet_and_not_from_the_manuals(ask, platform):
+    platform.fleet.vehicles = lambda limit, by_risk: {"total": 2, "threshold": .2, "vehicles": [
+        {"vehicle": 7, "last_score": .5}, {"vehicle": 9, "last_score": .1}]}
+    for question in ("Quel est le véhicule le plus à risque ?", "Quels camions faut-il inspecter en premier ?", "Classe les véhicules par score"):
+        run = ask(question)
+        assert called(run) == ["rank_vehicles"] and "véhicule 7, 0,5000 ; véhicule 9" in run["answer"] and run["human_review"]["required"]
+
+
+def test_a_question_on_a_photo_alone_asks_for_the_diagnosis(ask):
+    run = ask("Y a-t-il une fissure sur la photo ?")
+    assert run["status"] == "NEEDS_INPUT" and "photo" in run["answer"] and run["context"] == "MANUFACTURING"
+
+
+def test_a_failing_tool_leaves_a_trace_without_the_typed_text(ask, platform, monkeypatch, caplog):
+    monkeypatch.setattr(platform.store, "decision_center", lambda: {}["texte privé"])
+    run = ask("Quelles interventions sont prévues ?")
+    assert result(run, "read_intervention_schedule")["status"] == "ERROR" and "texte privé" not in caplog.text
+    assert "read_intervention_schedule failed (KeyError, test_agent_decisions.py line" in caplog.text

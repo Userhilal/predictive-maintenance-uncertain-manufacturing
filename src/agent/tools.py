@@ -3,6 +3,7 @@
 Every tool calls code the application already uses. None computes a new score, and none can approve,
 create a work order or act on equipment.
 """
+import logging
 import re
 from datetime import datetime
 from time import perf_counter
@@ -18,6 +19,7 @@ from src.registry import Unavailable
 from src.decision_support.labels import IMPACT_FIELDS, OPTION_NAMES, OWNER_INPUT, VERDICTS
 from src.reports import words
 from src.store import ACTIONS, Conflict
+from src.telemetry import place
 from . import guard
 
 Context = Literal["MANUFACTURING", "SCANIA"]
@@ -138,6 +140,7 @@ CATALOG = {
     "get_diagnosis": (("MANUFACTURING",), Diagnosis, False, "lire le résultat d'un diagnostic enregistré"),
     "explain_diagnosis": (("MANUFACTURING",), Diagnosis, False, "expliquer le score avec les contributions des mesures enregistrées"),
     "retrieve_manufacturing_documents": (("MANUFACTURING",), Search, False, "chercher dans les manuels de maintenance"),
+    "rank_vehicles": (("SCANIA",), Nothing, False, "classer les véhicules par score de risque"),
     "get_vehicle_history": (("SCANIA",), Vehicle, False, "lire l'historique d'un véhicule"),
     "predict_vehicle_risk": (("SCANIA",), Observation, False, "lire le score de risque d'un véhicule"),
     "estimate_remaining_time": (("SCANIA",), Observation, False, "estimer le temps avant une réparation enregistrée"),
@@ -178,7 +181,8 @@ class Toolbox:
                 Doubt(kind="SERVICE_UNAVAILABLE", message=str(exc))])
         except (ValueError, PermissionError, Conflict) as exc:
             result = ToolResult(tool=name, status="INVALID_INPUT", facts=[str(exc)])
-        except Exception:  # A failing tool must not end the run, nor show internal details.
+        except Exception as exc:  # A failing tool must not end the run, nor show internal details.
+            logging.getLogger(__name__).error("Tool %s failed (%s, %s)", name, type(exc).__name__, place(exc))
             result = ToolResult(tool=name, status="ERROR", facts=["Cet outil a échoué. Aucun résultat n'a été produit."],
                                 review=["Un outil a échoué : l'analyse est incomplète."])
         result.duration_ms = round((perf_counter() - started) * 1000)
@@ -259,8 +263,10 @@ class Toolbox:
     def _compare_evidence(self, diagnosis):
         fusion = self.platform.store.prediction(diagnosis, "MANUFACTURING")["fusion"]
         conflict = fusion["state"] == "POTENTIAL_CONTRADICTION"
+        alone = fusion["state"] == "TABULAR_ONLY"
         return ToolResult(
-            tool="compare_evidence", status="OK", facts=[words(fusion["state"]) + ".", *fusion["notes"]],
+            tool="compare_evidence", status="OK",
+            facts=["Aucune photo jointe : ce résultat repose sur les seules mesures."] if alone else [words(fusion["state"]) + ".", *fusion["notes"]],
             doubts=[Doubt(kind="SOURCES_DISAGREE", message="Les mesures et la photo se contredisent.")] if conflict else [],
             review=["Une personne qualifiée doit inspecter la machine."] if fusion["human_inspection_recommended"] else [],
             data={"state": fusion["state"], "combined_score": None})
@@ -279,7 +285,7 @@ class Toolbox:
                               review=["Un expert doit examiner les mesures hors du domaine du modèle."] if outside else [])
         facts = ["Les contributions de Shapley répartissent l'écart au score de référence aux médianes. "
                  "Elles décrivent le modèle et ne démontrent pas la cause d'une défaillance."]
-        for row in available:
+        for row in sorted(available, key=lambda row: -row["score"] / row["threshold"]):  # The strongest result first.
             leader = next((factor for factor in row["contributions"] if factor["contribution"] != 0), None)
             effect = (f" Contribution principale : {leader['factor']} ({shown(leader['contribution'], '+.3f')})."
                       if leader else " Contributions nulles.")
@@ -292,7 +298,13 @@ class Toolbox:
     def _get_diagnosis(self, diagnosis):
         saved = self.platform.store.prediction(diagnosis, "MANUFACTURING")
         prediction = saved["prediction"]
-        modes = [f"{row['name']} : {words(row['status']).lower()}." for row in prediction["modes"]]
+        modes = [f"{row['name']} : {words(row['status']).lower()}, score {shown(row['score'], '.3f')} pour un seuil de "
+                 f"{shown(row['threshold'], '.3f')}. Ce score n'est pas une probabilité." for row in prediction["modes"]
+                 if row["status"] in ("DETECTED", "UNCERTAIN")]
+        for status, title in (("NOT_DETECTED", "Non prédit"), ("ABSTAINED", "Sans réponse"), ("UNSUPPORTED", "Sans modèle")):
+            names = [row["name"].lower() for row in prediction["modes"] if row["status"] == status]
+            modes += [f"{title} : {', '.join(names)}."] if names else []
+        modes += prediction["reasons"]
         outside = prediction["status"] == "OUT_OF_DISTRIBUTION"
         doubts = ([Doubt(kind="OUT_OF_DISTRIBUTION", message=reason) for reason in prediction["reasons"]] if outside
                   else [Doubt(kind="SCORE_NOT_PROBABILITY", message=prediction["score_semantics"])])
@@ -346,6 +358,17 @@ class Toolbox:
         if key not in self._evaluated:
             self._evaluated[key] = self._fleet().evaluate(vehicle, step)
         return self._evaluated[key]
+
+    def _rank_vehicles(self):
+        """The same order as the fleet page: the score of the last readout of each vehicle."""
+        found = self._fleet().vehicles(limit=5, by_risk=True)
+        limit = found["threshold"]
+        return ToolResult(tool="rank_vehicles", status="OK", facts=[
+            f"Scores les plus élevés au dernier relevé, sur {found['total']} véhicules, pour un seuil de revue de {shown(limit, '.4f')} : " +
+            " ; ".join(f"véhicule {row['vehicle']}, {shown(row['last_score'], '.4f')}" for row in found["vehicles"]) + "."],
+            doubts=[Doubt(kind="SCORE_NOT_PROBABILITY", message="Ce score classe les véhicules. Ce n'est pas une probabilité.")],
+            review=["Au moins un véhicule atteint le seuil de revue."] if any(row["last_score"] >= limit for row in found["vehicles"]) else [],
+            data={"vehicles": [row["vehicle"] for row in found["vehicles"]]})
 
     def _get_vehicle_history(self, vehicle):
         history = self._fleet().history(vehicle)
@@ -443,16 +466,21 @@ class Toolbox:
                                 "rules": direction["rules"], "operational_action_authorized": False})
 
     def _read_intervention_schedule(self):
-        rows = [row for row in self.platform.store.decision_center() if row["context"] == self.context]
+        saved = self.platform.store.decision_center()
+        rows = [row for row in saved if row["context"] == self.context]
         waiting = [row for row in rows if row["status"] == "PENDING"]
         active = [row for row in rows if row["work_order_status"] in ("OPEN", "IN_PROGRESS", "ON_HOLD")]
         dated = sorted((row["work_order_plan"]["start"], row) for row in active if (row["work_order_plan"] or {}).get("start"))
         facts = [f"Propositions en attente : {len(waiting)}. Ordres de travail actifs : {len(active)}, dont {len(dated)} avec une date."]
         facts += [f"Ordre nº {row['work_order_id']}, {row['equipment'] if self.user else 'équipement'} : "
                   f"le {datetime.fromisoformat(start):%d/%m/%Y à %H:%M}." for start, row in dated[:5]]
+        others = [row for row in saved if row["context"] != self.context and row["work_order_status"] in ("OPEN", "IN_PROGRESS", "ON_HOLD")]
+        elsewhere = [f"Dans l'autre activité, {'flotte' if self.context == 'MANUFACTURING' else 'industrie'} : {len(others)} "
+                     f"ordre{'s' if len(others) > 1 else ''} de travail actif{'s' if len(others) > 1 else ''}."] if others else []
         clashes = sorted({row["work_order_id"] or row["id"] for row in [*waiting, *active] if row["conflicts"]})
         return ToolResult(tool="read_intervention_schedule", status="OK" if rows else "NO_EVIDENCE",
-                          facts=facts if rows else ["Aucune intervention n'est enregistrée."],
+                          facts=[*(facts if rows else ["Aucune intervention n'est enregistrée pour cette activité." if others else
+                                                       "Aucune intervention n'est enregistrée."]), *elsewhere],
                           review=[f"{len(clashes)} interventions demandent la même ressource au même moment."] if clashes else [],
                           data={"pending": len(waiting), "active": len(active), "conflicts": len(clashes)})
 

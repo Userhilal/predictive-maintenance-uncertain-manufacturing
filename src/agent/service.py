@@ -86,7 +86,7 @@ class Agent:
         ready = {"predict_failure_modes": platform.modes, "predict_binary_failure": evidence and evidence.ai4i,
                  "inspect_component_image": platform.inspector, "compare_evidence": platform.modes, "route_decision": platform.modes, "prepare_intervention_proposal": platform.modes,
                  "retrieve_manufacturing_documents": platform.documents, "retrieve_scania_documents": papers,
-                 **dict.fromkeys(("get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time",
+                 **dict.fromkeys(("rank_vehicles", "get_vehicle_history", "predict_vehicle_risk", "estimate_remaining_time",
                                   "prepare_maintenance_proposal"), platform.fleet)}
         description = MODES[mode] if mode != "DEGRADED" else UNAVAILABLE_MODEL[model["state"]] + " Les règles locales restent disponibles."
         return {"status": "AGENT_AVAILABLE", "mode": mode, "description": description, "llm": model, "framework": "LangGraph", "tools": [

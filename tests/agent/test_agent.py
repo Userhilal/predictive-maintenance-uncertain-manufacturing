@@ -178,8 +178,8 @@ def test_02_several_failures(ask):
 def test_03_no_picture(ask, store):
     diagnosis = Platform(store, modes=Modes(["OSF"])).predict(RECORD, "omar")["id"]
     run = ask("Que montrent les mesures et la photo de ce diagnostic ?", diagnosis=diagnosis, modes=Modes(["OSF"]))
-    assert called(run) == ["inspect_component_image", "compare_evidence"]
-    assert run["results"][0]["status"] == "NO_EVIDENCE" and run["results"][1]["status"] == "OK" and run["status"] == "ANSWERED"
+    assert called(run) == ["get_diagnosis", "inspect_component_image", "compare_evidence"]
+    assert [row["status"] for row in run["results"]] == ["OK", "NO_EVIDENCE", "OK"] and run["status"] == "ANSWERED"
 
 
 def visual(status, label=None):
@@ -196,7 +196,7 @@ def test_04_05_irrelevant_and_contradictory_pictures(ask, store, picture, status
     diagnosis = platform.record_visual(diagnosis, picture, "cutting_tool", "omar")["id"]
     run = ask("Compare les mesures et la photo", diagnosis=diagnosis, modes=Modes(["OSF"]))
     assert (run["status"], doubt in kinds(run)) == (status, True)
-    assert run["human_review"]["required"] and run["results"][1]["data"]["combined_score"] is None
+    assert run["human_review"]["required"] and run["results"][-1]["data"]["combined_score"] is None
     if doubt == "SOURCES_DISAGREE":
         assert run["uncertainty"]["level"] == "HIGH"
 

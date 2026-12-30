@@ -6,12 +6,20 @@ picture is recorded here. These figures describe the software, not the quality o
 from collections import defaultdict
 from datetime import datetime, timezone
 import logging
+from pathlib import Path
 from sqlite3 import OperationalError
 from threading import Lock
 from time import monotonic
+from traceback import extract_tb
 
 LIMITS = (50, 200, 1000, 5000)  # Milliseconds. The last bucket holds everything slower.
 FLUSH_AFTER = 25
+
+
+def place(exc):
+    """Where an error happened. Its message is left out: it may hold what a person typed."""
+    frame = extract_tb(exc.__traceback__)[-1]
+    return f"{Path(frame.filename).name} line {frame.lineno}"
 
 
 class Telemetry:
