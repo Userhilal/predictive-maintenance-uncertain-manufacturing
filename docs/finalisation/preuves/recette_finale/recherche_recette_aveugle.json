@@ -1,0 +1,685 @@
+{
+ "created_utc": "2026-12-30T21:46:08+00:00",
+ "questions_sha256": "30a34430df828956d118b8dd42a4681b4830702133078661dfda7bb7dad4b13f",
+ "questions": "manufacturing_rag_final_acceptance_control.json",
+ "retrieval": {
+  "method": "BM25_TFIDF_RRF"
+ },
+ "summary": {
+  "page_in_first_five": {
+   "right": 9,
+   "of": 16,
+   "wilson_95": [
+    0.3318,
+    0.769
+   ]
+  },
+  "page_first": 4,
+  "silent": 6,
+  "mean_reciprocal_rank": 0.375,
+  "refused_when_absent": {
+   "right": 8,
+   "of": 8,
+   "wilson_95": [
+    0.6756,
+    1.0
+   ]
+  },
+  "by_language": {
+   "fr": {
+    "right": 8,
+    "of": 14,
+    "wilson_95": [
+     0.3259,
+     0.7862
+    ]
+   },
+   "en": {
+    "right": 1,
+    "of": 2,
+    "wilson_95": [
+     0.0945,
+     0.9055
+    ]
+   }
+  },
+  "by_kind": {
+   "simple": {
+    "right": 6,
+    "of": 12,
+    "wilson_95": [
+     0.2538,
+     0.7462
+    ]
+   },
+   "complex": {
+    "right": 1,
+    "of": 2,
+    "wilson_95": [
+     0.0945,
+     0.9055
+    ]
+   },
+   "reworded": {
+    "right": 2,
+    "of": 2,
+    "wilson_95": [
+     0.3424,
+     1.0
+    ]
+   },
+   "absent": {
+    "right": 4,
+    "of": 4,
+    "wilson_95": [
+     0.5101,
+     1.0
+    ]
+   },
+   "outside": {
+    "right": 3,
+    "of": 3,
+    "wilson_95": [
+     0.4385,
+     1.0
+    ]
+   },
+   "ambiguous": {
+    "right": 1,
+    "of": 1,
+    "wilson_95": [
+     0.2065,
+     1.0
+    ]
+   }
+  },
+  "median_ms": 8.4
+ },
+ "details": [
+  {
+   "id": "K1",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que devient la température de cheminée quand le côté eau d'une chaudière s'encrasse ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     9
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     10
+    ],
+    [
+     "OM_9.pdf",
+     10
+    ],
+    [
+     "OM_9.pdf",
+     9
+    ],
+    [
+     "OM_9.pdf",
+     20
+    ],
+    [
+     "OM_9.pdf",
+     24
+    ]
+   ],
+   "rank": 3,
+   "ms": 14.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K2",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels paramètres mécaniques ont été retenus pour étudier l'usure du foret ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [
+    [
+     "nbsir77-1423.pdf",
+     7
+    ]
+   ],
+   "found": [],
+   "rank": null,
+   "ms": 10.5,
+   "right": false,
+   "untranslated": [
+    "retenus",
+    "étudier"
+   ]
+  },
+  {
+   "id": "K3",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Combien coûte la maintenance préventive par cheval-vapeur et par an ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [
+    [
+     "OM_5.pdf",
+     8
+    ]
+   ],
+   "found": [],
+   "rank": null,
+   "ms": 8.8,
+   "right": false,
+   "untranslated": [
+    "cheval"
+   ]
+  },
+  {
+   "id": "K4",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels moteurs choisir dans une atmosphère très corrosive ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     112
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     117
+    ],
+    [
+     "OM_9.pdf",
+     112
+    ],
+    [
+     "OM_9.pdf",
+     113
+    ]
+   ],
+   "rank": 2,
+   "ms": 7.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K5",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Pourquoi une pompe surdimensionnée a-t-elle un moins bon rendement ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     103
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     103
+    ],
+    [
+     "OM_9.pdf",
+     100
+    ],
+    [
+     "OM_9.pdf",
+     91
+    ],
+    [
+     "OM_9.pdf",
+     101
+    ],
+    [
+     "OM_9.pdf",
+     103
+    ]
+   ],
+   "rank": 1,
+   "ms": 8.5,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K6",
+   "kind": "simple",
+   "language": "fr",
+   "question": "La thermographie peut-elle trouver une infiltration dans une toiture plate ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [
+    [
+     "OM_6.pdf",
+     8
+    ]
+   ],
+   "found": [],
+   "rank": null,
+   "ms": 10.2,
+   "right": false,
+   "untranslated": [
+    "infiltration",
+    "toiture"
+   ]
+  },
+  {
+   "id": "K7",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Combien d'argent des capteurs mal placés faisaient-ils perdre chaque année dans les centrales de traitement d'air ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [
+    [
+     "OM_9.pdf",
+     85
+    ]
+   ],
+   "found": [],
+   "rank": null,
+   "ms": 12.3,
+   "right": false,
+   "untranslated": [
+    "faisaient"
+   ]
+  },
+  {
+   "id": "K8",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Pour quels équipements une maintenance réactive convient-elle ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_5.pdf",
+     6
+    ]
+   ],
+   "found": [
+    [
+     "OM_5.pdf",
+     2
+    ],
+    [
+     "OM_5.pdf",
+     3
+    ],
+    [
+     "OM_5.pdf",
+     6
+    ],
+    [
+     "OM_5.pdf",
+     5
+    ],
+    [
+     "OM_5.pdf",
+     3
+    ]
+   ],
+   "rank": 3,
+   "ms": 7.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K9",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "À quoi voit-on qu'une vanne ou une pompe gaspille de l'énergie ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     101
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     102
+    ],
+    [
+     "OM_9.pdf",
+     102
+    ],
+    [
+     "OM_9.pdf",
+     101
+    ],
+    [
+     "OM_9.pdf",
+     103
+    ]
+   ],
+   "rank": 3,
+   "ms": 7.0,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K10",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Comment garder un air sain dans un espace confiné ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [
+    [
+     "OM_9.pdf",
+     89
+    ]
+   ],
+   "found": [],
+   "rank": null,
+   "ms": 10.4,
+   "right": false,
+   "untranslated": [
+    "sain",
+    "espace"
+   ]
+  },
+  {
+   "id": "K11",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels signes montre un outil de coupe émoussé ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "nbsir77-1423.pdf",
+     14
+    ]
+   ],
+   "found": [
+    [
+     "nbsir77-1423.pdf",
+     14
+    ]
+   ],
+   "rank": 1,
+   "ms": 6.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K12",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que faut-il inspecter régulièrement sur un moteur électrique ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     117
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     118
+    ],
+    [
+     "OM_9.pdf",
+     117
+    ],
+    [
+     "OM_9.pdf",
+     117
+    ],
+    [
+     "OM_9.pdf",
+     92
+    ],
+    [
+     "OM_9.pdf",
+     113
+    ]
+   ],
+   "rank": 2,
+   "ms": 8.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K13",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quelles sont les trois grandes familles de purgeurs de vapeur ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [
+    [
+     "OM_9.pdf",
+     34
+    ]
+   ],
+   "found": [],
+   "rank": null,
+   "ms": 8.1,
+   "right": false,
+   "untranslated": [
+    "familles"
+   ]
+  },
+  {
+   "id": "K14",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Peut-on surveiller une machine en mesurant le courant de son moteur ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_6.pdf",
+     31
+    ]
+   ],
+   "found": [
+    [
+     "OM_6.pdf",
+     31
+    ],
+    [
+     "OM_6.pdf",
+     26
+    ],
+    [
+     "OM_9.pdf",
+     109
+    ],
+    [
+     "OM_6.pdf",
+     30
+    ],
+    [
+     "OM_6.pdf",
+     20
+    ]
+   ],
+   "rank": 1,
+   "ms": 8.1,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K15",
+   "kind": "simple",
+   "language": "en",
+   "question": "What are the drawbacks of lowering the condenser water temperature?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     56
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     56
+    ],
+    [
+     "OM_9.pdf",
+     55
+    ],
+    [
+     "OM_9.pdf",
+     50
+    ],
+    [
+     "OM_9.pdf",
+     55
+    ],
+    [
+     "OM_9.pdf",
+     56
+    ]
+   ],
+   "rank": 1,
+   "ms": 11.4,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "K16",
+   "kind": "simple",
+   "language": "en",
+   "question": "Why are high intensity discharge lamps unsuitable for emergency lighting?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     142
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     138
+    ],
+    [
+     "OM_9.pdf",
+     135
+    ]
+   ],
+   "rank": null,
+   "ms": 11.4,
+   "right": false,
+   "untranslated": []
+  },
+  {
+   "id": "Z1",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quel est le numéro de série du compresseur de l'atelier ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 7.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "Z2",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quelle est la pression des pneus d'un chariot élévateur ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 8.4,
+   "right": true,
+   "untranslated": [
+    "pneus",
+    "chariot"
+   ]
+  },
+  {
+   "id": "Z3",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Comment changer la batterie d'une perceuse sans fil ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 7.2,
+   "right": true,
+   "untranslated": [
+    "perceuse"
+   ]
+  },
+  {
+   "id": "Z4",
+   "kind": "absent",
+   "language": "en",
+   "question": "What is the lifespan of a lithium battery pack in a forklift?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 10.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "Z5",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Quel est le plus long fleuve d'Afrique ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 2.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "Z6",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Comment apprendre le piano rapidement ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 5.1,
+   "right": true,
+   "untranslated": [
+    "apprendre",
+    "piano"
+   ]
+  },
+  {
+   "id": "Z7",
+   "kind": "outside",
+   "language": "en",
+   "question": "How do I bake sourdough bread?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 6.0,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "Z8",
+   "kind": "ambiguous",
+   "language": "fr",
+   "question": "Est-ce que cela suffit ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 0.7,
+   "right": true,
+   "untranslated": []
+  }
+ ]
+}

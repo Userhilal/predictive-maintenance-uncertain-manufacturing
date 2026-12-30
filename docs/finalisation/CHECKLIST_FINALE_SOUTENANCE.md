@@ -1,8 +1,10 @@
 # Checklist finale de soutenance
 
+Démonstration : [FINAL_DEMO_CHECKLIST.md](FINAL_DEMO_CHECKLIST.md).
+
 ## Fait et vérifié
 
-- [x] Tests automatiques sans échec, scénarios A à H, interface, attaques, science : [matrice](MATRICE_VALIDATION_END_TO_END.md)
+- [x] Tests automatiques sans échec, scénarios A à H, interface, attaques, science : [matrice](FINAL_TEST_MATRIX.json)
 - [x] Quatre modèles conformes au registre
 - [x] Groq répond réellement, avec accord
 - [x] Aucune clé, photo Kaggle ou poids de modèle dans les changements
@@ -10,7 +12,7 @@
 
 ## À faire avant le jour J
 
-- [ ] Relire les corrections de l'audit final, demande 105 (Asmaa)
+- [ ] Envoyer la branche `hind/recette-finale` (Hind), puis la relire (Asmaa)
 - [ ] Mettre à jour le dépôt sur les deux ordinateurs après la fusion
 - [ ] Rejouer Docker une fois, si la démonstration en parle (Hind)
 - [ ] Confirmer la date, le jury et les signatures

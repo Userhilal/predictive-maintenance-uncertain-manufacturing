@@ -1,0 +1,102 @@
+{
+ "schema": "navigation-v1",
+ "commit": "bf351e9",
+ "checks": [
+  {
+   "check": "Visiteur : le menu propose de se connecter",
+   "status": "PASSED"
+  },
+  {
+   "check": "Mot de passe faux : message clair",
+   "status": "PASSED"
+  },
+  {
+   "check": "Connexion opérateur : nom et rôle dans le menu",
+   "status": "PASSED"
+  },
+  {
+   "check": "Précédent ×3 puis suivant ×3",
+   "status": "PASSED"
+  },
+  {
+   "check": "Actualiser garde la page, le dossier et la session",
+   "status": "PASSED"
+  },
+  {
+   "check": "Changer de dossier : le bandeau suit",
+   "status": "PASSED"
+  },
+  {
+   "check": "Bandeau du dossier nº 3 : 7 liens ouvrent leur page",
+   "status": "PASSED"
+  },
+  {
+   "check": "Bandeau du dossier nº 2 : 5 liens ouvrent leur page",
+   "status": "PASSED"
+  },
+  {
+   "check": "Bandeau du dossier nº 4 : 7 liens ouvrent leur page",
+   "status": "PASSED"
+  },
+  {
+   "check": "Fermer le dossier : il reste fermé après actualisation",
+   "status": "PASSED"
+  },
+  {
+   "check": "Réduire le menu : gardé après actualisation, puis rouvert",
+   "status": "PASSED"
+  },
+  {
+   "check": "Arrêter puis relancer l'animation",
+   "status": "PASSED"
+  },
+  {
+   "check": "Chaque question proposée par l'assistant remplit le champ puis reçoit une réponse",
+   "status": "PASSED"
+  },
+  {
+   "check": "Ressource déclarée : un clic l'ajoute ou l'enlève",
+   "status": "PASSED"
+  },
+  {
+   "check": "Retirer la photo d'un dossier décidé : refus expliqué",
+   "status": "PASSED"
+  },
+  {
+   "check": "Numéro de l'étape en cours : blanc sur vert plein",
+   "status": "PASSED"
+  },
+  {
+   "check": "Clavier : « Aller au contenu » apparaît et déplace le focus",
+   "status": "PASSED"
+  },
+  {
+   "check": "Fluidité sur overview",
+   "status": "PASSED"
+  },
+  {
+   "check": "Fluidité sur diagnosis/3/results",
+   "status": "PASSED"
+  },
+  {
+   "check": "Fluidité sur fleet/10228",
+   "status": "PASSED"
+  },
+  {
+   "check": "Mémoire après 48 changements de page",
+   "status": "PASSED"
+  },
+  {
+   "check": "Mouvement réduit : aucune animation en cours",
+   "status": "PASSED"
+  },
+  {
+   "check": "Déconnexion depuis le menu : session finie, noms cachés",
+   "status": "PASSED"
+  },
+  {
+   "check": "Changement de compte : approbateur",
+   "status": "PASSED"
+  }
+ ]
+}

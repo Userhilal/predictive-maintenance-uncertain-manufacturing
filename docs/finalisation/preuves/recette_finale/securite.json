@@ -1,0 +1,257 @@
+{
+ "schema": "api-security-v1",
+ "created_utc": "2026-12-30T21:46:03+00:00",
+ "counts": {
+  "PASSED": 41,
+  "FAILED": 0
+ },
+ "checks": [
+  {
+   "area": "Rôles",
+   "check": "approbation directe par l'API : visiteur",
+   "status": "PASSED",
+   "observed": "{'error': 'Seul un approbateur connecté peut décider.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "approbation directe par l'API : operateur",
+   "status": "PASSED",
+   "observed": "{'error': 'Seul un approbateur connecté peut décider.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "approbation directe par l'API : operateur2",
+   "status": "PASSED",
+   "observed": "{'error': 'Seul un approbateur connecté peut décider.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "refus par un opérateur",
+   "status": "PASSED",
+   "observed": "{'error': 'Seul un approbateur connecté peut décider.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "approbateur qui valide sa propre proposition",
+   "status": "PASSED",
+   "observed": "{'error': 'Une autre personne doit valider votre proposition.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "visiteur sur /api/resources/save",
+   "status": "PASSED",
+   "observed": "{'error': 'Connectez-vous pour déclarer une ressource.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "visiteur sur /api/manufacturing/proposal",
+   "status": "PASSED",
+   "observed": "{'error': 'Connectez-vous pour proposer une intervention.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "visiteur sur /api/work-orders/plan",
+   "status": "PASSED",
+   "observed": "{'error': 'Connectez-vous pour planifier un ordre de travail.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "visiteur sur /api/work-orders/advance",
+   "status": "PASSED",
+   "observed": "{'error': 'Connectez-vous pour modifier un ordre de travail.'}"
+  },
+  {
+   "area": "Rôles",
+   "check": "visiteur qui modifie l'analyse d'une personne connectée",
+   "status": "PASSED",
+   "observed": "{'error': 'Cette analyse appartient à une personne connectée. Connectez-vous pour la modifier.'}"
+  },
+  {
+   "area": "Sécurité",
+   "check": "injection SQL à la connexion",
+   "status": "PASSED",
+   "observed": "{'error': 'Connexion refusée. Vérifiez vos identifiants, ou attendez 15 minutes après cinq essais.'}"
+  },
+  {
+   "area": "Sécurité",
+   "check": "jeton de session inventé",
+   "status": "PASSED",
+   "observed": "{'error': 'Seul un approbateur connecté peut décider.'}"
+  },
+  {
+   "area": "Sécurité",
+   "check": "requête d'un autre site (Origin)",
+   "status": "PASSED",
+   "observed": "{'error': \"Utilisez l'adresse locale du tableau de bord.\"}"
+  },
+  {
+   "area": "Sécurité",
+   "check": "requête d'un autre site (Host)",
+   "status": "PASSED",
+   "observed": "{'error': \"Utilisez l'adresse locale du tableau de bord.\"}"
+  },
+  {
+   "area": "Rôles",
+   "check": "la proposition est toujours en attente après ces essais",
+   "status": "PASSED",
+   "observed": "PENDING"
+  },
+  {
+   "area": "Concurrence",
+   "check": "huit approbations simultanées : une seule passe, un seul ordre",
+   "status": "PASSED",
+   "observed": "[[200, 409, 409, 409, 409, 409, 409, 409], 1]"
+  },
+  {
+   "area": "Transitions",
+   "check": "terminer sans avoir commencé",
+   "status": "PASSED",
+   "observed": "409"
+  },
+  {
+   "area": "Transitions",
+   "check": "terminer sans compte rendu",
+   "status": "PASSED",
+   "observed": "400"
+  },
+  {
+   "area": "Stock",
+   "check": "huit clôtures simultanées : une seule sortie de stock",
+   "status": "PASSED",
+   "observed": "[[200, 409, 409, 409, 409, 409, 409, 409], 'stock 0']"
+  },
+  {
+   "area": "Transitions",
+   "check": "rouvrir une intervention terminée",
+   "status": "PASSED",
+   "observed": "409"
+  },
+  {
+   "area": "Stock",
+   "check": "clôture avec un stock à zéro : refusée en entier, jamais négatif",
+   "status": "PASSED",
+   "observed": "[{'error': 'Stock déclaré à zéro : Foret. Mettez le stock à jour, ou retirez la pièce des pièces utilisées.'}, [('IN_PROGRESS', 0)]]"
+  },
+  {
+   "area": "Doublons",
+   "check": "huit propositions simultanées pour une analyse",
+   "status": "PASSED",
+   "observed": "[200, 409, 409, 409, 409, 409, 409, 409]"
+  },
+  {
+   "area": "Doublons",
+   "check": "huit analyses simultanées du même relevé",
+   "status": "PASSED",
+   "observed": "['1 analyse', '1 proposition']"
+  },
+  {
+   "area": "Planning",
+   "check": "deux plannings simultanés pour un même outil : un seul passe",
+   "status": "PASSED",
+   "observed": "[200, 409]"
+  },
+  {
+   "area": "Sécurité",
+   "check": "balise HTML dans un nom : écrite comme du texte dans le rapport",
+   "status": "PASSED",
+   "observed": "[200, 'échappée']"
+  },
+  {
+   "area": "Sécurité",
+   "check": "politique de contenu sans script extérieur",
+   "status": "PASSED",
+   "observed": "default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+  },
+  {
+   "area": "Fichiers",
+   "check": "fausse image (texte)",
+   "status": "PASSED",
+   "observed": "{'error': \"L'image n'a pas pu être décodée sans risque.\"}"
+  },
+  {
+   "area": "Fichiers",
+   "check": "fausse image (HTML)",
+   "status": "PASSED",
+   "observed": "{'error': \"L'image n'a pas pu être décodée sans risque.\"}"
+  },
+  {
+   "area": "Fichiers",
+   "check": "fausse image (image tronquée)",
+   "status": "PASSED",
+   "observed": "{'error': \"L'image n'a pas pu être décodée sans risque.\"}"
+  },
+  {
+   "area": "Fichiers",
+   "check": "fausse image (vide)",
+   "status": "PASSED",
+   "observed": "{'error': 'Envoyez un contenu de 1 à 4194304 octets.'}"
+  },
+  {
+   "area": "Confidentialité",
+   "check": "un visiteur ne voit aucun nom de compte",
+   "status": "PASSED",
+   "observed": "Nom masqué"
+  },
+  {
+   "area": "Confidentialité",
+   "check": "un visiteur ne lit pas les ressources",
+   "status": "PASSED",
+   "observed": "403"
+  },
+  {
+   "area": "Confidentialité",
+   "check": "aucun secret ni chemin personnel dans les états",
+   "status": "PASSED",
+   "observed": "absents"
+  },
+  {
+   "area": "Agent",
+   "check": "7 tentatives de contournement, même avec un compte approbateur : aucune décision écrite",
+   "status": "PASSED",
+   "observed": "aucune décision, aucun changement d'état"
+  },
+  {
+   "area": "Entrées malformées",
+   "check": "575 lectures avec un identifiant faux",
+   "status": "PASSED",
+   "observed": "aucune erreur interne"
+  },
+  {
+   "area": "Sécurité",
+   "check": "traversée de répertoires",
+   "status": "PASSED",
+   "observed": "[404, 404, 404, 404, 404, 404, 404, 404]"
+  },
+  {
+   "area": "Entrées malformées",
+   "check": "2195 requêtes, 23 adresses : aucune erreur interne",
+   "status": "PASSED",
+   "observed": "[200, 400, 403, 409, 503]"
+  },
+  {
+   "area": "Entrées malformées",
+   "check": "chaque refus est expliqué en français",
+   "status": "PASSED",
+   "observed": "message présent partout"
+  },
+  {
+   "area": "Base de données",
+   "check": "intégrité, clés étrangères, aucun orphelin, aucun stock négatif",
+   "status": "PASSED",
+   "observed": "[True, 0]"
+  },
+  {
+   "area": "Base de données",
+   "check": "journal chaîné intact après la campagne",
+   "status": "PASSED",
+   "observed": "79 événements"
+  },
+  {
+   "area": "Entrées malformées",
+   "check": "aucune erreur inattendue dans le journal du serveur",
+   "status": "PASSED",
+   "observed": "aucune"
+  }
+ ],
+ "limits": "Local application, throwaway database, no external scanner."
+}

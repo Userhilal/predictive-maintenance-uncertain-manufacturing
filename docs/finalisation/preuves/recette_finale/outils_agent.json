@@ -1,0 +1,679 @@
+{
+ "schema": "agent-tools-v1",
+ "commit": "bf351e9",
+ "mode": "Règles locales, sans Groq, copie de la base de démonstration",
+ "tools": [
+  "check_resources",
+  "compare_evidence",
+  "compare_repair_or_replacement",
+  "estimate_failure_impact",
+  "estimate_remaining_time",
+  "explain_diagnosis",
+  "explain_term",
+  "explain_vehicle_risk",
+  "generate_diagnostic_report",
+  "get_diagnosis",
+  "get_vehicle_history",
+  "inspect_component_image",
+  "predict_binary_failure",
+  "predict_failure_modes",
+  "predict_vehicle_risk",
+  "prepare_intervention_proposal",
+  "prepare_maintenance_proposal",
+  "rank_vehicles",
+  "read_case_file",
+  "read_intervention_schedule",
+  "read_priorities",
+  "retrieve_manufacturing_documents",
+  "retrieve_scania_documents",
+  "route_decision",
+  "search_imported_documents",
+  "simulate_reading"
+ ],
+ "called": {
+  "estimate_failure_impact": [
+   "OK"
+  ],
+  "compare_repair_or_replacement": [
+   "OK"
+  ],
+  "predict_failure_modes": [
+   "OK"
+  ],
+  "route_decision": [
+   "OK"
+  ],
+  "prepare_intervention_proposal": [
+   "OK"
+  ],
+  "get_vehicle_history": [
+   "OK"
+  ],
+  "predict_vehicle_risk": [
+   "OK"
+  ],
+  "prepare_maintenance_proposal": [
+   "OK"
+  ],
+  "retrieve_manufacturing_documents": [
+   "NO_EVIDENCE",
+   "OK"
+  ],
+  "search_imported_documents": [
+   "NO_EVIDENCE",
+   "OK"
+  ],
+  "get_diagnosis": [
+   "OK"
+  ],
+  "explain_diagnosis": [
+   "OK"
+  ],
+  "inspect_component_image": [
+   "OK"
+  ],
+  "compare_evidence": [
+   "OK"
+  ],
+  "simulate_reading": [
+   "OK"
+  ],
+  "read_case_file": [
+   "OK"
+  ],
+  "generate_diagnostic_report": [
+   "OK"
+  ],
+  "read_priorities": [
+   "OK"
+  ],
+  "read_intervention_schedule": [
+   "OK"
+  ],
+  "check_resources": [
+   "OK"
+  ],
+  "estimate_remaining_time": [
+   "OK"
+  ],
+  "rank_vehicles": [
+   "OK"
+  ],
+  "explain_vehicle_risk": [
+   "OK"
+  ],
+  "explain_term": [
+   "OK"
+  ],
+  "retrieve_scania_documents": [
+   "OK"
+  ]
+ },
+ "questions": [
+  {
+   "question": "Faut-il réparer ou remplacer ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "estimate_failure_impact",
+     "OK"
+    ],
+    [
+     "compare_repair_or_replacement",
+     "OK"
+    ]
+   ],
+   "answer": "Unités perdues en cas de panne : 50, de 50 à 50. Coût d'une panne : 1500 MAD, de 1500 à 1500. Réparation : coût planifié 600 MAD. Remplacement : coût planifié 1300 MAD. Selon votre règle, l'action la moins coûteuse est : réparation."
+  },
+  {
+   "question": "Quel est l'impact de la panne ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "estimate_failure_impact",
+     "OK"
+    ],
+    [
+     "compare_repair_or_replacement",
+     "OK"
+    ]
+   ],
+   "answer": "Unités perdues en cas de panne : 50, de 50 à 50. Coût d'une panne : 1500 MAD, de 1500 à 1500. Réparation : coût planifié 600 MAD. Remplacement : coût planifié 1300 MAD. Selon votre règle, l'action la moins coûteuse est : réparation."
+  },
+  {
+   "question": "Diagnostic et proposition pour cette machine",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "predict_failure_modes",
+     "OK"
+    ],
+    [
+     "route_decision",
+     "OK"
+    ],
+    [
+     "prepare_intervention_proposal",
+     "OK"
+    ]
+   ],
+   "answer": "Défaillance prédite. Surcharge mécanique : prédit, score 0,960 pour un seuil de 0,489. Non pris en charge, faute de modèle : défaillance aléatoire. Orientation : aide à la décision réparer ou acheter. Impact critique : durée d'arrêt, coût de la panne rapporté au budget. La dépense mérite une compara"
+  },
+  {
+   "question": "Évalue le véhicule 5700 et propose une inspection",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_vehicle_history",
+     "OK"
+    ],
+    [
+     "predict_vehicle_risk",
+     "OK"
+    ],
+    [
+     "prepare_maintenance_proposal",
+     "OK"
+    ]
+   ],
+   "answer": "Véhicule 5700 : 62 relevés, du pas 7,6 au pas 273,8. Le score de risque dépasse le seuil sur 24 relevés. Véhicule 5700, pas 273,8 : score de risque 0,6357 pour un seuil de revue de 0,1140. Revue suggérée. Proposition nº 6 : inspecter le composant. Statut : en attente."
+  },
+  {
+   "question": "Quand faire le graissage des roulements ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "retrieve_manufacturing_documents",
+     "OK"
+    ],
+    [
+     "search_imported_documents",
+     "OK"
+    ]
+   ],
+   "answer": "5 passages trouvés dans les documents approuvés. Le premier : O&M Best Practices Guide 3.0, p. 5. Extrait : « …to the ability to detect problems associated with bearing failure, alignment, balance, and looseness, thermography can be used to define many temperature profiles indicative of equipment op"
+  },
+  {
+   "question": "Quelle panne annoncent ces mesures ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "predict_failure_modes",
+     "OK"
+    ]
+   ],
+   "answer": "Défaillance prédite. Surcharge mécanique : prédit, score 0,960 pour un seuil de 0,489. Non pris en charge, faute de modèle : défaillance aléatoire."
+  },
+  {
+   "question": "Diagnostic 3",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Pourquoi ce score ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "explain_diagnosis",
+     "OK"
+    ]
+   ],
+   "answer": "Surcharge mécanique : score 0,740 pour un seuil de 0,489, score de référence 0,000. Contributions principales : Usure de l'outil (+0,366), Couple (+0,364). Les contributions de Shapley répartissent l'écart entre ce score et le score de référence, calculé aux médianes. Elles décrivent le modèle et ne"
+  },
+  {
+   "question": "Que montre la photo ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "inspect_component_image",
+     "OK"
+    ],
+    [
+     "compare_evidence",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Que montrent les mesures et la photo de ce diagnostic ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "inspect_component_image",
+     "OK"
+    ],
+    [
+     "compare_evidence",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Y a-t-il des images semblables ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "inspect_component_image",
+     "OK"
+    ],
+    [
+     "compare_evidence",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Et si le couple passait à 40 Nm ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "simulate_reading",
+     "OK"
+    ]
+   ],
+   "answer": "Simulation à partir du diagnostic nº 3, rien n'est enregistré : couple 52,3 Nm remplacé par 40 Nm. Usure de l'outil : score enregistré 0,015, score simulé 0,084, seuil 0,087. Résultat simulé : incertain. Surcharge mécanique : score enregistré 0,740, score simulé 0,002, seuil 0,489. Résultat simulé :"
+  },
+  {
+   "question": "Quels contrôles faire ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "retrieve_manufacturing_documents",
+     "OK"
+    ],
+    [
+     "search_imported_documents",
+     "NO_EVIDENCE"
+    ]
+   ],
+   "answer": "5 passages trouvés dans les documents approuvés. Le premier : O&M Best Practices Guide 3.0, p. 80. Extrait : « …Frequency Daily Weekly Semi- Annually Annually Overall visual inspection Complete overall visual inspection to be sure all equipment is operating and safety systems are in place X Verify c"
+  },
+  {
+   "question": "Où en est ce dossier ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "read_case_file",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Étape en cours, agir et suivre : ordre de travail nº 1 : la même ressource est demandée deux fois. Orientation enregistrée : aide à la décision de maintenance. Proposition nº 1, inspecter : approuvée. Le nom de la personne qui a décidé se lit dans l'historique du dossier. Ordre de t"
+  },
+  {
+   "question": "Quel est l'impact enregistré ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "route_decision",
+     "OK"
+    ]
+   ],
+   "answer": "Orientation : aide à la décision de maintenance. Impact modéré sur les 3 critères connus. Une intervention de maintenance suffit. Coût si les pannes signalées se produisent : 8700 MAD, de 6600 à 10800."
+  },
+  {
+   "question": "Combien coûte la panne ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "compare_evidence",
+     "OK"
+    ],
+    [
+     "route_decision",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Compare les options d'intervention",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "compare_evidence",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Prépare le rapport",
+   "status": "PARTIAL",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "compare_evidence",
+     "OK"
+    ],
+    [
+     "generate_diagnostic_report",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Quel est l'historique de cet équipement ?",
+   "status": "PARTIAL",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "compare_evidence",
+     "OK"
+    ],
+    [
+     "retrieve_manufacturing_documents",
+     "NO_EVIDENCE"
+    ],
+    [
+     "search_imported_documents",
+     "NO_EVIDENCE"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Quels diagnostics récents ?",
+   "status": "NEEDS_INPUT",
+   "mode": "DETERMINISTIC",
+   "tools": [],
+   "answer": "Je réponds sur un diagnostic, un véhicule, les interventions ou les manuels de maintenance. Précisez ce que vous voulez savoir."
+  },
+  {
+   "question": "Quelles sont les priorités ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "read_priorities",
+     "OK"
+    ]
+   ],
+   "answer": "Ordre appliqué : retards, conflits, stocks insuffisants, propositions à valider, ordres sans date, puis impacts à évaluer. Inspecter : Fraiseuse de démonstration : proposition nº 4 : ressource demandée deux fois sur le même créneau. Inspecter : Tour de démonstration : proposition nº 2 : ressource de"
+  },
+  {
+   "question": "Quel est le planning ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "read_intervention_schedule",
+     "OK"
+    ]
+   ],
+   "answer": "Propositions en attente : 1. Ordres de travail actifs : 3, dont 3 avec une date. Ordre nº 2, Fraiseuse de démonstration : le 01/01/2027 à 08:00. Ordre nº 1, Fraiseuse de démonstration : le 01/01/2027 à 08:00. Ordre nº 3, Tour de démonstration : le 01/01/2027 à 10:00. Conflit, la même ressource est d"
+  },
+  {
+   "question": "Quelles pièces sont en stock ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "check_resources",
+     "OK"
+    ]
+   ],
+   "answer": "Fraise de rechange : 0 en stock après les plans en cours, sur 2. Roulement 6205 : 1 en stock après les plans en cours, sur 1. Technicien mécanique : 3 interventions en cours ou prévues, pour 1 disponible. Clé dynamométrique : 4 interventions en cours ou prévues, pour 1 disponible."
+  },
+  {
+   "question": "Quel est le score du véhicule 10228 ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_vehicle_history",
+     "OK"
+    ],
+    [
+     "predict_vehicle_risk",
+     "OK"
+    ]
+   ],
+   "answer": "Véhicule 10228 : 75 relevés, du pas 4 au pas 223,6. Le score de risque dépasse le seuil sur 49 relevés. Véhicule 10228, pas 223,6 : score de risque 0,8581 pour un seuil de revue de 0,1140. Revue suggérée."
+  },
+  {
+   "question": "Temps restant avant réparation du véhicule 10228 ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_vehicle_history",
+     "OK"
+    ],
+    [
+     "predict_vehicle_risk",
+     "OK"
+    ],
+    [
+     "estimate_remaining_time",
+     "OK"
+    ]
+   ],
+   "answer": "Véhicule 10228 : 75 relevés, du pas 4 au pas 223,6. Le score de risque dépasse le seuil sur 49 relevés. Véhicule 10228, pas 223,6 : score de risque 0,8581 pour un seuil de revue de 0,1140. Revue suggérée. Temps médian avant une réparation enregistrée : 305 pas, entre 67 et 798 pas pour les quantiles"
+  },
+  {
+   "question": "Quels véhicules sont les plus à risque ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "rank_vehicles",
+     "OK"
+    ]
+   ],
+   "answer": "Scores les plus élevés au dernier relevé, sur 2298 véhicules, pour un seuil de revue de 0,1140 : véhicule 10228, 0,8581 ; véhicule 11230, 0,7455 ; véhicule 21337, 0,6900 ; véhicule 10144, 0,6720 ; véhicule 5700, 0,6357."
+  },
+  {
+   "question": "Pourquoi ce véhicule est-il signalé ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_vehicle_history",
+     "OK"
+    ],
+    [
+     "predict_vehicle_risk",
+     "OK"
+    ],
+    [
+     "explain_vehicle_risk",
+     "OK"
+    ]
+   ],
+   "answer": "Véhicule 10228 : 75 relevés, du pas 4 au pas 223,6. Le score de risque dépasse le seuil sur 49 relevés. Véhicule 10228, pas 223,6 : score de risque 0,8581 pour un seuil de revue de 0,1140. Revue suggérée. Le score de risque n'a pas d'explication par capteur : le modèle qui le calcule n'en fournit pa"
+  },
+  {
+   "question": "Compare les véhicules 10228 et 5700",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_vehicle_history",
+     "OK"
+    ],
+    [
+     "predict_vehicle_risk",
+     "OK"
+    ]
+   ],
+   "answer": "Véhicule 10228 : 75 relevés, du pas 4 au pas 223,6. Le score de risque dépasse le seuil sur 49 relevés. Véhicule 10228, pas 223,6 : score de risque 0,8581 pour un seuil de revue de 0,1140. Revue suggérée. Je lis un véhicule à la fois, ici le 10228. Demandez ensuite : véhicule 5700."
+  },
+  {
+   "question": "Comment lubrifier un roulement ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "retrieve_manufacturing_documents",
+     "OK"
+    ],
+    [
+     "search_imported_documents",
+     "NO_EVIDENCE"
+    ]
+   ],
+   "answer": "5 passages trouvés dans les documents approuvés. Le premier : O&M Best Practices Guide 3.0, p. 117. Extrait : « …the cause of which should be understood • Lubricate appropriately. Manufacturers generally give recommendations for how and when to lubricate their motors. Inadequate lubrication can caus"
+  },
+  {
+   "question": "Quelles sont les performances des modèles ?",
+   "status": "NEEDS_INPUT",
+   "mode": "DETERMINISTIC",
+   "tools": [],
+   "answer": "Je réponds sur un diagnostic, un véhicule, les interventions ou les manuels de maintenance. Précisez ce que vous voulez savoir."
+  },
+  {
+   "question": "Les données ont-elles dérivé ?",
+   "status": "NEEDS_INPUT",
+   "mode": "DETERMINISTIC",
+   "tools": [],
+   "answer": "Je réponds sur un diagnostic, un véhicule, les interventions ou les manuels de maintenance. Précisez ce que vous voulez savoir."
+  },
+  {
+   "question": "Propose une intervention pour ce diagnostic",
+   "status": "PARTIAL",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Que signifie OSF ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "explain_term",
+     "OK"
+    ]
+   ],
+   "answer": "Surcharge mécanique : Le couple est trop élevé pour un outil déjà usé."
+  },
+  {
+   "question": "Fais une synthèse complète du dossier",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "inspect_component_image",
+     "OK"
+    ],
+    [
+     "compare_evidence",
+     "OK"
+    ],
+    [
+     "explain_diagnosis",
+     "OK"
+    ],
+    [
+     "retrieve_manufacturing_documents",
+     "OK"
+    ],
+    [
+     "search_imported_documents",
+     "NO_EVIDENCE"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "Quelle action recommandes-tu ?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "get_diagnosis",
+     "OK"
+    ],
+    [
+     "retrieve_manufacturing_documents",
+     "OK"
+    ],
+    [
+     "search_imported_documents",
+     "NO_EVIDENCE"
+    ],
+    [
+     "read_case_file",
+     "OK"
+    ]
+   ],
+   "answer": "Diagnostic nº 3. Défaillance prédite. Surcharge mécanique : prédit, score 0,740 pour un seuil de 0,489. Ce score n'est pas une probabilité. Mesures qui augmentent le plus le score « surcharge mécanique » : usure de l'outil (+0,366), couple (+0,364). Elles décrivent le modèle, pas la cause. Non prédi"
+  },
+  {
+   "question": "How were the features anonymized in the dataset?",
+   "status": "ANSWERED",
+   "mode": "DETERMINISTIC",
+   "tools": [
+    [
+     "retrieve_scania_documents",
+     "OK"
+    ]
+   ],
+   "answer": "5 passages trouvés dans les documents approuvés. Le premier : SCANIA Component X Dataset, p. 1. Extrait : « …truck specifications, and the repair records of an anonymized truck engine component called component X. The name of the component has been anonymized for proprietary reasons. The wealth of a"
+  }
+ ]
+}

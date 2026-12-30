@@ -1,0 +1,1577 @@
+{
+ "schema": "every-endpoint-v1",
+ "created_utc": "2026-12-30T21:57:42+00:00",
+ "addresses_of_the_server": 57,
+ "addresses_not_tried": [],
+ "requests": 139,
+ "wrong": [],
+ "tracebacks": 0,
+ "audit": {
+  "events": 32
+ },
+ "declared_by_the_platform": 45,
+ "rows": [
+  {
+   "address": "GET /api/agent/run",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/agent/run?id=1",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/agent/run?id=1",
+     "as": "approbateur",
+     "status": 403,
+     "error": "Cette demande à l'agent n'est pas accessible pour ce compte.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/agent/runs",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/agent/runs",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/agent/runs",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connectez-vous pour relire vos demandes.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/agent/status",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/agent/status",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/decision/rules",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/decision/rules",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/decisions",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/decisions",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/documents",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/documents",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/documents/file",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/documents/file?id=1",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/documents/file?id=1",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connectez-vous avec un compte autorisé pour lire ce document.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/documents/page",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/documents/page?id=1&page=1",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/documents/page?id=1&page=99",
+     "as": "operateur",
+     "status": 400,
+     "error": "Cette page ne contient aucun texte.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/dossier",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/dossier?context=MANUFACTURING&id=1",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/dossier?context=AUTRE&id=1",
+     "as": "operateur",
+     "status": 400,
+     "error": "Choisissez une activité.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/evaluations",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/evaluations",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/experiments",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/experiments",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/fleet/evaluation",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/fleet/evaluation?id=4",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/fleet/evaluation?id=99999",
+     "as": "operateur",
+     "status": 400,
+     "error": "Cette prédiction n'existe pas.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "/api/fleet/evaluation?id=1",
+     "as": "operateur",
+     "status": 400,
+     "error": "Cette prédiction n'existe pas.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/fleet/vehicle",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/fleet/vehicle?id=10228",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/fleet/vehicle?id=999999999",
+     "as": "operateur",
+     "status": 400,
+     "error": "Ce véhicule n'existe pas dans l'historique de la flotte.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/fleet/vehicles",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/fleet/vehicles?sort=risk",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/fleet/vehicles?offset=abc",
+     "as": "operateur",
+     "status": 400,
+     "error": "Numéro de page invalide.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/health",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/health",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/inconnue",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/inconnue",
+     "as": "operateur",
+     "status": 404,
+     "error": "Page introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/manufacturing/diagnosis",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/manufacturing/diagnosis?id=1",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/manufacturing/diagnosis?id=99999",
+     "as": "operateur",
+     "status": 400,
+     "error": "Cette prédiction n'existe pas.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "/api/manufacturing/diagnosis?id=abc",
+     "as": "operateur",
+     "status": 400,
+     "error": "Numéro de analyse invalide.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/manufacturing/examples",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/manufacturing/examples",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/monitoring",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/monitoring",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/overview",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/overview",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/platform",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/platform",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/readiness",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/readiness",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/records",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/records",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/reports",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/reports?id=2",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/reports?id=99999",
+     "as": "operateur",
+     "status": 400,
+     "error": "Ce rapport n'existe pas.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/resources",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/resources",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/resources",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connectez-vous pour voir les ressources.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "/api/resources",
+     "as": "sortant",
+     "status": 403,
+     "error": "Connectez-vous pour voir les ressources.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/session",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/session",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/status",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/status",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "GET /api/vision",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/vision?image_id=05d589da68b5587bc024c2f6cdffc54891a00dfb00dfd4425e074f6072643061",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/vision?image_id=absent",
+     "as": "operateur",
+     "status": 400,
+     "error": "Fournissez l'empreinte SHA-256 exacte, en minuscules, d'une image du catalogue",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/vision/preview",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/vision/preview?image_id=05d589da68b5587bc024c2f6cdffc54891a00dfb00dfd4425e074f6072643061",
+     "as": "operateur",
+     "status": 404,
+     "error": "L'image d'origine n'est pas disponible en local.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "/api/vision/preview?image_id=absent",
+     "as": "operateur",
+     "status": 404,
+     "error": "L'image d'origine n'est pas disponible en local.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /api/vision/search",
+   "right": true,
+   "requests": [
+    {
+     "request": "/api/vision/search?q=16_.jpg",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/api/vision/search?q=",
+     "as": "operateur",
+     "status": 400,
+     "error": "Fournissez un seul terme de recherche ou identifiant d'image.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "GET /reports/",
+   "right": true,
+   "requests": [
+    {
+     "request": "/reports/2",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "/reports/99999",
+     "as": "operateur",
+     "status": 404,
+     "error": "Ce rapport n'existe pas.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/agent/ask",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"question\": \"Où en est ce dossier ?\", \"diagnosis\": 1}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"question\": \"\"}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Vérifiez la question.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/agent/status",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/ai4i",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"a\": 1}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Fournissez un identifiant de cas et des relevés AI4I",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"product_type\": \"L\", \"air_temperature_K\": 302.3, \"process_temperature_K\": 310.8, \"rotational_speed_rpm\": 1377.0, \"torque_Nm\": 47.3, \"tool_wear_min\": 22.0}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Fournissez un identifiant de cas et des relevés AI4I",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/decision/impact",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"equipment_id\": \"Machine de test\", \"context\": \"USER_SCENARIO\", \"provenance\": \"Essai logiciel\", \"currency\": \"MAD\", \"criticality\": \"MEDIUM\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"context_id\": \"x\"}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Champs invalides : comparaison.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/decision/rules",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/decisions",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/decisions/decide",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"proposal\": 1, \"version\": 1, \"decision\": \"APPROVED\", \"reason\": \"Accord\"}",
+     "as": "operateur",
+     "status": 403,
+     "error": "Seul un approbateur connecté peut décider.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"proposal\": 1, \"version\": 7, \"decision\": \"APPROVED\", \"reason\": \"Accord\"}",
+     "as": "approbateur",
+     "status": 409,
+     "error": "Cette proposition a changé depuis son ouverture. Rechargez-la et relisez-la.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"proposal\": 1, \"version\": 1, \"decision\": \"APPROVED\", \"reason\": \"Accord\"}",
+     "as": "approbateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"proposal\": 1, \"version\": 1, \"decision\": \"APPROVED\", \"reason\": \"Accord\"}",
+     "as": "approbateur",
+     "status": 409,
+     "error": "Cette proposition est déjà approuvée. Rien n'a été modifié.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/documents",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/documents/decide",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"document\": 1, \"decision\": \"APPROVED\", \"reason\": \"x\"}",
+     "as": "operateur",
+     "status": 403,
+     "error": "Seul un approbateur connecté peut décider.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"document\": 1, \"decision\": \"APPROVED\", \"reason\": \"Relu\"}",
+     "as": "approbateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"document\": 1, \"decision\": \"APPROVED\", \"reason\": \"Relu\"}",
+     "as": "approbateur",
+     "status": 409,
+     "error": "Ce document a déjà changé d'état. Rechargez la liste.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/documents/declare",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"title\": \"Consigne d'essai\", \"collection\": \"COMPANY\", \"owner\": \"Essai\", \"version\": \"1.0\", \"rights\": \"Texte écrit pour cet essai\", \"confidentiality\": \"INTERNAL\"",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"title\": \"Consigne d'essai\", \"collection\": \"COMPANY\", \"owner\": \"Essai\", \"version\": \"1.0\", \"rights\": \"inconnus\", \"confidentiality\": \"INTERNAL\"}",
+     "as": "operateur",
+     "status": 403,
+     "error": "Les droits d'utilisation doivent être établis avant l'import.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"title\": \"Consigne d'essai\", \"collection\": \"AUTRE\", \"owner\": \"Essai\", \"version\": \"1.0\", \"rights\": \"Texte écrit pour cet essai\", \"confidentiality\": \"INTERNAL\"}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Choisissez une collection et un niveau de confidentialité de la liste.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"title\": \"Consigne d'essai\", \"collection\": \"COMPANY\", \"owner\": \"Essai\", \"version\": \"1.0\", \"rights\": \"Texte écrit pour cet essai\", \"confidentiality\": \"INTERNAL\"",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connectez-vous pour importer un document.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/documents/search",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"question\": \"graissage des paliers\", \"context\": \"MANUFACTURING\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"question\": \"graissage\", \"context\": \"AUTRE\"}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Choisissez une activité.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/documents/upload",
+   "right": true,
+   "requests": [
+    {
+     "request": "133 octets",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "133 octets",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connectez-vous pour importer un document.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "133 octets",
+     "as": "operateur",
+     "status": 400,
+     "error": "Ce document n'existe pas.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/evaluations",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/experiments",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/fleet/evaluate",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"vehicle\": 10228, \"step\": 223.6}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"vehicle\": 10228, \"step\": -1}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Choisissez un pas d'observation enregistré pour ce véhicule.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/fleet/report",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"evaluation\": 4}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"evaluation\": 99999}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Cette prédiction n'existe pas.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/groq/check",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connectez-vous pour vérifier les services Groq.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 503,
+     "error": "Groq n'est pas configuré sur ce poste.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/health",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/login",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"username\": \"operateur\", \"password\": \"masqué\"}",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connexion refusée. Vérifiez vos identifiants, ou attendez 15 minutes après cinq essais.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"username\": \"operateur\"}",
+     "as": "visiteur",
+     "status": 400,
+     "error": "La requête a des champs manquants ou inattendus.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"username\": \"operateur\", \"password\": \"masqué\"}",
+     "as": "visiteur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "POST /api/logout",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "sortant",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/assessment",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"diagnosis\": 1, \"values\": {\"equipment_id\": \"Machine de test\", \"context\": \"USER_SCENARIO\", \"provenance\": \"Essai logiciel\", \"currency\": \"MAD\", \"criticality\": \"ME",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"diagnosis\": 1, \"values\": {\"equipment_id\": \"Machine de test\", \"context\": \"USER_SCENARIO\", \"provenance\": \"Essai logiciel\", \"currency\": \"MAD\", \"criticality\": \"EN",
+     "as": "operateur",
+     "status": 400,
+     "error": "Criticité invalide.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/catalog-image",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"diagnosis\": 1, \"image_id\": \"05d589da68b5587bc024c2f6cdffc54891a00dfb00dfd4425e074f6072643061\", \"component\": \"unknown\"}",
+     "as": "operateur",
+     "status": 503,
+     "error": "La bibliothèque d'images de référence n'est pas configurée.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"diagnosis\": 1, \"image_id\": \"absent\", \"component\": \"unknown\"}",
+     "as": "operateur",
+     "status": 503,
+     "error": "La bibliothèque d'images de référence n'est pas configurée.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/documents",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"question\": \"How often should bearings be lubricated?\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"question\": \"Quel est le meilleur restaurant de Rabat ?\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"question\": \"\"}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Saisissez une question de 1 à 600 caractères.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/examples",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/image",
+   "right": true,
+   "requests": [
+    {
+     "request": "173600 octets",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "13 octets",
+     "as": "operateur",
+     "status": 400,
+     "error": "L'image n'a pas pu être décodée sans risque.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "173600 octets",
+     "as": "operateur",
+     "status": 400,
+     "error": "Utilisez une image JPEG, PNG ou WebP.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "173600 octets",
+     "as": "operateur",
+     "status": 400,
+     "error": "Cette prédiction n'existe pas.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/image/remove",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"diagnosis\": 1}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"diagnosis\": 99999}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Cette prédiction n'existe pas.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/predict",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"record\": {\"product_type\": \"L\", \"air_temperature_K\": 302.3, \"process_temperature_K\": 310.8, \"rotational_speed_rpm\": 1377.0, \"torque_Nm\": 47.3, \"tool_wear_min\":",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"record\": {\"product_type\": \"L\", \"air_temperature_K\": 302.3, \"process_temperature_K\": 310.8, \"rotational_speed_rpm\": 1377.0, \"torque_Nm\": -4, \"tool_wear_min\": 2",
+     "as": "operateur",
+     "status": 400,
+     "error": "Couple : la valeur doit être positive.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"record\": {\"product_type\": \"L\", \"air_temperature_K\": 302.3, \"process_temperature_K\": 310.8, \"rotational_speed_rpm\": 1377.0, \"torque_Nm\": null, \"tool_wear_min\":",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"record\": {\"product_type\": \"L\", \"air_temperature_K\": 302.3, \"process_temperature_K\": 310.8, \"rotational_speed_rpm\": 1377.0, \"torque_Nm\": 500, \"tool_wear_min\": ",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/proposal",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"diagnosis\": 1, \"action\": \"INSPECT\", \"reason\": \"Contrôle\", \"plan\": {\"priority\": \"MEDIUM\", \"start\": null, \"hours\": null, \"resources\": [\"Foret\"], \"assignee\": nul",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"diagnosis\": 1, \"action\": \"INSPECT\", \"reason\": \"Contrôle\", \"plan\": {\"priority\": \"MEDIUM\", \"start\": null, \"hours\": null, \"resources\": [\"Foret\"], \"assignee\": nul",
+     "as": "operateur",
+     "status": 409,
+     "error": "Une proposition existe déjà pour cette analyse.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"diagnosis\": 1, \"action\": \"INSPECT\", \"reason\": \"Contrôle\", \"plan\": {\"priority\": \"MEDIUM\", \"start\": null, \"hours\": null, \"resources\": [\"Foret\"], \"assignee\": nul",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connectez-vous pour proposer une intervention.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/report",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"diagnosis\": 1}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"diagnosis\": 99999}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Cette prédiction n'existe pas.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/manufacturing/simulate",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"before\": {\"product_type\": \"L\", \"air_temperature_K\": 302.3, \"process_temperature_K\": 310.8, \"rotational_speed_rpm\": 1377.0, \"torque_Nm\": 47.3, \"tool_wear_min\":",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"before\": {\"product_type\": \"L\", \"air_temperature_K\": 302.3, \"process_temperature_K\": 310.8, \"rotational_speed_rpm\": 1377.0, \"torque_Nm\": 47.3, \"tool_wear_min\":",
+     "as": "operateur",
+     "status": 400,
+     "error": "Choisissez la mesure à faire varier.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/monitoring",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/overview",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/platform",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/rag",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"question\": \"How were the features anonymized in the dataset?\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"question\": \"\"}",
+     "as": "operateur",
+     "status": 400,
+     "error": "Enter a question of 1–600 characters",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/readiness",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/records",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/resources/save",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"name\": \"Foret\", \"kind\": \"PART\", \"quantity\": 1, \"note\": null, \"version\": 0}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"name\": \"Foret\", \"kind\": \"PART\", \"quantity\": -1, \"note\": null, \"version\": 1}",
+     "as": "operateur",
+     "status": 400,
+     "error": "La quantité est un nombre entier, de 0 à 100000.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"name\": \"Foret\", \"kind\": \"PART\", \"quantity\": 5, \"note\": null, \"version\": 9}",
+     "as": "operateur",
+     "status": 409,
+     "error": "Cette ressource existe déjà ou a changé. Rechargez la liste.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"name\": \"Clé\", \"kind\": \"TOOL\", \"quantity\": 1, \"note\": null, \"version\": 0}",
+     "as": "visiteur",
+     "status": 403,
+     "error": "Connectez-vous pour déclarer une ressource.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/scania/predict",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"context_id\": \"absent\"}",
+     "as": "operateur",
+     "status": 503,
+     "error": "Configurez le dossier d'entraînement d'origine de la flotte.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/session",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/status",
+   "right": true,
+   "requests": [
+    {
+     "request": "{}",
+     "as": "operateur",
+     "status": 404,
+     "error": "Adresse introuvable.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/vision/analyze",
+   "right": true,
+   "requests": [
+    {
+     "request": "173600 octets",
+     "as": "operateur",
+     "status": 403,
+     "error": "L'analyse externe exige un envoi activé et votre accord pour cette image.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/vision/upload",
+   "right": true,
+   "requests": [
+    {
+     "request": "173600 octets",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "13 octets",
+     "as": "operateur",
+     "status": 422,
+     "error": "Envoyez une image fixe JPEG, PNG ou WebP valide de moins de 20 mégapixels.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/work-orders/advance",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"work_order\": 1, \"status\": \"DONE\", \"note\": \"x\"}",
+     "as": "operateur",
+     "status": 409,
+     "error": "Un ordre de travail ne peut pas passer de « ouvert » à « terminé ».",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"work_order\": 1, \"status\": \"IN_PROGRESS\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"work_order\": 1, \"status\": \"ON_HOLD\", \"note\": \"Pièce attendue\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"work_order\": 1, \"status\": \"IN_PROGRESS\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"work_order\": 1, \"status\": \"DONE\", \"note\": \"Foret remplacé\"}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"work_order\": 1, \"status\": \"IN_PROGRESS\"}",
+     "as": "operateur",
+     "status": 409,
+     "error": "Un ordre de travail ne peut pas passer de « terminé » à « en cours ».",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  },
+  {
+   "address": "POST /api/work-orders/plan",
+   "right": true,
+   "requests": [
+    {
+     "request": "{\"work_order\": 1, \"version\": 1, \"plan\": {\"priority\": \"MEDIUM\", \"start\": \"2027-01-08T08:00\", \"hours\": 2, \"resources\": [\"Foret\"], \"assignee\": null, \"note\": null}}",
+     "as": "operateur",
+     "status": 200,
+     "error": null,
+     "right": true,
+     "valid_request": true
+    },
+    {
+     "request": "{\"work_order\": 1, \"version\": 1, \"plan\": {\"priority\": \"MEDIUM\", \"start\": \"2027-01-08T08:00\", \"hours\": 2, \"resources\": [\"Foret\"], \"assignee\": null, \"note\": null}}",
+     "as": "operateur",
+     "status": 409,
+     "error": "Cet ordre de travail a changé depuis son ouverture. Rechargez-le et relisez-le.",
+     "right": true,
+     "valid_request": false
+    },
+    {
+     "request": "{\"work_order\": 1, \"version\": 2, \"plan\": {\"priority\": \"MEDIUM\", \"start\": \"2027-01-08T08:00\", \"hours\": -2, \"resources\": [\"Foret\"], \"assignee\": null, \"note\": null}",
+     "as": "operateur",
+     "status": 400,
+     "error": "La durée doit être comprise entre 0 et 2000 heures.",
+     "right": true,
+     "valid_request": false
+    }
+   ]
+  }
+ ]
+}

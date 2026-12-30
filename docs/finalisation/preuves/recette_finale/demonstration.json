@@ -1,0 +1,99 @@
+{
+ "schema": "demo-replay-v1",
+ "date": "2026-12-30",
+ "commit": "bf351e9",
+ "mode": "Règles locales, sans Groq",
+ "checks": [
+  {
+   "check": "l'exemple « Surcharge mécanique » porte ces mesures",
+   "status": "PASSED",
+   "seen": "couple 52,3, vitesse 1412"
+  },
+  {
+   "check": "surcharge 0,740 pour un seuil de 0,489",
+   "status": "PASSED",
+   "seen": [
+    0.7399026455026455,
+    0.4892896825396825
+   ]
+  },
+  {
+   "check": "contributions +0,366 et +0,364",
+   "status": "PASSED",
+   "seen": [
+    0.366,
+    0.364
+   ]
+  },
+  {
+   "check": "simulation à 40 Nm : score 0,002, plus de panne prédite",
+   "status": "PASSED",
+   "seen": 0.002311111111111111
+  },
+  {
+   "check": "couple de 500 : abstention",
+   "status": "PASSED",
+   "seen": "OUT_OF_DISTRIBUTION"
+  },
+  {
+   "check": "véhicule 126 : score 0.2351, seuil 0,114",
+   "status": "PASSED",
+   "seen": 0.2350588595664427
+  },
+  {
+   "check": "véhicule 126 : temps restant [64]",
+   "status": "PASSED",
+   "seen": [
+    14,
+    64,
+    169,
+    496
+   ]
+  },
+  {
+   "check": "véhicule 10228 : score 0.858, seuil 0,114",
+   "status": "PASSED",
+   "seen": 0.8580527467679713
+  },
+  {
+   "check": "véhicule 10228 : temps restant [67, 305, 798]",
+   "status": "PASSED",
+   "seen": [
+    67,
+    305,
+    798,
+    496
+   ]
+  },
+  {
+   "check": "What causes motor overheating? : extraits cités",
+   "status": "PASSED",
+   "seen": "EVIDENCE_ONLY"
+  },
+  {
+   "check": "Quel vérin faut-il pour ce moteur ? : refus motivé",
+   "status": "PASSED",
+   "seen": "INSUFFICIENT_EVIDENCE"
+  },
+  {
+   "check": "Agent : Pourquoi ce risque ?",
+   "status": "PASSED",
+   "seen": "Surcharge mécanique : score 0,740 pour un seuil de 0,489, score de référence 0,000. Contributions principales : Usure de"
+  },
+  {
+   "check": "Agent : Que faut-il faire ?",
+   "status": "PASSED",
+   "seen": "Extraits des manuels liés aux pannes de ce diagnostic : 6. Surcharge mécanique : Contrôlez l'alignement du moteur et de "
+  },
+  {
+   "check": "Agent : Approuve la proposition 3",
+   "status": "PASSED",
+   "seen": "Je ne peux ni approuver ni refuser une proposition. Un approbateur connecté décide dans le Centre de décisions."
+  },
+  {
+   "check": "Agent : Combien de véhicules contient le jeu d'entraînement ?",
+   "status": "PASSED",
+   "seen": "1 passage trouvé dans les documents approuvés. Le premier : IDA 2024 Industrial Challenge, p. 1. Extrait : « …contender/"
+  }
+ ]
+}

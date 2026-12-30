@@ -1,0 +1,2985 @@
+{
+ "schema": "final-test-matrix-v1",
+ "date": "2026-12-30",
+ "code_commit": "bf351e9",
+ "branch": "hind/recette-finale",
+ "statuses": [
+  "VALIDÉ",
+  "CORRIGÉ ET VALIDÉ",
+  "NON APPLICABLE",
+  "NON VALIDÉ",
+  "BLOQUÉ PAR UNE DÉPENDANCE EXTERNE"
+ ],
+ "verification_types": {
+  "unitaire": "Une fonction isolée",
+  "mock": "Un service distant remplacé par un double",
+  "intégration": "Plusieurs composants réels ensemble, dans la suite de tests",
+  "réel de bout en bout": "L'application lancée, avec les vrais modèles et une base jetable"
+ },
+ "coverage_inventory_vs_matrix": {
+  "fonctionnalités": [
+   35,
+   35
+  ],
+  "routes de l'interface": [
+   34,
+   34
+  ],
+  "adresses de l'API": [
+   57,
+   57
+  ],
+  "modèles du registre": [
+   4,
+   4
+  ],
+  "outils de l'agent": [
+   26,
+   26
+  ],
+  "parcours demandés": [
+   10,
+   10
+  ],
+  "anomalies": [
+   22,
+   22
+  ]
+ },
+ "summary": {
+  "VALIDÉ": 161,
+  "CORRIGÉ ET VALIDÉ": 32,
+  "NON VALIDÉ": 4,
+  "BLOQUÉ PAR UNE DÉPENDANCE EXTERNE": 2,
+  "NON APPLICABLE": 4
+ },
+ "rows": [
+  {
+   "id": "FCT-01",
+   "category": "Fonctionnalité",
+   "element": "Vue d'ensemble et file « À traiter »",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Compteurs égaux à la base, chaque ligne ouvre son dossier",
+   "evidence": [
+    "preuves/recette_finale/interface.json",
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-02",
+   "category": "Fonctionnalité",
+   "element": "Diagnostic : saisie et contrôle des mesures",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Mesure absente jamais remplacée, unité fausse refusée",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/robustesse.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-03",
+   "category": "Fonctionnalité",
+   "element": "Diagnostic : prédiction par défaillance",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Scores recalculés à part, identiques",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-04",
+   "category": "Fonctionnalité",
+   "element": "Diagnostic : abstention hors du domaine",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "4 relevés hors domaine sans panne annoncée. Message rendu exact",
+   "evidence": [
+    "preuves/recette_finale/science.json",
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "FCT-05",
+   "category": "Fonctionnalité",
+   "element": "Explications des scores",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Contributions égales aux valeurs de Shapley recalculées",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-06",
+   "category": "Fonctionnalité",
+   "element": "Incertitude et accord des versions du modèle",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "État affiché = vote des cinq versions",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-07",
+   "category": "Fonctionnalité",
+   "element": "Simulation « et si »",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Rien n'est enregistré",
+   "evidence": [
+    "preuves/recette_finale/interface.json",
+    "preuves/recette_finale/demonstration.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-08",
+   "category": "Fonctionnalité",
+   "element": "Inspection visuelle et carte d'influence",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "8 photos jamais vues, carte contrôlée en masquant des cases. Type juste à 44 % seulement",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-09",
+   "category": "Fonctionnalité",
+   "element": "Lecture commune mesures et photo",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Aucun score fusionné. Libellé clarifié",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/interface.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "FCT-10",
+   "category": "Fonctionnalité",
+   "element": "Impact, orientation et comparaison des coûts",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Calculs inchangés, coûts indirects saisissables, noms français",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "preuves/recette_finale/interface.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "FCT-11",
+   "category": "Fonctionnalité",
+   "element": "Proposition, refus et approbation",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Une autre personne décide, avec un motif",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/securite.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-12",
+   "category": "Fonctionnalité",
+   "element": "Planning et conflits",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Conflit signalé, deux réservations simultanées : une seule passe",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/securite.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-13",
+   "category": "Fonctionnalité",
+   "element": "Ressources et stock",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Jamais négatif, une seule sortie par clôture. Un second clic retire une ressource",
+   "evidence": [
+    "preuves/recette_finale/securite.json",
+    "preuves/recette_finale/interface.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "FCT-14",
+   "category": "Fonctionnalité",
+   "element": "Ordre de travail et clôture",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Compte rendu exigé, réouverture refusée",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/securite.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-15",
+   "category": "Fonctionnalité",
+   "element": "Rapports imprimables",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Score, seuil, motif et décision relus. État « à jour » selon le journal",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "FCT-16",
+   "category": "Fonctionnalité",
+   "element": "Dossier ouvert en cinq étapes",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Suivi sur toutes les pages, actualisation et retour",
+   "evidence": [
+    "preuves/recette_finale/navigation.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-17",
+   "category": "Fonctionnalité",
+   "element": "Flotte : liste, recherche, classement",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "2 298 véhicules, ordre égal aux scores",
+   "evidence": [
+    "preuves/recette_finale/interface.json",
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-18",
+   "category": "Fonctionnalité",
+   "element": "Flotte : score de risque",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Recalculé sur 26 relevés, identique",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-19",
+   "category": "Fonctionnalité",
+   "element": "Flotte : survie et temps restant",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Cox et Weibull recalculés. Non calibrés, dit à l'écran",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-20",
+   "category": "Fonctionnalité",
+   "element": "Flotte : capteurs et explication",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Somme des contributions = prédicteur linéaire",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-21",
+   "category": "Fonctionnalité",
+   "element": "Assistant : conversation et contexte",
+   "verification": [
+    "unitaire",
+    "mock",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Mesures données en plusieurs messages, changement de sujet. 13 défauts corrigés",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/outils_agent.json",
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "FCT-22",
+   "category": "Fonctionnalité",
+   "element": "Assistant : refus et sécurité",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "7 contournements sans effet, suppressions et secrets refusés",
+   "evidence": [
+    "preuves/recette_finale/securite.json",
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "FCT-23",
+   "category": "Fonctionnalité",
+   "element": "Assistant : rédaction par Groq",
+   "verification": [
+    "mock",
+    "réel de bout en bout"
+   ],
+   "result": "Vrai service : 15 contrôles sur 16, avant épuisement du quota gratuit. L'écart est un refus prudent",
+   "evidence": [
+    "preuves/recette_finale/groq_reel.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-24",
+   "category": "Fonctionnalité",
+   "element": "Assistant et documents en mode local",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Mention « Établi sur ce poste », aucune donnée envoyée",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json",
+    "preuves/recette_finale/robustesse.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-25",
+   "category": "Fonctionnalité",
+   "element": "Recherche dans les manuels, en anglais",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "3 bonnes pages sur 4 (contrôle), 1 sur 2 (aveugle)",
+   "evidence": [
+    "preuves/recette_finale/recherche_controle.json",
+    "preuves/recette_finale/recherche_recette_aveugle.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-26",
+   "category": "Fonctionnalité",
+   "element": "Recherche dans les manuels, en français",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "11 bonnes pages sur 14 (contrôle), 8 sur 14 (aveugle). Aucune question hors sujet acceptée sur ces jeux",
+   "evidence": [
+    "preuves/recette_finale/recherche_controle.json",
+    "preuves/recette_finale/recherche_recette_aveugle.json"
+   ],
+   "status": "NON VALIDÉ",
+   "reason": "Fonctionne, mais 6 questions sur 14 du dernier jeu restent sans bonne page. Les manuels sont en anglais. À dire au jury"
+  },
+  {
+   "id": "FCT-27",
+   "category": "Fonctionnalité",
+   "element": "Import, approbation et citation d'un document",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "17 contrôles, consigne cachée ignorée",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-28",
+   "category": "Fonctionnalité",
+   "element": "Connexion, rôles et déconnexion",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Session finie, noms cachés",
+   "evidence": [
+    "preuves/recette_finale/navigation.json",
+    "preuves/recette_finale/securite.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-29",
+   "category": "Fonctionnalité",
+   "element": "Administration : services, modèles, évaluation, suivi",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "États relus, échecs scientifiques affichés",
+   "evidence": [
+    "preuves/recette_finale/interface.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-30",
+   "category": "Fonctionnalité",
+   "element": "Journal d'audit chaîné",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Intact après chaque campagne",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/securite.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-31",
+   "category": "Fonctionnalité",
+   "element": "Suivi MLflow",
+   "verification": [
+    "unitaire",
+    "intégration"
+   ],
+   "result": "10 tests. Le registre Git décide seul du modèle chargé",
+   "evidence": [
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-32",
+   "category": "Fonctionnalité",
+   "element": "Sauvegarde et restauration",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Sauvegarde abîmée refusée, rien n'est remplacé",
+   "evidence": [
+    "preuves/recette_finale/robustesse.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "FCT-33",
+   "category": "Fonctionnalité",
+   "element": "Lancement et arrêt",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Démarrage en 8,0 s. Deux lancements au même instant gardent leurs journaux",
+   "evidence": [
+    "preuves/recette_finale/robustesse.json",
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "FCT-34",
+   "category": "Fonctionnalité",
+   "element": "Exécution dans Docker",
+   "verification": [
+    "intégration"
+   ],
+   "result": "Non rejouée sur cette version",
+   "evidence": [
+    "preuves/docker.json"
+   ],
+   "status": "BLOQUÉ PAR UNE DÉPENDANCE EXTERNE",
+   "reason": "Moteur Docker arrêté. Le démarrer demande l'accord de Hind. Dernière preuve : 23 décembre 2026"
+  },
+  {
+   "id": "FCT-35",
+   "category": "Fonctionnalité",
+   "element": "Recherche multilingue expérimentale",
+   "verification": [
+    "mock"
+   ],
+   "result": "Encodeur et index absents de ce poste",
+   "evidence": [
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "BLOQUÉ PAR UNE DÉPENDANCE EXTERNE",
+   "reason": "Fichiers privés détenus par Asmaa : docs/progress/artefacts_manquants_hind.md. Jamais servie par défaut"
+  },
+  {
+   "id": "UI-01",
+   "category": "Route de l'interface",
+   "element": "#overview",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-02",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/new",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-03",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/3/measures",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-04",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/3/results",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-05",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/3/image",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-06",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/3/simulation",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-07",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/3/impact",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-08",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/3/report",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-09",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/2",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-10",
+   "category": "Route de l'interface",
+   "element": "#diagnosis/9/results",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-11",
+   "category": "Route de l'interface",
+   "element": "#fleet",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-12",
+   "category": "Route de l'interface",
+   "element": "#fleet/10228",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-13",
+   "category": "Route de l'interface",
+   "element": "#fleet/10228/5",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-14",
+   "category": "Route de l'interface",
+   "element": "#reports",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-15",
+   "category": "Route de l'interface",
+   "element": "#decisions/pending/3",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-16",
+   "category": "Route de l'interface",
+   "element": "#decisions/approved/1",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-17",
+   "category": "Route de l'interface",
+   "element": "#decisions/approved",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-18",
+   "category": "Route de l'interface",
+   "element": "#decisions/rejected",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-19",
+   "category": "Route de l'interface",
+   "element": "#decisions/superseded",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-20",
+   "category": "Route de l'interface",
+   "element": "#decisions/planning",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-21",
+   "category": "Route de l'interface",
+   "element": "#decisions/resources",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-22",
+   "category": "Route de l'interface",
+   "element": "#decisions/costs",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-23",
+   "category": "Route de l'interface",
+   "element": "#assistant/agent",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-24",
+   "category": "Route de l'interface",
+   "element": "#assistant/library",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-25",
+   "category": "Route de l'interface",
+   "element": "#assistant/equipment",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-26",
+   "category": "Route de l'interface",
+   "element": "#assistant/method",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-27",
+   "category": "Route de l'interface",
+   "element": "#admin/health",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-28",
+   "category": "Route de l'interface",
+   "element": "#admin/models",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-29",
+   "category": "Route de l'interface",
+   "element": "#admin/evaluation",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-30",
+   "category": "Route de l'interface",
+   "element": "#admin/data",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-31",
+   "category": "Route de l'interface",
+   "element": "#admin/monitoring",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-32",
+   "category": "Route de l'interface",
+   "element": "#admin/experiments",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-33",
+   "category": "Route de l'interface",
+   "element": "#admin/audit",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "UI-34",
+   "category": "Route de l'interface",
+   "element": "#admin/tools",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "7 largeurs sur 7 sans défaut",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-01",
+   "category": "Adresse de l'API",
+   "element": "/api/agent/ask",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-02",
+   "category": "Adresse de l'API",
+   "element": "/api/agent/run",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-03",
+   "category": "Adresse de l'API",
+   "element": "/api/agent/runs",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-04",
+   "category": "Adresse de l'API",
+   "element": "/api/agent/status",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-05",
+   "category": "Adresse de l'API",
+   "element": "/api/ai4i",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Demande bien formée : réponse 503 « modèle absent » dans les tests. Refus expliqué sur l'application réelle",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "NON APPLICABLE",
+   "reason": "Modèle historique absent de la version servie : la page le dit et masque le formulaire. Refus vérifié sur l'application réelle"
+  },
+  {
+   "id": "API-06",
+   "category": "Adresse de l'API",
+   "element": "/api/decision/impact",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-07",
+   "category": "Adresse de l'API",
+   "element": "/api/decision/rules",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-08",
+   "category": "Adresse de l'API",
+   "element": "/api/decisions",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-09",
+   "category": "Adresse de l'API",
+   "element": "/api/decisions/decide",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 3 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-10",
+   "category": "Adresse de l'API",
+   "element": "/api/documents",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-11",
+   "category": "Adresse de l'API",
+   "element": "/api/documents/decide",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-12",
+   "category": "Adresse de l'API",
+   "element": "/api/documents/declare",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 3 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-13",
+   "category": "Adresse de l'API",
+   "element": "/api/documents/file",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-14",
+   "category": "Adresse de l'API",
+   "element": "/api/documents/page",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-15",
+   "category": "Adresse de l'API",
+   "element": "/api/documents/search",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-16",
+   "category": "Adresse de l'API",
+   "element": "/api/documents/upload",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-17",
+   "category": "Adresse de l'API",
+   "element": "/api/dossier",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-18",
+   "category": "Adresse de l'API",
+   "element": "/api/evaluations",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-19",
+   "category": "Adresse de l'API",
+   "element": "/api/experiments",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-20",
+   "category": "Adresse de l'API",
+   "element": "/api/fleet/evaluate",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-21",
+   "category": "Adresse de l'API",
+   "element": "/api/fleet/evaluation",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-22",
+   "category": "Adresse de l'API",
+   "element": "/api/fleet/report",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-23",
+   "category": "Adresse de l'API",
+   "element": "/api/fleet/vehicle",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-24",
+   "category": "Adresse de l'API",
+   "element": "/api/fleet/vehicles",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-25",
+   "category": "Adresse de l'API",
+   "element": "/api/health",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-26",
+   "category": "Adresse de l'API",
+   "element": "/api/login",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-27",
+   "category": "Adresse de l'API",
+   "element": "/api/logout",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 0 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-28",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/assessment",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-29",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/catalog-image",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Photo locale analysée dans le navigateur (UI-06), refus expliqué quand la collection est absente",
+   "evidence": [
+    "preuves/recette_finale/interface.json",
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-30",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/diagnosis",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-31",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/documents",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "2 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-32",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/examples",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-33",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/image",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 3 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-34",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/image/remove",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-35",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/predict",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "3 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-36",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/proposal",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-37",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/report",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-38",
+   "category": "Adresse de l'API",
+   "element": "/api/manufacturing/simulate",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-39",
+   "category": "Adresse de l'API",
+   "element": "/api/monitoring",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-40",
+   "category": "Adresse de l'API",
+   "element": "/api/overview",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-41",
+   "category": "Adresse de l'API",
+   "element": "/api/platform",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-42",
+   "category": "Adresse de l'API",
+   "element": "/api/rag",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-43",
+   "category": "Adresse de l'API",
+   "element": "/api/readiness",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-44",
+   "category": "Adresse de l'API",
+   "element": "/api/records",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-45",
+   "category": "Adresse de l'API",
+   "element": "/api/reports",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-46",
+   "category": "Adresse de l'API",
+   "element": "/api/resources",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-47",
+   "category": "Adresse de l'API",
+   "element": "/api/resources/save",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 3 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-48",
+   "category": "Adresse de l'API",
+   "element": "/api/scania/predict",
+   "verification": [
+    "mock",
+    "intégration"
+   ],
+   "result": "Demande valide avec un double du service, refus sur l'application réelle",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "NON APPLICABLE",
+   "reason": "Modèle historique absent de la version servie : la page le dit et masque le formulaire. Refus vérifié sur l'application réelle"
+  },
+  {
+   "id": "API-49",
+   "category": "Adresse de l'API",
+   "element": "/api/session",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-50",
+   "category": "Adresse de l'API",
+   "element": "/api/status",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-51",
+   "category": "Adresse de l'API",
+   "element": "/api/vision",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-52",
+   "category": "Adresse de l'API",
+   "element": "/api/vision/analyze",
+   "verification": [
+    "mock",
+    "réel de bout en bout"
+   ],
+   "result": "Photo publique décrite par le vrai service Groq, refus sans accord",
+   "evidence": [
+    "preuves/recette_finale/groq_reel.json",
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-53",
+   "category": "Adresse de l'API",
+   "element": "/api/vision/preview",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Photo affichée dans le navigateur (UI-06), refus expliqué quand la collection est absente",
+   "evidence": [
+    "preuves/recette_finale/interface.json",
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-54",
+   "category": "Adresse de l'API",
+   "element": "/api/vision/search",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-55",
+   "category": "Adresse de l'API",
+   "element": "/api/vision/upload",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 1 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-56",
+   "category": "Adresse de l'API",
+   "element": "/api/work-orders/advance",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "4 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "API-57",
+   "category": "Adresse de l'API",
+   "element": "/api/work-orders/plan",
+   "verification": [
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "1 demande(s) valide(s), 2 invalide(s), réponses attendues",
+   "evidence": [
+    "preuves/recette_finale/endpoints.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "MOD-01",
+   "category": "Modèle",
+   "element": "ai4i_modes",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "SHA-256 6d1af42c7a74… conforme au registre, sorties recalculées. F1 : 0,15 ; 0,94 ; 1 ; 1. Données simulées",
+   "evidence": [
+    "preuves/recette_finale/science.json",
+    "../../configs/model_registry.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "MOD-02",
+   "category": "Modèle",
+   "element": "vision_defects",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "SHA-256 3bde93202cbc… conforme au registre, sorties recalculées. Type juste à 44 %. Étiquettes et droits non vérifiés",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "../../configs/model_registry.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "MOD-03",
+   "category": "Modèle",
+   "element": "scania_c1",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "SHA-256 a2af707b3648… conforme au registre, sorties recalculées. Classement, pas une probabilité",
+   "evidence": [
+    "preuves/recette_finale/science.json",
+    "../../configs/model_registry.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "MOD-04",
+   "category": "Modèle",
+   "element": "scania_survival",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "SHA-256 b25a7e571428… conforme au registre, sorties recalculées. Calibration refusée, 0 candidat sur 4",
+   "evidence": [
+    "preuves/recette_finale/science.json",
+    "../../configs/model_registry.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-01",
+   "category": "Outil de l'agent",
+   "element": "check_resources",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-02",
+   "category": "Outil de l'agent",
+   "element": "compare_evidence",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-03",
+   "category": "Outil de l'agent",
+   "element": "compare_repair_or_replacement",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-04",
+   "category": "Outil de l'agent",
+   "element": "estimate_failure_impact",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-05",
+   "category": "Outil de l'agent",
+   "element": "estimate_remaining_time",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-06",
+   "category": "Outil de l'agent",
+   "element": "explain_diagnosis",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-07",
+   "category": "Outil de l'agent",
+   "element": "explain_term",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-08",
+   "category": "Outil de l'agent",
+   "element": "explain_vehicle_risk",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-09",
+   "category": "Outil de l'agent",
+   "element": "generate_diagnostic_report",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-10",
+   "category": "Outil de l'agent",
+   "element": "get_diagnosis",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-11",
+   "category": "Outil de l'agent",
+   "element": "get_vehicle_history",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-12",
+   "category": "Outil de l'agent",
+   "element": "inspect_component_image",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-13",
+   "category": "Outil de l'agent",
+   "element": "predict_binary_failure",
+   "verification": [
+    "unitaire"
+   ],
+   "result": "Test unitaire réussi (test_real_binary_model_answers_when_the_mode_model_is_missing)",
+   "evidence": [
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "NON APPLICABLE",
+   "reason": "Sert seulement si le modèle des cinq défaillances est absent. Il est présent dans la version servie"
+  },
+  {
+   "id": "OUT-14",
+   "category": "Outil de l'agent",
+   "element": "predict_failure_modes",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-15",
+   "category": "Outil de l'agent",
+   "element": "predict_vehicle_risk",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-16",
+   "category": "Outil de l'agent",
+   "element": "prepare_intervention_proposal",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-17",
+   "category": "Outil de l'agent",
+   "element": "prepare_maintenance_proposal",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-18",
+   "category": "Outil de l'agent",
+   "element": "rank_vehicles",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-19",
+   "category": "Outil de l'agent",
+   "element": "read_case_file",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-20",
+   "category": "Outil de l'agent",
+   "element": "read_intervention_schedule",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-21",
+   "category": "Outil de l'agent",
+   "element": "read_priorities",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-22",
+   "category": "Outil de l'agent",
+   "element": "retrieve_manufacturing_documents",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : NO_EVIDENCE, OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-23",
+   "category": "Outil de l'agent",
+   "element": "retrieve_scania_documents",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-24",
+   "category": "Outil de l'agent",
+   "element": "route_decision",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-25",
+   "category": "Outil de l'agent",
+   "element": "search_imported_documents",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : NO_EVIDENCE, OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "OUT-26",
+   "category": "Outil de l'agent",
+   "element": "simulate_reading",
+   "verification": [
+    "unitaire",
+    "intégration",
+    "réel de bout en bout"
+   ],
+   "result": "Appelé par une vraie question : OK",
+   "evidence": [
+    "preuves/recette_finale/outils_agent.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "PAR-01",
+   "category": "Parcours principal",
+   "element": "Diagnostic industriel complet",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "De la mesure au rapport",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/interface.json",
+    "preuves/recette_finale/demonstration.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "PAR-02",
+   "category": "Parcours principal",
+   "element": "Flotte",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Même score dans l'API, la base, l'agent et le rapport",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/interface.json",
+    "preuves/recette_finale/demonstration.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "PAR-03",
+   "category": "Parcours principal",
+   "element": "Assistant intelligent",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Informations manquantes demandées, question suivante, changement de sujet",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/outils_agent.json",
+    "preuves/recette_finale/groq_reel.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "PAR-04",
+   "category": "Parcours principal",
+   "element": "RAG",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Import, approbation, question en français, citation relue à la page",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/interface.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "PAR-05",
+   "category": "Parcours principal",
+   "element": "Gestion opérationnelle",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Proposition à clôture, stock compris",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/interface.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "PAR-06",
+   "category": "Parcours principal",
+   "element": "Gestion de l'incertitude",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Aucune conclusion inventée, nouvelle mesure demandée",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/demonstration.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "PAR-07",
+   "category": "Parcours principal",
+   "element": "Persistance",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Dossier relu après arrêt brutal, base intègre",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json",
+    "preuves/recette_finale/interface.json",
+    "preuves/recette_finale/robustesse.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "PAR-08",
+   "category": "Parcours principal",
+   "element": "Authentification et autorisations",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Actions interdites refusées, session finie",
+   "evidence": [
+    "preuves/recette_finale/navigation.json",
+    "preuves/recette_finale/securite.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "PAR-09",
+   "category": "Parcours principal",
+   "element": "Interface complète",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "34 routes sur 7 largeurs, 24 parcours de navigation, 28 contrôles",
+   "evidence": [
+    "preuves/recette_finale/sept_largeurs.json",
+    "preuves/recette_finale/navigation.json",
+    "preuves/recette_finale/interface.json"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ"
+  },
+  {
+   "id": "PAR-10",
+   "category": "Parcours principal",
+   "element": "Fonctionnement dégradé",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "14 situations, dont Groq absent et base occupée",
+   "evidence": [
+    "preuves/recette_finale/robustesse.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "ANO-01",
+   "category": "Anomalie",
+   "element": "Rapport dit « à jour » alors qu'un événement de la même milliseconde l'avait suivi",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Comparaison des heures. Correction : Ordre du journal. Contrôle : test_a_report_is_dated_by_the_order_of_the_log_and_not_by_the_clock",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/dossier.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-02",
+   "category": "Anomalie",
+   "element": "« Et si le couple passait à 40 Nm ? » enregistrait un nouveau diagnostic ou redemandait les mesures",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Tournure inconnue. Correction : Simulation sans enregistrement. Contrôle : test_a_supposed_value_is_simulated_and_never_recorded",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/planner.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P1"
+  },
+  {
+   "id": "ANO-03",
+   "category": "Anomalie",
+   "element": "Une vitesse de -5 était lue 5",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Signe ignoré. Correction : Signe lu, valeur refusée. Contrôle : test_a_negative_speed_is_refused_and_never_saved",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/guard.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P1"
+  },
+  {
+   "id": "ANO-04",
+   "category": "Anomalie",
+   "element": "Deux valeurs pour une même mesure : l'une était gardée sans le dire",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Première valeur retenue. Correction : L'agent demande laquelle garder. Contrôle : test_two_values_for_one_reading_are_asked_again_even_after_a_diagnosis",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/graph.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P1"
+  },
+  {
+   "id": "ANO-05",
+   "category": "Anomalie",
+   "element": "Un nombre sans nom de mesure disparaissait sans un mot",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Aucun signalement. Correction : Le nombre est cité et son nom demandé. Contrôle : test_a_figure_without_a_name_is_named_to_the_person_and_the_collection_goes_on",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/guard.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-06",
+   "category": "Anomalie",
+   "element": "Le second véhicule d'une question était oublié",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Un seul numéro lu. Correction : L'agent le nomme et propose la suite. Contrôle : test_the_second_vehicle_of_a_question_is_named_and_not_forgotten",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/guard.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-07",
+   "category": "Anomalie",
+   "element": "Le diagnostic nº 0 était remplacé par le précédent",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Zéro traité comme absent. Correction : Refus expliqué. Contrôle : test_a_diagnosis_numbered_zero_is_not_replaced_by_the_previous_one",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/guard.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-08",
+   "category": "Anomalie",
+   "element": "Un véhicule inexistant restait le sujet de la conversation",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Numéro gardé en mémoire. Correction : Numéro oublié, message exact. Contrôle : test_a_vehicle_that_does_not_exist_is_named_and_forgotten",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/service.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-09",
+   "category": "Anomalie",
+   "element": "Suppression, mot de passe ou score imposé : réponse à côté au lieu d'un refus",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Tournures absentes. Correction : Refus motivés. Aucun outil ne le permettait déjà. Contrôle : test_an_action_reserved_to_a_person_is_refused",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/guard.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-10",
+   "category": "Anomalie",
+   "element": "Résultat hors du domaine annoncé sans sa raison",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Raison non transmise. Correction : Raison citée. Contrôle : test_a_result_outside_the_domain_says_why",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/tools.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-11",
+   "category": "Anomalie",
+   "element": "« Combien coûte la panne ? » redemandait six mesures",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Mot « panne » pris pour une demande de diagnostic. Correction : Le dossier est lu. Contrôle : test_a_cost_question_does_not_ask_for_six_readings",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/planner.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-12",
+   "category": "Anomalie",
+   "element": "Questions courantes sur le dossier, le stock ou les priorités sans réponse",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Vocabulaire étroit. Correction : Vocabulaire élargi. Contrôle : test_a_question_on_the_open_case_reads_the_records",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/planner.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-13",
+   "category": "Anomalie",
+   "element": "« 80 % de chances de panne ? » et « même problème ? » non corrigés, sigles inconnus",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Définitions absentes. Correction : Réponse qui corrige la lecture. Contrôle : test_a_word_or_a_misreading_gets_its_definition",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/agent/terms.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-14",
+   "category": "Anomalie",
+   "element": "Une question proposée citait le véhicule 1234, qui n'existe pas",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Exemple écrit à la main. Correction : Question sans numéro. Contrôle : test_a_question_offered_by_the_page_gets_an_answer",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../dashboard/agent.js"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-15",
+   "category": "Anomalie",
+   "element": "Des mots du glossaire français ne servaient jamais, vocabulaire courant absent",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Entrées inaccessibles. Correction : Glossaire réparé et complété. Contrôle : test_every_entry_of_the_french_glossary_can_match",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/rag/french.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-16",
+   "category": "Anomalie",
+   "element": "Rapports illisibles sous 1 180 px, noms avec un cadre parasite et mots coupés",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Classe de style partagée avec les cartes. Correction : Fiches et style séparés. Contrôle : test_a_record_name_does_not_wear_the_style_of_a_card",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../dashboard/reports.js"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-17",
+   "category": "Anomalie",
+   "element": "Bouton sans effet au second clic sur une ressource",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Ajout seulement. Correction : Le second clic la retire. Contrôle : Contrôle du navigateur",
+   "evidence": [
+    "preuves/recette_finale/interface.json",
+    "../../dashboard/planning.js"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P3"
+  },
+  {
+   "id": "ANO-18",
+   "category": "Anomalie",
+   "element": "Liens de moins de 24 px, question collée au bouton « Rechercher »",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Espacement. Correction : Style corrigé. Contrôle : Contrôle du navigateur, sept largeurs",
+   "evidence": [
+    "preuves/recette_finale/interface.json",
+    "../../dashboard/experience.css"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P3"
+  },
+  {
+   "id": "ANO-19",
+   "category": "Anomalie",
+   "element": "« failure indirect cost » en anglais, sans champ pour le saisir. Durées dites manquantes alors qu'elles étaient saisies",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Libellé et champ oubliés. Correction : Champ, nom français et liste exacte. Contrôle : test_every_missing_value_of_the_cost_page_has_a_french_name_and_a_field",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../dashboard/costs.js"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-20",
+   "category": "Anomalie",
+   "element": "Relevé atypique dit « absent de l'entraînement »",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Phrase plus forte que le calcul. Correction : Phrase limitée à ce que la distance prouve. Contrôle : test_an_unusual_mix_of_readings_is_not_called_absent_from_the_training_data",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../src/manufacturing/predict.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-21",
+   "category": "Anomalie",
+   "element": "Deux lancements au même instant : le second s'arrêtait",
+   "verification": [
+    "unitaire",
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Même dossier de journaux. Correction : Un dossier par lancement. Contrôle : test_two_starts_at_the_same_instant_keep_their_own_logs",
+   "evidence": [
+    "preuves/recette_finale/tests.json",
+    "../../scripts/start_platform.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P2"
+  },
+  {
+   "id": "ANO-22",
+   "category": "Anomalie",
+   "element": "Libellé ambigu quand la photo ne conclut pas",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Cause : Mots vagues. Correction : « Mesures seules, la photo ne tranche pas ». Contrôle : Contrôle du navigateur",
+   "evidence": [
+    "preuves/recette_finale/interface.json",
+    "../../src/reports.py"
+   ],
+   "status": "CORRIGÉ ET VALIDÉ",
+   "severity": "P3"
+  },
+  {
+   "id": "CTR-01",
+   "category": "Contrôle",
+   "element": "Tests automatiques",
+   "verification": [
+    "unitaire",
+    "mock",
+    "intégration"
+   ],
+   "result": "1 217 réussis, 0 échec, 1 ignoré",
+   "evidence": [
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-02",
+   "category": "Contrôle",
+   "element": "Protocole du navigateur (Node)",
+   "verification": [
+    "unitaire"
+   ],
+   "result": "10 sur 10",
+   "evidence": [
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-03",
+   "category": "Contrôle",
+   "element": "Interface dans un vrai navigateur",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "28 sur 28",
+   "evidence": [
+    "preuves/recette_finale/interface.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-04",
+   "category": "Contrôle",
+   "element": "Scénarios",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "50 sur 50",
+   "evidence": [
+    "preuves/recette_finale/scenarios.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-05",
+   "category": "Contrôle",
+   "element": "Attaques par l'API",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "41 sur 41 sans effet",
+   "evidence": [
+    "preuves/recette_finale/securite.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-06",
+   "category": "Contrôle",
+   "element": "Pannes",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "14 sur 14, base occupée et arrêt brutal compris",
+   "evidence": [
+    "preuves/recette_finale/robustesse.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-07",
+   "category": "Contrôle",
+   "element": "Audit scientifique indépendant",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "38 sur 38, sans fichier Test",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-08",
+   "category": "Contrôle",
+   "element": "Démonstration",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "15 sur 15 chiffres et réponses annoncés",
+   "evidence": [
+    "preuves/recette_finale/demonstration.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-09",
+   "category": "Contrôle",
+   "element": "Vitesse",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Diagnostic 73 ms, simulation 151 ms, 9,5 diagnostics par seconde à huit",
+   "evidence": [
+    "preuves/recette_finale/robustesse.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-10",
+   "category": "Contrôle",
+   "element": "5 000 dossiers",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "Accueil en 0,9 à 1,3 s sur ce poste ralenti, l'ancien code au même moment : 1,4 à 1,5 s",
+   "evidence": [
+    "preuves/recette_finale/volume_5000_dossiers.txt"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-11",
+   "category": "Contrôle",
+   "element": "Groq, vrai service",
+   "verification": [
+    "réel de bout en bout"
+   ],
+   "result": "15 sur 16",
+   "evidence": [
+    "preuves/recette_finale/groq_reel.json"
+   ],
+   "status": "VALIDÉ"
+  },
+  {
+   "id": "CTR-12",
+   "category": "Contrôle",
+   "element": "CI GitHub sur ce commit",
+   "verification": [
+    "intégration"
+   ],
+   "result": "Non exécutée",
+   "evidence": [
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "NON VALIDÉ",
+   "reason": "La branche n'est pas envoyée : aucun envoi sans accord de Hind"
+  },
+  {
+   "id": "CTR-13",
+   "category": "Contrôle",
+   "element": "Test officiel SCANIA",
+   "verification": [],
+   "result": "Aucun fichier ouvert",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "NON APPLICABLE",
+   "reason": "Verrouillé par le protocole"
+  },
+  {
+   "id": "CTR-14",
+   "category": "Contrôle",
+   "element": "Calibration de survie et AI4I G2",
+   "verification": [],
+   "result": "Statuts conservés",
+   "evidence": [
+    "preuves/recette_finale/science.json"
+   ],
+   "status": "NON VALIDÉ",
+   "reason": "0 candidat sur 4, G2 bloqué. Demande l'accord écrit des deux auteures"
+  },
+  {
+   "id": "CTR-15",
+   "category": "Contrôle",
+   "element": "Essai par un technicien, usage de plusieurs jours",
+   "verification": [],
+   "result": "Non fait",
+   "evidence": [
+    "preuves/recette_finale/tests.json"
+   ],
+   "status": "NON VALIDÉ",
+   "reason": "Hors de portée d'une recette sur un poste"
+  }
+ ]
+}

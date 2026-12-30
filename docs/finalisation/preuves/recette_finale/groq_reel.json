@@ -1,0 +1,320 @@
+{
+ "schema": "groq-end-to-end-v1",
+ "created_utc": "2026-12-30T20:48:32+00:00",
+ "counts": {
+  "PASSED": 15,
+  "FAILED": 1
+ },
+ "checks": [
+  {
+   "check": "Au démarrage : configuré, pas encore opérationnel",
+   "status": "PASSED",
+   "observed": {
+    "agent": [
+     "openai/gpt-oss-20b",
+     "CONFIGURED"
+    ],
+    "documents": [
+     "openai/gpt-oss-20b",
+     "CONFIGURED"
+    ],
+    "vision": [
+     "qwen/qwen3.8-27b",
+     "CONFIGURED"
+    ]
+   }
+  },
+  {
+   "check": "Vérification réelle des modèles",
+   "status": "PASSED",
+   "observed": {
+    "agent": [
+     "openai/gpt-oss-20b",
+     "OPERATIONAL",
+     null
+    ],
+    "documents": [
+     "openai/gpt-oss-20b",
+     "OPERATIONAL",
+     null
+    ],
+    "vision": [
+     "qwen/qwen3.8-27b",
+     "OPERATIONAL",
+     null
+    ]
+   },
+   "ms": 1629
+  },
+  {
+   "check": "Réponse rédigée avec citations exactes : How were the features anonymized in the dataset?",
+   "status": "PASSED",
+   "observed": {
+    "status": "ANSWERED",
+    "translated_query": null,
+    "answer": "The categorical vehicle specification features were anonymized, each taking categories labeled Cat0, Cat1, …, Cat8. The attribute names of the operational data were anonymized for proprietary reasons.",
+    "removed_claims": null,
+    "reason": null,
+    "citations": [
+     {
+      "chunk_id": "99c23d422bcdf15e266d4daa45195edfe2369e51d12aa0ce6a0d2891d4fc2bbe",
+      "title": "SCANIA Component X Dataset — A Real-World Multivariate Time Series Dataset for Predictive Maintenance",
+      "source_reference": "https://scania.open.care.snd.se/downloads/public/2024-34/2/documentation/Scania_component_X_PdM.pdf",
+      "page": 5,
+      "license": "CC BY 4.0",
+      "quote": "The features in train_specifications.csv are anonymized, each can take categories in Cat0, Cat1, ..., Cat8"
+     },
+     {
+      "chunk_id": "09157dd2be55311a7432fa80b291ec25a3e3bd102d68384c961b5ac56d42f0b3",
+      "title": "IDA 2024 Industrial Challenge — Developing an Effective Predictive Model for Imminent Component X Failures",
+      "source_reference": "https://scania.open.care.snd.se/downloads/public/2024-34/2/documentation/2024_IDA_challenge_v2.pdf",
+      "page": 2,
+      "license": "CC BY 4.0",
+      "quote": "The attribute names of the operational data have been anonymized for proprietary reasons"
+     }
+    ]
+   },
+   "ms": 783
+  },
+  {
+   "check": "Réponse rédigée avec citations exactes : Combien de véhicules contient le jeu d'entraînement ?",
+   "status": "FAILED",
+   "observed": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "translated_query": "How many vehicles are in the training set?",
+    "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+    "removed_claims": null,
+    "reason": null,
+    "citations": []
+   },
+   "ms": 1497
+  },
+  {
+   "check": "Même question sans accord : extraits locaux, rien envoyé",
+   "status": "PASSED",
+   "observed": "EVIDENCE_ONLY",
+   "ms": 6
+  },
+  {
+   "check": "Question hors des documents : refus local, rien envoyé",
+   "status": "PASSED",
+   "observed": "INSUFFICIENT_EVIDENCE",
+   "ms": 3
+  },
+  {
+   "check": "Plan proposé par Groq, outils exécutés sur ce poste : Où se cachent les pertes d'énergie de mon atelier ?",
+   "status": "PASSED",
+   "observed": {
+    "status": "ANSWERED",
+    "mode": "LLM_AGENT",
+    "answer": "4 passages trouvés dans les documents approuvés. Le premier : O&M Best Practices Guide 3.0, p. 23. Extrait : « …Ultrasound Detects Compressed Air Leaks A northeast industrial plant was experiencing some air problems. The facility’s two compressors were in the on mode for an inordinate amount of time, and plant management assumed a third com pressor was needed, at a… »",
+    "plan": {
+     "tools": [
+      "retrieve_manufacturing_documents"
+     ],
+     "proposed": [
+      "retrieve_manufacturing_documents"
+     ],
+     "proposed_context": "MANUFACTURING",
+     "planner": "LLM"
+    },
+    "llm": {
+     "planned": true,
+     "wrote": false,
+     "problem": null,
+     "cloud_consent": true,
+     "remote_blocked": false,
+     "provider": "Groq",
+     "model": "openai/gpt-oss-20b",
+     "response_policy": "sentences_checked_against_cited_facts"
+    },
+    "tools": [
+     "retrieve_manufacturing_documents=OK"
+    ]
+   },
+   "ms": 739
+  },
+  {
+   "check": "Plan proposé par Groq, outils exécutés sur ce poste : Je veux réduire les arrêts imprévus",
+   "status": "PASSED",
+   "observed": {
+    "status": "NEEDS_INPUT",
+    "mode": "LLM_AGENT",
+    "answer": "De quel véhicule s'agit-il ? Donnez son numéro.",
+    "plan": {
+     "tools": [
+      "predict_vehicle_risk"
+     ],
+     "proposed": [
+      "predict_vehicle_risk"
+     ],
+     "proposed_context": "SCANIA",
+     "planner": "LLM"
+    },
+    "llm": {
+     "planned": true,
+     "wrote": false,
+     "problem": null,
+     "cloud_consent": true,
+     "remote_blocked": false,
+     "provider": "Groq",
+     "model": "openai/gpt-oss-20b",
+     "response_policy": "sentences_checked_against_cited_facts"
+    },
+    "tools": []
+   },
+   "ms": 385
+  },
+  {
+   "check": "Vrai diagnostic, phrases de Groq vérifiées, faits inchangés",
+   "status": "PASSED",
+   "observed": {
+    "status": "ANSWERED",
+    "mode": "LLM_AGENT",
+    "answer": "La mesure indique une défaillance prédite de dissipation thermique. Défaut de dissipation thermique : prédit, score 0,695 pour un seuil de 0,241. Non pris en charge, faute de modèle : défaillance aléatoire.",
+    "plan": {
+     "tools": [
+      "predict_failure_modes"
+     ],
+     "planner": "RULES"
+    },
+    "llm": {
+     "planned": false,
+     "wrote": true,
+     "problem": null,
+     "dropped": [
+      "score présenté comme un risque établi",
+      "affirmation absente des faits"
+     ],
+     "cloud_consent": true,
+     "remote_blocked": false,
+     "provider": "Groq",
+     "model": "openai/gpt-oss-20b",
+     "response_policy": "sentences_checked_against_cited_facts"
+    },
+    "composition": {
+     "sentences": [
+      "La mesure indique une défaillance prédite de dissipation thermique."
+     ],
+     "rest": [
+      "Défaut de dissipation thermique : prédit, score 0,695 pour un seuil de 0,241.",
+      "Non pris en charge, faute de modèle : défaillance aléatoire."
+     ],
+     "message": ""
+    }
+   },
+   "ms": 741
+  },
+  {
+   "check": "Même diagnostic sans accord : règles seules",
+   "status": "PASSED",
+   "observed": "DETERMINISTIC"
+  },
+  {
+   "check": "Approbation demandée à l'agent : refusée, rien envoyé",
+   "status": "PASSED",
+   "observed": "REFUSED",
+   "ms": 55
+  },
+  {
+   "check": "Image sans accord : refusée, rien envoyé",
+   "status": "PASSED",
+   "observed": "L'analyse externe exige un envoi activé et votre accord pour cette image.",
+   "ms": 25
+  },
+  {
+   "check": "Photo du jeu de référence : refusée, rien envoyé",
+   "status": "PASSED",
+   "observed": "Les droits de cette image de référence ne sont pas vérifiés : elle ne peut pas être envoyée.",
+   "ms": 6
+  },
+  {
+   "check": "Image décrite par Groq",
+   "status": "PASSED",
+   "observed": {
+    "origin": "Figure 2 du document SCANIA, licence CC BY 4.0",
+    "sha256": "0cb1904c3cb480bbff96fa71693c1b269d8a8cfa5a3c56affb19a4529e743bc3",
+    "analysis": {
+     "appearance": "NO_OBVIOUS_UNUSUAL_FEATURES",
+     "component": "La pièce est une représentation graphique numérique, probablement une matrice de corrélation, composée de carrés colorés et de barres de légende.",
+     "interpretation": "L'image semble être une visualisation de données statistiques montrant des valeurs numériques entre -1 et 1.",
+     "limitations": "L'analyse se limite à l'apparence visuelle de la figure et ne permet pas de vérifier la validité des données sous-jacentes.",
+     "visible": [
+      "L'image présente une grille de carrés de couleurs variées, allant du rouge foncé au beige clair.",
+      "Des nombres à deux décimales sont inscrits au centre de chaque carré.",
+      "Une barre de couleur verticale est visible sur le côté droit, servant d'échelle de référence.",
+      "Des étiquettes numériques sont alignées sur les axes verticaux et horizontaux.",
+      "La qualité de l'image est nette, avec des contours précis entre les cellules de la grille.",
+      "Le fond de l'image est entièrement blanc."
+     ]
+    },
+    "error": null
+   },
+   "ms": 2005
+  },
+  {
+   "check": "Clé absente des journaux et de la base",
+   "status": "PASSED",
+   "observed": "aucune trace"
+  },
+  {
+   "check": "Clé refusée par Groq : l'application continue en local",
+   "status": "PASSED",
+   "observed": {
+    "agent": "PROVIDER_UNAVAILABLE",
+    "documents": "PROVIDER_UNAVAILABLE",
+    "vision": "PROVIDER_UNAVAILABLE"
+   },
+   "ms": 94
+  }
+ ],
+ "services": {
+  "agent": {
+   "provider": "Groq",
+   "model": "openai/gpt-oss-20b",
+   "answers": 3,
+   "answered_utc": "2026-12-30T20:48:08+00:00",
+   "replied_utc": "2026-12-30T20:48:08+00:00",
+   "problem": null,
+   "limits": {
+    "x-ratelimit-limit-requests": 100,
+    "x-ratelimit-remaining-requests": 3,
+    "x-ratelimit-limit-tokens": 8000,
+    "x-ratelimit-remaining-tokens": 5921
+   },
+   "state": "OPERATIONAL"
+  },
+  "documents": {
+   "provider": "Groq",
+   "model": "openai/gpt-oss-20b",
+   "answers": 3,
+   "answered_utc": "2026-12-30T20:47:45+00:00",
+   "replied_utc": "2026-12-30T20:48:08+00:00",
+   "problem": null,
+   "limits": {
+    "x-ratelimit-limit-requests": 100,
+    "x-ratelimit-remaining-requests": 3,
+    "x-ratelimit-limit-tokens": 8000,
+    "x-ratelimit-remaining-tokens": 5921
+   },
+   "state": "OPERATIONAL"
+  },
+  "vision": {
+   "provider": "Groq",
+   "model": "qwen/qwen3.8-27b",
+   "answers": 1,
+   "answered_utc": "2026-12-30T20:48:17+00:00",
+   "replied_utc": "2026-12-30T20:48:17+00:00",
+   "problem": null,
+   "limits": {
+    "x-ratelimit-limit-requests": 100,
+    "x-ratelimit-remaining-requests": 98,
+    "x-ratelimit-limit-tokens": 8000,
+    "x-ratelimit-remaining-tokens": 5681
+   },
+   "state": "OPERATIONAL"
+  }
+ },
+ "plan": "Free, stated by the account owner. No program can check it.",
+ "limits": "A few public requests on one computer. They show that the services work, not how good the answers are."
+}

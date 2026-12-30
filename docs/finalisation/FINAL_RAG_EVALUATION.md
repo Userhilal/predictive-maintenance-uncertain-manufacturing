@@ -1,6 +1,6 @@
 # Évaluation de la recherche documentaire
 
-> **Dernière mesure, 30 décembre : 13 bonnes pages sur 18 questions de contrôle, contre 3 avant.** Détail et limites : [AUDIT_AGENT_RAG_GROQ.md](AUDIT_AGENT_RAG_GROQ.md). Les tableaux ci-dessous décrivent les mesures précédentes.
+> **Dernière mesure, recette finale du 30 décembre : 9 bonnes pages sur 16 questions écrites à l'aveugle, 14 sur 18 au jeu de contrôle.** Détail : [FINAL_END_TO_END_REPORT.md](FINAL_END_TO_END_REPORT.md). Étape précédente : [AUDIT_AGENT_RAG_GROQ.md](AUDIT_AGENT_RAG_GROQ.md). Les tableaux ci-dessous décrivent les mesures précédentes.
 
 Une nouvelle expérience compare la référence lexicale, un encodeur multilingue local et leur fusion sur 25 questions françaises inédites. Elle vérifie aussi les extraits dans les PDF originaux. [Rapport et reproduction](../rag/multilingual_evaluation.md)
 

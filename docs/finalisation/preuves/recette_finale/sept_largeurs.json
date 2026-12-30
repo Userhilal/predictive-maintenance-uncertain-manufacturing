@@ -1,0 +1,1701 @@
+{
+ "schema": "widths-v1",
+ "commit": "bf351e9",
+ "account": "opérateur",
+ "displays": 238,
+ "passed": 238,
+ "notes": [
+  "« Vue d'ensemble » est un titre réservé aux lecteurs d'écran, masqué à la demande de Hind : sa coupe est voulue.",
+  "Trois contrastes ont été lus pendant l'animation des étapes. Relus page stable : 20 affichages sur 20 sans défaut."
+ ],
+ "rows": [
+  {
+   "width": 320,
+   "route": "overview",
+   "first_reading": [
+    "cut text: Vue d'ensemble"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/new",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/3/measures",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/3/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/3/image",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/3/simulation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/3/impact",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/3/report",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/2",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "diagnosis/9/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "fleet",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "fleet/10228",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "fleet/10228/5",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "reports",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "decisions/pending/3",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "decisions/approved/1",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "decisions/approved",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "decisions/rejected",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "decisions/superseded",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "decisions/planning",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "decisions/resources",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "decisions/costs",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "assistant/agent",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "assistant/library",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "assistant/equipment",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "assistant/method",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "admin/health",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "admin/models",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "admin/evaluation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "admin/data",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "admin/monitoring",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "admin/experiments",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "admin/audit",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 320,
+   "route": "admin/tools",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "overview",
+   "first_reading": [
+    "cut text: Vue d'ensemble"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/new",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/3/measures",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/3/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/3/image",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/3/simulation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/3/impact",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/3/report",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/2",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "diagnosis/9/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "fleet",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "fleet/10228",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "fleet/10228/5",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "reports",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "decisions/pending/3",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "decisions/approved/1",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "decisions/approved",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "decisions/rejected",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "decisions/superseded",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "decisions/planning",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "decisions/resources",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "decisions/costs",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "assistant/agent",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "assistant/library",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "assistant/equipment",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "assistant/method",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "admin/health",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "admin/models",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "admin/evaluation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "admin/data",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "admin/monitoring",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "admin/experiments",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "admin/audit",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 390,
+   "route": "admin/tools",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "overview",
+   "first_reading": [
+    "cut text: Vue d'ensemble"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/new",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/3/measures",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/3/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/3/image",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/3/simulation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/3/impact",
+   "first_reading": [
+    "contrast 1.92: 1"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/3/report",
+   "first_reading": [
+    "contrast 1.92: 1"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/2",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "diagnosis/9/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "fleet",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "fleet/10228",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "fleet/10228/5",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "reports",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "decisions/pending/3",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "decisions/approved/1",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "decisions/approved",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "decisions/rejected",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "decisions/superseded",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "decisions/planning",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "decisions/resources",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "decisions/costs",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "assistant/agent",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "assistant/library",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "assistant/equipment",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "assistant/method",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "admin/health",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "admin/models",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "admin/evaluation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "admin/data",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "admin/monitoring",
+   "first_reading": [
+    "cut text: Vue d'ensemble"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "admin/experiments",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "admin/audit",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 768,
+   "route": "admin/tools",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "overview",
+   "first_reading": [
+    "cut text: Vue d'ensemble"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/new",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/3/measures",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/3/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/3/image",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/3/simulation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/3/impact",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/3/report",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/2",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "diagnosis/9/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "fleet",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "fleet/10228",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "fleet/10228/5",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "reports",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "decisions/pending/3",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "decisions/approved/1",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "decisions/approved",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "decisions/rejected",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "decisions/superseded",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "decisions/planning",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "decisions/resources",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "decisions/costs",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "assistant/agent",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "assistant/library",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "assistant/equipment",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "assistant/method",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "admin/health",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "admin/models",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "admin/evaluation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "admin/data",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "admin/monitoring",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "admin/experiments",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "admin/audit",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1024,
+   "route": "admin/tools",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "overview",
+   "first_reading": [
+    "cut text: Vue d'ensemble"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/new",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/3/measures",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/3/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/3/image",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/3/simulation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/3/impact",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/3/report",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/2",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "diagnosis/9/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "fleet",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "fleet/10228",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "fleet/10228/5",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "reports",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "decisions/pending/3",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "decisions/approved/1",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "decisions/approved",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "decisions/rejected",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "decisions/superseded",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "decisions/planning",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "decisions/resources",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "decisions/costs",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "assistant/agent",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "assistant/library",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "assistant/equipment",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "assistant/method",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "admin/health",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "admin/models",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "admin/evaluation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "admin/data",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "admin/monitoring",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "admin/experiments",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "admin/audit",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1240,
+   "route": "admin/tools",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "overview",
+   "first_reading": [
+    "cut text: Vue d'ensemble"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/new",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/3/measures",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/3/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/3/image",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/3/simulation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/3/impact",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/3/report",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/2",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "diagnosis/9/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "fleet",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "fleet/10228",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "fleet/10228/5",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "reports",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "decisions/pending/3",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "decisions/approved/1",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "decisions/approved",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "decisions/rejected",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "decisions/superseded",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "decisions/planning",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "decisions/resources",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "decisions/costs",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "assistant/agent",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "assistant/library",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "assistant/equipment",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "assistant/method",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "admin/health",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "admin/models",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "admin/evaluation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "admin/data",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "admin/monitoring",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "admin/experiments",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "admin/audit",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1440,
+   "route": "admin/tools",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "overview",
+   "first_reading": [
+    "cut text: Vue d'ensemble"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/new",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/3/measures",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/3/results",
+   "first_reading": [
+    "contrast 2.72: 1"
+   ],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/3/image",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/3/simulation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/3/impact",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/3/report",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/2",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "diagnosis/9/results",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "fleet",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "fleet/10228",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "fleet/10228/5",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "reports",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "decisions/pending/3",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "decisions/approved/1",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "decisions/approved",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "decisions/rejected",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "decisions/superseded",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "decisions/planning",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "decisions/resources",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "decisions/costs",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "assistant/agent",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "assistant/library",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "assistant/equipment",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "assistant/method",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "admin/health",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "admin/models",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "admin/evaluation",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "admin/data",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "admin/monitoring",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "admin/experiments",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "admin/audit",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  },
+  {
+   "width": 1920,
+   "route": "admin/tools",
+   "first_reading": [],
+   "network_or_script_errors": [],
+   "result": "PASSED"
+  }
+ ]
+}

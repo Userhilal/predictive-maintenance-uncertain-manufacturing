@@ -1,0 +1,384 @@
+{
+ "observed_utc": "2026-12-30T21:49:19Z",
+ "scope": "Train et Validation seulement. Aucun fichier Test ouvert. Aucun entraînement.",
+ "passed": 38,
+ "total": 38,
+ "checks": [
+  {
+   "area": "Données machines",
+   "check": "dimensions 6981 + 1497",
+   "passed": true,
+   "seen": [
+    6981,
+    1497
+   ]
+  },
+  {
+   "area": "Données machines",
+   "check": "aucune valeur manquante ou non finie",
+   "passed": true,
+   "seen": 0
+  },
+  {
+   "area": "Données machines",
+   "check": "unités plausibles (K, tr/min, Nm, min)",
+   "passed": true,
+   "seen": {
+    "air_temperature_K": [
+     295.3,
+     304.5
+    ],
+    "process_temperature_K": [
+     305.7,
+     313.8
+    ],
+    "rotational_speed_rpm": [
+     1181.0,
+     2886.0
+    ],
+    "torque_Nm": [
+     3.8,
+     76.6
+    ],
+    "tool_wear_min": [
+     0.0,
+     253.0
+    ]
+   }
+  },
+  {
+   "area": "Données machines",
+   "check": "procédé toujours plus chaud que l'air",
+   "passed": true,
+   "seen": 7.599999999999966
+  },
+  {
+   "area": "Données machines",
+   "check": "aucune ligne identique entre Train et Validation",
+   "passed": true,
+   "seen": 0
+  },
+  {
+   "area": "Données machines",
+   "check": "aucun identifiant commun",
+   "passed": true,
+   "seen": 0
+  },
+  {
+   "area": "Données machines",
+   "check": "déséquilibre des classes connu",
+   "passed": true,
+   "seen": {
+    "TWF": [
+     32,
+     6
+    ],
+    "HDF": [
+     75,
+     23
+    ],
+    "PWF": [
+     75,
+     11
+    ],
+    "OSF": [
+     68,
+     15
+    ],
+    "RNF": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "area": "Données machines",
+   "check": "les cibles HDF, PWF, OSF suivent la règle publiée",
+   "passed": true,
+   "seen": {
+    "accord": {
+     "HDF": 8478,
+     "PWF": 8478,
+     "OSF": 8478
+    },
+    "lignes": 8478
+   }
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "empreinte du paquet = registre",
+   "passed": true,
+   "seen": "6d1af42c7a746a3a"
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "TWF : matrice de confusion recalculée = publiée",
+   "passed": true,
+   "seen": {
+    "tn": 1473,
+    "fp": 18,
+    "fn": 4,
+    "tp": 2
+   }
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "HDF : matrice de confusion recalculée = publiée",
+   "passed": true,
+   "seen": {
+    "tn": 1471,
+    "fp": 3,
+    "fn": 0,
+    "tp": 23
+   }
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "PWF : matrice de confusion recalculée = publiée",
+   "passed": true,
+   "seen": {
+    "tn": 1486,
+    "fp": 0,
+    "fn": 0,
+    "tp": 11
+   }
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "OSF : matrice de confusion recalculée = publiée",
+   "passed": true,
+   "seen": {
+    "tn": 1482,
+    "fp": 0,
+    "fn": 0,
+    "tp": 15
+   }
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "seuils servis = seuils du paquet",
+   "passed": true,
+   "seen": {
+    "TWF": 0.08702380952380953,
+    "HDF": 0.2409285714285714,
+    "PWF": 0.3399682539682539,
+    "OSF": 0.4892896825396825
+   }
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "score de l'API = score recalculé sur 30 relevés de Validation",
+   "passed": true,
+   "seen": 0
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "état affiché = vote des cinq versions et seuil",
+   "passed": true,
+   "seen": []
+  },
+  {
+   "area": "Explicabilité",
+   "check": "contributions = valeurs de Shapley par permutations (120 ordres)",
+   "passed": true,
+   "seen": 1.6653345369377348e-15
+  },
+  {
+   "area": "Explicabilité",
+   "check": "somme des contributions = score moins référence",
+   "passed": true,
+   "seen": 1.1102230246251565e-16
+  },
+  {
+   "area": "Performance",
+   "check": "latence d'un diagnostic (médiane, max) en s",
+   "passed": true,
+   "seen": [
+    0.068,
+    0.78
+   ]
+  },
+  {
+   "area": "Modèles de pannes",
+   "check": "le score de surcharge réagit au couple",
+   "passed": true,
+   "seen": [
+    0.002,
+    0.002,
+    0.002,
+    0.02,
+    0.853,
+    0.928
+   ]
+  },
+  {
+   "area": "Incertitude",
+   "check": "températures inversées : aucune prédiction",
+   "passed": true,
+   "seen": "OUT_OF_DISTRIBUTION"
+  },
+  {
+   "area": "Incertitude",
+   "check": "hors domaine (couple 500) : abstention",
+   "passed": true,
+   "seen": [
+    "Couple : 500 Nm, hors de la plage d'entraînement 3,8–76,6."
+   ]
+  },
+  {
+   "area": "Incertitude",
+   "check": "hors domaine (vitesse 100000) : abstention",
+   "passed": true,
+   "seen": [
+    "Vitesse de rotation : 100000 tr/min, hors de la plage d'entraînement 1181–2886."
+   ]
+  },
+  {
+   "area": "Incertitude",
+   "check": "hors domaine (usure 900) : abstention",
+   "passed": true,
+   "seen": [
+    "Usure de l'outil : 900 min, hors de la plage d'entraînement 0–253."
+   ]
+  },
+  {
+   "area": "Incertitude",
+   "check": "hors domaine (combinaison inédite) : abstention",
+   "passed": true,
+   "seen": [
+    "Chaque relevé est dans sa plage, mais leur combinaison est plus atypique que tous les relevés d'entraînement."
+   ]
+  },
+  {
+   "area": "Explicabilité",
+   "check": "la première mesure explicative reste la même si le couple varie de 0,2 %",
+   "passed": true,
+   "seen": "10 sur 10"
+  },
+  {
+   "area": "Rapports",
+   "check": "scores et seuils du rapport = API",
+   "passed": true,
+   "seen": {
+    "Usure de l'outil (TWF)": [
+     "Usure de l'outil (TWF)",
+     "Non prédit",
+     "0,000 / 0,087",
+     "Peu fiable en validation : précision 10 %, rappel 33 % sur 6 cas. Le jeu de données simulé tire cette panne au hasard."
+    ],
+    "Défaut de dissipation thermique (HDF)": [
+     "Défaut de dissipation thermique (HDF)",
+     "Prédit",
+     "0,781 / 0,241",
+     "Validé sur 23 cas seulement. L'étiquette du jeu est une formule de ces mêmes mesures."
+    ],
+    "Défaut de puissance (PWF)": [
+     "Défaut de puissance (PWF)",
+     "Non prédit",
+     "0,001 / 0,340",
+     "Validé sur 11 cas seulement. L'étiquette du jeu est une formule de ces mêmes mesures."
+    ],
+    "Surcharge mécanique (OSF)": [
+     "Surcharge mécanique (OSF)",
+     "Non prédit",
+     "0,001 / 0,489",
+     "Validé sur 15 cas seulement. L'étiquette du jeu est une formule de ces mêmes mesures."
+    ],
+    "Défaillance aléatoire (RNF)": [
+     "Défaillance aléatoire (RNF)",
+     "Non pris en charge",
+     "—",
+     "Aucun modèle : 1 seul exemple à l'entraînement."
+    ]
+   }
+  },
+  {
+   "area": "Flotte",
+   "check": "empreinte du paquet = registre",
+   "passed": true,
+   "seen": "a2af707b36480f1f"
+  },
+  {
+   "area": "Flotte",
+   "check": "relevés ordonnés dans le temps pour chaque véhicule",
+   "passed": true,
+   "seen": 108564
+  },
+  {
+   "area": "Flotte",
+   "check": "score de risque de l'API = score recalculé (26 relevés)",
+   "passed": true,
+   "seen": 0
+  },
+  {
+   "area": "Flotte",
+   "check": "niveau et proposition suivent exactement le seuil",
+   "passed": true,
+   "seen": 0.11401298867667663
+  },
+  {
+   "area": "Survie",
+   "check": "risques Cox et Weibull recalculés aux quatre horizons",
+   "passed": true,
+   "seen": [
+    5.551115123125783e-17,
+    5.659535340374333e-17
+   ]
+  },
+  {
+   "area": "Survie",
+   "check": "quantiles cohérents avec la courbe de Weibull",
+   "passed": true,
+   "seen": 1.1102230246251565e-16
+  },
+  {
+   "area": "Survie",
+   "check": "courbes : 1 au départ, jamais croissantes",
+   "passed": true,
+   "seen": true
+  },
+  {
+   "area": "Explicabilité",
+   "check": "contributions Cox : somme = prédicteur linéaire",
+   "passed": true,
+   "seen": 6.661338147750939e-16
+  },
+  {
+   "area": "Survie",
+   "check": "unité : pas de temps anonymisés, jamais heures ou jours",
+   "passed": true,
+   "seen": [
+    "pas de temps anonymisés"
+   ]
+  },
+  {
+   "area": "Performance",
+   "check": "latence d'une analyse de véhicule (médiane, max) en s",
+   "passed": true,
+   "seen": [
+    0.006,
+    0.012
+   ]
+  },
+  {
+   "area": "Flotte",
+   "check": "changer les relevés suivants ne change pas le score (transformation du dépôt)",
+   "passed": true,
+   "seen": {
+    "relevés suivants modifiés": [
+     13,
+     14,
+     9,
+     20,
+     12,
+     48,
+     25,
+     14,
+     39,
+     54
+    ],
+    "écart maximal": 0.0
+   }
+  }
+ ]
+}

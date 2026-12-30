@@ -1,0 +1,806 @@
+{
+ "created_utc": "2026-12-30T21:46:07+00:00",
+ "questions_sha256": "ea99bfae3ed67b69ed88ba962d99c10f040ab7d1bd73b1717aa6c045fd0c9fac",
+ "questions": "manufacturing_rag_final_acceptance.json",
+ "retrieval": {
+  "method": "BM25_TFIDF_RRF"
+ },
+ "summary": {
+  "page_in_first_five": {
+   "right": 15,
+   "of": 16,
+   "wilson_95": [
+    0.7167,
+    0.9889
+   ]
+  },
+  "page_first": 7,
+  "silent": 0,
+  "mean_reciprocal_rank": 0.6291666666666667,
+  "refused_when_absent": {
+   "right": 10,
+   "of": 10,
+   "wilson_95": [
+    0.7225,
+    1.0
+   ]
+  },
+  "by_language": {
+   "fr": {
+    "right": 11,
+    "of": 12,
+    "wilson_95": [
+     0.6461,
+     0.9851
+    ]
+   },
+   "en": {
+    "right": 4,
+    "of": 4,
+    "wilson_95": [
+     0.5101,
+     1.0
+    ]
+   }
+  },
+  "by_kind": {
+   "simple": {
+    "right": 13,
+    "of": 13,
+    "wilson_95": [
+     0.7719,
+     1.0
+    ]
+   },
+   "complex": {
+    "right": 0,
+    "of": 1,
+    "wilson_95": [
+     0.0,
+     0.7935
+    ]
+   },
+   "reworded": {
+    "right": 2,
+    "of": 2,
+    "wilson_95": [
+     0.3424,
+     1.0
+    ]
+   },
+   "absent": {
+    "right": 5,
+    "of": 5,
+    "wilson_95": [
+     0.5655,
+     1.0
+    ]
+   },
+   "outside": {
+    "right": 3,
+    "of": 3,
+    "wilson_95": [
+     0.4385,
+     1.0
+    ]
+   },
+   "ambiguous": {
+    "right": 2,
+    "of": 2,
+    "wilson_95": [
+     0.3424,
+     1.0
+    ]
+   }
+  },
+  "median_ms": 7.1
+ },
+ "details": [
+  {
+   "id": "R1",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que doit inscrire le conducteur de chaudière lorsque des cycles trop fréquents apparaissent ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     15
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     15
+    ],
+    [
+     "OM_9.pdf",
+     14
+    ]
+   ],
+   "rank": 1,
+   "ms": 12.3,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R2",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quel facteur de puissance minimal faut-il demander pour un ballast ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     139
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     138
+    ],
+    [
+     "OM_9.pdf",
+     139
+    ],
+    [
+     "OM_9.pdf",
+     77
+    ],
+    [
+     "OM_9.pdf",
+     143
+    ]
+   ],
+   "rank": 2,
+   "ms": 6.4,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R3",
+   "kind": "simple",
+   "language": "fr",
+   "question": "À quoi reconnaît-on de la suie sur une chaudière et que faire dans ce cas ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     8
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     10
+    ],
+    [
+     "OM_9.pdf",
+     8
+    ],
+    [
+     "OM_9.pdf",
+     9
+    ],
+    [
+     "OM_9.pdf",
+     10
+    ]
+   ],
+   "rank": 2,
+   "ms": 6.1,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R4",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quand remplacer les filtres d'une conduite d'air comprimé ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     133
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     127
+    ],
+    [
+     "OM_9.pdf",
+     133
+    ],
+    [
+     "OM_9.pdf",
+     125
+    ],
+    [
+     "OM_9.pdf",
+     127
+    ]
+   ],
+   "rank": 2,
+   "ms": 7.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R5",
+   "kind": "complex",
+   "language": "fr",
+   "question": "Combien coûtaient par an les fuites d'air comprimé de l'étude et combien leur réparation a-t-elle coûté ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     132
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     131
+    ],
+    [
+     "OM_9.pdf",
+     125
+    ],
+    [
+     "OM_6.pdf",
+     23
+    ],
+    [
+     "OM_9.pdf",
+     125
+    ],
+    [
+     "OM_9.pdf",
+     129
+    ]
+   ],
+   "rank": null,
+   "ms": 8.1,
+   "right": false,
+   "untranslated": []
+  },
+  {
+   "id": "R6",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Existe-t-il une limite de vibration absolue au-delà de laquelle une machine tombe en panne ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_6.pdf",
+     26
+    ]
+   ],
+   "found": [
+    [
+     "OM_6.pdf",
+     25
+    ],
+    [
+     "OM_6.pdf",
+     26
+    ],
+    [
+     "OM_6.pdf",
+     25
+    ],
+    [
+     "OM_9.pdf",
+     90
+    ],
+    [
+     "OM_9.pdf",
+     101
+    ]
+   ],
+   "rank": 2,
+   "ms": 8.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R7",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Pourquoi poser un compteur sur l'eau d'appoint d'une chaudière ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     25
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     25
+    ],
+    [
+     "OM_9.pdf",
+     25
+    ],
+    [
+     "OM_9.pdf",
+     66
+    ],
+    [
+     "OM_9.pdf",
+     67
+    ],
+    [
+     "OM_9.pdf",
+     66
+    ]
+   ],
+   "rank": 1,
+   "ms": 7.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R8",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quels défauts rencontre-t-on sur les vannes de régulation d'une installation de chauffage et de climatisation ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     75
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     75
+    ],
+    [
+     "OM_9.pdf",
+     73
+    ],
+    [
+     "OM_9.pdf",
+     75
+    ],
+    [
+     "OM_9.pdf",
+     73
+    ]
+   ],
+   "rank": 1,
+   "ms": 8.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R9",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Que se passe-t-il quand un purgeur de vapeur reste bloqué en position ouverte ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     41
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     41
+    ],
+    [
+     "OM_9.pdf",
+     37
+    ],
+    [
+     "OM_9.pdf",
+     45
+    ],
+    [
+     "OM_9.pdf",
+     38
+    ],
+    [
+     "OM_9.pdf",
+     40
+    ]
+   ],
+   "rank": 1,
+   "ms": 7.4,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R10",
+   "kind": "simple",
+   "language": "fr",
+   "question": "Quelles sont les deux pièces principales d'une pompe centrifuge ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     98
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     97
+    ],
+    [
+     "OM_9.pdf",
+     97
+    ],
+    [
+     "OM_9.pdf",
+     98
+    ],
+    [
+     "OM_9.pdf",
+     121
+    ],
+    [
+     "OM_9.pdf",
+     103
+    ]
+   ],
+   "rank": 3,
+   "ms": 8.4,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R11",
+   "kind": "reworded",
+   "language": "fr",
+   "question": "Quelle protection est indispensable au refoulement d'une pompe volumétrique ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     99
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     99
+    ],
+    [
+     "OM_9.pdf",
+     103
+    ],
+    [
+     "OM_9.pdf",
+     63
+    ]
+   ],
+   "rank": 1,
+   "ms": 7.1,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R12",
+   "kind": "simple",
+   "language": "fr",
+   "question": "À quoi sert le collecteur d'un moteur à courant continu ?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     111
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     109
+    ],
+    [
+     "OM_9.pdf",
+     109
+    ],
+    [
+     "OM_9.pdf",
+     110
+    ],
+    [
+     "OM_9.pdf",
+     109
+    ],
+    [
+     "OM_9.pdf",
+     111
+    ]
+   ],
+   "rank": 5,
+   "ms": 6.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R13",
+   "kind": "simple",
+   "language": "en",
+   "question": "What are the two main components of a centrifugal pump?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     98
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     98
+    ],
+    [
+     "OM_9.pdf",
+     97
+    ],
+    [
+     "OM_9.pdf",
+     103
+    ]
+   ],
+   "rank": 1,
+   "ms": 11.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R14",
+   "kind": "simple",
+   "language": "en",
+   "question": "How does the torque spike change after drilling 80 holes in steel?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "nbsir77-1423.pdf",
+     12
+    ]
+   ],
+   "found": [
+    [
+     "nbsir77-1423.pdf",
+     24
+    ],
+    [
+     "nbsir77-1423.pdf",
+     11
+    ],
+    [
+     "nbsir77-1423.pdf",
+     12
+    ],
+    [
+     "nbsir77-1423.pdf",
+     28
+    ],
+    [
+     "nbsir77-1423.pdf",
+     5
+    ]
+   ],
+   "rank": 3,
+   "ms": 10.6,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R15",
+   "kind": "simple",
+   "language": "en",
+   "question": "What are the three basic methods for evaluating a steam trap?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     41
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     41
+    ],
+    [
+     "OM_9.pdf",
+     34
+    ],
+    [
+     "OM_9.pdf",
+     42
+    ]
+   ],
+   "rank": 1,
+   "ms": 11.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "R16",
+   "kind": "simple",
+   "language": "en",
+   "question": "When should compressed air line filters be replaced?",
+   "status": "EVIDENCE_ONLY",
+   "expected": [
+    [
+     "OM_9.pdf",
+     133
+    ]
+   ],
+   "found": [
+    [
+     "OM_9.pdf",
+     122
+    ],
+    [
+     "OM_9.pdf",
+     130
+    ],
+    [
+     "OM_9.pdf",
+     125
+    ],
+    [
+     "OM_9.pdf",
+     124
+    ],
+    [
+     "OM_9.pdf",
+     133
+    ]
+   ],
+   "rank": 5,
+   "ms": 9.8,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "V1",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quelle huile utiliser dans le réducteur d'un robot KUKA ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 0.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "V2",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Quel est le délai de livraison d'une broche de fraiseuse Haas ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 3.0,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "V3",
+   "kind": "absent",
+   "language": "en",
+   "question": "What is the torque specification for an ISO 40 tool holder pull stud?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 3.5,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "V4",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Combien de temps dure la garantie d'un compresseur Atlas Copco ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 1.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "V5",
+   "kind": "absent",
+   "language": "fr",
+   "question": "Comment régler l'injection d'un moteur de camion Volvo ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 2.2,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "V6",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Qui a peint la Joconde ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 1.7,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "V7",
+   "kind": "outside",
+   "language": "en",
+   "question": "What is the weather in Rabat tomorrow?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 1.9,
+   "right": true,
+   "untranslated": []
+  },
+  {
+   "id": "V8",
+   "kind": "outside",
+   "language": "fr",
+   "question": "Comment demander un visa pour le Canada ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 3.8,
+   "right": true,
+   "untranslated": [
+    "visa"
+   ]
+  },
+  {
+   "id": "V9",
+   "kind": "ambiguous",
+   "language": "fr",
+   "question": "Et l'autre, c'est pareil ?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 4.1,
+   "right": true,
+   "untranslated": [
+    "pareil"
+   ]
+  },
+  {
+   "id": "V10",
+   "kind": "ambiguous",
+   "language": "en",
+   "question": "Is it normal?",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "expected": [],
+   "found": [],
+   "rank": null,
+   "ms": 0.8,
+   "right": true,
+   "untranslated": []
+  }
+ ]
+}
