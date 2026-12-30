@@ -1,5 +1,5 @@
 /* Human decisions on proposals, then the work order and the schedule of each approved one. */
-import {bullets, button, byId, createReport, el, empty, factList, FAILURES, guarded, link, moment, number, onShow, post, range, recorded, request, say, state, table, tag, whole} from "./core.js";
+import {bullets, busy, button, byId, createReport, el, empty, factList, FAILURES, guarded, icon, link, moment, number, onShow, post, range, recorded, request, say, state, table, tag, whole, working} from "./core.js";
 import {signalsOf} from "./journey.js";
 import {forgetResources, planFacts, planForm} from "./planning.js";
 import {showResources} from "./resources.js";
@@ -8,7 +8,9 @@ const VIEWS = {pending: "PENDING", approved: "APPROVED", rejected: "REJECTED", s
 const NOTHING = {pending: "Aucune proposition en attente. Une proposition vient d'un diagnostic dont vous avez évalué l'impact, ou d'un véhicule qui atteint le seuil de revue.",
   approved: "Aucune proposition approuvée.", rejected: "Aucune proposition refusée.", superseded: "Aucune proposition remplacée par une analyse plus récente."};
 const MOVES = {IN_PROGRESS: "Commencer l'intervention", ON_HOLD: "Mettre en pause", DONE: "Terminer l'intervention", CANCELLED: "Annuler l'ordre"};
+const MOVE_ICONS = {IN_PROGRESS: "play", ON_HOLD: "pause", DONE: "check", CANCELLED: "close"};
 const ORDER = ["URGENT", "HIGH", "MEDIUM", "LOW"];
+let span = 0;  // Days drawn on the time line, 0 for everything.
 let proposals = [], view = "pending", wanted = null;
 
 export function refreshPending(count) {
@@ -18,15 +20,20 @@ export function refreshPending(count) {
 
 /* The list is always read again after an action, so it shows what the server stored. */
 async function act(card, path, payload, done) {
+  const pressed = card.contains(document.activeElement) ? document.activeElement : null, wide = card.id;
   for (const item of card.querySelectorAll("button")) item.disabled = true;
-  let text;
+  if (pressed?.tagName === "BUTTON") working(pressed);
+  let text, saved = false;
   try {
     text = done(await post(path, payload));
+    saved = true;
     recorded();
   } catch (error) {
     text = error.message;
   }
   await guarded(load, "decide-message")();
+  byId("decide-message").classList.toggle("success", saved);
+  if (saved) document.getElementById(wide)?.classList.add("changed");  // The server recorded the new state.
   byId("decide-message").textContent = text;
   byId("decide-message").scrollIntoView({block: "center"});
 }
@@ -52,8 +59,8 @@ function decisionForm(card, row) {
       result => "Proposition nº " + row.id + " " + say(decision).toLowerCase() + "." +
         (result.work_order_id ? " L'ordre de travail nº " + result.work_order_id + " est ouvert." : ""));
   };
-  return el("div", [label, reason, error, el("div", [button("Approuver et ouvrir un ordre de travail", decide("APPROVED")),
-    button("Refuser", decide("REJECTED"), "secondary")], "actions tight")], "decide");
+  return el("div", [label, reason, error, el("div", [button([icon("check"), "Approuver et ouvrir un ordre de travail"], decide("APPROVED")),
+    button([icon("close"), "Refuser"], decide("REJECTED"), "secondary")], "actions tight")], "decide");
 }
 
 /* A conflict is shown to the planner. The software never moves an intervention by itself. */
@@ -80,7 +87,7 @@ function schedule(card, row) {
     byId("decide-message").scrollIntoView({block: "center"});
   };
   return el("details", [el("summary", row.work_order_plan?.start ? "Modifier le planning" : "Planifier"), plan.node, error,
-    el("div", button("Enregistrer le planning", () => save(false)), "actions")]);
+    el("div", button([icon("planning"), "Enregistrer le planning"], () => save(false)), "actions")]);
 }
 
 function orderBlock(card, row) {
@@ -91,7 +98,7 @@ function orderBlock(card, row) {
     ["Fin", moment(row.closing.at) + ", par " + row.closing.by], ...(row.closing.used.length ? [["Pièces utilisées", row.closing.used.join(", ")]] : [])]));
   if (!row.next_statuses.length) return block;
   const moves = el("div", undefined, "actions");
-  moves.append(...row.next_statuses.map(status => button(status === "IN_PROGRESS" && row.work_order_status === "ON_HOLD" ? "Reprendre l'intervention" : MOVES[status], () => {
+  moves.append(...row.next_statuses.map(status => button([icon(MOVE_ICONS[status]), status === "IN_PROGRESS" && row.work_order_status === "ON_HOLD" ? "Reprendre l'intervention" : MOVES[status]], () => {
     if (["DONE", "CANCELLED"].includes(status)) {
       const form = closingForm(card, row, status);
       moves.replaceWith(form.node);
@@ -162,12 +169,21 @@ function evidence(row, rank, waiting) {
     ...(row.work_order_id ? [] : planFacts(row.plan))];
 }
 
+/* Where the proposal stands, from its recorded states only. */
+function track(row) {
+  const refused = {REJECTED: "Refusée", SUPERSEDED: "Remplacée"}[row.status], order = row.work_order_status, begun = ["IN_PROGRESS", "ON_HOLD", "DONE"].includes(order);
+  const steps = refused ? [["clipboard", "Proposée", "past"], ["close", refused, "stopped"]] : [["clipboard", "Proposée", "past"],
+    ["shield", row.status === "PENDING" ? "À valider" : "Approuvée", row.status === "PENDING" ? "now" : "past"], ["wrench", order === "ON_HOLD" ? "En pause" : "Intervention", begun ? order === "DONE" ? "past" : "now" : ""],
+    order === "CANCELLED" ? ["close", "Annulée", "stopped"] : ["flag", "Terminée", order === "DONE" ? "past" : ""]];
+  return el("ol", steps.map(([name, text, kind]) => el("li", [icon(name), el("span", text)], kind)), "track");
+}
+
 function proposalCard(row, rank, waiting) {
   const card = el("article", undefined, "panel proposal"), pending = row.status === "PENDING", message = el("p", "", "message");
   card.dataset.status = row.status;
   card.id = "proposal-" + row.id;
   card.tabIndex = -1;
-  card.append(el("div", [el("h2", heading(row)), tag(say(row.status), row.status === "APPROVED" ? "ok" : pending ? "warn" : "")], "panel-head"),
+  card.append(el("div", [el("span", icon(industrial(row) ? "machine" : "fleet"), "card-tile"), el("h2", heading(row)), tag(say(row.status), row.status === "APPROVED" ? "ok" : pending ? "warn" : "")], "panel-head"), track(row),
     factList([...evidence(row, rank, waiting),
       ...(row.decision ? [["Décision", say(row.decision) + " par " + row.decided_by + " le " + moment(row.decided)], ["Motif de la décision", row.decision_reason]] : [])]));
   card.append(el("details", [el("summary", "Ce qui reste incertain"), bullets(doubts(row))]));
@@ -179,13 +195,49 @@ function proposalCard(row, rank, waiting) {
   if (pending && industrial(row) && row.submitted_by === state.account?.username) card.append(el("p", "Une autre personne doit valider votre proposition.", "message"));
   else if (pending && state.account?.role === "approver") card.append(decisionForm(card, row));
   else if (pending) card.append(el("p", state.account ? "Votre compte d'opérateur ne permet pas de décider." : "Connectez-vous comme approbateur pour décider.", "message"));
-  card.append(el("div", [industrial(row) ? link("Voir le diagnostic", "#diagnosis/" + row.prediction_id, "button-link") : link("Voir le véhicule", "#fleet/" + row.vehicle + "/" + row.prediction_id, "button-link"),
-    button("Créer le rapport", async (event) => {
-      event.target.disabled = true;
-      await createReport(industrial(row) ? "diagnosis" : "evaluation", row.prediction_id, message);
-      event.target.disabled = false;
-    }, "secondary")], "actions foot-actions"), message);
+  card.append(el("div", [industrial(row) ? link([icon("diagnosis"), "Voir le diagnostic"], "#diagnosis/" + row.prediction_id, "button-link") : link([icon("fleet"), "Voir le véhicule"], "#fleet/" + row.vehicle + "/" + row.prediction_id, "button-link"),
+    button([icon("reports"), "Créer le rapport"], event => busy(event.currentTarget, () => createReport(industrial(row) ? "diagnosis" : "evaluation", row.prediction_id, message)), "secondary")], "actions foot-actions"), message);
   return card;
+}
+
+/* The dated interventions on one line of time, drawn from the recorded dates and durations. */
+const DAY = 864e5;
+function timeline(rows) {
+  const dated = rows.filter(row => row.current?.start).map(row => ({row, from: new Date(row.current.start).getTime(), to: new Date(row.current.start).getTime() + row.current.hours * 36e5}));
+  if (!dated.length) return [];
+  const midnight = time => new Date(time).setHours(0, 0, 0, 0), today = midnight(Date.now());
+  const start = span ? today : Math.min(today, midnight(Math.min(...dated.map(item => item.from))));
+  const end = span ? today + span * DAY : Math.max(midnight(Math.max(...dated.map(item => item.to))) + DAY, start + 3 * DAY), place = time => (time - start) / (end - start);
+  const shown = dated.filter(item => item.to > start && item.from < end), days = Math.round((end - start) / DAY), every = Math.ceil(days / 8);
+  const grid = el("div", undefined, "line-days");
+  for (let day = 0; day < days; day += every) {
+    const mark = el("span", new Date(start + day * DAY + DAY / 2).toLocaleDateString("fr", {day: "numeric", month: "short"}));
+    mark.style.setProperty("--at", day / days);
+    grid.append(mark);
+  }
+  const lines = shown.map(({row, from, to}, i) => {
+    const words = heading(row) + ", " + moment(row.current.start) + ", " + number(row.current.hours, 1) + " h", bar = link(el("span", moment(row.current.start) + " · " + number(row.current.hours, 1) + " h"), "#decisions/" + row.status.toLowerCase() + "/" + row.id,
+      "line-bar " + (row.conflicts.length ? "clash" : row.work_order_id ? row.work_order_status === "IN_PROGRESS" ? "running" : "planned" : "waiting"));
+    bar.title = words;
+    bar.setAttribute("aria-label", words);
+    bar.style.setProperty("--from", Math.max(place(from), 0));
+    bar.style.setProperty("--to", Math.min(place(to), 1));
+    bar.style.setProperty("--turn", i);
+    if (place(from) > .6) bar.classList.add("late");
+    return el("div", [el("span", heading(row)), el("div", bar)], "line-row");
+  });
+  const now = el("i", undefined, "line-now");
+  now.style.setProperty("--at", place(Date.now()));
+  now.title = "Maintenant";
+  const choices = el("div", [[7, "7 jours"], [30, "30 jours"], [0, "Tout"]].map(([value, text]) => {
+    const item = button(text, () => { span = value; drawPlanning(); }, "secondary");
+    item.setAttribute("aria-pressed", String(span === value));
+    return item;
+  }), "segments");
+  const hidden = dated.length - shown.length, undated = rows.length - dated.length;
+  return [el("div", [el("ul", [["waiting", "À valider"], ["planned", "Ordre ouvert"], ["running", "En cours"], ["clash", "Conflit"]].map(([kind, text]) => el("li", [el("i", undefined, kind), text])), "line-key"), choices], "panel-head"),
+    el("div", [grid, el("div", [el("div", now, "line-over"), ...lines], "line-rows")], "line"),
+    el("p", [shown.length ? null : "Aucune intervention datée dans cette période. ", hidden ? hidden + " hors de la période affichée. " : null, undated ? undated + " sans date, dans le tableau seulement." : null], "hint")];
 }
 
 function drawPlanning() {
@@ -202,6 +254,7 @@ function drawPlanning() {
   byId("planning-totals").replaceChildren(...counters.map(([label, count], i) =>
     el("div", [el("dt", label), el("dd", whole.format(count))], i >= 2 && count ? "attention" : "")));
   const visible = filter.checked ? flagged : active;
+  byId("planning-timeline").replaceChildren(...timeline(visible));
   byId("planning-view").replaceChildren(visible.length ? table("", ["Intervention", "Début", "Fin", "Priorité", "Ressources", "État"], visible.map(({current, ...row}) => {
     const end = current?.start ? new Date(new Date(current.start).getTime() + current.hours * 36e5) : null;
     return [link(heading(row), "#decisions/" + row.status.toLowerCase() + "/" + row.id), current?.start ? moment(current.start) : "Non planifiée", end ? moment(end) : "—",

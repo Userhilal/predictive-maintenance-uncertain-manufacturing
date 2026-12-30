@@ -1,6 +1,7 @@
 /* Impact, propagation, repair or replace, and routing of one diagnosis. Every figure is typed by the user:
    nothing is prefilled, and the calculation is made by the server. */
-import {bullets, button, byId, el, factList, FAILURES, labelled, link, moment, number, post, quantity, range, say, state, table, tag, typed} from "./core.js";
+import {bullets, button, byId, el, factList, FAILURES, go, icon, labelled, link, moment, number, post, quantity, range, say, state, table, tag, typed, working} from "./core.js";
+import {rangeBars} from "./chart.js";
 import {choice, planFacts, planForm} from "./planning.js";
 
 const PLAIN = {production_units_per_hour: "Production (unités par heure)", downtime_cost_per_hour: "Coût d'une heure d'arrêt",
@@ -112,7 +113,9 @@ export function routingPart({routing}) {
 
 export function impactPart(assessment) {
   const {impact, currency, propagation, rules} = assessment, {labels} = state.rules, money = value => range(value, currency);
-  const nodes = [factList([["Équipement", assessment.equipment_id], ["Nature des valeurs", labels.contexts[assessment.context] + ". Source : " + assessment.provenance],
+  const drawn = rangeBars([["Coût de l'arrêt", impact.downtime_cost], ["Coûts directs", impact.direct_cost], ["Coûts indirects", impact.indirect_cost],
+    [impact.indirect_costs_included ? "Conséquence totale" : "Conséquence, sans les coûts indirects", impact.additional_failure_consequence, true]], value => number(value) + " " + currency);
+  const nodes = [...(drawn ? [drawn] : []), factList([["Équipement", assessment.equipment_id], ["Nature des valeurs", labels.contexts[assessment.context] + ". Source : " + assessment.provenance],
     ["Durée d'arrêt", range(assessment.downtime_hours, "h")], ["Production perdue", range(impact.lost_production_units, "unités")],
     ["Coût de l'arrêt", money(impact.downtime_cost)], ["Coûts directs", money(impact.direct_cost)], ["Coûts indirects", money(impact.indirect_cost)],
     [impact.indirect_costs_included ? "Conséquence totale" : "Conséquence, sans les coûts indirects", money(impact.additional_failure_consequence)],
@@ -172,7 +175,7 @@ export function showProposal(diagnosis, reload) {
   const heading = el("h2", "Proposer une intervention"), live = proposal && ["PENDING", "APPROVED"].includes(proposal.status);
   if (live) {
     target.replaceChildren(el("div", [el("h2", "Intervention proposée"), tag(say(proposal.status), proposal.status === "APPROVED" ? "ok" : "")], "panel-head"),
-      factList(proposalFacts(proposal)), el("div", link("Ouvrir le Centre de décisions", "#decisions/" + proposal.status.toLowerCase() + "/" + proposal.id), "actions"));
+      factList(proposalFacts(proposal)), el("div", go("Ouvrir le Centre de décisions", "#decisions/" + proposal.status.toLowerCase() + "/" + proposal.id, "scale"), "actions"));
     return;
   }
   const closed = proposal ? el("p", "La proposition nº " + proposal.id + " est " + say(proposal.status).toLowerCase() + ". Vous pouvez en faire une autre.") : null;
@@ -188,8 +191,9 @@ export function showProposal(diagnosis, reload) {
   }
   Object.assign(reason, {rows: 2, maxLength: 500});
   message.setAttribute("role", "status");
-  const plan = planForm("proposal", {suggested_priority: routing.suggested_priority}), send = button("Soumettre à un approbateur", async () => {
+  const plan = planForm("proposal", {suggested_priority: routing.suggested_priority}), send = button([icon("send"), "Soumettre à un approbateur", icon("arrow", "arrow")], async () => {
     send.disabled = true;
+    working(send);
     message.textContent = "Envoi de la proposition…";
     try {
       if (!action.value || !reason.value.trim()) throw new Error("Choisissez l'intervention et écrivez son motif.");
@@ -198,6 +202,7 @@ export function showProposal(diagnosis, reload) {
     } catch (error) {
       message.textContent = error.message;
       send.disabled = false;
+      working(send, false);
     }
   });
   target.replaceChildren(...[heading, closed, el("p", "Cette proposition vient de vous. Une autre personne devra l'approuver."),

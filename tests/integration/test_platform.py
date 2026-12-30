@@ -427,6 +427,7 @@ def test_vehicle_list_pages_and_sorts_by_last_score():
     scores = [row["last_score"] for row in page["vehicles"]]
     assert scores == sorted(scores, reverse=True) and page["total"] == len(fleet.rows)
     assert fleet.vehicles(by_risk=True, limit=2, offset=2)["vehicles"] == page["vehicles"][2:]
+    assert sum(page["spread"]) == page["total"] and len(page["spread"]) == 25  # The drawing counts every vehicle once.
     first = page["vehicles"][0]
     assert fleet.evaluate(first["vehicle"], first["last_step"])["risk"]["score"] == pytest.approx(first["last_score"])
 

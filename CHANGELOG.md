@@ -2,6 +2,20 @@
 
 ## `v1.0.0` · notes de version préparées
 
+### Expérience visuelle du 30 décembre 2026
+
+- **Accueil** : moteur en coupe et camion animés, assistant en accès direct, étapes des interventions, résultats et risque de la flotte en graphiques.
+- **Diagnostic** : jauge de chaque mesure dans le domaine connu du modèle, pièce concernée allumée sur le dessin, tous les scores face à leur seuil.
+- **Inspection** : balayage pendant le vrai calcul, comparaison entre l'image et la carte, intensité et agrandissement.
+- **Flotte** : poste de pilotage avec cadran de risque lié au relevé choisi, répartition des scores du parc, barres des horizons et des facteurs.
+- **Assistant** : durée réelle d'attente, scores dessinés, outils appelés, pages citées. Une question reste possible depuis toutes les pages sans fermer le dossier.
+- **Décisions** : étapes de chaque proposition, planning sur une ligne de temps, stock et coûts en barres.
+- **Écran allégé** : la date, la phrase du bas de page et les états « Disponible » sont retirés. L'état des services revient seulement si l'un d'eux manque. Les rapports gardent la phrase sur la confirmation humaine.
+- **Espace utilisateur** : la connexion passe en bas du menu latéral, avec avatar, nom, rôle et un menu (état des services, changement de compte, déconnexion). Il s'adapte au menu réduit et au téléphone. L'authentification ne change pas.
+- **Espacements** : simulation, carte d'influence et une quinzaine d'autres blocs aérés. Le contrôle d'interface refuse un texte collé au bord de sa carte.
+- **Honnêteté** : les dessins portent la mention « Illustration ». Aucune donnée simulée, aucun modèle ni seuil modifié.
+- **Confort** : bouton de pause, respect du mouvement réduit, contraste d'au moins 4,5.
+
 ### Audit final du 30 décembre 2026
 
 - **Dossier ouvert** : une barre suit le diagnostic ou le véhicule sur toutes les pages, avec ses cinq étapes et la prochaine action.

@@ -1,7 +1,8 @@
 /* One list of everything recorded: diagnoses, fleet analyses, proposals, decisions and work orders. */
-import {button, byId, createReport, el, empty, FAILURES, guarded, link, moment, number, onShow, request, say, table, whole} from "./core.js";
+import {busy, button, byId, createReport, el, empty, FAILURES, guarded, icon, link, moment, number, onShow, request, say, table, whole} from "./core.js";
 
 const TYPES = {diagnosis: "Diagnostic industriel", evaluation: "Analyse de flotte", proposal: "Proposition d'intervention", decision: "Décision", order: "Ordre de travail"};
+const LOOKS = {diagnosis: "machine", evaluation: "fleet", proposal: "clipboard", decision: "scale", order: "wrench"};
 let rows = [], totals = "";
 
 function collect(records, proposals) {
@@ -26,9 +27,7 @@ function collect(records, proposals) {
 function actions(row) {
   const message = el("p", "", "hint"), kind = row.kind || row.type;
   const create = button(row.report ? "Mettre à jour" : "Créer", async (event) => {
-    event.target.disabled = true;
-    const report = await createReport(kind, row.prediction, message);
-    event.target.disabled = false;
+    const report = await busy(event.currentTarget, () => createReport(kind, row.prediction, message));
     if (report) for (const other of rows) if (other.prediction === row.prediction) other.report = report;
   }, "secondary");
   create.setAttribute("aria-label", create.textContent + " le rapport, " + TYPES[row.type].toLowerCase() + " nº " + row.id);
@@ -50,7 +49,7 @@ function draw() {
     return;
   }
   const list = table("", ["Enregistrement", "Objet", "Résultat", "Date", "Personne", "Rapport"],
-    kept.map(row => [TYPES[row.type] + " nº\u00a0" + row.id, row.subject, row.result, moment(row.date), row.person, actions(row)]));
+    kept.map(row => [el("span", [icon(LOOKS[row.type]), TYPES[row.type] + " nº\u00a0" + row.id], "with-icon " + row.type), row.subject, row.result, moment(row.date), row.person, actions(row)]));
   list.className = "listing";
   const labels = Array.from(list.tHead.rows[0].cells, cell => cell.textContent);
   for (const row of list.tBodies[0].rows) {

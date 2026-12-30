@@ -1,6 +1,9 @@
 /* Maintenance agent: one request, its answer, and everything needed to check it.
    The page decides nothing: status, uncertainty and review needs all come from the server. */
-import {bindForm, bullets, button, byId, el, link, number, post, request, say, recorded, source, state, table, tag} from "./core.js";
+import {bindForm, bullets, button, byId, current, el, icon, link, number, post, request, say, recorded, source, state, table, tag} from "./core.js";
+import {dial} from "./chart.js";
+import {board} from "./diagnosis.js";
+import {pageCard} from "./assistant.js";
 import {caseKey, caseName, openedCase} from "./journey.js";
 
 const NUMBERS = ["air_temperature_K", "process_temperature_K", "rotational_speed_rpm", "torque_Nm", "tool_wear_min"];
@@ -27,6 +30,7 @@ const SAMPLES = ["Quelle panne pour un couple de 60 Nm et une vitesse de 1350 tr
 const ABOUT = {"MANUFACTURING": ["Que montrent les mesures de ce diagnostic ?", "Pourquoi ce score ?", "Que faut-il faire maintenant ?"],
   "SCANIA": ["Quel est le risque de ce véhicule ?", "Quels capteurs expliquent ce résultat ?", "Que faut-il faire maintenant ?"]};
 const KEY = "maintenance-conversation", KEPT = 8;
+const LOOKS = ["diagnosis", "docsearch", "fleet"], LOOKS_CASE = ["chart", "analysis", "wrench"];
 /* `told` is the open case that the agent already knows: it is sent once, so that the person can then speak of something else. */
 let told = null, turns = [];
 let attached = null, purposes = {}, samples = null, ready = false, parentRun = null, memory = null, remote = false, conversation = 0;
@@ -68,7 +72,7 @@ function showContext() {
 function drawSamples() {
   if (!samples) return;
   const list = openedCase() ? ABOUT[openedCase().context] : SAMPLES;
-  samples.replaceChildren(el("p", "Choisissez une question à modifier avant l’envoi", "hint"), el("div", list.map(text => button(text, () => {
+  samples.replaceChildren(el("p", "Choisissez une question à modifier avant l’envoi", "hint"), el("div", list.map((text, i) => button([icon((openedCase() ? LOOKS_CASE : LOOKS)[i]), el("span", text)], () => {
     byId("agent-question").value = text;
     byId("agent-question").focus();
   })), "samples"));
@@ -100,7 +104,7 @@ function clearData() {
 }
 
 function addTurn(question) {
-  const answer = el("div", "Analyse en cours…", "answer"), turn = el("article", [el("p", question, "query"), answer]);
+  const answer = el("div", undefined, "answer"), turn = el("article", [el("p", question, "query"), answer]);
   samples?.remove();
   byId("agent-chat").append(turn);
   return {answer, turn};
@@ -109,30 +113,30 @@ function addTurn(question) {
 window.addEventListener("account-changed", resetConversation);
 byId("agent-new").addEventListener("click", resetConversation);
 byId("agent-history").addEventListener("toggle", async event => {
-  const status = byId("agent-history-status"), select = byId("agent-previous"), current = conversation;
+  const status = byId("agent-history-status"), select = byId("agent-previous"), now = conversation;
   if (!event.target.open || !state.account) return;
   select.disabled = true;
   status.textContent = "Chargement des demandes…";
   try {
     const {runs} = await request("/api/agent/runs");
-    if (current !== conversation) return;
+    if (now !== conversation) return;
     select.replaceChildren(new Option("Choisir une demande", ""), ...runs.map(run =>
       new Option("Nº " + run.id + " · " + (run.question || "Demande enregistrée").slice(0, 95), run.id)));
     status.textContent = runs.length ? "" : "Aucune demande enregistrée pour votre compte.";
   } catch (error) {
-    if (current === conversation) status.textContent = error.message;
+    if (now === conversation) status.textContent = error.message;
   } finally {
-    if (current === conversation) select.disabled = false;
+    if (now === conversation) select.disabled = false;
   }
 });
 byId("agent-previous").addEventListener("change", async event => {
-  const id = event.target.value, current = ++conversation;
+  const id = event.target.value, now = ++conversation;
   if (!id || !state.account) return;
   const status = byId("agent-history-status");
   status.textContent = "Ouverture de la demande…";
   try {
     const run = await request("/api/agent/run?id=" + encodeURIComponent(id));
-    if (current !== conversation) return;
+    if (now !== conversation) return;
     resetConversation();
     show(addTurn(run.question).answer, run);
     turns = [{question: run.question, run}];
@@ -141,7 +145,7 @@ byId("agent-previous").addEventListener("change", async event => {
     keepTurns();
     byId("agent-question").focus();
   } catch (error) {
-    if (current === conversation) status.textContent = error.message;
+    if (now === conversation) status.textContent = error.message;
   }
 });
 
@@ -164,6 +168,40 @@ export function attach(item, question) {
   }
 }
 
+/* While the server works: the time that really passed. The steps are shown afterwards, once they are known. */
+function wait(target) {
+  const start = performance.now(), clock = el("span", "0 s"), tick = () => { clock.textContent = Math.floor((performance.now() - start) / 1000) + " s"; }, timer = setInterval(tick, 500);
+  target.classList.add("waiting");
+  target.replaceChildren(el("span", undefined, "dots"), "Consultation des outils et des données… ", clock);
+  return () => { clearInterval(timer); target.classList.remove("waiting"); };
+}
+/* The scores of the record named in the answer, read again from the server and drawn like on its own page. */
+async function figures(target, run) {
+  const used = new Set(run.results.filter(row => row.facts.length).map(row => row.tool)), kept = run.memory || {};
+  try {
+    if (run.links.diagnosis && ["predict_failure_modes", "get_diagnosis", "explain_diagnosis"].some(name => used.has(name))) {
+      const found = await request("/api/manufacturing/diagnosis?id=" + run.links.diagnosis), drawn = board(found.prediction.modes);
+      if (drawn) target.replaceChildren(el("h3", "Scores du diagnostic nº " + run.links.diagnosis), drawn);
+    } else if (kept.vehicle != null && ["predict_vehicle_risk", "explain_vehicle_risk"].some(name => used.has(name))) {
+      const vehicle = await request("/api/fleet/vehicle?" + new URLSearchParams({id: kept.vehicle})), index = kept.step == null ? vehicle.steps.length - 1 : vehicle.steps.indexOf(kept.step);
+      const score = vehicle.risk_scores[index];
+      if (score == null || vehicle.threshold == null) return;
+      const drawing = el("div", undefined, "dial");
+      dial(drawing, {score, threshold: vehicle.threshold, label: "Score " + number(score, 3) + ", seuil de revue " + number(vehicle.threshold, 3)});
+      target.replaceChildren(el("h3", "Score du véhicule " + kept.vehicle + " au pas " + number(vehicle.steps[index], 1)), drawing,
+        el("p", [el("strong", number(score, 3)), el("small", "seuil de revue " + number(vehicle.threshold, 3))], score >= vehicle.threshold ? "dial-words over" : "dial-words"));
+    }
+  } catch { /* The answer stays complete without its drawing. */ }
+}
+/* The tools really called, in order, each with its own duration. */
+function called(run) {
+  const longest = Math.max(...run.results.map(row => row.duration_ms), 1);
+  return el("ul", run.results.map(row => {
+    const bar = el("i");
+    bar.style.setProperty("--share", row.duration_ms / longest);
+    return el("li", [icon(row.facts.length ? "check" : "alert"), el("span", SUBJECTS[row.tool] || purposes[row.tool] || row.tool), el("small", number(row.duration_ms) + " ms"), bar]);
+  }), "called");
+}
 function details(title, ...nodes) {
   return el("details", [el("summary", title), ...nodes]);
 }
@@ -173,7 +211,7 @@ function follow({diagnosis, proposal, report, next}, tools) {
     ? ["Ouvrir le diagnostic nº " + diagnosis, "#diagnosis/" + diagnosis] : null,
     next && !(proposal || report) ? [next.label, next.page.startsWith("/") ? next.page : "#" + next.page] : null,
     proposal ? ["Proposition nº " + proposal + " dans le Centre de décisions", "#decisions/pending/" + proposal] : null,
-    report ? ["Ouvrir le rapport nº " + report, "/reports/" + report] : null].filter(Boolean).map(([text, href]) => el("p", link(text, href)));
+    report ? ["Ouvrir le rapport nº " + report, "/reports/" + report] : null].filter(Boolean).map(([text, href]) => link([text, icon("arrow", "arrow")], href, "button secondary"));
 }
 /* The written answer, then every result that it leaves out. Without a written answer, the results by subject. */
 function body(run) {
@@ -211,12 +249,18 @@ function show(target, run) {
   const flags = [run.status === "ANSWERED" ? null : tag(STATUS[run.status] || say(run.status), "warn"),
     uncertainty.level === "HIGH" ? tag("Incertitude élevée", "warn") : null].filter(Boolean);
   target.replaceChildren(...[flags.length ? el("p", flags.flatMap(flag => [flag, " "])) : null, ...body(run)].filter(Boolean));
+  const drawing = el("div", undefined, "answer-figures");
+  target.append(drawing);
+  figures(drawing, run);
   if (review.required) target.append(el("p", [el("strong", "À valider par une personne qualifiée. "), review.reasons.join(" ")], "review-note"));
-  target.append(...follow(run.links, run.results));
-  const passages = run.sources.map(row => el("div", [source(row, row.title + ", p. " + row.page), el("p", row.exact_quote ? "« " + row.text + " »" : row.text)], "passage"));
+  const next = follow(run.links, run.results);
+  if (next.length) target.append(el("div", next, "answer-actions"));
+  const passages = run.sources.map(row => pageCard(row, row.exact_quote ? "« " + row.text + " »" : row.text, run.question || ""));
   if (passages.length) {
-    target.append(details("Sources (" + passages.length + ")", ...passages));  // The answer already quotes the best passage.
+    target.append(el("p", [icon("docsearch"), ...run.sources.map(row => source(row, "p. " + row.page + " · " + row.title.split(" — ")[0]))], "source-chips"),
+      details("Sources (" + passages.length + ")", ...passages));  // The answer already quotes the best passage.
   }
+  if (run.status !== "REFUSED" && run.results.length) target.append(called(run));
   if (run.status !== "REFUSED") target.append(trace(run));
   const note = origin(run);
   if (note) target.append(el("p", note, "hint"));
@@ -245,10 +289,11 @@ function payload(form) {
   return {...data, ...attached?.fields};
 }
 bindForm("agent", async (form) => {
-  const data = payload(form), current = conversation, {answer, turn} = addTurn(data.question);
+  const data = payload(form), now = conversation, {answer, turn} = addTurn(data.question), stop = wait(answer);
+  answer.scrollIntoView({block: "nearest"});
   try {
     const run = await post("/api/agent/ask", data);
-    if (current !== conversation) return "";
+    if (now !== conversation) return "";
     show(answer, run);
     if (run.status !== "REFUSED") {
       told = caseKey();
@@ -263,11 +308,13 @@ bindForm("agent", async (form) => {
     if (byId("agent-question").value.trim() === data.question) byId("agent-question").value = "";
     byId("agent-question").focus({preventScroll: true});
   } catch (error) {
-    if (current === conversation) answer.textContent = error.message;
+    if (now === conversation) answer.textContent = error.message;
+  } finally {
+    stop();
   }
   turn.scrollIntoView({block: "nearest"});
   return "";
-}, "Consultation des outils et des données…");
+}, "");
 
 byId("agent-question").addEventListener("keydown", event => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
@@ -281,6 +328,31 @@ export function ask(question) {
   byId("agent-question").value = question;
   if (ready && !byId("agent-submit").disabled) byId("agent-form").requestSubmit();
 }
+
+/* The same question, reachable from every page. The open case stays open and becomes the subject. */
+const dock = byId("dock"), panel = byId("dock-form"), toggle = byId("dock-toggle");
+function openDock(on) {
+  panel.hidden = !on;
+  toggle.setAttribute("aria-expanded", String(on));
+  toggle.lastElementChild.textContent = on ? "Fermer" : "Interroger l’assistant";
+  if (!on) return;
+  byId("dock-case").textContent = openedCase() ? "Dossier ouvert : " + caseName() + ". Il reste ouvert." : "Aucun dossier ouvert.";
+  byId("dock-question").focus();
+}
+function placeDock() {
+  dock.hidden = !ready || ["assistant", "overview"].includes(current().page);
+  openDock(false);
+}
+toggle.addEventListener("click", () => openDock(panel.hidden));
+panel.addEventListener("keydown", event => { if (event.key === "Escape") { openDock(false); toggle.focus(); } });
+panel.addEventListener("submit", event => {
+  event.preventDefault();
+  const question = byId("dock-question").value.trim();
+  if (!question) return;
+  byId("dock-question").value = "";
+  ask(question);
+});
+window.addEventListener("page-shown", placeDock);
 
 export async function startAgent() {
   const status = await request("/api/agent/status"), model = status.llm;
@@ -296,6 +368,7 @@ export async function startAgent() {
   purposes = Object.fromEntries(status.tools.map(row => [row.name, row.purpose.charAt(0).toUpperCase() + row.purpose.slice(1)]));
   byId("agent-tools").replaceChildren(...status.tools.map(row => el("li", [purposes[row.name],
     el("small", [row.available ? "Disponible" : "Non installé", row.only_on_request ? "seulement à votre demande" : null].filter(Boolean).join(", "))])));
+  placeDock();
   if (!ready) return;
   for (const [id, words] of [["a-action", state.rules.actions], ["a-priority", state.rules.labels.priorities]]) {
     byId(id).append(...Object.entries(words).map(([code, text]) => new Option(text, code)));

@@ -1,5 +1,8 @@
 /* Start-up: navigation frame, account, service availability and the overview page. */
-import {badge, bindForm, button, byId, el, empty, FAILURES, guarded, link, moment, navigate, number, onShow, post, request, say, state, tag, whole} from "./core.js";
+import {badge, bindForm, button, byId, el, empty, FAILURES, go, guarded, icon, link, moment, navigate, number, onShow, post, request, say, state, tag, whole} from "./core.js";
+import {countTo} from "./motion.js";
+import "./scene.js";
+import {histogram, ring} from "./chart.js";
 import {startDiagnosis} from "./diagnosis.js";
 import {startFleet} from "./fleet.js";
 import {refreshPending} from "./decisions.js";
@@ -36,7 +39,7 @@ document.addEventListener("click", (event) => {
   }
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && shell.classList.contains("menu-open")) {
+  if (event.key === "Escape" && shell.classList.contains("menu-open") && !byId("account-menu").matches(":popover-open")) {
     menu(false, true);
   }
 });
@@ -56,28 +59,55 @@ history.scrollRestoration = "manual";
 window.addEventListener("hashchange", () => navigate(true));
 byId("service-retry").addEventListener("click", () => window.location.reload());
 
-/* Account */
+/* Account: the space at the foot of the side menu. Signed out, it opens the sign-in window. Signed in, it opens its own menu. */
+const account = byId("account"), accountMenu = byId("account-menu");
+const initials = (name) => name.split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join("");
 function showAccount(user) {
-  const changed = state.account?.username !== user?.username;
+  const changed = state.account?.username !== user?.username, role = !user ? "" : user.role === "approver" ? "Approbateur" : "Opérateur";
   state.account = user;
-  byId("account-name").hidden = !user;
-  byId("account-name").textContent = user ? user.username + ", " + (user.role === "approver" ? "approbateur" : "opérateur") : "";
-  byId("account-action").textContent = user ? "Se déconnecter" : "Se connecter";
+  accountMenu.hidePopover();
+  account.classList.toggle("signed-in", Boolean(user));
+  account.title = user ? user.username + ", " + role.toLowerCase() : "Se connecter";
+  byId("account-action").hidden = Boolean(user);
+  for (const id of ["account-name", "account-menu-name"]) byId(id).textContent = user?.username || "";
+  for (const id of ["account-role", "account-menu-role"]) byId(id).textContent = role;
+  for (const id of ["account-avatar", "account-menu-avatar"]) byId(id).replaceChildren(user ? initials(user.username) : icon("user"));
+  // The browser itself opens and closes the menu: Escape, a click outside and the state read by a screen reader.
+  if (user) account.setAttribute("popovertarget", "account-menu");
+  else account.removeAttribute("popovertarget");
   if (changed) window.dispatchEvent(new Event("account-changed"));
 }
-window.addEventListener("signed-out", () => showAccount(null));
-byId("account").addEventListener("click", async () => {
-  if (!state.account) {
-    byId("login-message").textContent = state.accounts === 0
-      ? "Aucun compte sur cet ordinateur. Créez-en un dans un terminal : .venv\\Scripts\\python -m src.store NOM --role approver" : "";
-    byId("login-dialog").showModal();
-    return;
-  }
+/* The menu is above the side menu, or beside it when it is collapsed. */
+accountMenu.addEventListener("beforetoggle", ({newState}) => {
+  if (newState !== "open") return;
+  const box = account.getBoundingClientRect(), beside = shell.classList.contains("collapsed") && !mobileNavigation.matches;
+  byId("account-message").textContent = "";
+  accountMenu.style.left = (beside ? box.right + 14 : box.left) + "px";
+  accountMenu.style.bottom = innerHeight - (beside ? box.bottom : box.top - 8) + "px";
+  accountMenu.style.width = beside ? "" : box.width + "px";
+});
+window.addEventListener("resize", () => accountMenu.hidePopover());
+accountMenu.addEventListener("click", (event) => { if (event.target.closest("a")) accountMenu.hidePopover(); });
+function signIn() {
+  if (shell.classList.contains("menu-open")) menu(false, true);
+  byId("login-message").textContent = state.accounts === 0
+    ? "Aucun compte sur cet ordinateur. Créez-en un dans un terminal : .venv\\Scripts\\python -m src.store NOM --role approver" : "";
+  byId("login-dialog").showModal();
+}
+async function signOut() {
   try {
     showAccount((await post("/api/logout", {})).user);
-    navigate(false);
-  } catch { /* request() already shows that the service is down. */ }
-});
+  } catch (error) {
+    byId("account-message").textContent = error.message;
+    return false;
+  }
+  navigate(false);
+  return true;
+}
+window.addEventListener("signed-out", () => showAccount(null));
+account.addEventListener("click", () => { if (!state.account) signIn(); });
+byId("account-logout").addEventListener("click", signOut);
+byId("account-switch").addEventListener("click", async () => { if (await signOut()) signIn(); });
 byId("login-close").addEventListener("click", () => byId("login-dialog").close());
 bindForm("login", async (form) => {
   const {user} = await post("/api/login", {username: form.get("username"), password: form.get("password")});
@@ -89,45 +119,27 @@ bindForm("login", async (form) => {
 }, "Connexion…");
 
 /* Overview */
-/* Each count comes from the same API as the original overview. The ring
-   counts industrial records only. Fleet risk has a separate meaning. */
-const selectActivity = (selected) => {
-  for (const control of byId("workflows").querySelectorAll(".switcher [aria-controls]")) {
-    const chosen = control === selected;
-    control.setAttribute("aria-pressed", String(chosen));
-    byId(control.getAttribute("aria-controls")).hidden = !chosen;
-  }
-};
-for (const control of byId("workflows").querySelectorAll(".switcher [aria-controls]")) {
-  control.addEventListener("click", () => selectActivity(control));
-}
-
-function showDate() {
-  const now = new Date();
-  byId("today").dateTime = [now.getFullYear(), String(now.getMonth()+1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
-  byId("today").textContent = now.toLocaleDateString("fr-FR", {dateStyle: "full"});
-}
-window.addEventListener("pageshow", showDate);
-document.addEventListener("visibilitychange", showDate);
-showDate();
-
+/* Each count comes from the records. The ring counts industrial diagnoses only: fleet risk has another meaning. */
 function drawBreakdown(outcomes) {
-  const positive = outcomes.FAILURE_DETECTED || 0;
-  const negative = outcomes.NO_FAILURE_DETECTED || 0;
+  const positive = outcomes.FAILURE_DETECTED || 0, negative = outcomes.NO_FAILURE_DETECTED || 0;
   const total = Object.values(outcomes).reduce((a, b) => a + b, 0);
-  const items = [
-    ["Défaillance prédite", positive, "flagged"],
-    ["Aucune défaillance prédite", negative, "normal"],
-    ["Sans conclusion", total - positive - negative, "undecided"],
-  ];
-  const ring = el("div", [el("strong", whole.format(total)), el("span", total === 1 ? "diagnostic" : "diagnostics")], "ring");
-  if (total) {
-    ring.style.setProperty("--a", (100 * positive / total) + "%");
-    ring.style.setProperty("--b", (100 * (positive + negative) / total) + "%");
-    ring.classList.add("filled");
-  }
-  byId("diagnostic-stats").replaceChildren(ring, el("ul", items.map(([name, count, kind]) =>
+  const items = [["Défaillance prédite", positive, "flagged"], ["Aucune défaillance prédite", negative, "normal"], ["Sans conclusion", total - positive - negative, "undecided"]];
+  const words = el("div", [countTo(el("strong"), total, whole.format, byId("diagnostic-stats")), el("span", total === 1 ? "diagnostic" : "diagnostics")], "ring-words");
+  byId("diagnostic-stats").replaceChildren(el("div", [ring(items.map(([, count, kind]) => [count, kind]), total), words], "ring"), el("ul", items.map(([name, count, kind]) =>
     el("li", [el("span", name), el("strong", whole.format(count))], kind)), "outcomes"));
+  return [total, positive];
+}
+/* The figures written on the two drawings. Each one opens its list. */
+const chipKeys = {};
+const chips = (id, rows) => byId(id).replaceChildren(...rows.map(([value, label, href, kind]) =>
+  link([countTo(el("strong"), value, whole.format, chipKeys[id + kind] ??= {}), el("span", label)], href, kind)));
+
+/* The stages an intervention really goes through. */
+function drawPipeline(proposals, orders) {
+  const stages = [["À valider", proposals.PENDING || 0, "clipboard", "#decisions/pending"], ["Ouvertes", orders.OPEN || 0, "planning", "#decisions/approved"],
+    ["En cours", (orders.IN_PROGRESS || 0) + (orders.ON_HOLD || 0), "gear", "#decisions/approved"], ["Terminées", orders.DONE || 0, "flag", "#decisions/approved"]];
+  byId("figures").replaceChildren(...stages.map(([label, count, name, href]) =>
+    link([el("span", [icon(name), countTo(el("strong"), count, whole.format, chipKeys["stage" + label] ??= {})], "phase-mark"), el("span", label)], href, count ? "phase active" : "phase")));
 }
 
 function renderRecord(row) {
@@ -136,7 +148,7 @@ function renderRecord(row) {
   const result = industrial ? row.detected.map(code => FAILURES[code][0]).join(", ") || say(row.status) : say(row.level);
   const tone = ["FAILURE_DETECTED", "REVIEW"].includes(industrial ? row.status : row.level) ? "flagged"
     : ["NO_FAILURE_DETECTED", "ROUTINE"].includes(industrial ? row.status : row.level) ? "normal" : "undecided";
-  return el("li", link([el("span", subject, "record-subject"), el("span", result, "record-result " + tone),
+  return el("li", link([el("span", [icon(industrial ? "machine" : "fleet"), subject], "record-subject"), el("span", result, "record-result " + tone),
     el("span", moment(row.created), "record-time")], industrial ? "#diagnosis/" + row.id : "#fleet/" + row.vehicle + "/" + row.id));
 }
 
@@ -146,9 +158,7 @@ const KINDS = {LATE: ["En retard", "bad"], CONFLICT: ["Conflit", "bad"], SHORTAG
 const FIRST = 6;
 let every = false;
 function drawAttention({attention, attention_total: total}) {
-  const count = byId("attention-count"), all = byId("attention-all");
-  count.hidden = !total;
-  count.textContent = whole.format(total);
+  const all = byId("attention-all");
   all.hidden = attention.length <= FIRST;
   all.textContent = every ? "Réduire" : attention.length < total ? "Voir les " + attention.length + " premiers" : "Tout voir";
   all.onclick = () => { every = !every; drawAttention({attention, attention_total: total}); };
@@ -158,9 +168,10 @@ function drawAttention({attention, attention_total: total}) {
 }
 function drawFleet(fleet) {
   if (!fleet) return byId("overview-vehicles").replaceChildren(empty("Le modèle de flotte n’est pas installé."));
-  byId("overview-vehicles").replaceChildren(el("p", [el("strong", whole.format(fleet.above), "big"), " véhicules sur " + whole.format(fleet.vehicles) + " atteignent le seuil de revue à leur dernier relevé."]),
-    el("ul", fleet.top.map(row => el("li", [link("Véhicule " + row.vehicle, "#fleet/" + row.vehicle), el("span", "score " + number(row.score, 3))])), "rows"),
-    el("p", "Score de classement, pas une probabilité. Historique anonymisé, sans véhicule connecté.", "hint"));
+  const plot = el("div");
+  byId("overview-vehicles").replaceChildren(plot, el("ul", fleet.top.map(row => el("li", [link("Véhicule " + row.vehicle, "#fleet/" + row.vehicle), el("span", "score " + number(row.score, 3))])), "rows"),
+    el("p", "Score de classement au dernier relevé, pas une probabilité. Historique anonymisé, sans véhicule connecté.", "hint"));
+  histogram(plot, {counts: fleet.spread, cut: fleet.threshold, label: whole.format(fleet.above) + " véhicules sur " + whole.format(fleet.vehicles) + " atteignent le seuil de revue"});
 }
 byId("ask-form").addEventListener("submit", event => {
   event.preventDefault();
@@ -175,21 +186,19 @@ onShow.overview = guarded(async () => {
   state.accounts = data.users;
   byId("fleet-caption").textContent = fleet == null
     ? "Consultez les relevés historiques et les scores de risque."
-    : whole.format(fleet) + " véhicules dans l’historique. Consultez leurs scores de risque.";
-  drawBreakdown(data.outcomes);
+    : "Relisez l’historique de chaque véhicule et repérez ceux à inspecter.";
+  const [total, positive] = drawBreakdown(data.outcomes);
+  chips("atelier-hud", [[total, total > 1 ? "diagnostics enregistrés" : "diagnostic enregistré", "#reports", "plain"], [positive, "avec défaillance prédite", "#reports", positive ? "hot" : "plain"]]);
+  chips("parc-hud", data.fleet ? [[data.fleet.vehicles, "véhicules dans l’historique", "#fleet", "plain"], [data.fleet.above, "au-dessus du seuil de revue", "#fleet", "hot"]] : []);
   drawAttention(data);
   drawFleet(data.fleet);
-  byId("figures").replaceChildren(...[
-    ["Propositions en attente", data.proposals.PENDING || 0, "#decisions/pending"],
-    ["Interventions ouvertes", (orders.OPEN || 0) + (orders.IN_PROGRESS || 0) + (orders.ON_HOLD || 0), "#decisions/approved"],
-    ["Interventions terminées", orders.DONE || 0, "#decisions/approved"],
-  ].map(([label, value, href]) => link([el("span", label), el("strong", typeof value === "number" ? whole.format(value) : value)], href)));
-  byId("overview-planned").replaceChildren(data.planned.length ? el("ul", data.planned.map(row => el("li", [
-    link(row.equipment, "#decisions/approved/" + row.proposal), el("span", moment(row.start))])), "rows")
-    : empty("Aucune intervention ouverte n’a de date."));
+  drawPipeline(data.proposals, orders);
+  byId("overview-planned").replaceChildren(data.planned.length ? el("ul", data.planned.slice(0, 3).map(row => el("li", [
+    link([icon("planning"), row.equipment], "#decisions/approved/" + row.proposal), el("span", moment(row.start))])), "rows")
+    : el("p", "Aucune intervention ouverte n’a de date.", "hint"));
   byId("overview-recent").replaceChildren(data.recent.length
     ? el("ul", data.recent.map(renderRecord), "recent-rows")
-    : empty("Aucune analyse enregistrée pour l’instant.", link("Commencer un diagnostic", "#diagnosis")));
+    : empty("Aucun résultat à afficher. Lancez une analyse pour consulter les résultats.", go("Lancer un diagnostic", "#diagnosis/new", "gear", "button secondary")));
   byId("overview-message").textContent = "";
   refreshPending(data.proposals.PENDING || 0);
 }, "overview-message");
@@ -217,8 +226,10 @@ async function start() {
   showAccount(state.account);
   byId("connection").textContent = ready + " service" + (ready > 1 ? "s" : "") + " sur " + list.length + (ready > 1 ? " disponibles" : " disponible");
   byId("connection").className = "connection " + (ready === list.length ? "online" : "partial");
+  byId("connection").hidden = ready === list.length;  // Shown only when something is missing.
   for (const [id, up] of [["overview-diagnosis", list[0][1]], ["overview-fleet", list[2][1]]]) {
     badge(id, up ? "Disponible" : "Non installé", up ? "ok" : "warn");
+    byId(id).hidden = up;
   }
   startDiagnosis(status);
   startFleet(status);

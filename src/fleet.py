@@ -96,9 +96,12 @@ class Fleet:
         return self.last_scores
 
     def exposure(self, limit=3):
-        """How many vehicles reach the review threshold at their last readout, and the highest scores."""
+        """How many vehicles reach the review threshold at their last readout, the spread of the scores, and the highest ones."""
         scores, threshold = self._latest(), self.package["policy"]["threshold"]
-        return {"vehicles": len(scores), "above": sum(score >= threshold for score in scores.values()), "threshold": threshold,
+        spread = [0] * 25
+        for score in scores.values():
+            spread[min(int(score * 25), 24)] += 1
+        return {"vehicles": len(scores), "above": sum(score >= threshold for score in scores.values()), "threshold": threshold, "spread": spread,
                 "top": [{"vehicle": v, "score": scores[v]} for v in sorted(scores, key=lambda v: -scores[v])[:limit]]}
 
     def vehicles(self, query="", limit=50, offset=0, by_risk=False):
@@ -107,7 +110,7 @@ class Fleet:
         found = [v for v in self.rows if str(v).startswith(query.strip())]
         if by_risk:
             found.sort(key=lambda v: -self.last_scores[v])
-        return {"total": len(found), "threshold": self.package["policy"]["threshold"], "vehicles": [
+        return {"total": len(found), "threshold": self.package["policy"]["threshold"], "spread": self.exposure()["spread"], "vehicles": [
             {"vehicle": v, "readouts": self.rows[v][1] - self.rows[v][0], "last_score": self.last_scores[v],
              "last_step": float(self.times[self.rows[v][1] - 1])} for v in found[offset:offset + limit]]}
 

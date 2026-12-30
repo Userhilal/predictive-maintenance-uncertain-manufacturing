@@ -1,21 +1,19 @@
 /* Imported documents: declaration, local reading, approval by another person, then search with exact pages. */
-import {bindForm, button, byId, el, empty, guarded, link, number, onShow, post, request, say, source, state, tag} from "./core.js";
+import {pageCard} from "./assistant.js";
+import {bindForm, button, byId, el, empty, guarded, icon, link, number, onShow, post, request, say, state, tag} from "./core.js";
 
 const DECISIONS = {APPROVED: "Approuver", REJECTED: "Refuser", WITHDRAWN: "Retirer de la recherche"};
 const STATES = {PENDING: "À valider", APPROVED: "Approuvé", REJECTED: "Refusé", WITHDRAWN: "Retiré"};
 const count = (value, word) => number(value) + " " + word + (value > 1 ? "s" : "");
 let shelf = null;
 
-function passage(row) {
-  return el("div", [source(row, row.title + ", version " + row.version + ", p. " + row.page), " ", tag(shelf.collections[row.collection]), " ",
-    row.recognised_text ? tag("Texte reconnu, à vérifier", "warn") : null,
-    el("p", row.snippet || "Texte réservé aux personnes connectées.")], "passage");
-}
+const passage = (question) => (row) => pageCard({...row, title: row.title + ", version " + row.version}, row.snippet || "Texte réservé aux personnes connectées.", question,
+  [" ", tag(shelf.collections[row.collection]), " ", row.recognised_text ? tag("Texte reconnu, à vérifier", "warn") : null]);
 bindForm("library-search", async (form) => {
   const question = form.get("question").trim(), target = byId("library-answer");
   if (!question) throw new Error("Écrivez une question.");
   const data = await post("/api/documents/search", {question, context: form.get("context")});
-  target.replaceChildren(el("p", question, "query"), tag(say(data.status), data.evidence.length ? "" : "warn"), el("p", data.answer), ...data.evidence.map(passage));
+  target.replaceChildren(el("p", question, "query"), tag(say(data.status), data.evidence.length ? "" : "warn"), el("p", data.answer), ...data.evidence.map(passage(question)));
   return "";
 }, "Recherche dans les documents approuvés…");
 
@@ -43,7 +41,7 @@ function decision(row) {
   if (row.status === "PENDING" && row.submitted_by === state.account.username) return el("p", "Une autre personne doit valider votre document.", "hint");
   const reason = Object.assign(el("input"), {maxLength: 500}), error = el("p", "", "field-error"), label = el("label", "Motif (obligatoire)");
   reason.id = label.htmlFor = "document-reason-" + row.id;
-  const act = (code) => button(DECISIONS[code], async () => {
+  const act = (code) => button([icon(code === "APPROVED" ? "check" : "close"), DECISIONS[code]], async () => {
     try {
       if (!reason.value.trim()) throw new Error("Écrivez le motif avant de décider.");
       await post("/api/documents/decide", {document: row.id, decision: code, reason: reason.value.trim()});

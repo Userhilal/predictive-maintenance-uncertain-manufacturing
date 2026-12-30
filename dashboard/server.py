@@ -24,13 +24,14 @@ from src.telemetry import place
 
 from . import platform_api
 
-SCRIPTS = ("core.js", "journey.js", "chart.js", "app.js", "diagnosis.js", "inspection.js", "simulate.js", "resources.js", "monitoring.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
+SCRIPTS = ("core.js", "motion.js", "scene.js", "journey.js", "chart.js", "app.js", "diagnosis.js", "inspection.js", "simulate.js", "resources.js", "monitoring.js", "fleet.js", "decisions.js", "costs.js", "assistant.js",
            "agent.js", "assessment.js", "planning.js", "library.js", "reports.js", "admin.js", "research.js", "report.js")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/logo.svg": ("logo.svg", "image/svg+xml"),
-    **{f"/{name}": (name, "text/css; charset=utf-8") for name in ("app.css", "report.css")},
+    **{f"/{name}": (name, "text/css; charset=utf-8") for name in ("app.css", "experience.css", "report.css")},
     **{f"/{name}": (name, "text/javascript; charset=utf-8") for name in SCRIPTS},
+    **{f"/scenes/{name}.webp": (f"scenes/{name}.webp", "image/webp") for name in ("motor", "motor-spin", "truck", "hall", "works")},
 }
 HERE = Path(__file__).resolve().parent
 # Requests that compute or write, by address and by minute. Far above a person's use: they stop a loop, not a user.
@@ -96,7 +97,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", media_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        # The drawings never change while the page is open. Everything else is read again each time.
+        self.send_header("Cache-Control", "max-age=3600" if media_type == "image/webp" else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",

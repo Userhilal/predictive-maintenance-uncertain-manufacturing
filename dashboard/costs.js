@@ -1,5 +1,6 @@
 /* Cost comparison of interventions from the user's own values. Nothing is prefilled. */
-import {bindForm, byId, el, facts, post, range, table} from "./core.js";
+import {rangeBars} from "./chart.js";
+import {bindForm, byId, el, facts, number, post, range, table} from "./core.js";
 import {attach} from "./agent.js";
 
 const ACTIONS = {inspection: "Inspection", monitoring: "Surveillance", repair: "Réparation", replacement: "Remplacement", expert_escalation: "Avis d'un expert"};
@@ -31,6 +32,7 @@ const words = (item) => WORDS[item] || item.toLowerCase().replaceAll("_", " ");
 bindForm("impact", async (form) => {
   latest = null;
   byId("impact-export").disabled = byId("impact-agent").disabled = true;
+  byId("impact-drawing").replaceChildren();
   byId("impact-result").hidden = byId("impact-comparison").hidden = true;
   const inputs = Object.fromEntries(["production_units_per_hour", "failure_downtime_hours", "downtime_cost_per_hour", "failure_direct_cost",
     "inspection_slots"].map(key => [key, numeric(form, key)]));
@@ -76,6 +78,9 @@ bindForm("impact", async (form) => {
     ["Calcul", Object.values(assessment.formulas).join(" ; ")],
     ["Approbation", "Une confirmation technique et une approbation humaine sont requises."],
   ]);
+  const amount = value => number(value) + " " + currency;
+  byId("impact-drawing").replaceChildren(...[rangeBars([["Coût de l'arrêt", impact.downtime_cost], ["Conséquence de la panne", impact.additional_failure_consequence, true]], amount),
+    rangeBars(assessment.alternatives.map(item => [ACTIONS[item.action] + ", coût planifié", item.planned_cost]), amount)].filter(Boolean));
   byId("impact-comparison").replaceChildren(table("Interventions selon vos valeurs", ["Action", "Coût planifié", "Total attendu", "Contraintes et valeurs manquantes"],
     assessment.alternatives.map(item => [ACTIONS[item.action], range(item.planned_cost, currency), range(item.expected_total, currency),
       item.constraints.concat(item.missing).map(words).join(", ") || "Aucune"])));
