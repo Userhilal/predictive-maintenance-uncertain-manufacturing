@@ -55,6 +55,8 @@ def page_groups(rows, chunks, limit=6, complement=True):
 
 class Round2Documents(MultilingualDocuments):
     def __init__(self, baseline, dense, config):
+        config = dict(config)
+        config["method"] = {"bm25": "hybrid", "dense": "dense", "hybrid": "hybrid"}.get(config["strategy"], "hybrid_rerank")
         super().__init__(baseline, dense, config)
         self.strategy = config["strategy"]
         if self.strategy not in ("bm25", "dense", "hybrid", "pointwise", "context"):
@@ -67,7 +69,7 @@ class Round2Documents(MultilingualDocuments):
     def status(self):
         value = super().status()
         value["retrieval"].update(strategy=self.strategy, bilingual=not self.config["preserve_english"],
-                                   quantization=self.dense.client.runtime.get("quantization", "float32"))
+                                   quantization=self.dense.client.runtime.get("quantization", "float32") if self.dense else "not_used")
         return value
 
     def _query(self, question, ideas, snippet, no_recommendation):

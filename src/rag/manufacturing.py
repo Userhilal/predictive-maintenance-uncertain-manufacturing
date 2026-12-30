@@ -140,6 +140,11 @@ def from_environment():
         chunks, report = load_chunks(DEFAULT_INDEX)
         client = EncoderClient()
         dense = DenseIndex(ROOT / config["index"], chunks, report["chunks_sha256"], client)
+        if config.get("engine_version") == "round2":
+            from .round2 import Round2Documents
+            if config.get("runtime", "float32") != "float32":
+                raise ValueError("Le runtime expérimental demandé n'est pas retenu.")
+            return Round2Documents(baseline, dense, config)
         return MultilingualDocuments(baseline, dense, config)
     except (OSError, ValueError, KeyError, TypeError, TimeoutError):
         if client is not None:

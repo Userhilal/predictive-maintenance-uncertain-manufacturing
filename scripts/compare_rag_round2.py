@@ -14,13 +14,29 @@ import subprocess
 import sys
 import time
 
-from scripts.compare_multilingual_rag import evaluate, verify_final
+from scripts.compare_multilingual_rag import evaluate
 from src.rag.ingest import load_chunks, sha256_file
 from src.rag.manufacturing import DEFAULT_INDEX, ManufacturingDocuments, flat
 from src.rag.multilingual import DenseIndex, EncoderClient, MultilingualDocuments
 from src.rag.round2 import Round2Documents
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def verify_round2(config_path, questions_path, seal_path):
+    seal = json.loads(seal_path.read_text(encoding="utf-8"))
+    if sha256_file(questions_path) != seal["sealed_artifact"]["sha256"]:
+        raise ValueError("Round2 final judgments have changed.")
+    for path in (config_path, seal_path):
+        relative = path.resolve().relative_to(ROOT).as_posix()
+        committed = subprocess.check_output(["git", "show", "HEAD:" + relative], cwd=ROOT)
+        if committed != path.read_bytes():
+            raise ValueError("Commit the exact frozen configuration and seal first.")
+    paths = ["src/rag", "scripts/compare_rag_round2.py"]
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", *paths], cwd=ROOT).returncode:
+        raise ValueError("Retrieval/evaluator source changes must be committed before final.")
+    if subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "--", *paths], cwd=ROOT).strip():
+        raise ValueError("Untracked retrieval source prevents final evaluation.")
 
 
 class MemoRPC:
@@ -119,7 +135,7 @@ def run_engines(config, questions, selected=None, replay=False):
     if sha256_file(ROOT / shared["index"] / "manifest.json") != shared["index_manifest_sha256"]:
         raise ValueError("Index identity changed.")
     engines = config["engines"] if selected is None else {selected: config["engines"][selected]}
-    needs_worker = any(s["kind"] != "lexical" for s in engines.values())
+    needs_worker = any(s["kind"] != "lexical" and s.get("strategy") != "bm25" for s in engines.values())
     raw = EncoderClient() if needs_worker else None
     client = MemoRPC(raw) if replay and raw else raw
     dense = DenseIndex(ROOT / shared["index"], chunks, manifest["chunks_sha256"], client) if client else None
@@ -162,7 +178,7 @@ def main():
     if args.output.exists():
         parser.error("Do not overwrite evidence.")
     if args.seal:
-        verify_final(args.config, args.questions, args.seal)
+        verify_round2(args.config, args.questions, args.seal)
         changed = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "scripts/compare_rag_round2.py"], cwd=ROOT).returncode
         if changed:
             raise ValueError("Commit the evaluator before opening final judgments.")
