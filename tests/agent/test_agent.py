@@ -528,7 +528,7 @@ def test_real_fleet_documents(ask):
     class ForbiddenCloud:
         provider = "Groq"
 
-        def generate(self, messages):
+        def generate_structured(self, messages, schema, max_tokens):
             pytest.fail("Agent questions and document contents must remain on the local path")
 
     documents = ScaniaDocuments(llm=ForbiddenCloud(), allow_cloud=True)

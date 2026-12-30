@@ -1,5 +1,7 @@
+import base64
 import io
 import json
+import re
 from urllib.error import HTTPError
 
 import pytest
@@ -27,7 +29,7 @@ def test_retry_after_and_no_retry_on_auth_failure(monkeypatch):
     assert client.models() == {"text-model"}
     assert calls == [2]
     responses.append(HTTPError("", 401, "", {}, None))
-    with pytest.raises(groq.GroqError, match="credentials"):
+    with pytest.raises(groq.GroqError, match="refusé la clé"):
         client.models()
     assert calls == [2]
 
@@ -42,8 +44,8 @@ def test_timeout_never_retries_post_or_leaks_provider_detail(monkeypatch):
         raise TimeoutError("software-secret-fixture")
 
     monkeypatch.setattr(client._opener, "open", timeout)
-    with pytest.raises(groq.GroqError, match="timeout") as error:
-        client.complete("example", [], 32)
+    with pytest.raises(groq.GroqError, match="délai") as error:
+        client.complete("example", [], 32, schema={})
     assert count == 1
     assert "software-secret-fixture" not in str(error.value)
 
@@ -61,7 +63,7 @@ def test_structured_request_collects_only_numeric_quota_headers(monkeypatch):
         return reply
 
     monkeypatch.setattr(client._opener, "open", response)
-    assert client.complete("software-model", [], 512, schema={"type": "object"}) == "{}"
+    assert client.complete("openai/gpt-oss-20b", [], 512, schema={"type": "object"}) == "{}"
     assert client.observed_limits == {"x-ratelimit-limit-requests": 100, "x-ratelimit-remaining-requests": 99,
                             "x-ratelimit-limit-tokens": 8000}
 
@@ -78,28 +80,32 @@ def test_completion_respects_retry_after_without_sending_again(monkeypatch):
 
     monkeypatch.setattr(client._opener, "open", response)
     with pytest.raises(groq.GroqError) as limited:
-        client.complete("test", [], 32)
+        client.complete("test", [], 32, schema={})
     assert limited.value.status == 429
     clock[0] = 19
     with pytest.raises(groq.GroqError) as cooling:
-        client.complete("test", [], 32)
+        client.complete("test", [], 32, schema={})
     assert cooling.value.status == 429 and len(calls) == 1
     clock[0] = 20
-    assert client.complete("test", [], 32) == "{}" and len(calls) == 2
+    assert client.complete("test", [], 32, schema={}) == "{}" and len(calls) == 2
 
 
 def test_config_marks_unlisted_model_and_invalid_completion(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "software-secret-fixture")
     monkeypatch.setenv("GROQ_TEXT_MODEL", "available")
     monkeypatch.setenv("GROQ_VISION_MODEL", "absent")
+    monkeypatch.delenv("GROQ_FREE_ACCOUNT_VERIFIED", raising=False)
+    monkeypatch.setattr(groq.GroqClient, "models", lambda self: pytest.fail("Nothing is sent before the free plan is confirmed"))
+    assert groq.configure_groq()[1]["text"]["state"] == "FREE_PLAN_NOT_CONFIRMED"
+    monkeypatch.setenv("GROQ_FREE_ACCOUNT_VERIFIED", "1")
     monkeypatch.setattr(groq.GroqClient, "models", lambda self: {"available"})
     models, status = groq.configure_groq()
     assert set(models) == {"text"}
     assert status["vision"]["state"] == "MODEL_NOT_AVAILABLE_TO_ACCOUNT"
     monkeypatch.setattr(models["text"].client, "request",
                         lambda *args: {"choices": [{"finish_reason": "length", "message": {"content": "{}"}}]})
-    with pytest.raises(groq.GroqError, match="complete structured"):
-        models["text"].generate([])
+    with pytest.raises(groq.GroqError, match="complète"):
+        models["text"].generate_structured([], {}, 10)
 
 
 def test_exact_quotation_required_and_private_excerpt_never_sent():
@@ -107,7 +113,7 @@ def test_exact_quotation_required_and_private_excerpt_never_sent():
         calls = 0
         quote = "This is the actual fixture passage."
 
-        def generate(self, messages):
+        def generate_structured(self, messages, schema, max_tokens):
             self.calls += 1
             return json.dumps({"claims": [{"text": "Fixture statement.", "source": "S1", "quote": self.quote}]})
 
@@ -122,3 +128,52 @@ def test_exact_quotation_required_and_private_excerpt_never_sent():
     with pytest.raises(PermissionError):
         grounded_answer("Question?", [row | {"remote_processing_allowed": False}], model, False)
     assert model.calls == 2
+
+
+def test_vision_model_gets_no_strict_schema_and_no_hidden_reasoning(monkeypatch):
+    client, sent = groq.GroqClient("software-fixture"), []
+    monkeypatch.setattr(client, "request", lambda path, body: sent.append(body) or {"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]})
+    client.complete("qwen/qwen3.8-27b", [], 100, schema={})
+    assert sent[0]["reasoning_effort"] == "none" and sent[0]["response_format"]["json_schema"]["strict"] is False and "include_reasoning" not in sent[0]
+
+
+class Provider:
+    """SIMULATED provider: it answers the checks of `Services`, right or wrong."""
+    observed_limits = {"x-ratelimit-limit-requests": 100, "x-ratelimit-remaining-requests": 98}
+    wrong = False
+
+    def complete(self, model, messages, tokens, *, schema):
+        if self.wrong is None:
+            raise groq.GroqError("Quota gratuit Groq atteint. Réessayez plus tard.", 429)
+        if model == "eye":
+            from PIL import Image
+            url = messages[0]["content"][1]["image_url"]["url"]
+            red, green, blue = Image.open(io.BytesIO(base64.b64decode(url.partition(",")[2]))).getpixel((5, 5))
+            name = "jaune" if red > 200 and green > 200 else "rouge" if red > 200 else "vert" if green > blue else "bleu"
+            return json.dumps({"couleur": name})
+        first, second = map(int, re.findall(r"\d+", messages[0]["content"])[:2])
+        return json.dumps({"total": first + second + self.wrong})
+
+
+def test_a_service_is_operational_only_after_a_real_reply(monkeypatch):
+    for name in ("GROQ_ALLOW_AGENT", "GROQ_ALLOW_PUBLIC_PDF_EXCERPTS", "GROQ_ALLOW_IMAGE_UPLOADS"):
+        monkeypatch.setenv(name, "1")
+    clock, provider = [0], Provider()
+    monkeypatch.setattr(groq, "monotonic", lambda: clock[0])
+    listed = {kind: {"provider": "Groq", "model": kind, "state": "MODEL_AVAILABLE"} for kind in ("text", "vision")}
+    services = groq.Services({"text": groq.GroqModel(provider, "mind"), "vision": groq.GroqModel(provider, "eye")}, listed)
+    states = lambda: {use: row["state"] for use, row in services.status().items()}  # noqa: E731
+    assert states() == dict.fromkeys(("agent", "documents", "vision"), "CONFIGURED")
+    services.check()
+    assert states() == dict.fromkeys(("agent", "documents", "vision"), "OPERATIONAL")
+    row = services.status()["documents"]
+    assert row["answers"] == 0 and row["limits"]["x-ratelimit-remaining-requests"] == 98  # The check is not a served request.
+    with pytest.raises(groq.GroqError, match="minute"):
+        services.check()
+    clock[0], provider.wrong = 61, True
+    assert services.check()["agent"]["state"] == "FAILING" and states()["vision"] == "OPERATIONAL"
+    clock[0], provider.wrong = 122, None
+    assert "Quota" in services.check()["vision"]["problem"] and states()["vision"] == "FAILING"
+    monkeypatch.setenv("GROQ_ALLOW_IMAGE_UPLOADS", "0")
+    assert groq.Services(services.models and {"vision": services.models["vision"]}, listed).status()["vision"]["state"] == "NOT_ALLOWED"
+    assert {row["state"] for row in groq.Services().status().values()} == {"CREDENTIALS_MISSING"}

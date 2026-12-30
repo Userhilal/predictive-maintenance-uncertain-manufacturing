@@ -1,32 +1,52 @@
-> Validation Groq réelle achevée : voir `docs/agent/finalisation/GROQ_REAL_RESULTS.md`. Trois appels openai/gpt-oss-20b, comparatif16/16 sans gain sur les règles, navigateur et gardes HTTP vérifiés ;104 tests réussis. Clé/projet ne sont plus bloquants. Texte historique ci-dessous conservé.
+# Activer Groq sans exposer la clé
 
-> Mise à jour : le titulaire confirme le plan Free0$ et les quotas organisation10RPM,100RPD,8000TPM,200000TPD pour les trois modèles cités. Démarrage exclusivement sur openai/gpt-oss-20b. Restent à vérifier : permissions/quotas propres au projet, clé locale et génération réelle. Le script demande désormais le contrôle du projet avant la clé, puis exécute seulement GET/models avant de démarrer le dashboard. Il distingue inventaire accessible et permission de génération non encore testée.
+Groq est facultatif. Le projet n'utilise que le plan **Free**, sans moyen de paiement. Sans clé, l'agent suit des règles et la recherche reste locale.
 
-# Configuration distante sans exposer la clé
+## Configurer, une seule fois
 
-L’agent déterministe fonctionne sans compte. Le connecteur Groq est implémenté mais sa génération réelle n’a pas été validée sur ce poste faute de clé et d’attestation du compte gratuit. Ne jamais envoyer la clé dans le chat, Git, une capture ou une commande contenant sa valeur.
-
-1. Dans [Groq Console](https://console.groq.com/), vérifier le plan **Free**, absence de facturation automatique, permissions du projet, modèle et quotas réellement affichés dans [Limits](https://console.groq.com/settings/limits). La documentation publique ne prouve pas les droits de votre compte. Contrôler également [Data Controls](https://console.groq.com/docs/your-data).
-2. La documentation consultée le 30 décembre 2026 liste `openai/gpt-oss-20b` dans les limites Free (10 RPM,100 RPD,8000 TPM,200000 TPD) et parmi les modèles à schéma JSON strict. Ces valeurs sont indicatives, variables et ne sont pas une vérification du compte. Ne pas reprendre automatiquement d’anciens identifiants Llama. Sources : [modèles](https://console.groq.com/docs/models), [limites](https://console.groq.com/docs/rate-limits), [sorties structurées](https://console.groq.com/docs/structured-outputs).
-3. Créer une clé restreinte au projet. Depuis le dépôt, dans PowerShell :
-
-```powershell
-.\scripts\start_groq_agent.ps1 -Model "openai/gpt-oss-20b" -VerifiedFree
-```
-
-Le commutateur est une attestation du titulaire, pas une détection automatique de facturation. Le script demande la clé masquée, la conserve uniquement dans l’environnement temporaire du processus et restaure les variables à l’arrêt. Aucun `.env` n’est créé. Un administrateur du poste peut accéder aux processus : utiliser un poste de confiance. Une clé exposée doit être révoquée dans la console.
-
-L’instance dédiée est http://127.0.0.1:8768/. Si le port est occupé, utiliser `-Port 8770` ; aucun service existant n’est arrêté. La base QA reste locale, `data/processed/agent_finalisation/app.sqlite3`.
-
-4. Vérifier `/api/agent/status` : modèle listé par le compte, mode configuré, politique `extractive_fact_selection`. L’inventaire n’est pas un test de génération. Laisser les cases décochées pour rester local. Pour une question **publique**, cocher l’autorisation d’envoi pour cette demande. Elle est remise à zéro à l’envoi. Le modèle reçoit la question et les seuls résultats des modèles de prédiction. Depuis la consolidation du 30 décembre 2026, les coûts, le stock, le planning, les noms, les photos et les passages de documents ne sont jamais envoyés. Un seul appel distant par demande. La question elle-même part telle quelle : n’y écrivez rien de privé.
-5. Comparaison réelle, seulement après confirmation du modèle gratuit :
+1. Dans [la facturation Groq](https://console.groq.com/settings/billing), vérifiez que le plan est **Free**.
+2. Dans [Data Controls](https://console.groq.com/settings/data-controls), activez de préférence **Zero Data Retention**.
+3. Dans [API Keys](https://console.groq.com/keys), créez une clé réservée à ce projet.
+4. Lancez cette commande, puis collez la clé dans le champ masqué :
 
 ```powershell
-.\agent_env\.venv\Scripts\python.exe -m scripts.evaluate_agent_remote --url http://127.0.0.1:8768 --remote --output data/processed/agent_finalisation/groq_actual.json
+.\agent_env\.venv\Scripts\python.exe -m scripts.configure_groq
 ```
 
-Ce jeu contient uniquement des questions publiques, sans identifiant métier privé. La commande autorise explicitement leur envoi ; le cas sans consentement reste local. Elle espace les demandes de13 secondes ; le compte peut imposer une limite plus stricte. Pas de charge destinée à épuiser le quota. Le statut réel de chaque réponse distingue LLM, règles et dégradation. Aucun ancien résultat n’est écrasé.
+La commande liste les modèles de votre compte, sans générer de texte. Elle enregistre ensuite la clé, chiffrée par Windows, dans `%USERPROFILE%\.maintenance-lab\groq.json`, hors du dépôt. Seul votre compte Windows sur cet ordinateur peut la relire. **Ne mettez jamais la clé dans le chat, dans Git ou sur une capture.**
 
-Le client utilise les appels HTTPS existants, limite le corps de réponse et les jetons, refuse les redirections et ne journalise pas les corps d’erreur. Les erreurs distantes font revenir aux règles ; une indisponibilité met les nouvelles tentatives en pause pendant60 secondes. Les en-têtes numériques de quota observés sont visibles au statut, sans révéler la clé. Les appels logiques comptés peuvent comporter les retries bornés du transport : ce n’est pas un compteur de facturation ou un quota restant garanti.
+5. Relancez la plateforme avec la commande habituelle :
 
-Sans clé ou compte vérifié : laisser la comparaison distante BLOCKED. Aucun remplacement par un LLM local ou des réponses préécrites.
+```powershell
+.\agent_env\.venv\Scripts\python.exe -m scripts.start_platform
+```
+
+| Option | Effet |
+|---|---|
+| `configure_groq --status` | Montre les réglages, sans la clé |
+| `configure_groq --remove` | Supprime la clé de cet ordinateur |
+| `start_platform --no-groq` | Lance la plateforme sans Groq |
+
+## Ce qui est activé
+
+| Service | Où | Modèle | Ce qui part, après accord pour chaque demande |
+|---|---|---|---|
+| Agent de maintenance | Assistant, **Agent de maintenance** | `openai/gpt-oss-20b` | La question et les résultats des modèles de prédiction |
+| Réponses sur les données de flotte | Assistant, **Données de flotte** | `openai/gpt-oss-20b` | La question et des extraits publics. Chaque phrase doit citer un passage exact |
+| Observation d'image | Administration, **Outils de recherche** | `qwen/qwen3.8-27b`, en préversion | L'image, sans ses métadonnées |
+
+Ne partent jamais : les coûts, les stocks, le planning, les noms, les documents importés, les manuels industriels et les photos du jeu Kaggle. Votre question part telle quelle : n'y écrivez rien de privé.
+
+L'agent appelle les outils sur votre ordinateur. Groq peut seulement proposer lesquels, quand les règles ne suffisent pas, ou choisir l'ordre des faits. Il ne peut ni approuver, ni enregistrer, ni modifier.
+
+## Vérifier
+
+**Administration**, onglet **État du système**, partie **Services Groq**. Un service est **Opérationnel** seulement après une vraie réponse depuis le démarrage. **Vérifier maintenant** envoie un petit calcul et un carré de couleur, et utilise deux demandes du quota.
+
+Limites publiées par Groq le 30 décembre 2026 pour chacun de ces modèles : 10 demandes par minute, 100 par jour, 8 000 jetons par minute. [Vos limites réelles](https://console.groq.com/settings/limits) peuvent être plus basses. Quota atteint ou erreur : l'application revient seule aux règles et aux extraits locaux.
+
+Sources : [modèles](https://console.groq.com/docs/models), [limites](https://console.groq.com/docs/rate-limits), [images](https://console.groq.com/docs/vision), [données](https://console.groq.com/docs/your-data).
+
+## Validation précédente d'Asmaa
+
+Le script `scripts/start_groq_agent.ps1` sert à rejouer sa [validation réelle](GROQ_REAL_RESULTS.md), sur le port 8768, avec la recherche multilingue expérimentale. Il demande les fichiers absents du poste de Hind.

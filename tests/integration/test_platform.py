@@ -18,6 +18,7 @@ from src.integration.evidence import Evidence
 from src.manufacturing.fusion import aggregate
 from src.manufacturing.predict import validate
 from src.rag import manufacturing
+from src.rag.groq import GroqError, GroqModel, Services
 from src.store import Conflict, Store
 
 APPROVER = {"username": "amina", "role": "approver"}
@@ -290,6 +291,27 @@ def test_a_visitor_never_replaces_the_waiting_proposal_of_a_vehicle(store):
     # The same newer readout, evaluated by a signed-in person, does replace it.
     assert store.record_evaluation(evaluation(step=20.), "omar")[1]["status"] == "PENDING"
     assert sorted(row["status"] for row in store.decision_center()) == ["PENDING", "SUPERSEDED"]
+
+
+def test_groq_check_is_reserved_to_accounts_and_reports_what_really_happened(server, monkeypatch):
+    assert call(server, "/api/groq/check", {})[0] == 403
+    omar = sign_in(server, "omar")
+    status, _, reply = call(server, "/api/groq/check", {}, omar)
+    assert status == 503 and "pas configuré" in reply["error"]
+    assert call(server, "/api/groq/check", {"text": "x" * 80}, omar)[0] == 413
+
+    class Refused:
+        """SIMULATED provider failure."""
+        def complete(self, *args, **options):
+            raise GroqError("Groq a refusé la clé ou ses droits d'accès.")
+
+    monkeypatch.setenv("GROQ_ALLOW_AGENT", "1")
+    monkeypatch.setattr(server, "groq", Services({"text": GroqModel(Refused(), "simulated")}, {
+        "text": {"state": "MODEL_AVAILABLE"}, "vision": {"provider": "Groq", "model": None, "state": "MODEL_NOT_CONFIGURED"}}))
+    assert call(server, "/api/health")[2]["groq"]["agent"]["state"] == "CONFIGURED"
+    states = call(server, "/api/groq/check", {}, omar)[2]["groq"]
+    assert states["agent"]["state"] == "FAILING" and "refusé la clé" in states["agent"]["problem"] and states["vision"]["state"] == "MODEL_NOT_CONFIGURED"
+    assert call(server, "/api/groq/check", {}, omar)[0] == 429
 
 
 def test_approval_over_http(server):

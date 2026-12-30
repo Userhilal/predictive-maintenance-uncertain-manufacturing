@@ -114,14 +114,23 @@ Follow [the defense scenario](../docs/scenario_soutenance.md) for a guided tour,
 
 ## Groq Cloud
 
-Supply the API key in the process environment or in a local, Git-ignored `.env` based on [.env.example](../.env.example). Enter credentials in your own PowerShell session or secret manager.
+Groq is optional, and only its Free plan is used. This command checks your key and saves it, encrypted by Windows for your account, outside the repository. Nobody else can read it back, and it is never printed:
 
 ```powershell
-$env:GROQ_API_KEY = Read-Host -MaskInput 'Groq API key'
-uv run --locked --python 3.11.9 python -m src.rag.groq
+.\agent_env\.venv\Scripts\python.exe -m scripts.configure_groq
 ```
 
-Use the account's active identifiers and [Groq text and vision model documentation](https://console.groq.com/docs/models) to set `GROQ_TEXT_MODEL` and `GROQ_VISION_MODEL`. Model listing verifies availability; the actual model request verifies its modality and structured response. Set `GROQ_ALLOW_PUBLIC_PDF_EXCERPTS=1` to permit selected public SCANIA excerpts and `GROQ_ALLOW_IMAGE_UPLOADS=1` to enable consented uploads. Then launch the server from that process or pass `-EnvFile .env`. Provider/model status appears in `/api/health` and the workspace. Keys, provider response bodies and uploaded bytes are excluded from application logs and Git.
+The main launch command then loads the key for the application only, not for MLflow. `--no-groq` ignores it for one launch. `--status` shows what is saved, `--remove` deletes it. The [configuration guide](../docs/agent/finalisation/SETUP_GROQ.md) is in French.
+
+| Use | Model on the Free plan | Sent, after consent for each request |
+| --- | --- | --- |
+| Maintenance agent | `openai/gpt-oss-20b` | The question and the results of the models |
+| Answers about the fleet data | `openai/gpt-oss-20b` | The question and public excerpts |
+| Picture observation | `qwen/qwen3.8-27b`, a preview model | The picture, without its metadata |
+
+**Administration**, tab **État du système**, shows a service as operational only after a real reply since the server started. **Vérifier maintenant** sends a small sum and a coloured square. The industrial manuals are never sent: their source record does not allow remote processing.
+
+Without the launcher, the server reads the same settings from the variables of [.env.example](../.env.example).
 
 In **Assistant documentaire**, tab **Données de flotte**, query in English or French. The workspace shows exact linked PDF pages and verified supporting quotations for Groq claims. With cloud generation unavailable, matching passages and the two previously reviewed questions remain accessible. In **Administration**, tab **Outils de recherche**, search for `wear` to review local original previews, or upload a permitted JPEG, PNG or WebP. Cloud analysis requires an enabled model and confirmation for that specific upload. Original Kaggle image bytes remain local while individual rights are unresolved. Camera metadata is stripped from re-encoded previews and cloud requests.
 
@@ -172,6 +181,7 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 | Request | Contract |
 | --- | --- |
 | `GET /api/health`, `GET /api/status` | Réponse du serveur, état des fournisseurs et provenance scientifique. |
+| `POST /api/groq/check` | Vérification réelle des modèles Groq configurés, une fois par minute au plus. Compte requis. Aucune donnée de l'utilisateur n'est envoyée. |
 | `GET /api/readiness` | État des six modules locaux. Code 503 et liste des modules indisponibles en mode dégradé. |
 | `POST /api/ai4i` | JSON with `ai4i:` context and six physical fields |
 | `POST /api/scania/predict` | JSON with one listed original holdout `context_id`; uncalibrated risks, model spread and hashes |
