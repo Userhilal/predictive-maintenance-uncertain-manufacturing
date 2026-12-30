@@ -3,6 +3,7 @@ import io
 import pytest
 
 from src.integration.vision import Vision, prepare_image
+from src.rag.groq import GroqError
 
 
 def fixture_png():
@@ -27,9 +28,11 @@ def test_permissions_apply_before_vision_provider_is_called():
     class Model:
         model = "software-fixture"
 
-        def generate(self, messages):
+        reply = '{"component":"Fixture.","visible":["Fixture."],"appearance":"INDETERMINATE","interpretation":"Fixture.","limitations":"Fixture."}'
+
+        def generate_structured(self, messages, schema, max_tokens):
             assert messages[0]["content"][1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
-            return '{"visible":["Fixture."],"appearance":"INDETERMINATE","interpretation":"Fixture.","limitations":"Fixture."}'
+            return self.reply
 
     image = fixture_png()
     vision = Vision(model=Model(), allow_uploads=True)
@@ -37,6 +40,11 @@ def test_permissions_apply_before_vision_provider_is_called():
         vision.upload(image, "image/png", analyze=True)
     result = vision.upload(image, "image/png", analyze=True, consent=True)
     assert result["status"] == "EXPLORATORY_ANALYSIS"
+    # A malformed reply is the fault of the provider, not of the picture.
+    for reply in ("Voici la réponse", "{}", "[" * 200000, Model.reply.replace("INDETERMINATE", "FISSURE")):
+        vision.model.reply = reply
+        with pytest.raises(GroqError, match="format demandé"):
+            vision.upload(image, "image/png", analyze=True, consent=True)
     vision.catalog_ids[result["provenance"]["sha256"]] = "fixture"
     with pytest.raises(PermissionError, match="image de référence"):
         vision.upload(image, "image/png", analyze=True, consent=True)

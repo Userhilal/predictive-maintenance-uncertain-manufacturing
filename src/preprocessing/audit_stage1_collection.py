@@ -7,7 +7,7 @@ No synthetic fixtures, additional datasets, or fake provenance.
 
 Run from repo root on Windows:
  py -3.11 src/preprocessing/audit_stage1_collection.py \
-   --scania-data "C:\Users\hindh\Documents\2024-34-2\data" \
+   --scania-data "C:\donnees\scania" \
    --scania-audit data/processed/scania_audit.json \
    --ai4i data/raw/ai4i2020.csv \
    --images data/raw/industrial_fault_images.zip \

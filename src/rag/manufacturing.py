@@ -3,7 +3,9 @@
 A separate collection from the SCANIA papers. Nothing here generates text: search returns
 passages, and guidance statements load only when their quotation is on the cited page.
 """
+import hashlib
 import json
+import os
 import re
 from math import ceil
 from pathlib import Path
@@ -20,7 +22,11 @@ GUIDANCE = ROOT / "configs/manufacturing_guidance.json"
 DEFAULT_INDEX = ROOT / "data/processed/rag/manufacturing/index"
 ROLES = ("possible_cause", "inspection", "measurement", "prevention", "action", "repair_or_replace", "safety")
 TOP = 12  # Passages ranked before the check of their words.
+# Words of an English question that name no subject. « Can you tell me more about this? » asks for nothing that a manual holds.
+ASKING = {"about", "tell", "more", "know", "want", "need", "please", "explain", "happen", "happens", "mean", "means"}
 NO_RECOMMENDATION = "Aucune recommandation vérifiée dans les documents approuvés."
+SOURCE_FIELDS = ("title", "source_reference", "source_owner", "document_version", "license", "rights_status",
+                 "rights_evidence", "confidentiality", "remote_processing_allowed")
 
 
 def flat(text):
@@ -46,12 +52,25 @@ class ManufacturingDocuments:
             raise ValueError("The manufacturing index does not match the approved source manifest.")
         self.sources = manifest["documents"]
         by_digest = {row["content_sha256"]: row for row in self.sources}
+        self.sources_by_digest = by_digest
         pages = {}
+        seen = set()
         for row in chunks:
             source = by_digest.get(row["document_id"])
-            if source is None or not 1 <= row["page"] <= source["page_count"]:
+            page, digest = row["page"], row["document_id"]
+            key = f"{digest}|{page}|{row['start_char']}|{row['end_char']}|{row['text']}"
+            chunk_id = hashlib.sha256(key.encode()).hexdigest()
+            if (source is None or type(page) is not int or not 1 <= page <= source["page_count"]
+                    or row.get("content_sha256") != digest or row["chunk_id"] != chunk_id or chunk_id in seen
+                    or any(row.get(field) != source.get(field) for field in SOURCE_FIELDS)):
                 raise ValueError("The manufacturing index holds an unapproved passage.")
-            pages.setdefault((source["path"], row["page"]), []).append(flat(row["text"]))
+            seen.add(chunk_id)
+            pages.setdefault((source["path"], page), []).append(flat(row["text"]))
+        expected_pages = {(source["path"], page) for source in self.sources
+                          for page in range(1, source["page_count"] + 1)
+                          if page not in source.get("pages_without_text", [])}
+        if pages.keys() != expected_pages:
+            raise ValueError("The manufacturing index does not cover the approved PDF pages.")
         self.index = HybridLexicalIndex(chunks)
         self.vocabulary = {stem(word) for row in chunks for word in tokenize(row["text"])}
         guidance = json.loads(GUIDANCE.read_text(encoding="utf-8"))
@@ -93,7 +112,7 @@ class ManufacturingDocuments:
         written = {normalize(word.casefold()): word for word in re.findall(r"[^\W_]+", question)}
         missing = [written.get(word, word) for word in missing]  # With the accents of the person.
         if ideas is None:
-            ideas = [(term,) for term in dict.fromkeys(tokenize(normalize(question))) if len(term) > 2 and term not in STOP_WORDS]
+            ideas = [(term,) for term in dict.fromkeys(tokenize(normalize(question))) if len(term) > 2 and term not in STOP_WORDS | ASKING]
             search = normalize(question)
         else:
             search = " ".join(dict.fromkeys(" ".join(english for idea in ideas for english in idea).split()))
@@ -113,12 +132,44 @@ class ManufacturingDocuments:
                     "unknown_names": unknown, "untranslated": missing}
         return {"status": "EVIDENCE_ONLY", "answer": "Consultez les pages correspondantes ci-dessous.", "citations": [],
                 "untranslated": missing,
-                "evidence": [{field: row[field] for field in
-                              ("chunk_id", "title", "source_reference", "page", "license")}
-                             | {"snippet": snippet(row["text"], terms)} for row in matches]}
+                "evidence": [self.evidence(row, snippet(row["text"], terms)) for row in matches]}
+
+    def evidence(self, row, quotation):
+        fields = ("chunk_id", "title", "source_reference", "page", "license", "content_sha256",
+                  "extraction_method", "ocr_confidence", "region")
+        return {field: row[field] for field in fields} | {
+            "document": self.sources_by_digest[row["document_id"]]["path"], "snippet": quotation,
+        }
 
 
 def unavailable(modes):
     return [{"mode": mode, "status": "NO_VERIFIED_RECOMMENDATION", "evidence": [],
              "message": "L'index documentaire n'est pas construit : aucune recommandation ne peut être vérifiée."}
             for mode in modes]
+
+
+def from_environment():
+    """Explicit opt-in only. The lexical implementation remains the default."""
+    baseline = ManufacturingDocuments()
+    path = os.getenv("MANUFACTURING_RAG_CONFIG", "").strip()
+    if not path:
+        return baseline
+    from .multilingual import DenseIndex, EncoderClient, LexicalFallback, MultilingualDocuments
+    client = None
+    try:
+        config = json.loads(Path(path).read_text(encoding="utf-8"))
+        if sha256_file(ROOT / config["index"] / "manifest.json") != config["index_manifest_sha256"]:
+            raise ValueError("L'empreinte de l'index multilingue a changé.")
+        chunks, report = load_chunks(DEFAULT_INDEX)
+        client = EncoderClient()
+        dense = DenseIndex(ROOT / config["index"], chunks, report["chunks_sha256"], client)
+        if config.get("engine_version") == "round2":
+            from .round2 import Round2Documents
+            if config.get("runtime", "float32") != "float32":
+                raise ValueError("Le runtime expérimental demandé n'est pas retenu.")
+            return Round2Documents(baseline, dense, config)
+        return MultilingualDocuments(baseline, dense, config)
+    except (OSError, ValueError, KeyError, TypeError, TimeoutError):
+        if client is not None:
+            client.close()
+        return LexicalFallback(baseline)

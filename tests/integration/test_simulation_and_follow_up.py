@@ -17,7 +17,7 @@ from dashboard.platform_api import Platform
 from src import backup, monitoring, registry, reports
 from src.decision_support import planning
 from src.manufacturing import ai4i_data as data
-from src.manufacturing.predict import FULL, ModePredictor
+from src.manufacturing.predict import FULL, ModePredictor, _positive
 from src.store import Conflict, PlanConflict, Store
 
 from test_planning import APPROVER, DAY, MODEL, OPERATOR, PASSWORD, approve, diagnosis, plan, platform, submit  # noqa: F401
@@ -71,6 +71,16 @@ def test_the_simulation_gives_the_same_scores_as_two_predictions(model):
 
 
 @installed
+def test_reading_the_trees_directly_changes_no_bit_of_the_scores(model):
+    values = np.random.default_rng(7).uniform((296, 306, 1200, 10, 0), (304, 313, 2800, 75, 250), (60, 5))
+    kinds = np.array(["L", "M", "H"] * 20)
+    x = data.features(kinds, values, physical=model.package["physical_features"])
+    for members in model.members.values():
+        for member in members:
+            assert np.array_equal(_positive(member, x), member.predict_proba(x)[:, 1])
+
+
+@installed
 def test_a_simulation_over_http_records_nothing_and_the_report_shows_the_contributions(model, store):  # noqa: F811
     platform = Platform(store, modes=model)  # noqa: F811
     saved = platform.predict(RECORD | {"torque_Nm": 66.0, "tool_wear_min": 200.0}, "omar", OPERATOR)
@@ -111,6 +121,16 @@ def test_no_drift_is_given_for_a_few_demonstrations(tmp_path):
     assert found["scores"] == {"OSF": {"counts": [0, 1, *[0] * 8], "threshold": .5}}  # A repeated record counts once.
     assert monitoring.summary(rows, "another package")["drift"]["status"] == "NO_REFERENCE"
     assert found["performance"]["status"] == "NO_CONFIRMED_FAILURE"
+
+
+def test_monitoring_deduplicates_after_selecting_the_served_model():
+    row = saved_row({"product_type": "L", **FIELDS})
+    digest = registry.entry("ai4i_modes")[1]
+    current = row | {"prediction": row["prediction"] | {"package_sha256": digest}}
+    result = monitoring.summary([current, row], digest)
+    assert result["quality"]["distinct"] == 1
+    assert result["scores"]["OSF"]["counts"][1] == 1
+    assert result["score_scope"]["excluded_diagnoses"] == 1
 
 
 def test_drift_compares_the_recorded_values_with_the_training_tenths(tmp_path):
@@ -223,14 +243,16 @@ def test_a_backup_gives_the_same_records_and_never_overwrites(platform, tmp_path
     store.login("amina", PASSWORD)
     (store.path.parent / "documents").mkdir()
     (store.path.parent / "documents/a.txt").write_text("consigne", encoding="utf-8")
-    saved = backup.create(store.path, tmp_path / "backups")
-    result = backup.restore(saved, tmp_path / "again")
+    folder = tmp_path / "sauvegardes #1"
+    restored = tmp_path / "restauration #1"
+    saved = backup.create(store.path, folder)
+    result = backup.restore(saved, restored)
     copy = Store(result["database"])
     assert copy.decision_center() == store.decision_center() and copy.audit() == store.audit() and result["rows"]["sessions"] == 0
-    assert (tmp_path / "again/documents/a.txt").read_text(encoding="utf-8") == "consigne" and copy.login("amina", PASSWORD)
+    assert (restored / "documents/a.txt").read_text(encoding="utf-8") == "consigne" and copy.login("amina", PASSWORD)
     with pytest.raises(ValueError, match="écrase"):
-        backup.restore(saved, tmp_path / "again")
-    assert [path.name for path in (tmp_path / "backups").iterdir()] == [saved.name]
+        backup.restore(saved, restored)
+    assert [path.name for path in folder.iterdir()] == [saved.name]
     for command, code in ((["verify", saved], 0), (["restore", saved, tmp_path / "third"], 0), (["restore", saved, tmp_path / "third"], 1)):
         assert subprocess.run([sys.executable, "-m", "src.backup", *map(str, command)], cwd=registry.ROOT, capture_output=True).returncode == code
 
@@ -274,6 +296,8 @@ def test_too_many_requests_get_a_clear_answer(server, monkeypatch):  # noqa: F81
     assert [call(server, "/api/login", wrong)[0] for _ in range(3)][-1] == 429
     status, headers, body = call(server, "/api/login", wrong)
     assert (status, headers["Retry-After"]) == (429, "60") and "Attendez" in body["error"]
+    # Windows cut some of these answers when the refused body was left unread.
+    assert {call(server, "/api/login", wrong | {"password": "x" * 4000})[0] for _ in range(40)} == {429}
     assert call(server, "/api/health")[0] == 200  # Reading is not limited.
 
 

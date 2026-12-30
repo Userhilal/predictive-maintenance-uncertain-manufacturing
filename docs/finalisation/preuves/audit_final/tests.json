@@ -1,0 +1,55 @@
+{
+ "schema": "test-results-v1",
+ "date": "2026-12-30",
+ "commit": "5646dba, avec les corrections locales de l'audit",
+ "computer": "i7-1255U, 16 Go, Windows 11",
+ "before": {
+  "passed": 1096,
+  "failed": 0,
+  "skipped": 1
+ },
+ "suites": [
+  {
+   "suite": "tests/integration",
+   "passed": 299,
+   "failed": 0
+  },
+  {
+   "suite": "tests/rag",
+   "passed": 87,
+   "failed": 0
+  },
+  {
+   "suite": "tests/agent",
+   "passed": 223,
+   "failed": 0
+  },
+  {
+   "suite": "tests/mlops",
+   "passed": 10,
+   "failed": 0
+  },
+  {
+   "suite": "tests/prediction",
+   "passed": 509,
+   "failed": 0,
+   "skipped": 1,
+   "reason": "Owner-local attestation unavailable"
+  },
+  {
+   "suite": "tests/preprocessing",
+   "passed": 31,
+   "failed": 0
+  }
+ ],
+ "total": {
+  "passed": 1159,
+  "failed": 0,
+  "skipped": 1
+ },
+ "browser_protocol_node": {
+  "passed": 10,
+  "failed": 0
+ },
+ "ci": "Pas encore lancée au moment de ce relevé local. Voir la demande de fusion 105"
+}

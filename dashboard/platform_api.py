@@ -2,10 +2,11 @@
 import io
 import json
 from http.cookies import CookieError, SimpleCookie
+from sqlite3 import OperationalError
 from urllib.parse import parse_qs
 from zipfile import ZipFile
 
-from src import monitoring, registry, reports, telemetry
+from src import dossier, monitoring, registry, reports, telemetry
 from src.decision_support import labels, routing
 from src.decision_support.case import assess
 from src.integration.vision import FORMATS, MAX_IMAGE_BYTES, prepare_image
@@ -16,8 +17,8 @@ from src.registry import Unavailable
 from src.mlops import summary
 from src.store import ACTIONS, SESSION_HOURS, VISITOR, Conflict, PlanConflict
 
-GET = {"/api/evaluations", "/api/monitoring", "/api/resources", "/api/session", "/api/platform", "/api/manufacturing/examples",
-       "/api/fleet/vehicles", "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run",
+GET = {"/api/overview", "/api/dossier", "/api/fleet/evaluation", "/api/evaluations", "/api/monitoring", "/api/resources", "/api/session", "/api/platform", "/api/manufacturing/examples",
+       "/api/fleet/vehicles", "/api/fleet/vehicle", "/api/decisions", "/api/records", "/api/reports", "/api/agent/status", "/api/agent/run", "/api/agent/runs",
        "/api/experiments", "/api/manufacturing/diagnosis", "/api/decision/rules",
        "/api/documents", "/api/documents/file", "/api/documents/page"}
 POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufacturing/simulate", "/api/manufacturing/image",
@@ -27,7 +28,7 @@ POST = {"/api/login", "/api/logout", "/api/manufacturing/predict", "/api/manufac
         "/api/fleet/evaluate", "/api/fleet/report", "/api/decisions/decide", "/api/work-orders/advance",
         "/api/agent/ask"}
 COOKIE = "maintenance_session"
-NAMED = {"/api/documents", "/api/decisions", "/api/records", "/api/fleet/vehicle", "/api/manufacturing/diagnosis"}  # Their answers hold names of people.
+NAMED = {"/api/overview", "/api/dossier", "/api/documents", "/api/decisions", "/api/records", "/api/fleet/vehicle", "/api/manufacturing/diagnosis"}  # Their answers hold names of people.
 LIMITS = {"/api/manufacturing/assessment": 32768, "/api/agent/ask": 32768}  # Machine links make this form longer than the others.
 
 
@@ -101,6 +102,12 @@ class Platform:
             status, body, headers = 409, {"error": str(exc), "status": "RESOURCE_CONFLICT"}, {}
         except Conflict as exc:
             status, body, headers = 409, {"error": str(exc)}, {}
+        except UnicodeEncodeError:  # Half of an emoji, for example. It cannot be stored.
+            status, body, headers = 400, {"error": "Le texte contient un caractère non valide."}, {}
+        except OperationalError as exc:
+            if "locked" not in str(exc):
+                raise
+            status, body, headers = 503, {"error": "La base de données est occupée par un autre programme. Réessayez dans un instant."}, {}
         except (ValueError, TimeoutError) as exc:
             status, body, headers = 400, {"error": str(exc)}, {}
         handler.json_reply(status, body, headers)
@@ -117,7 +124,7 @@ class Platform:
             raise ValueError("Envoyez un contenu JSON.")
         try:
             return json.loads(self.body(handler, limit).decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
             raise ValueError("Le contenu doit être du JSON UTF-8 valide.") from None
 
     # Reads
@@ -139,6 +146,12 @@ class Platform:
             identifier = integer(args.get("id"), "analyse")
             return self.store.prediction(identifier, "MANUFACTURING") | {
                 "events": self.store.history(prediction=identifier), "proposal": next(iter(self.store.decision_center(identifier)), None)}
+        if path == "/api/overview":
+            return dossier.overview(self.store, self.fleet)
+        if path == "/api/dossier":
+            if args.get("context") not in ("MANUFACTURING", "SCANIA"):
+                raise ValueError("Choisissez une activité.")
+            return dossier.case(self.store, args["context"], integer(args.get("id"), "analyse"), bool(self.user(handler)))
         if path == "/api/documents":
             return self.library.list(self.user(handler))
         if path == "/api/documents/page":
@@ -159,10 +172,15 @@ class Platform:
                         "abstention": telemetry.abstention(counts["manufacturing_outcomes"])}}
         if path == "/api/agent/status":
             return self.agent.status() if self.agent else {"status": "AGENT_UNAVAILABLE", "mode": None, "tools": []}
-        if path == "/api/agent/run":
-            if not self.user(handler):  # A question may name a person or a site.
-                raise PermissionError("Connectez-vous pour relire une demande.")
-            return self.store.agent_run(integer(args.get("id"), "demande"))
+        if path in ("/api/agent/run", "/api/agent/runs"):
+            user = self.user(handler)
+            if not user:
+                raise PermissionError("Connectez-vous pour relire vos demandes.")
+            if path == "/api/agent/runs":
+                return {"runs": self.store.recent_agent_runs(user["username"])}
+            run = self.store.agent_run(integer(args.get("id"), "demande"), user["username"])
+            run["memory"] = run.pop("continuation", {}).get("memory")
+            return run
         if path == "/api/monitoring":
             return monitoring.summary(self.store.diagnoses(), self.modes.sha256 if self.modes else None)
         if path == "/api/resources":
@@ -183,8 +201,10 @@ class Platform:
         if path == "/api/fleet/vehicles":
             return fleet.vehicles(args.get("q", "")[:12], offset=integer(args.get("offset", "0"), "page"),
                                   by_risk=args.get("sort") == "risk")
+        if path == "/api/fleet/evaluation":
+            return self.saved_evaluation(integer(args.get("id"), "analyse"))
         vehicle = integer(args.get("id"), "véhicule")
-        return fleet.history(vehicle, args.get("sensor")) | {"events": self.store.history(vehicle)}
+        return fleet.history(vehicle, args.get("sensor")) | {"events": self.store.history(vehicle), "evaluations": self.store.evaluations(vehicle)}
 
     def evaluations(self):
         """Measured results from docs/modeling, shown only for the packages that are loaded."""
@@ -205,7 +225,10 @@ class Platform:
         pictures, repeated = self.inspector and self.inspector.status(), load("vision_validation.json")
         if not pictures or not repeated or repeated["served_package_sha256"] != pictures["package_sha256"]:
             repeated = None
-        return {"ai4i": modes, "vision": pictures.get("test") if pictures else None, "vision_validation": repeated,
+        unseen = load("vision_unseen_pictures.json")
+        if not pictures or not unseen or unseen["package_sha256"] != pictures["package_sha256"]:
+            unseen = None
+        return {"ai4i": modes, "vision": pictures.get("test") if pictures else None, "vision_validation": repeated, "vision_unseen": unseen,
                 "scania": fleet, "documents": documents if self.documents else None,
                 "documents_fr": load("manufacturing_rag_evaluation_fr.json") if self.documents else None}
 
@@ -288,8 +311,10 @@ class Platform:
         if path == "/api/agent/ask":
             agent = self.need(self.agent, "L'agent de maintenance n'est pas installé. Lancez l'application avec l'option -Agent.")
             return 200, agent.ask(payload, self.actor(handler), self.user(handler)), {}
-        fields(payload, ("work_order", "status"))
-        return 200, self.store.advance(integer(payload["work_order"], "ordre de travail"), payload["status"], self.user(handler)), {}
+        fields(payload, ("work_order", "status"), ("note", "used", "version"))
+        return 200, self.store.advance(integer(payload["work_order"], "ordre de travail"), payload["status"], self.user(handler),
+                                       note=payload.get("note"), used=payload.get("used"),
+                                       version=integer(payload["version"], "version") if "version" in payload else None), {}
 
     def evaluate(self, vehicle, step, actor):
         """Score one recorded readout and save it. The store applies the proposal rule."""
@@ -298,6 +323,14 @@ class Platform:
         identifier, proposal, historical = self.store.record_evaluation(result, actor)
         return result | {"id": identifier, "recorded_proposal": proposal, "older_than_latest": historical,
                          "waiting_proposal": self.store.waiting_proposal(vehicle)}
+
+    def saved_evaluation(self, identifier):
+        """A recorded analysis of a vehicle, exactly as it was saved, with the present state of its proposal."""
+        saved = self.store.prediction(identifier, "SCANIA")
+        proposal = next(iter(self.store.decision_center(identifier)), None)
+        newest = self.store.latest_evaluation(saved["vehicle"])
+        return saved | {"recorded_proposal": {key: proposal[key] for key in ("id", "status", "version")} if proposal else None,
+                        "older_than_latest": newest != identifier, "waiting_proposal": self.store.waiting_proposal(saved["vehicle"])}
 
     def report(self, kind, identifier, actor):
         """Freeze a stored analysis into a report and return its number."""
@@ -321,6 +354,8 @@ class Platform:
     def inspect(self, identifier, component, data, media_type, origin, actor):
         from PIL import Image, ImageOps
 
+        from src.prediction.vision.defects import DUPLICATE_COSINE
+
         inspector = self.need(self.inspector, "Le modèle d'analyse d'images n'est pas installé.")
         diagnosis = self.store.prediction(identifier, "MANUFACTURING")
         aggregate(diagnosis["prediction"], None, component)
@@ -331,6 +366,8 @@ class Platform:
         role = ("NEW_PICTURE" if self.vision is None or digest not in self.vision.catalog_ids else
                 "CATALOG_TEST_PICTURE" if digest in inspector.package["data"]["test_image_sha256"] else
                 "CATALOG_TRAINING_PICTURE")
+        if role == "NEW_PICTURE" and (visual.get("scope_similarity") or 0) > DUPLICATE_COSINE:  # A copy with another size or format.
+            role = "NEAR_TRAINING_PICTURE"
         visual |= {"image_sha256": digest, "component": component, "origin": origin, "picture_role": role}
         return self.record_visual(identifier, visual, component, actor)
 

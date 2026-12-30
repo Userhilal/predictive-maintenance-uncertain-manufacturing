@@ -1,0 +1,18 @@
+✔ opening has a bounded timeout and closes the socket (19.3262ms)
+✔ connection error before opening rejects immediately (0.7245ms)
+✔ close before opening rejects immediately (0.6278ms)
+✔ command replies match ids and events stay separate (4.4011ms)
+✔ disconnect rejects every in-flight command and future commands (0.8659ms)
+✔ timed out command names its method and ignores a late reply (16.0207ms)
+✔ protocol errors and failed writes become command rejections (2.0034ms)
+✔ invalid messages reject pending commands rather than throwing in an event handler (1.4927ms)
+✔ explicit cleanup rejects outstanding work (1.0918ms)
+✔ an unanswered top-level await produces an explicit timeout, never exit 13 (145.8413ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 329.4258

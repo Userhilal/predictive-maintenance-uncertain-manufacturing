@@ -5,6 +5,7 @@ import {spawn} from "node:child_process";
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {connectProtocol} from "./browser_protocol.mjs";
 
 const options = JSON.parse(readFileSync(process.argv[2], "utf8")), {url, phase, shots, accounts, picture, document: paper} = options;
 const BROWSERS = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
@@ -13,31 +14,40 @@ const program = BROWSERS.find(existsSync);
 if (!program) throw new Error("No Edge or Chrome was found. Set BROWSER_PATH.");
 const profile = mkdtempSync(join(tmpdir(), "interface-")), sleep = ms => new Promise(done => setTimeout(done, ms));
 mkdirSync(shots, {recursive: true});
-const browser = spawn(program, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--disable-gpu", "about:blank"], {stdio: ["ignore", "ignore", "pipe"]});
+const browser = spawn(program, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--disable-gpu", "about:blank"], {stdio: ["ignore", "ignore", "pipe"], windowsHide: true});
+let protocol;
+try {
 const address = await new Promise((done, fail) => {
   let text = "";
-  browser.stderr.on("data", (chunk) => {
+  const finish = (error, address) => {
+    clearTimeout(timeout);
+    browser.stderr.off("data", onData);
+    browser.off("error", onError);
+    browser.off("exit", onExit);
+    if (error) fail(error); else done(address);
+  };
+  const onError = error => finish(new Error("The browser could not start.", {cause: error}));
+  const onExit = code => finish(new Error(`The browser exited before exposing CDP (code ${code}).`));
+  const onData = chunk => {
     text += chunk;
     const found = text.match(/ws:\/\/\S+/);
-    if (found) done(found[0]);
-  });
-  setTimeout(() => fail(new Error("The browser did not start.")), 20000);
+    if (found) finish(null, found[0]);
+  };
+  const timeout = setTimeout(() => finish(new Error("The browser did not expose CDP within 20 s.")), 20000);
+  browser.stderr.on("data", onData);
+  browser.once("error", onError);
+  browser.once("exit", onExit);
 });
-const page = (await (await fetch("http://" + new URL(address).host + "/json/list")).json()).find(item => item.type === "page");
-const socket = new WebSocket(page.webSocketDebuggerUrl);
-await new Promise(done => { socket.onopen = done; });
+const response = await fetch("http://" + new URL(address).host + "/json/list", {signal: AbortSignal.timeout(10000)});
+if (!response.ok) throw new Error(`CDP target discovery returned HTTP ${response.status}.`);
+const page = (await response.json()).find(item => item.type === "page");
+if (!page?.webSocketDebuggerUrl) throw new Error("CDP did not expose a browser page target.");
 
 /* Protocol */
-let last = 0, problems = [], failures = [], flying = new Set(), quiet = Date.now();
-const waiting = new Map(), called = new Map();
-socket.onmessage = ({data}) => {
-  const {id, result, error, method, params} = JSON.parse(data);
-  if (id) {
-    const {done, fail} = waiting.get(id);
-    waiting.delete(id);
-    if (error) fail(new Error(error.message));
-    else done(result);
-  } else if (method === "Runtime.exceptionThrown") problems.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
+let problems = [], failures = [], flying = new Set(), quiet = Date.now();
+const called = new Map();
+protocol = await connectProtocol(page.webSocketDebuggerUrl, {onEvent: ({method, params}) => {
+  if (method === "Runtime.exceptionThrown") problems.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
   else if (method === "Log.entryAdded" && params.entry.level === "error" && params.entry.source !== "network") problems.push(params.entry.text);
   else if (method === "Runtime.consoleAPICalled" && params.type === "error") problems.push(params.args.map(item => item.value || item.description).join(" "));
   else if (method === "Network.requestWillBeSent") {
@@ -48,11 +58,8 @@ socket.onmessage = ({data}) => {
     flying.delete(params.requestId);
     quiet = Date.now();
   }
-};
-const send = (method, params = {}) => new Promise((done, fail) => {
-  waiting.set(++last, {done, fail});
-  socket.send(JSON.stringify({id: last, method, params}));
-});
+}});
+const send = (method, params = {}) => protocol.send(method, params);
 const run = async (action, ...values) => {
   const {result, exceptionDetails} = await send("Runtime.evaluate", {expression: "(" + action + ")(" + values.map(value => JSON.stringify(value)).join(",") + ")", awaitPromise: true, returnByValue: true});
   if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
@@ -155,7 +162,13 @@ async function step(id, title, preconditions, inputs, expected, action, allowed 
 }
 const check = (condition, message) => { if (!condition) throw new Error(message); };
 const contains = async (selector, ...words) => {
-  const shown = (await text(selector)).replace(/\s+/g, " ");
+  const deadline = Date.now() + 8000;
+  let shown;
+  do {
+    shown = (await text(selector)).replace(/\s+/g, " ");
+    if (words.every(word => shown.includes(word))) return shown;
+    await sleep(80);
+  } while (Date.now() < deadline);
   for (const word of words) check(shown.includes(word), "« " + word + " » not shown in " + selector + ": " + shown.slice(0, 400));
   return shown;
 };
@@ -183,6 +196,20 @@ const inspect = () => {
     const large = parseFloat(style.fontSize) >= 24 || parseFloat(style.fontSize) >= 18.66 && style.fontWeight >= 700;
     if (ratio < (large ? 3 : 4.5) - .01) found.push("contrast " + ratio.toFixed(2) + ": " + walker.currentNode.textContent.trim().slice(0, 40));
   }
+  // A word cut in the middle in a table: the column is narrower than its own text. Fingerprints may be cut.
+  for (const cell of document.querySelectorAll("td, th")) {
+    if (!seen(cell)) continue;
+    const words = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      if (words.currentNode.parentElement.closest(".digest")) continue;
+      for (const word of words.currentNode.textContent.matchAll(/[\p{L}\p{N}_.]{2,}/gu)) {
+        const range = document.createRange();
+        range.setStart(words.currentNode, word.index);
+        range.setEnd(words.currentNode, word.index + word[0].length);
+        if (new Set([...range.getClientRects()].map(box => Math.round(box.top))).size > 1) found.push("cut word: " + word[0]);
+      }
+    }
+  }
   return [...new Set(found)];
 };
 
@@ -192,17 +219,18 @@ await settle();
 await until(() => document.getElementById("connection").textContent.includes("sur"), "services");
 
 if (phase === "first") {
-  await step("UI-00", "Le contrôle sait trouver un défaut", "Quatre défauts ajoutés exprès dans la page ouverte", {}, "Les quatre défauts sont trouvés, puis retirés", async () => {
+  await step("UI-00", "Le contrôle sait trouver un défaut", "Cinq défauts ajoutés exprès dans la page ouverte", {}, "Les cinq défauts sont trouvés, puis retirés", async () => {
     await run(() => {
       const box = document.createElement("div");
       box.id = "account";
-      box.innerHTML = "<button></button><input><p>gris clair</p><hr>";
+      box.innerHTML = "<button></button><input><p>gris clair</p><table><tr><td><i>développement</i></td></tr></table><hr>";
       box.children[2].style.color = "#ccc";
+      Object.assign(box.querySelector("i").style, {display: "block", width: "20px", overflowWrap: "anywhere"});
       box.lastChild.style.width = "3000px";
       document.querySelector("main").append(box);
     });
     const found = (await run(inspect)).join(" | ");
-    for (const word of ["duplicated id account", "no name", "no label", "contrast", "wider than the screen"]) check(found.includes(word), "Not found: " + word);
+    for (const word of ["duplicated id account", "no name", "no label", "contrast", "cut word: développement", "wider than the screen"]) check(found.includes(word), "Not found: " + word);
     await run(() => document.querySelector("main").lastChild.remove());
     return found.slice(0, 300);
   });
@@ -215,12 +243,19 @@ if (phase === "first") {
         for (const route of routes) {
           await go(route);
           wrong.push(...(await run(inspect)).map(item => route + ": " + item));
-          if (width !== 768) await shot("page-" + width + "-" + route.replace("/", "-"));
+          await shot("page-" + width + "-" + route.replace("/", "-"));
         }
-        await size(1440);
+        if (width === 390) {
+          await click("#menu");
+          check(await run(() => document.activeElement?.id === "menu-close" && document.querySelector(".surface").inert), "Le menu ne reçoit pas le focus ou le contenu reste interactif.");
+          await click("#menu-close");
+          check(await run(() => document.activeElement?.id === "menu" && !document.querySelector(".surface").inert), "Le menu fermé ne rend pas l’accès au contenu.");
+        }
         check(!wrong.length, wrong.join(" | "));
         return routes.length + " vues ouvertes, aucun défaut trouvé";
       });
+    await size(1440);
+    await settle();
   }
 
   await step("UI-02", "Relevé incomplet", "Visiteur", {torque_Nm: null}, "La valeur manquante est nommée, puis aucune prédiction n'est faite", async () => {
@@ -277,7 +312,7 @@ if (phase === "first") {
     await choose("inspection-component", "cutting_tool");
     await click("#inspection-submit");
     await until(() => !document.getElementById("visual-view").hidden, "picture analysed");
-    return (await contains("#visual-view", "Observation visuelle", "L'image ne modifie pas ce résultat")).slice(0, 200);
+    return (await contains("#visual-view", "Capteurs et image", "L'image ne modifie pas ce résultat", "Limites, corpus et validation")).slice(0, 200);
   });
   await step("UI-07", "Connexion refusée puis acceptée", "Compte d'opérateur", {role: "operator"}, "Mot de passe faux refusé avec un message, puis session ouverte", async () => {
     await click("#account");
@@ -354,8 +389,19 @@ if (phase === "first") {
     await click("#modes-form button[type=submit]");
     await propose(49);
     await go("decisions/planning");
+    await send("Page.reload", {ignoreCache: true});
+    await settle();
+    await until(() => document.getElementById("connection")?.textContent.includes("sur") &&
+      Boolean(document.querySelector("#planning-view tbody")), "planning after reload");
+    check(!(await text("#decide-message")).trim(), "Erreur de chargement du planning par lien direct.");
     await shot("planning");
     const shown = await contains("#planning-view", "Conflit", "Stock insuffisant", "Clé dynamométrique");
+    await click("#planning-alerts");
+    check(await run(() => document.querySelector("#planning-alerts").checked &&
+      document.querySelector("#planning-view tbody tr") &&
+      [...document.querySelectorAll("#planning-view tbody tr")].every(row => row.querySelector(".bad"))),
+    "La sélection du planning doit isoler les interventions signalées.");
+    await click("#planning-alerts");
     await signOut();
     await signIn("approver");
     await go("decisions/pending");
@@ -415,10 +461,24 @@ if (phase === "first") {
     await go("fleet");
     await click("#vehicle-list button");
     await until(() => !document.getElementById("vehicle").hidden, "vehicle");
+    await contains("#reading-summary", "Pas", "Score");
     await click("#fleet-form button[type=submit]");
     await until(() => !document.getElementById("evaluation").hidden, "evaluation");
     await shot("flotte");
-    return (await contains("#evaluation", "Ce n'est pas une probabilité", "pas calibrées", "pas")).slice(0, 220);
+    return (await contains("#evaluation", "Ce n'est pas une probabilité", "pas calibrées", "Pourquoi l’estimation Cox PH varie")).slice(0, 220);
+  });
+  await step("UI-24", "Reprise du contexte par l'agent", "Relevé SCANIA authentifié et compte connecté", {},
+    "Le deuxième tour reprend le véhicule et le pas, sans créer d'intervention", async () => {
+    const proposals = () => run(async () => (await (await fetch("/api/decisions")).json()).proposals.length);
+    const before = await proposals();
+    await click("#fleet-agent");
+    await click("#agent-submit");
+    await contains("#agent-continuation", "Contexte retenu");
+    await write("agent-question", "Quel est le risque de ce véhicule ?");
+    await click("#agent-submit");
+    await until(() => /Contexte repris de la demande/.test(document.getElementById("agent-chat").textContent), "context named in the folded details");
+    check(await proposals() === before, "Le suivi a créé une proposition sans confirmation.");
+    return "Contexte repris et nombre de propositions identique.";
   });
   await step("UI-19", "Document importé puis approuvé par une autre personne", "Opérateur puis approbateur", {file: "texte écrit pour ce contrôle"}, "Cité seulement après approbation, page exacte", async () => {
     await signOut();
@@ -457,6 +517,23 @@ if (phase === "first") {
     await contains("#audit-view", "Chaîne d'empreintes intacte");
     return follow.slice(follow.indexOf("Diagnostics enregistrés"), follow.indexOf("Diagnostics enregistrés") + 160);
   });
+  await step("UI-25", "Fin d'une intervention", "Ordre de UI-11, opérateur connecté, une pièce en stock", {note: "Foret remplacé, essai correct"}, "Compte rendu exigé, pièce retirée du stock, ordre terminé", async () => {
+    if (await run(() => document.getElementById("account-name").textContent.trim())) await signOut();
+    await signIn("operator");
+    await go("decisions/approved");
+    await click("#proposal-list button", "Terminer l'intervention");
+    await click("#proposal-list button", "Enregistrer la fin");
+    await contains("#proposal-list", "Écrivez le compte rendu avant de terminer", "Foret de rechange");
+    await shot("fin-intervention");
+    await write(await run(() => document.querySelector("#proposal-list .closing textarea").id), "Foret remplacé, essai correct");
+    await click("#proposal-list button", "Enregistrer la fin");
+    const shown = await contains("#decide-message", "terminé", "Sorties du stock : Foret de rechange");
+    await contains("#proposal-list", "Foret remplacé, essai correct", "Terminé");
+    await go("decisions/resources");
+    const stock = await run(() => [...document.querySelectorAll("#resources-view tr")].find(row => row.textContent.includes("Foret de rechange")).textContent);
+    check(!stock.includes("1"), "The used part is still in stock: " + stock);
+    return shown;
+  });
   await step("UI-21", "Service coupé pendant l'utilisation", "Réseau coupé par le navigateur", {}, "Message clair, aucun résultat de remplacement", async () => {
     await go("diagnosis");
     await run(() => { const node = document.getElementById("modes-example"); node.selectedIndex = 1; node.dispatchEvent(new Event("change", {bubbles: true})); });
@@ -470,7 +547,7 @@ if (phase === "first") {
   await step("UI-22", "Tout est relu après un redémarrage du serveur", "Serveur arrêté puis relancé sur la même base", {}, "Décisions, ordre, ressources, document et rapport présents", async () => {
     await signIn("approver");
     await go("decisions/approved");
-    await contains("#proposal-list", "Tour de test", "En cours");
+    await contains("#proposal-list", "Tour de test", "Terminé", "Foret remplacé, essai correct");
     await go("decisions/rejected");
     await contains("#proposal-list", "Pièce absente");
     await go("decisions/resources");
@@ -479,6 +556,7 @@ if (phase === "first") {
     await contains("#library-list", "Consigne de contrôle", "Approuvé");
     await go("reports");
     const shown = await contains("#reports-view", "Rapport");
+    check(!(await run(inspect)).length, "Rapports : " + (await run(inspect)).join(" | "));
     await shot("rapports");
     await go("admin/audit");
     await contains("#audit-view", "Chaîne d'empreintes intacte");
@@ -495,16 +573,17 @@ if (phase === "first") {
     return "11 vues sans défaut";
   });
 }
-await send("Browser.close").catch(() => {});
-await new Promise((done) => {
-  if (browser.exitCode !== null) done();
-  browser.once("exit", done);
-  setTimeout(() => {
-    browser.kill();
-    done();
-  }, 5000);
-});
-await sleep(500);
-try { rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); } catch { /* The system cleans its temporary folder. */ }
+await protocol.send("Browser.close", {}, 5000).catch(() => {});
 console.log(JSON.stringify(results));
-process.exit(0);
+} finally {
+  protocol?.close();
+  await new Promise(done => {
+    if (browser.exitCode !== null || browser.signalCode !== null || !browser.pid) { done(); return; }
+    const finish = () => { clearTimeout(timeout); browser.off("exit", finish); done(); };
+    const timeout = setTimeout(() => { browser.kill(); finish(); }, 5000);
+    browser.once("exit", finish);
+    browser.kill();
+  });
+  await sleep(500);
+  try { rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); } catch { /* The system cleans its temporary folder. */ }
+}

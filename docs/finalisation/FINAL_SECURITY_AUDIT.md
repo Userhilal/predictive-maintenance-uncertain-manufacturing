@@ -1,5 +1,7 @@
 # Audit de sécurité
 
+> Suite du 30 décembre : [AUDIT_SECURITE.md](AUDIT_SECURITE.md).
+
 Mené le 2026-12-23 sur l'application locale, par relecture du code, tests automatiques et environ 950 requêtes mal formées. L'application écoute sur `127.0.0.1` seulement.
 
 ## Défauts trouvés et corrigés

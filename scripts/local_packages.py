@@ -20,12 +20,15 @@ from src import artifacts
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("inventory").add_argument("--output", type=Path)
+    inventory = commands.add_parser("inventory")
+    inventory.add_argument("--output", type=Path)
+    inventory.add_argument("--vision-archive", type=Path, help="archive Kaggle locale, si elle est en dehors de data/raw")
+    inventory.add_argument("--scania-train-dir", type=Path, help="répertoire local des fichiers SCANIA d’entraînement")
     for name in ("export", "check", "restore"):
         commands.add_parser(name).add_argument("path", type=Path)
     args = parser.parse_args()
     if args.command == "inventory":
-        rows = artifacts.inventory()
+        rows = artifacts.inventory(vision_archive=args.vision_archive, scania_train_dir=args.scania_train_dir)
         for row in rows:
             print(f"{row['status']:19} {row['kind']:18} {row['name']:26} {row['detail']}")
         if args.output:

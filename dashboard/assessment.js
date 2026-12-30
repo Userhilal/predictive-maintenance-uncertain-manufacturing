@@ -40,7 +40,8 @@ byId("assessment-add").addEventListener("click", () => addLink());
 export function fillAssessment(diagnosis) {
   const saved = diagnosis.assessment?.inputs || {}, {labels} = state.rules;
   form.reset();
-  byId("i-context").replaceChildren(new Option("Choisir", ""), ...Object.entries(labels.contexts).map(([code, text]) => new Option(text, code)));
+  const contexts = Object.entries(labels.contexts).filter(([code]) => state.account || code !== "OWNER_OPERATING_INPUT");
+  byId("i-context").replaceChildren(new Option("Choisir", ""), ...contexts.map(([code, text]) => new Option(text, code)));
   byId("i-criticality").replaceChildren(new Option("Non renseignée", ""), ...Object.entries(labels.criticality).map(([code, text]) => new Option(text, code)));
   for (const key of ["equipment_id", "context", "provenance", "currency", "criticality"]) form.elements[key].value = saved[key] || "";
   for (const key of Object.keys(PLAIN)) form.elements[key].value = typed(saved[key]);
@@ -97,8 +98,12 @@ const level = (value) => !value ? "Inconnu" : value.low === value.high ? state.r
 
 export function routingPart({routing}) {
   const {labels} = state.rules;
+  const evidence = routing.evidence_assessment;
+  const evidenceLabel = {INDETERMINATE: "Orientation indéterminée", LIMITED: "Éléments limités", CONSISTENT: "Critères concordants"};
   return part("Orientation de la décision", el("p", [tag(routing.label, routing.route === "HUMAN_REVIEW" ? "warn" : "ok"), " ",
     tag("Impact " + level(routing.impact_range).toLowerCase())]), bullets(routing.reasons),
+  evidence ? el("p", evidenceLabel[evidence.status] + " · " + evidence.known_impact_criteria + "/" + evidence.total_impact_criteria +
+    " critères d’impact renseignés. La validation reste humaine.", "hint") : null,
   el("details", [el("summary", "Pourquoi cette orientation (" + routing.criteria.length + " règles lues)"),
     el("div", table("", ["Règle", "Constat", "Niveau", "Effet"], routing.criteria.map(item => [item.label, item.text, item.kind === "IMPACT" ? level(item.level) : "—",
       tag(labels.rule_states[item.status], EFFECTS[item.status] || "")])), "table-wrap"),
@@ -144,9 +149,13 @@ export function economicsPart({economics, currency}) {
     el("p", economics.method + (economics.weights_source === "USER" ? " Poids fournis par l'utilisateur." : " Poids proposés par défaut dans les règles."), "hint"));
 }
 
-export function showAssessment(assessment) {
+export function showAssessment(assessment, restricted = false) {
   const target = byId("assessment-result");
-  target.hidden = !assessment;
+  target.hidden = !assessment && !restricted;
+  if (restricted) {
+    target.replaceChildren(el("p", "Connectez-vous pour consulter ou modifier les valeurs d’exploitation."));
+    return;
+  }
   target.replaceChildren(...(assessment ? [routingPart(assessment), impactPart(assessment), economicsPart(assessment)].filter(Boolean) : []));
 }
 
@@ -163,7 +172,7 @@ export function showProposal(diagnosis, reload) {
   const heading = el("h2", "Proposer une intervention"), live = proposal && ["PENDING", "APPROVED"].includes(proposal.status);
   if (live) {
     target.replaceChildren(el("div", [el("h2", "Intervention proposée"), tag(say(proposal.status), proposal.status === "APPROVED" ? "ok" : "")], "panel-head"),
-      factList(proposalFacts(proposal)), el("div", link("Ouvrir le Centre de décisions", "#decisions/" + proposal.status.toLowerCase()), "actions"));
+      factList(proposalFacts(proposal)), el("div", link("Ouvrir le Centre de décisions", "#decisions/" + proposal.status.toLowerCase() + "/" + proposal.id), "actions"));
     return;
   }
   const closed = proposal ? el("p", "La proposition nº " + proposal.id + " est " + say(proposal.status).toLowerCase() + ". Vous pouvez en faire une autre.") : null;

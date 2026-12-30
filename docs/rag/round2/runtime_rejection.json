@@ -1,0 +1,52 @@
+{
+  "decision": "INT8_REJECTED_BEFORE_QUALITY_SELECTION",
+  "reason": "Only onednn available; measured RSS higher than FP32 reference, no quantized index built. No OS memory trimming used.",
+  "probes": [
+    {
+      "scope": "FUNCTIONAL_SMOKE_NOT_QUALITY_EVIDENCE",
+      "runtime": {
+        "ready": true,
+        "torch": "2.10.0+cpu",
+        "transformers": "4.57.6",
+        "threads": 2,
+        "offline": true,
+        "generative": false,
+        "quantization": "weight-only-int8-linear-embedding",
+        "quantized_backend": "onednn",
+        "worker_rss_bytes": 290017280,
+        "worker_peak_rss_bytes": 290021376
+      },
+      "dimensions": 384,
+      "rerank_scores": [
+        5.566097736358643
+      ],
+      "memory": {
+        "worker_rss_bytes": 2508877824,
+        "worker_peak_rss_bytes": 2508881920
+      }
+    },
+    {
+      "scope": "FUNCTIONAL_SMOKE_NOT_QUALITY_EVIDENCE",
+      "runtime": {
+        "ready": true,
+        "torch": "2.10.0+cpu",
+        "transformers": "4.57.6",
+        "threads": 2,
+        "offline": true,
+        "generative": false,
+        "quantization": "weight-only-int8-linear-embedding",
+        "quantized_backend": "onednn",
+        "worker_rss_bytes": 289726464,
+        "worker_peak_rss_bytes": 289730560
+      },
+      "dimensions": 384,
+      "rerank_scores": [
+        5.566097736358643
+      ],
+      "memory": {
+        "worker_rss_bytes": 1988616192,
+        "worker_peak_rss_bytes": 2514296832
+      }
+    }
+  ]
+}

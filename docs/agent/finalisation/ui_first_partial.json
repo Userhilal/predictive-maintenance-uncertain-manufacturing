@@ -1,0 +1,124 @@
+{
+  "id": "public_planning",
+  "recovered_after_browser_script_scope_error": true,
+  "run": {
+    "question": "Comment réduire les pertes d'énergie au sein d'un atelier industriel ?",
+    "context": "MANUFACTURING",
+    "status": "INSUFFICIENT_EVIDENCE",
+    "mode": "LLM_AGENT",
+    "mode_description": "Agent avec modèle de langage : il complète le plan ou organise les faits, sous contrôle des règles.",
+    "answer": "Les documents approuvés ne répondent pas à cette question.",
+    "author": "RULES",
+    "plan": {
+      "tools": [
+        "retrieve_manufacturing_documents"
+      ],
+      "proposed": [
+        "retrieve_manufacturing_documents"
+      ],
+      "proposed_context": "MANUFACTURING",
+      "planner": "LLM"
+    },
+    "llm": {
+      "planned": true,
+      "wrote": false,
+      "problem": null,
+      "cloud_consent": true,
+      "remote_blocked": false,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "response_policy": "extractive_fact_selection"
+    },
+    "results": [
+      {
+        "tool": "retrieve_manufacturing_documents",
+        "status": "NO_EVIDENCE",
+        "facts": [
+          "Les documents approuvés ne répondent pas à cette question."
+        ],
+        "sources": [],
+        "doubts": [
+          {
+            "kind": "NO_DOCUMENT_EVIDENCE",
+            "message": "Les documents approuvés ne répondent pas à cette question."
+          },
+          {
+            "kind": "SCORE_NOT_PROBABILITY",
+            "message": "Le classement documentaire multilingue est expérimental ; ses scores ne sont pas des probabilités de pertinence."
+          }
+        ],
+        "review": [],
+        "data": {
+          "retrieval": {
+            "method": "hybrid_rerank",
+            "strategy": "context",
+            "experimental": true,
+            "scores_are_probabilities": false
+          }
+        },
+        "calibrated": false,
+        "duration_ms": 1851
+      }
+    ],
+    "sources": [],
+    "uncertainty": {
+      "level": "NOT_ASSESSED",
+      "rule": "Non évaluée : aucun résultat n'a été produit.",
+      "items": [
+        {
+          "kind": "NO_DOCUMENT_EVIDENCE",
+          "message": "Les documents approuvés ne répondent pas à cette question."
+        },
+        {
+          "kind": "SCORE_NOT_PROBABILITY",
+          "message": "Le classement documentaire multilingue est expérimental ; ses scores ne sont pas des probabilités de pertinence."
+        }
+      ]
+    },
+    "missing": [],
+    "human_review": {
+      "required": false,
+      "reasons": []
+    },
+    "links": {
+      "diagnosis": null,
+      "evaluation": null,
+      "vehicle": null,
+      "report": null,
+      "proposal": null
+    },
+    "trace": [
+      {
+        "node": "guard_request",
+        "ms": 0,
+        "note": ""
+      },
+      {
+        "node": "understand",
+        "ms": 634,
+        "note": "LLM : retrieve_manufacturing_documents"
+      },
+      {
+        "node": "collect",
+        "ms": 0,
+        "note": ""
+      },
+      {
+        "node": "documents",
+        "ms": 1856,
+        "note": "retrieve_manufacturing_documents=NO_EVIDENCE"
+      },
+      {
+        "node": "uncertainty",
+        "ms": 0,
+        "note": "NOT_ASSESSED"
+      },
+      {
+        "node": "answer",
+        "ms": 0,
+        "note": "RULES"
+      }
+    ],
+    "acted_on_equipment": false
+  }
+}

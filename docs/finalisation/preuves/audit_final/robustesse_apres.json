@@ -1,0 +1,163 @@
+{
+ "schema": "robustness-v1",
+ "created_utc": "2026-12-30T18:13:30+00:00",
+ "counts": {
+  "PASSED": 14,
+  "FAILED": 0
+ },
+ "situations": [
+  {
+   "situation": "Température saisie en degrés Celsius",
+   "status": "PASSED",
+   "observed": "{'error': \"Température de l'air : saisissez des kelvins. 25 ressemble à des degrés Celsius.\"}"
+  },
+  {
+   "situation": "Mesures hors du domaine : ni panne annoncée ni explication",
+   "status": "PASSED",
+   "observed": "[\"Couple : 500 Nm, hors de la plage d'entraînement 3,8–76,6.\"]"
+  },
+  {
+   "situation": "Fichier qui n'est pas une image",
+   "status": "PASSED",
+   "observed": "{'error': \"L'image n'a pas pu être décodée sans risque.\"}"
+  },
+  {
+   "situation": "Question hors des documents",
+   "status": "PASSED",
+   "observed": "INSUFFICIENT_EVIDENCE"
+  },
+  {
+   "situation": "Décision sans compte",
+   "status": "PASSED",
+   "observed": "{'error': 'Seul un approbateur connecté peut décider.'}"
+  },
+  {
+   "situation": "Stock modifié sans compte",
+   "status": "PASSED",
+   "observed": "{'error': 'Connectez-vous pour déclarer une ressource.'}"
+  },
+  {
+   "situation": "Groq absent : réponse locale",
+   "status": "PASSED",
+   "observed": "DETERMINISTIC"
+  },
+  {
+   "situation": "Base occupée par un autre programme",
+   "status": "PASSED",
+   "observed": "{'error': 'La base de données est occupée par un autre programme. Réessayez dans un instant.'}"
+  },
+  {
+   "situation": "Reprise ensuite",
+   "status": "PASSED",
+   "observed": "200"
+  },
+  {
+   "situation": "Sauvegarde pendant l'utilisation",
+   "status": "PASSED",
+   "observed": "copie relue et vérifiée"
+  },
+  {
+   "situation": "Arrêt brutal puis redémarrage",
+   "status": "PASSED",
+   "observed": "4 enregistrements relus"
+  },
+  {
+   "situation": "Restauration dans un nouveau dossier",
+   "status": "PASSED",
+   "observed": "4 enregistrements et le stock relus"
+  },
+  {
+   "situation": "Sauvegarde abîmée",
+   "status": "PASSED",
+   "observed": "Échec : ce fichier est abîmé ou n'est pas une sauvegarde. Rien n'a été remplacé."
+  },
+  {
+   "situation": "Base illisible au démarrage",
+   "status": "PASSED",
+   "observed": "arrêt annoncé, fichier intact"
+  }
+ ],
+ "times": {
+  "start_seconds": 7.5,
+  "memory_MB": 590,
+  "operations": [
+   {
+    "operation": "Page d'accueil",
+    "requests": 15,
+    "statuses": [
+     200
+    ],
+    "median_ms": 4,
+    "max_ms": 17
+   },
+   {
+    "operation": "Diagnostic complet",
+    "requests": 15,
+    "statuses": [
+     200
+    ],
+    "median_ms": 51,
+    "max_ms": 60
+   },
+   {
+    "operation": "Simulation avec courbe",
+    "requests": 15,
+    "statuses": [
+     200
+    ],
+    "median_ms": 80,
+    "max_ms": 118
+   },
+   {
+    "operation": "Recherche dans les manuels",
+    "requests": 15,
+    "statuses": [
+     200
+    ],
+    "median_ms": 23,
+    "max_ms": 31
+   },
+   {
+    "operation": "Question à l'agent sur un diagnostic",
+    "requests": 15,
+    "statuses": [
+     200
+    ],
+    "median_ms": 42,
+    "max_ms": 75
+   },
+   {
+    "operation": "Liste de la flotte",
+    "requests": 15,
+    "statuses": [
+     200
+    ],
+    "median_ms": 16,
+    "max_ms": 28
+   },
+   {
+    "operation": "Analyse d'un véhicule",
+    "requests": 15,
+    "statuses": [
+     200
+    ],
+    "median_ms": 33,
+    "max_ms": 68
+   }
+  ],
+  "simultaneous": {
+   "clients": 8,
+   "diagnoses": 24,
+   "statuses": [
+    200
+   ],
+   "per_second": 10.4
+  }
+ },
+ "computer": {
+  "system": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "logical_processors": 12
+ },
+ "limits": "One computer, local connections, throwaway databases. The times are not a load test."
+}

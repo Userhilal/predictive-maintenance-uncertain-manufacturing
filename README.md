@@ -1,124 +1,95 @@
-# Predictive Maintenance in an Uncertain Manufacturing Process
+# Maintenance Lab
 
-**Maintenance Lab** is an academic application for studying predictive maintenance when the evidence is incomplete. It runs on one computer, in French, and never acts on its own.
+**Maintenance prédictive dans un processus de fabrication incertain.** Projet de fin d'année, EMSI, par Asmaa El Rherari et Hind Hilal.
 
-**Status, 2026-12-23:** the final version is in `main`. No release is published yet, because the license is not chosen.
+Application académique qui aide à décider d'une intervention quand les preuves sont incomplètes. Elle fonctionne sur un seul ordinateur,
+en français, et n'agit jamais seule. **C'est un prototype de recherche, sans validation industrielle.**
 
-It has two independent contexts:
+## Lancer l'application
 
-- **Industrial equipment.** Predicts AI4I failure modes from six readings, accepts an optional picture, and gives recommendations with a quotation and a page. With the user's own values, it estimates the impact, routes the case to maintenance, repair or purchase, or human review, and prepares a planned proposal. The schedule reports conflicts and missing parts. A what-if simulation and exact contributions explain each score.
-- **SCANIA fleet.** Replays real truck histories, scores the risk of a recorded repair, shows survival curves, and sends inspection proposals to a human approver.
-
-Only an approver account can accept or refuse a proposal, and never the author's own proposal for industrial equipment. A chained journal keeps every decision. Visitors without an account do not see who proposed, planned or decided, nor their comments.
+Sur un ordinateur déjà installé, une seule commande démarre l'application, son agent et MLflow :
 
 ```powershell
-.\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
+.\agent_env\.venv\Scripts\python.exe -m scripts.start_platform
 ```
 
-Add `-Agent` to enable the maintenance agent. Models and data are not in Git, so a fresh clone needs the [setup steps](dashboard/README.md). The application then opens at http://127.0.0.1:8765/. It is not made to be exposed on a network.
+| Adresse | Contenu |
+|---|---|
+| [127.0.0.1:8765](http://127.0.0.1:8765/) | Application |
+| [127.0.0.1:5000](http://127.0.0.1:5000/) | Historique des expériences (MLflow) |
 
-## Results in short
+`Ctrl+C` arrête ce que la commande a démarré, et rien d'autre. Port occupé : ajoutez `--port 8790 --mlflow-port 5001`.
 
-| Part | What works | What does not |
-| --- | --- | --- |
-| Failure modes | F1 0.94 to 1.00 on three modes | These modes are formulas in a simulated dataset. Tool wear F1 is 0.15, and random failures have no model |
-| Pictures | Flags 49 of 53 damaged parts held out, and 87% in repeated validation | Defect type accuracy is 44%. Some unrelated pictures get an answer. Labels and image rights are unverified |
-| SCANIA risk | Reviewing 5% of vehicles finds 31 of 120 repairs, against 4 by age alone | Two flags in three are false at the review threshold |
-| SCANIA survival | C-index 0.75 | Not calibrated: 0 of 4 candidates passed, so the official Test stays closed |
-| Documents | All 25 quotations are on their cited page. 10 of 10 unrelated questions refused on a fresh set | Only 2 of 10 new questions in French get the right page. Small question sets, written by the developer |
+**Première installation :** lancez `.\scripts\start_platform.ps1`, qui prépare les environnements. Les modèles et les données ne sont pas dans
+Git : suivez le [guide de déploiement](docs/finalisation/FINAL_DEPLOYMENT_GUIDE.md).
 
-[Thirty of 31 acceptance scenarios passed](docs/acceptance/README.md), and one was not observed. All 26 interface checks and 17 decision steps passed in the [final validation](docs/finalisation/FINAL_E2E_VALIDATION.md), in French. **This is a research prototype. It is not validated for industrial use.**
+## Ce que fait l'application
+
+| Activité | Fonctions |
+|---|---|
+| **Équipement industriel** | Prédit quatre défaillances à partir de six mesures, avec une photo facultative. Explique chaque score, simule un changement de mesure, cite les manuels avec la page, estime l'impact avec vos valeurs et oriente vers maintenance, réparation ou achat, ou revue humaine |
+| **Flotte de véhicules** | Rejoue des historiques réels, classe les véhicules par risque, montre les courbes de survie et propose des inspections |
+| **Décisions** | Proposition, approbation par une autre personne, planning, conflits de ressources, stock, compte rendu, rapport imprimable et journal vérifiable |
+| **Agent** | Suit le dossier ouvert, répond en appelant ces outils et indique la prochaine action. Il ne peut ni approuver, ni modifier une prédiction, ni fermer un ordre de travail |
+
+Chaque dossier suit cinq étapes : **surveiller, diagnostiquer, comprendre, décider, agir et suivre**. Une barre en haut des pages montre l'étape en cours
+et la prochaine action. Les deux activités sont indépendantes. Leurs données ne sont jamais mélangées.
+
+## Résultats mesurés
+
+| Partie | Ce qui fonctionne | Ce qui ne fonctionne pas |
+|---|---|---|
+| Défaillances | F1 de 0,94 à 1,00 sur trois défaillances | Ces défaillances sont des formules d'un jeu simulé. F1 de 0,15 pour l'usure de l'outil. Aucun modèle pour les défaillances aléatoires |
+| Photos | 49 pièces abîmées signalées sur 53 | Type de défaut juste à 44 %. Étiquettes et droits non vérifiés |
+| Risque de la flotte | Contrôler 5 % des véhicules trouve 31 réparations sur 120, contre 4 avec l'âge seul | Deux alertes sur trois sont fausses au seuil de revue |
+| Survie de la flotte | Indice de concordance de 0,75 | Non calibré : 0 candidat accepté sur 4. Le Test officiel reste fermé |
+| Documents | 25 citations sur 25 à la bonne page. 12 questions hors sujet sur 12 refusées sur le dernier jeu | 5 questions de contrôle sur 18 ne trouvent pas la bonne page, dont 4 sur 14 en français |
+
+Un score n'est pas une probabilité. Détails : [rapport d'évaluation](docs/modeling/evaluation_report.md), [audit scientifique](docs/modeling/scientific_audit.md),
+[limites](docs/finalisation/FINAL_LIMITATIONS.md).
 
 ## Documentation
 
-**For the defense:** [release readiness](docs/finalisation/FINAL_RELEASE_READINESS.md), [demo guide](docs/finalisation/FINAL_DEMO_GUIDE.md) and [limits](docs/finalisation/FINAL_LIMITATIONS.md), in French, in [docs/finalisation](docs/finalisation/).
+| Besoin | Document |
+|---|---|
+| Utiliser l'application | [Guide utilisateur](docs/guide_utilisateur.md) |
+| Installer, sauvegarder, dépanner | [Guide de déploiement](docs/finalisation/FINAL_DEPLOYMENT_GUIDE.md), [guide Windows](dashboard/README.md), [Docker](docs/architecture/docker.md) |
+| Comprendre la conception | [Architecture](docs/architecture/platform.md), [diagrammes](docs/architecture/uml.md), [agent](docs/architecture/agent.md), [MLflow](docs/architecture/mlops.md) |
+| Vérifier les modèles | [Fiches des modèles](docs/modeling/model_cards.md), [recherche documentaire](docs/finalisation/FINAL_RAG_EVALUATION.md), [données](docs/datasets/usage_matrix.md) |
+| Voir l'état du projet | [Audit final intégral](docs/finalisation/FINAL_DEEP_AUDIT.md), [limites](docs/finalisation/LIMITES_RESIDUELLES.md), [journal des changements](CHANGELOG.md) |
+| Relancer les tests | [Commandes de test](tests/README.md), [recette](docs/acceptance/README.md) |
+| Présenter le projet | [Démonstration](docs/finalisation/FINAL_DEMO_GUIDE.md), [scénario de soutenance](docs/scenario_soutenance.md), [comparatif](docs/benchmark.md) |
+| Restaurer les modèles | [Artefacts locaux](docs/progress/artifacts.md), [fichiers manquants](docs/progress/artefacts_manquants_hind.md) |
 
-| To | Read |
-| --- | --- |
-| Install and start on Windows | [Launch guide](dashboard/README.md) |
-| Use the application | [Guide utilisateur](docs/guide_utilisateur.md), in French |
-| Present the project | [Scénario de soutenance](docs/scenario_soutenance.md), in French |
-| Check the measurements | [Scientific evaluation report](docs/modeling/evaluation_report.md) |
-| Know the limits of each model | [Model cards](docs/modeling/model_cards.md) |
-| See the acceptance tests | [Acceptance record](docs/acceptance/README.md) |
-| Understand the design and both workflows | [Platform architecture](docs/architecture/platform.md) |
-| Use and check the maintenance agent | [Agent](docs/architecture/agent.md), in French |
-| See the use cases, classes and sequences | [Diagrammes de conception](docs/architecture/uml.md), in French |
-| Compare with existing solutions | [Comparatif](docs/benchmark.md), in French |
-| Follow the schedule | [Planning](docs/progress/planning.md), in French |
-| Follow experiments and statuses | [MLflow and monitoring](docs/architecture/mlops.md), in French |
-| Read the scientific audit | [Audit scientifique](docs/modeling/scientific_audit.md), in French |
-| See the complete run on a second Windows computer | [Complete acceptance](docs/acceptance/README.md#complete-acceptance) and [Validation Windows](docs/acceptance/windows_validation.md), in French |
-| Install, back up, restore and fix common problems | [Guide de déploiement](docs/finalisation/FINAL_DEPLOYMENT_GUIDE.md), in French |
-| Run the tests | [Test commands](tests/README.md) |
-| Start with Docker | [Docker](docs/architecture/docker.md), in French |
-| Restore the private model packages | [Artefacts locaux](docs/progress/artifacts.md), in French |
-| Resume the work | [Suivi des tâches](docs/finalisation/FINAL_TASK_TRACKER.md) and [compliance matrix](docs/progress/COMPLIANCE_MATRIX.md), in French |
-| Trace each dataset | [Dataset usage matrix](docs/datasets/usage_matrix.md) |
-| Follow the earlier sprints | [Sprint completion matrix](docs/progress/SPRINT_COMPLETION_MATRIX.md) and [checkpoint before the final merge](docs/progress/ASMAA_CHECKPOINT.md) |
+## Données
 
-## Datasets
-
-| Dataset | Intended contribution | Limitation |
+| Jeu | Utilisation | Limite |
 |---|---|---|
-| [AI4I 2020 (user-supplied Mendeley data)](https://data.mendeley.com/datasets/5ww3zv87y7/1) | Synthetic manufacturing-style failure classification | Not a longitudinal per-machine RUL dataset |
-| [SCANIA Component X](https://researchdata.se/en/catalogue/dataset/2024-34/2) | Real operational histories and repair/time-to-event data | Collected from trucks; files match the publisher's checksums; the target is a recorded repair, not a verified failure |
-| [Industrial Machinery Fault Images](https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset/data) | Optional picture inspection | Small and mixed-quality set; labels and individual rights unverified |
+| [AI4I 2020](https://data.mendeley.com/datasets/5ww3zv87y7/1) | Défaillances d'une machine | Données simulées par leurs auteurs |
+| [SCANIA Component X](https://researchdata.se/en/catalogue/dataset/2024-34/2) | Historiques réels de camions | La cible est une réparation enregistrée, pas une panne vérifiée |
+| [Industrial Machinery Fault Images](https://www.kaggle.com/datasets/zara2099/industrial-machinery-fault-image-dataset/data) | Photo facultative d'une pièce | Petit jeu. Étiquettes et droits individuels non vérifiés |
 
-**These datasets are independent.** No shared machine identifiers link the images, AI4I observations, and SCANIA time series. Do not represent outputs from separate models as synchronized observations of one machine.
+**Ces trois jeux n'ont aucune machine en commun.** Leurs résultats ne sont jamais combinés. Seuls ces jeux servent à l'entraînement et à l'évaluation.
+Les documents cités viennent de sources publiques listées dans [industrie](configs/manufacturing_rag_sources.json) et [flotte](configs/scania_rag_sources.json).
 
-See [dataset notes](docs/datasets/README.md) for audit status and data handling guidance.
+Ne mettez jamais dans Git les données brutes, les photos, les modèles, les documents privés ou une clé d'accès.
 
-## Project layout
+## Organisation du dépôt
 
 ```text
-data/                   # Data download instructions (raw data not committed)
-docs/datasets/          # Data provenance and quality notes
-docs/architecture/      # System design and evidence boundaries
-docs/finalisation/      # Final audit, validation, guides and evidence
-configs/                # Model registry, rules and pinned sources
-AI4I_Kaggle_corrected/  # Authoritative AI4I–Kaggle exploratory view
-Three_Source_Integration/ # Independent-evidence catalog and verification
-src/preprocessing/      # Original-source preparation and historical utilities
-src/prediction/         # Failure, picture and time-to-recorded-repair models
-src/rag/                # Rights-gated OCR, lexical retrieval and answer contracts
-src/integration/        # Independent source contracts
-src/decision_support/   # Impact, routing, repair or replacement, planning
-src/manufacturing/      # AI4I failure modes and evidence rules
-src/fleet.py            # SCANIA fleet replay
-src/store.py            # Accounts, proposals, work orders and audit log
-src/monitoring.py       # Drift of the entered readings against the training data
-src/backup.py           # Verified backup and restore
-src/agent/              # Optional LangGraph maintenance agent
-src/mlops/              # Local MLflow history and statuses
-agent_env/, mlops_env/  # Their locked environments
-dashboard/              # Loopback academic UI and HTTP API
-scripts/                # Setup, evaluation and acceptance commands
-tests/                  # Automated tests
+dashboard/   Interface et serveur local          src/      Prédiction, recherche, décision, agent
+scripts/     Lancement, évaluation, recette      tests/    Tests automatiques
+configs/     Registre des modèles et règles      docs/     Conception, mesures, guides et preuves
+*_env/       Environnements séparés verrouillés  data/     Données locales, hors de Git
 ```
 
-## Collaboration
+`AI4I_Kaggle_corrected/` et `Three_Source_Integration/` gardent la traçabilité de la préparation des données.
+Pour contribuer : [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Work on short-lived task branches, open pull requests into `main`, and request review from a teammate. See [CONTRIBUTING.md](CONTRIBUTING.md).
+## Points ouverts
 
-## Data-source and evidence restrictions
-
-For ML training and evaluation, only the three user-provided dataset sources are permitted: Kaggle industrial machinery fault images, SCANIA Component X Researchdata version 2, and Mendeley AI4I 2020. Keep these datasets independent; do not fabricate cross-dataset machine links or paired events.
-
-Two separate document collections are approved: two public SCANIA Version 2 methodology PDFs, and four public US government manuals on drill bits, motors and maintenance practice. Their manifests ([SCANIA](configs/scania_rag_sources.json), [industrial](configs/manufacturing_rag_sources.json)) pin official URLs, attribution, rights and SHA-256 fingerprints. Any additional documents require their own provenance and permission record. AI4I observations come from the original publisher-synthetic benchmark. Temporary software fixtures establish test behavior only.
-
-## Data and reproducibility policy
-
-Do **not** commit large raw CSVs, ZIPs, image collections, private documents, API keys, or model outputs. Keep links, download instructions, licenses, checksums, data dictionaries, audit results, and reproducible scripts in the repository. Respect each source's terms and image rights.
-
-## Open points
-
-- The Kaggle pictures stay local. The owner confirmed their use for this project, but their labels and individual rights are unverified ([#43](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/issues/43)).
-- `vision_env` is an older, separate experiment. Its pinned Pillow, torch and transformers versions have known vulnerabilities, so use it only with trusted files. The application does not use it.
-- A calibrated SCANIA model needs a new design, written and approved before any fitting. Until then the official Test stays closed.
-- Real costs and operating rules must come from an equipment owner. The application invents none.
-- The first Phase 2 splits of 10,000 AI4I rows are historical. Use the [corrected view](AI4I_Kaggle_corrected/README.md).
-
-## License
-
-No license has been selected for this project repository yet. Third-party datasets and documents keep their own licenses and attribution requirements.
+- **Licence :** aucune n'est choisie. La version `v1.0.0` attend cette décision.
+- **Photos :** elles restent sur l'ordinateur. Droits à vérifier ([issue 43](https://github.com/Userhilal/predictive-maintenance-uncertain-manufacturing/issues/43)).
+- **Flotte :** une nouvelle calibration demande un protocole approuvé avant tout calcul.
+- **Coûts et règles d'exploitation :** ils doivent venir d'un exploitant. L'application n'en invente aucun.
+- `vision_env` est un environnement de recherche ancien, avec des vulnérabilités connues. L'application ne l'utilise pas par défaut.

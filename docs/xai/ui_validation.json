@@ -1,0 +1,12 @@
+{
+  "url": "http://127.0.0.1:8771",
+  "observed_utc": "2026-12-30T03:59:58.403Z",
+  "source": "First existing validation UI example; hypothetical negative/missing/OOD scenarios, not industrial observations",
+  "accessible_contributions": 20,
+  "blank_rejected": true,
+  "negative_rejected": true,
+  "ood_abstention": true,
+  "agent_explanation_scope": true,
+  "agent_mode": "DETERMINISTIC",
+  "runtime_errors": []
+}

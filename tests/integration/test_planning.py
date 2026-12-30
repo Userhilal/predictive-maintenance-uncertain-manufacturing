@@ -1,8 +1,10 @@
 """Submission, approval by another person, schedule and database upgrade. The model output is written by hand."""
 import json
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta
+from threading import Barrier
 
 import pytest
 
@@ -129,8 +131,9 @@ def test_overlapping_interventions_on_one_resource_are_reported(platform):
 
 def test_a_paused_order_can_resume_and_a_closed_one_keeps_its_plan(platform):
     order = approve(platform, submit(platform, diagnosis(platform)))
-    for status in ("ON_HOLD", "IN_PROGRESS", "DONE"):
+    for status in ("ON_HOLD", "IN_PROGRESS"):
         platform.store.advance(order, status, OPERATOR)
+    platform.store.advance(order, "DONE", OPERATOR, note="Courroie contrôlée.")
     with pytest.raises(Conflict, match="fermé"):
         platform.store.plan(order, 4, plan(), OPERATOR)
 
@@ -175,6 +178,22 @@ def test_a_visitor_changes_only_a_visitor_analysis_without_proposal(platform):
         platform.assess(own, None, VISITOR)
     with pytest.raises(ValueError, match="réservé"):
         platform.store.add_user("Visiteur local", PASSWORD, "approver")
+
+
+def test_real_operating_values_require_an_account_and_stay_out_of_visitor_reports(platform):
+    original = platform.store.prediction(diagnosis(platform, values=None), "MANUFACTURING")
+    identifier = platform.store.record_diagnosis({key: value for key, value in original.items() if key not in ("id", "created", "actor")}, VISITOR)
+    real = VALUES | {"context": "OWNER_OPERATING_INPUT"}
+    with pytest.raises(PermissionError, match="valeurs d'exploitation"):
+        platform.assess(identifier, real, VISITOR)
+    platform.assess(identifier, real, OPERATOR["username"])
+    with pytest.raises(PermissionError, match="valeurs d'exploitation"):
+        platform.assess(identifier, None, VISITOR)
+    record = platform.store.prediction(identifier, "MANUFACTURING")
+    assert reports.masked(record)["assessment"] is None and reports.masked(record)["assessment_restricted"]
+    saved = {"sections": reports._case(record["assessment"])}
+    assert len(reports.readable(saved, OPERATOR)["sections"]) == 4
+    assert reports.readable(saved, None)["sections"] == [{"title": "Impact de la panne", "notes": ["Connectez-vous pour lire les valeurs d'exploitation."]}]
 
 
 def test_a_change_computed_from_an_older_record_is_refused(platform):
@@ -303,7 +322,29 @@ def test_an_older_database_is_upgraded_without_losing_a_row(tmp_path):
     assert "context" not in {row[1] for row in copy.execute("PRAGMA table_info(proposals)")}
     assert copy.execute("SELECT COUNT(*) FROM work_orders").fetchone() == (1,)
     copy.close()
-    Store(path).advance(9, "DONE", OPERATOR)
+    Store(path).advance(9, "DONE", OPERATOR, note="Composant inspecté.")
+
+
+def test_two_programs_may_add_the_closing_column_at_the_same_time(tmp_path, monkeypatch):
+    path, together = tmp_path / "old.sqlite3", Barrier(2, timeout=20)
+    Store(path)
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("ALTER TABLE work_orders DROP COLUMN closing")
+    look, seen = Store._has_closing, []
+
+    def look_together(db):
+        present = look(db)
+        if not db.in_transaction:  # Both see the column missing before either adds it.
+            seen.append(present)
+            together.wait()
+        return present
+
+    monkeypatch.setattr(Store, "_has_closing", staticmethod(look_together))
+    with ThreadPoolExecutor(2) as pool:
+        assert len([store.decision_center() for store in pool.map(Store, [path, path])]) == 2
+    assert seen == [False, False]
+    with closing(sqlite3.connect(path)) as db:
+        assert [row[1] for row in db.execute("PRAGMA table_info(work_orders)")].count("closing") == 1
 
 
 def test_a_broken_older_database_is_left_as_it_was(tmp_path):
@@ -333,3 +374,82 @@ def test_the_assessment_is_stored_with_its_inputs(platform):
     assert stored["inputs"] == VALUES and json.dumps(stored)
     assert platform.store.records()["records"][0]["equipment"] == "Tour 1"
     assert platform.store.monitoring()["routes"] == {"MAINTENANCE": 1}
+
+
+# The end of an intervention
+def declared(store):
+    return {row["name"]: (row["quantity"], row["left"]) for row in store.resources()}
+
+
+def test_a_finished_intervention_takes_its_parts_from_the_stock(platform):
+    store = platform.store
+    store.save_resource("Foret", "PART", 3, None, 0, OPERATOR)
+    store.save_resource("Clé", "TOOL", 1, None, 0, OPERATOR)
+    order = approve(platform, submit(platform, diagnosis(platform), resources=["foret", "Clé"]))
+    row, = store.decision_center()
+    assert row["planned_parts"] == ["Foret"] and declared(store)["Foret"] == (3, 2)
+    store.advance(order, "IN_PROGRESS", OPERATOR)
+    store.advance(order, "DONE", OPERATOR, note="Foret remplacé.")
+    assert declared(store) == {"Foret": (2, 2), "Clé": (1, None)}  # Before, the used part came back in stock.
+    row, = store.decision_center()
+    assert row["closing"] | {"at": None} == {"note": "Foret remplacé.", "by": OPERATOR["username"], "at": None, "used": ["Foret"]}
+    assert [event["action"] for event in store.audit()["latest"][:2]] == ["WORK_ORDER_UPDATED", "PART_USED"] and store.audit()["chain_intact"]
+
+
+def test_an_unused_or_missing_part_does_not_change_the_stock(platform):
+    store = platform.store
+    store.save_resource("Foret", "PART", 0, None, 0, OPERATOR)
+    store.save_resource("Joint", "PART", 4, None, 0, OPERATOR)
+    order = approve(platform, submit(platform, diagnosis(platform), resources=["Foret", "Joint"]))
+    store.advance(order, "IN_PROGRESS", OPERATOR)
+    with pytest.raises(ValueError, match="prévues"):
+        store.advance(order, "DONE", OPERATOR, note="Fini.", used=["Roulement"])
+    with pytest.raises(Conflict, match="Foret"):  # A part that is not in the declared stock cannot have been used.
+        store.advance(order, "DONE", OPERATOR, note="Fini.")
+    store.advance(order, "DONE", OPERATOR, note="Simple nettoyage.", used=[])
+    assert declared(store) == {"Foret": (0, 0), "Joint": (4, 4)}
+
+
+@pytest.mark.parametrize("status", ["DONE", "CANCELLED"])
+def test_closing_an_order_needs_a_written_reason(platform, status):
+    order = approve(platform, submit(platform, diagnosis(platform)))
+    platform.store.advance(order, "IN_PROGRESS", OPERATOR)
+    for note in (None, "", "   ", "x" * 501):
+        with pytest.raises(ValueError, match="Saisissez"):
+            platform.store.advance(order, status, OPERATOR, note=note)
+    assert platform.store.decision_center()[0]["work_order_status"] == "IN_PROGRESS"
+
+
+def test_an_order_changed_by_somebody_else_is_not_closed(platform):
+    order = approve(platform, submit(platform, diagnosis(platform)))
+    platform.store.advance(order, "IN_PROGRESS", OPERATOR, version=1)
+    platform.store.plan(order, 2, plan(resources=["Autre équipe"]), OPERATOR)
+    with pytest.raises(Conflict, match="a changé"):
+        platform.store.advance(order, "DONE", OPERATOR, note="Fini.", version=2)
+
+
+def test_a_visitor_reads_neither_the_closing_note_nor_its_author(platform):
+    order = approve(platform, submit(platform, diagnosis(platform)))
+    platform.store.advance(order, "CANCELLED", OPERATOR, note="Machine de Karim vendue.")
+    shown = json.dumps(reports.masked({"proposals": platform.store.decision_center()}), ensure_ascii=False)
+    assert "Karim" not in shown and f'"by": "{OPERATOR["username"]}"' not in shown
+
+
+@pytest.mark.parametrize("wrong", [[], {}, None, 3, "INCONNU"])
+def test_an_action_or_a_status_of_any_type_is_refused_with_a_message(platform, wrong):
+    """A list or an object used to end in an internal error (audit of 30 December 2026)."""
+    identifier = diagnosis(platform)
+    with pytest.raises(ValueError, match="Choisissez une intervention"):
+        platform.store.submit(identifier, wrong, "Motif", plan(), OPERATOR)
+    order = approve(platform, submit(platform, identifier))
+    with pytest.raises(ValueError, match="Choisissez un état"):
+        platform.store.advance(order, wrong, OPERATOR)
+
+
+def test_an_open_intervention_stays_visible_behind_many_newer_closed_cases(platform):
+    """The page reads the latest 100 cases. An intervention still open must never leave it."""
+    order = approve(platform, submit(platform, diagnosis(platform)))
+    for _ in range(105):
+        approve(platform, submit(platform, diagnosis(platform)), decision="REJECTED")
+    rows = platform.store.decision_center()
+    assert order in {row["work_order_id"] for row in rows} and len(rows) == 101

@@ -94,7 +94,7 @@ uv run --locked --python 3.11.9 --group dev --group plots python -m scripts.fina
 | 4. Decision path, 17 steps | Diagnosis, picture, impact of one and of several failures, other machines, routing, repair or purchase, approval by another person, schedule, conflicts, report, manuals, agent, fleet, separation of the two contexts and audit chain |
 | 5. Seven spaces | No failure through the Windows launcher, and no check left without a cover |
 
-While one package is absent, the command says `EN ATTENTE`, stops with code 2, runs nothing and writes nothing. The verdict is `COMPLETE` only when every step passes. It writes its records in `docs/acceptance/final/` and never touches the record above.
+While one package is absent, the command says `EN ATTENTE`, stops with code 2, runs nothing and writes nothing. The verdict is `COMPLETE` only when every step passes. It writes each run to a new timestamped folder under `data/processed/acceptance/`. Use `--output` for a different, new folder. The historical evidence below is preserved.
 
 **State on 2026-12-22: `COMPLETE`, on a second Windows computer, with the four original packages.** Evidence: [summary](final/summary.json), [31 scenarios](final/scenarios.json), [decision path](final/decision.json), [seven spaces](final/windows.json).
 

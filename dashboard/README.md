@@ -4,13 +4,21 @@ The application runs on this computer only, at `127.0.0.1`. Its interface is in 
 
 ## Quick start
 
-You need Windows 10 or 11, [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). uv installs Python 3.11.9 and the locked packages on first launch. From the repository root:
+On an installed computer, one command starts the application, its agent and MLflow. It installs and trains nothing:
 
 ```powershell
-.\scripts\start_dashboard.ps1 -VisionArchive "$HOME\Downloads\archive.zip"
+.\agent_env\.venv\Scripts\python.exe -m scripts.start_platform
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765/) when the terminal prints the address. Press Ctrl+C to stop. Without `-VisionArchive`, everything works except the picture catalog.
+Open [127.0.0.1:8765](http://127.0.0.1:8765/). MLflow is at [127.0.0.1:5000](http://127.0.0.1:5000/). `Ctrl+C` stops only what this command started. `--port 8790 --mlflow-port 5001` chooses other ports, `--check` verifies both services then stops them, and `--help` lists the optional research files. The picture archive is used when `data/raw/industrial_fault_images.zip` exists. Logs stay in `data/processed/app/runtime/`, outside Git.
+
+**First time on a computer.** You need Windows 10 or 11, [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). uv installs Python 3.11.9 and the locked packages on first launch. From the repository root, this command prepares the environments, imports the MLflow history, then starts everything:
+
+```powershell
+.\scripts\start_platform.ps1
+```
+
+To start the application alone, without the agent or MLflow, use `.\scripts\start_dashboard.ps1`.
 
 If PowerShell refuses to run the script, start the server directly:
 
@@ -22,7 +30,7 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 
 | Problem | Solution |
 | --- | --- |
-| The port is already used | Add `-Port 8790` and open that address |
+| The port is already used | Add `--port 8790` (`-Port 8790` for a `.ps1` script) and open that address |
 | « SHA-256 mismatch » at startup | A model file changed. Restore the original, do not edit the registry |
 | « SCANIA index does not match the approved source manifest » | The index was built with other line endings. Rename `data/processed/rag/scania-v2/index-groq-v1`, then [build it again](#document-index-and-optional-assets) |
 | A page says « Non installé » | That package is missing. Build it as described below |
@@ -35,13 +43,13 @@ A fresh clone holds no model and no data, because they are Git-ignored. The appl
 .\scripts\start_dashboard.ps1 -Agent
 ```
 
-The agent opens in **Assistant documentaire**, tab **Agent de maintenance**. Without a language model, fixed rules choose the tools and write the answer. To add a local model, install [Ollama](https://ollama.com/), get a model, then name it:
+The agent is in **Assistant documentaire**, tab **Agent de maintenance**. Fixed rules choose the tools, and every answer is assembled on this computer from their results.
 
-```powershell
-.\scripts\start_dashboard.ps1 -Agent -AgentLlm 'qwen3-vl:2b-instruct'
-```
+Groq is optional. To offer it, check the Free plan of the account, then follow the [secure setup guide](../docs/agent/finalisation/SETUP_GROQ.md), which saves the key encrypted, outside the repository. The page then shows a consent box. Without a tick, nothing leaves the computer. With a tick, that single request sends the question and the results of the models. Quotations, pictures, people, stocks and costs stay here. The page always shows which mode answered. Tools, modes, limits and measures: [agent documentation](../docs/architecture/agent.md), in French.
 
-Nothing leaves the computer in either case. Tools, modes, limits and measurements: [the agent document](../docs/architecture/agent.md).
+### Multilingual search of the manuals, experimental
+
+The default search compares words, and is weak when a French question targets an English manual. An experimental search is available: set `MANUFACTURING_RAG_CONFIG=configs/manufacturing_rag_round2_frozen.json` before the start. It needs its own index and encoders on this computer. If one is missing, the application uses the word search and says so on the page. [Method, results and limits](../docs/rag/round2/RESULTS.md).
 
 ## MLflow
 
@@ -106,16 +114,25 @@ Follow [the defense scenario](../docs/scenario_soutenance.md) for a guided tour,
 
 ## Groq Cloud
 
-Supply the API key in the process environment or in a local, Git-ignored `.env` based on [.env.example](../.env.example). Enter credentials in your own PowerShell session or secret manager.
+Groq is optional, and only its Free plan is used. This command checks your key and saves it, encrypted by Windows for your account, outside the repository. Nobody else can read it back, and it is never printed:
 
 ```powershell
-$env:GROQ_API_KEY = Read-Host -MaskInput 'Groq API key'
-uv run --locked --python 3.11.9 python -m src.rag.groq
+.\agent_env\.venv\Scripts\python.exe -m scripts.configure_groq
 ```
 
-Use the account's active identifiers and [Groq text and vision model documentation](https://console.groq.com/docs/models) to set `GROQ_TEXT_MODEL` and `GROQ_VISION_MODEL`. Model listing verifies availability; the actual model request verifies its modality and structured response. Set `GROQ_ALLOW_PUBLIC_PDF_EXCERPTS=1` to permit selected public SCANIA excerpts and `GROQ_ALLOW_IMAGE_UPLOADS=1` to enable consented uploads. Then launch the server from that process or pass `-EnvFile .env`. Provider/model status appears in `/api/health` and the workspace. Keys, provider response bodies and uploaded bytes are excluded from application logs and Git.
+The main launch command then loads the key for the application only, not for MLflow. `--no-groq` ignores it for one launch. `--status` shows what is saved, `--remove` deletes it. The [configuration guide](../docs/agent/finalisation/SETUP_GROQ.md) is in French.
 
-In **Assistant documentaire**, tab **Données de flotte**, query in English or French. The workspace shows exact linked PDF pages and verified supporting quotations for Groq claims. With cloud generation unavailable, matching passages and the two previously reviewed questions remain accessible. In **Administration**, tab **Outils de recherche**, search for `wear` to review local original previews, or upload a permitted JPEG, PNG or WebP. Cloud analysis requires an enabled model and confirmation for that specific upload. Original Kaggle image bytes remain local while individual rights are unresolved. Camera metadata is stripped from re-encoded previews and cloud requests.
+| Use | Model on the Free plan | Sent, after consent for each request |
+| --- | --- | --- |
+| Maintenance agent | `openai/gpt-oss-20b` | The question and the results of the models |
+| Answers about the fleet data | `openai/gpt-oss-20b` | The question and public excerpts |
+| Picture observation | `qwen/qwen3.8-27b`, a preview model | The picture, without its metadata |
+
+**Administration**, tab **État du système**, shows a service as operational only after a real reply since the server started. **Vérifier maintenant** sends a small sum and a coloured square. The industrial manuals are never sent: their source record does not allow remote processing.
+
+Without the launcher, the server reads the same settings from the variables of [.env.example](../.env.example).
+
+In **Assistant documentaire**, tab **Données de flotte**, query in English or French. The workspace shows exact linked PDF pages and verified supporting quotations for Groq claims. With cloud generation unavailable, matching passages and the two previously reviewed questions remain accessible. In **Administration**, tab **Outils**, search for `wear` to review local original previews, or upload a permitted JPEG, PNG or WebP. Cloud analysis requires an enabled model and confirmation for that specific upload. Original Kaggle image bytes remain local while individual rights are unresolved. Camera metadata is stripped from re-encoded previews and cloud requests.
 
 The earlier owner-reported spot check used `openai/gpt-oss-20b` and cited manuscript page 6 for the French landmark-selection question. Verify the account list again before broader live testing. To opt in to corpus-local LSA hybrid ranking, set `RAG_ENABLE_LOCAL_HYBRID=1` before launch. The separate page-judgment evaluation measured the same ranking for lexical and hybrid; lexical remains the default.
 
@@ -148,6 +165,7 @@ The interface uses plain JavaScript modules, with no build step and no external 
 | --- | --- |
 | `index.html`, `app.css`, `logo.svg` | Structure, icons, styles and logo |
 | `core.js`, `chart.js` | Requests, labels, navigation and charts |
+| `journey.js` | The open case on every page: its five steps and the next action, read from the server |
 | `app.js` | Start-up, account and overview |
 | `assessment.js` | Impact, routing, comparison and proposal steps of a diagnosis |
 | `simulate.js` | Exact contributions and what-if simulation |
@@ -163,13 +181,15 @@ A new script must be added to `SCRIPTS` in `server.py`, which lists the files th
 
 | Request | Contract |
 | --- | --- |
-| `GET /api/health`, `GET /api/status` | Readiness, account model state and source contracts |
+| `GET /api/health`, `GET /api/status` | Réponse du serveur, état des fournisseurs et provenance scientifique. |
+| `POST /api/groq/check` | Vérification réelle des modèles Groq configurés, une fois par minute au plus. Compte requis. Aucune donnée de l'utilisateur n'est envoyée. |
+| `GET /api/readiness` | État des six modules locaux. Code 503 et liste des modules indisponibles en mode dégradé. |
 | `POST /api/ai4i` | JSON with `ai4i:` context and six physical fields |
 | `POST /api/scania/predict` | JSON with one listed original holdout `context_id`; uncalibrated risks, model spread and hashes |
 | `GET /api/vision/search?q=wear`, `GET /api/vision?image_id=<sha256>` | Retained Kaggle metadata search and exact lookup |
 | `GET /api/vision/preview?image_id=<sha256>` | Sanitized local JPEG from the authenticated ZIP |
 | `POST /api/vision/upload`, `POST /api/vision/analyze` | Raw still image with matching MIME type, up to 4 MiB. Cloud analysis also needs `X-Image-Cloud-Consent: yes` |
-| `POST /api/rag` | JSON `question`, optional approved `document` filename and physical `page`; grounded answer or refusal and cited evidence |
+| `POST /api/rag` | `question`, filtres facultatifs `document` et `page`. La rédaction Groq, si elle est configurée, exige `cloud_consent: true` pour chaque question publique. La recherche locale renvoie les citations ou motive son refus. |
 | `POST /api/decision/impact` | Equipment/context/provenance, currency, optional inputs, action costs/durations and business rule. Returns partial impact, constraints, calculation trace and review status |
 
 ### Platform routes
@@ -188,7 +208,7 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `POST /api/manufacturing/documents` | JSON `question`; matching manual pages |
 | `GET /api/manufacturing/diagnosis?id=<id>` | A saved diagnosis with its impact and proposal |
 | `GET /api/decision/rules` | Routing rules in use, with version and SHA-256 |
-| `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. Impact, spread, routing and options. `values: null` removes the assessment |
+| `POST /api/manufacturing/assessment` | JSON `diagnosis`, `values`. `values: null` retire l’évaluation. Les valeurs d’exploitation exigent un compte pour la lecture et la modification. Le scénario hypothétique reste disponible en démonstration. |
 | `POST /api/manufacturing/proposal` | JSON `diagnosis`, `action`, `reason`, `plan`. Needs sign-in |
 | `GET /api/documents`, `GET /api/documents/page?id=<id>&page=<n>`, `GET /api/documents/file?id=<id>` | Imported documents the reader may see |
 | `POST /api/documents/declare`, `POST /api/documents/upload?document=<id>`, `POST /api/documents/decide` | Declaration, file, then decision by another person. Needs sign-in |
@@ -196,16 +216,19 @@ Errors are JSON `{"error": …}`: 400 invalid request, 403 sign-in or role missi
 | `GET /api/fleet/vehicles?q=<digits>&sort=risk&offset=<n>`, `GET /api/fleet/vehicle?id=<number>&sensor=<name>` | Vehicle list and history |
 | `POST /api/fleet/evaluate` | JSON `vehicle`, `step`. Repeating it returns the saved evaluation |
 | `GET /api/decisions`, `POST /api/decisions/decide` | Proposals; approver decision with `proposal`, `version`, `decision`, `reason` |
-| `POST /api/work-orders/advance` | JSON `work_order`, `status`. Needs sign-in |
+| `POST /api/work-orders/advance` | JSON `work_order`, `status`, optional `version`. Needs sign-in. `DONE` and `CANCELLED` need a `note`. `DONE` takes the planned parts from the declared stock, or only those listed in `used` |
 | `POST /api/work-orders/plan` | JSON `work_order`, `version`, `plan`, optional `accept_conflicts`. Needs sign-in. Answers 409 for a conflict or a stock shortage |
 | `GET /api/resources`, `POST /api/resources/save` | Declared people, tools and parts. Needs sign-in |
 | `GET /api/monitoring` | Data quality, drift of the readings and score distribution, or the reason why there is none |
-| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/run?id=<id>` | Agent state, a request, and a saved request. Reading one back needs sign-in |
+| `GET /api/agent/status`, `POST /api/agent/ask`, `GET /api/agent/runs`, `GET /api/agent/run?id=<id>` | Agent state and request, with optional `cloud_consent`, `parent_run`, or `memory` for a visitor. The answer returns the next `memory`, which is not stored. Saved requests are readable by their signed-in author only |
 | `GET /api/experiments` | Summary of the MLflow history |
 | `POST /api/manufacturing/report`, `POST /api/fleet/report`, `GET /reports/<id>` | Create and open a report |
 | `GET /api/records` | The latest 200 analyses with their newest report |
+| `GET /api/overview` | First page: what waits for somebody, planned interventions, exposed vehicles, latest analyses |
+| `GET /api/dossier?context=MANUFACTURING&id=<number>` | One case: result, five steps, next action, proposal, work order, report, history |
+| `GET /api/fleet/evaluation?id=<number>` | A vehicle analysis exactly as it was saved |
 | `GET /api/platform` | Registry, activity counts and audit state |
-| `GET /api/evaluations` | Measured results of the installed models |
+| `GET /api/evaluations` | Measured results of the installed models, with the check on unseen photographs |
 | `GET /api/reports?id=<id>` | A saved report as JSON |
 
 ## Acceptance commands

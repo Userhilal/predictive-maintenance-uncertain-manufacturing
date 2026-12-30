@@ -1,0 +1,1431 @@
+{
+  "schema": "manufacturing-rag-reranker-evaluation-v1",
+  "set": "holdout",
+  "use": "Évaluation indépendante du développement. Pages physiques annotées à la lecture des manuels avant la première mesure de ce jeu.",
+  "created_utc": "2026-12-29T21:03:52+00:00",
+  "questions_sha256": "f1eeb4e4d533a3b4241172debc9489147fd51c772364dfdc7c97363f7310dfa1",
+  "index_manifest_sha256": "c3899335cd5bdf31defa9c4364fcc67102483c1c98d907d1077dc1f6469a3be4",
+  "dense_encoder": "ibm-granite/granite-embedding-107m-multilingual",
+  "encoder_revision": "d6cffd338414d6a1c1f5decfad5fec62eebc90d5",
+  "encoder_weights_sha256": "ae6f20cc5dc433041118c900b652d87532e1335dade78c37765f0b94d1161283",
+  "reranker": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "reranker_revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "reranker_weights_sha256": "5daeca2481a76b5976a2bdc32f0a78532b6716da4f8cd3ff59460ef8d2f359b4",
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.23.0",
+    "numpy": "2.4.6",
+    "PyMuPDF": "1.28.2"
+  },
+  "cosine_threshold_previous_hybrid": 0.75,
+  "ranker_logit_threshold": 0.2,
+  "results": {
+    "lexical": {
+      "retrieval": {
+        "answerable_questions": 12,
+        "hit_at_1": 0.0,
+        "hit_at_3": 0.0,
+        "hit_at_5": 0.0,
+        "mean_reciprocal_rank_at_5": 0.0,
+        "page_recall_at_5": 0.0,
+        "strict_page_recall_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "no_passage_returned": [
+          "RH01",
+          "RH02",
+          "RH03",
+          "RH04",
+          "RH05",
+          "RH06",
+          "RH07",
+          "RH08",
+          "RH09",
+          "RH10",
+          "RH11",
+          "RH12"
+        ],
+        "unsupported_questions": 12,
+        "unsupported_correctly_refused": 12,
+        "correct_refusal_rate": 1.0,
+        "unsupported_with_passages": []
+      },
+      "citations": {
+        "excerpts_checked": 0,
+        "excerpts_found_on_cited_page": 0,
+        "guidance_quotations": 25,
+        "guidance_quotations_found_on_cited_page": 25,
+        "guidance_check": "Loading fails if one quotation is missing from its page",
+        "excerpts_found_in_original_pdf": 0,
+        "guidance_found_in_original_pdf": 25
+      },
+      "questions": [
+        {
+          "id": "RH01",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH02",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH03",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH04",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH05",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH06",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH07",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH08",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH09",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH10",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH11",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH12",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH13",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH14",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH15",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH16",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH17",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH18",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH19",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH20",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH21",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH22",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH23",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH24",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        }
+      ]
+    },
+    "previous_hybrid": {
+      "retrieval": {
+        "answerable_questions": 12,
+        "hit_at_1": 0.16666666666666666,
+        "hit_at_3": 0.25,
+        "hit_at_5": 0.25,
+        "mean_reciprocal_rank_at_5": 0.1944,
+        "page_recall_at_5": 0.25,
+        "strict_page_recall_at_5": 0.25,
+        "ndcg_at_5": 0.2083,
+        "no_passage_returned": [
+          "RH02",
+          "RH03",
+          "RH05",
+          "RH07",
+          "RH08",
+          "RH09",
+          "RH10",
+          "RH11",
+          "RH12"
+        ],
+        "unsupported_questions": 12,
+        "unsupported_correctly_refused": 11,
+        "correct_refusal_rate": 0.9166666666666666,
+        "unsupported_with_passages": [
+          "RH19"
+        ]
+      },
+      "citations": {
+        "excerpts_checked": 9,
+        "excerpts_found_on_cited_page": 9,
+        "guidance_quotations": 25,
+        "guidance_quotations_found_on_cited_page": 25,
+        "guidance_check": "Loading fails if one quotation is missing from its page",
+        "excerpts_found_in_original_pdf": 9,
+        "guidance_found_in_original_pdf": 25
+      },
+      "questions": [
+        {
+          "id": "RH01",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.48",
+            "OM_9.pdf p.49"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH02",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH03",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH04",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.131",
+            "OM_9.pdf p.125",
+            "OM_9.pdf p.127",
+            "OM_9.pdf p.126"
+          ],
+          "first_expected_rank": 3,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 0.5
+        },
+        {
+          "id": "RH05",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH06",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.85",
+            "OM_9.pdf p.84"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH07",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH08",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH09",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH10",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH11",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH12",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH13",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH14",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH15",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH16",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH17",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH18",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH19",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.130"
+          ],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH20",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH21",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH22",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH23",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH24",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        }
+      ]
+    },
+    "reranked": {
+      "retrieval": {
+        "answerable_questions": 12,
+        "hit_at_1": 0.5833333333333334,
+        "hit_at_3": 0.5833333333333334,
+        "hit_at_5": 0.5833333333333334,
+        "mean_reciprocal_rank_at_5": 0.5833,
+        "page_recall_at_5": 0.5833,
+        "strict_page_recall_at_5": 0.5833,
+        "ndcg_at_5": 0.5833,
+        "no_passage_returned": [
+          "RH05",
+          "RH09",
+          "RH10",
+          "RH11",
+          "RH12"
+        ],
+        "unsupported_questions": 12,
+        "unsupported_correctly_refused": 12,
+        "correct_refusal_rate": 1.0,
+        "unsupported_with_passages": []
+      },
+      "citations": {
+        "excerpts_checked": 11,
+        "excerpts_found_on_cited_page": 11,
+        "guidance_quotations": 25,
+        "guidance_quotations_found_on_cited_page": 25,
+        "guidance_check": "Loading fails if one quotation is missing from its page",
+        "excerpts_found_in_original_pdf": 11,
+        "guidance_found_in_original_pdf": 25
+      },
+      "questions": [
+        {
+          "id": "RH01",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.48",
+            "OM_9.pdf p.49"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH02",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.74",
+            "OM_9.pdf p.73"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH03",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.103"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH04",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.127"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH05",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH06",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_9.pdf p.85",
+            "OM_9.pdf p.84"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH07",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_6.pdf p.21"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH08",
+          "status": "EVIDENCE_ONLY",
+          "returned": [
+            "OM_6.pdf p.8",
+            "OM_9.pdf p.35"
+          ],
+          "first_expected_rank": 1,
+          "recall_at_5": 1.0,
+          "strict_page_recall_at_5": 1.0,
+          "ndcg_at_5": 1.0
+        },
+        {
+          "id": "RH09",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH10",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH11",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH12",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null,
+          "recall_at_5": 0.0,
+          "strict_page_recall_at_5": 0.0,
+          "ndcg_at_5": 0.0
+        },
+        {
+          "id": "RH13",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH14",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH15",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH16",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH17",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH18",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH19",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH20",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH21",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH22",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH23",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        },
+        {
+          "id": "RH24",
+          "status": "INSUFFICIENT_EVIDENCE",
+          "returned": [],
+          "first_expected_rank": null
+        }
+      ]
+    }
+  },
+  "reranking": [
+    {
+      "id": "RH01",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 48,
+          "score": 0.61615
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 49,
+          "score": 0.44275
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 82,
+          "score": -1.09636
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 98,
+          "score": -1.73385
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 50,
+          "score": -2.05545
+        }
+      ]
+    },
+    {
+      "id": "RH02",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 74,
+          "score": 5.44002
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 73,
+          "score": 0.73409
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 76,
+          "score": -1.50612
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 78,
+          "score": -1.88445
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 50,
+          "score": -3.20694
+        }
+      ]
+    },
+    {
+      "id": "RH03",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 103,
+          "score": 1.35548
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 100,
+          "score": -1.88743
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 66,
+          "score": -2.40314
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 102,
+          "score": -3.08321
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 101,
+          "score": -4.94818
+        }
+      ]
+    },
+    {
+      "id": "RH04",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 127,
+          "score": 0.50558
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 126,
+          "score": -1.04383
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 124,
+          "score": -1.50865
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 131,
+          "score": -2.3671
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 113,
+          "score": -2.57365
+        }
+      ]
+    },
+    {
+      "id": "RH05",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 155,
+          "score": -0.71382
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 147,
+          "score": -0.78187
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 138,
+          "score": -1.37695
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 154,
+          "score": -1.49446
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 36,
+          "score": -2.01492
+        }
+      ]
+    },
+    {
+      "id": "RH06",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 85,
+          "score": 1.5007
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 84,
+          "score": 0.4616
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 74,
+          "score": -1.83764
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 78,
+          "score": -2.30167
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 64,
+          "score": -3.0281
+        }
+      ]
+    },
+    {
+      "id": "RH07",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_6.pdf",
+          "page": 21,
+          "score": 2.4941
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 157,
+          "score": -0.86137
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 144,
+          "score": -1.39169
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 156,
+          "score": -1.76394
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 19,
+          "score": -1.90123
+        }
+      ]
+    },
+    {
+      "id": "RH08",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_6.pdf",
+          "page": 8,
+          "score": 1.026
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 35,
+          "score": 0.34105
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 20,
+          "score": -0.4858
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 82,
+          "score": -1.53423
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 39,
+          "score": -1.58054
+        }
+      ]
+    },
+    {
+      "id": "RH09",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_6.pdf",
+          "page": 12,
+          "score": -2.47092
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 15,
+          "score": -3.75961
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 13,
+          "score": -4.3628
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 17,
+          "score": -4.54891
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 14,
+          "score": -4.86
+        }
+      ]
+    },
+    {
+      "id": "RH10",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 126,
+          "score": -3.02439
+        },
+        {
+          "document": "OM_5.pdf",
+          "page": 2,
+          "score": -3.144
+        },
+        {
+          "document": "OM_5.pdf",
+          "page": 3,
+          "score": -3.7419
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 12,
+          "score": -3.96087
+        },
+        {
+          "document": "OM_5.pdf",
+          "page": 8,
+          "score": -4.00922
+        }
+      ]
+    },
+    {
+      "id": "RH11",
+      "candidate_pool_contains_expected_page": true,
+      "top_candidates": [
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 13,
+          "score": -3.55039
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 8,
+          "score": -4.82679
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 11,
+          "score": -5.33188
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 12,
+          "score": -6.2082
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 6,
+          "score": -6.36488
+        }
+      ]
+    },
+    {
+      "id": "RH12",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": []
+    },
+    {
+      "id": "RH13",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 78,
+          "score": -1.36895
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 54,
+          "score": -1.96078
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 74,
+          "score": -2.06111
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 145,
+          "score": -3.41336
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 53,
+          "score": -3.55268
+        }
+      ]
+    },
+    {
+      "id": "RH14",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 106,
+          "score": -2.84505
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 12,
+          "score": -3.79974
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 37,
+          "score": -3.87993
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 21,
+          "score": -4.00199
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 93,
+          "score": -4.36595
+        }
+      ]
+    },
+    {
+      "id": "RH15",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 160,
+          "score": -2.63485
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 157,
+          "score": -4.29445
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 106,
+          "score": -4.47767
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 84,
+          "score": -5.2764
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 148,
+          "score": -5.45948
+        }
+      ]
+    },
+    {
+      "id": "RH16",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_6.pdf",
+          "page": 15,
+          "score": -4.19667
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 21,
+          "score": -4.30732
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 14,
+          "score": -4.56939
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 20,
+          "score": -4.69556
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 12,
+          "score": -4.75266
+        }
+      ]
+    },
+    {
+      "id": "RH17",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 105,
+          "score": -4.92636
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 1,
+          "score": -4.99609
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 24,
+          "score": -5.45621
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 21,
+          "score": -5.5444
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 10,
+          "score": -6.46094
+        }
+      ]
+    },
+    {
+      "id": "RH18",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_6.pdf",
+          "page": 8,
+          "score": -2.41788
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 150,
+          "score": -3.39311
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 147,
+          "score": -4.35402
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 2,
+          "score": -4.38255
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 28,
+          "score": -4.62442
+        }
+      ]
+    },
+    {
+      "id": "RH19",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 130,
+          "score": -1.49806
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 124,
+          "score": -2.44591
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 133,
+          "score": -3.63348
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 79,
+          "score": -3.67503
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 123,
+          "score": -4.06735
+        }
+      ]
+    },
+    {
+      "id": "RH20",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 6,
+          "score": -2.66676
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 91,
+          "score": -4.54193
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 9,
+          "score": -4.79773
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 7,
+          "score": -4.82158
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 17,
+          "score": -5.65888
+        }
+      ]
+    },
+    {
+      "id": "RH21",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_6.pdf",
+          "page": 33,
+          "score": -3.65752
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 12,
+          "score": -5.77671
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 28,
+          "score": -6.24075
+        },
+        {
+          "document": "OM_5.pdf",
+          "page": 6,
+          "score": -6.53388
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 1,
+          "score": -6.55209
+        }
+      ]
+    },
+    {
+      "id": "RH22",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_9.pdf",
+          "page": 73,
+          "score": -4.41004
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 152,
+          "score": -5.47408
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 151,
+          "score": -5.56559
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 145,
+          "score": -5.75081
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 139,
+          "score": -5.84205
+        }
+      ]
+    },
+    {
+      "id": "RH23",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_5.pdf",
+          "page": 4,
+          "score": -2.53197
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 23,
+          "score": -3.20844
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 22,
+          "score": -3.50826
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 9,
+          "score": -3.58954
+        },
+        {
+          "document": "OM_6.pdf",
+          "page": 16,
+          "score": -5.3816
+        }
+      ]
+    },
+    {
+      "id": "RH24",
+      "candidate_pool_contains_expected_page": false,
+      "top_candidates": [
+        {
+          "document": "OM_5.pdf",
+          "page": 8,
+          "score": -7.3314
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 6,
+          "score": -7.52713
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 154,
+          "score": -7.70769
+        },
+        {
+          "document": "OM_9.pdf",
+          "page": 42,
+          "score": -7.85227
+        },
+        {
+          "document": "nbsir77-1423.pdf",
+          "page": 28,
+          "score": -8.05133
+        }
+      ]
+    }
+  ],
+  "seconds": 71.33
+}

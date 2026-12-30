@@ -14,10 +14,13 @@ export function contributionBars(mode) {
     const bar = el("i", undefined, item.contribution >= 0 ? "up" : "down"), track = el("div", bar, "push");
     bar.style.width = Math.abs(item.contribution) / most * 50 + "%";
     track.title = item.factor + " à " + item.value + ", médiane d'entraînement " + item.median + " : " + signed(item.contribution);
+    track.setAttribute("role", "img");
+    track.setAttribute("aria-label", track.title + " unité de score, par rapport à la référence");
     return el("div", [el("span", [item.factor, el("small", item.value + " (médiane " + item.median + ")")]), track, el("span", signed(item.contribution))]);
   });
   return el("div", [el("div", rows, "pushes"), el("p", "Départ : " + number(mode.median_score, 3) + " pour une machine aux valeurs médianes. Les contributions s'additionnent jusqu'au score, " +
-    number(mode.score, 3) + ". À droite, la mesure aggrave le score. À gauche, elle le protège.", "hint")]);
+    number(mode.score, 3) + ". À droite, la contribution augmente le score ; à gauche, elle le diminue. Valeurs arrondies, en unités de score, pas en pourcentage.", "hint"),
+    el("p", "Valeurs de Shapley à référence médiane fixe, pour le même type de produit. Elles expliquent le modèle, pas une causalité physique. Les combinaisons intermédiaires peuvent être hors domaine : elles ne constituent pas des réglages réalisables.", "hint")]);
 }
 
 function difference(before, after) {
@@ -37,6 +40,7 @@ export function simulation(diagnosis) {
   };
   const boxes = Object.entries(READINGS).map(([field, [name, unit]]) => {
     const box = Object.assign(el("input"), {type: "number", step: "any", value: record[field], required: true});
+    box.min = "0";
     box.addEventListener("input", clear);
     inputs[field] = box;
     return labelled("s-" + field, name + " (" + unit + ")", box, "Mesuré : " + number(record[field], 1) +
@@ -66,6 +70,11 @@ export function simulation(diagnosis) {
         return;
       }
       after[field] = Number(box.value);
+      if (!Number.isFinite(after[field]) || after[field] < 0 || (after[field] === 0 && field !== "tool_wear_min")) {
+        message.textContent = "Saisissez une valeur positive : " + READINGS[field][0].toLowerCase() + ". Seule l'usure peut être nulle.";
+        box.focus();
+        return;
+      }
     }
     message.textContent = "Calcul par le modèle…";
     try {
@@ -101,5 +110,5 @@ export function simulation(diagnosis) {
     event.preventDefault();
     run();
   });
-  return el("details", [el("summary", "Et si une mesure changeait ?"), el("p", "Modifiez une ou plusieurs mesures : le modèle recalcule les scores. Rien n'est enregistré."), form, message, output], "simulation");
+  return el("details", [el("summary", "Et si une mesure changeait ?"), el("p", "Modifiez une ou plusieurs mesures : le modèle recalcule les scores. Rien n'est enregistré. Conservez les unités ; ne supposez pas que les autres mesures resteraient constantes sur la machine réelle. La validation du formulaire ne garantit pas la faisabilité physique ; le serveur vérifie aussi le domaine conjoint et peut s'abstenir."), form, message, output], "simulation");
 }

@@ -1,0 +1,212 @@
+{
+ "schema": "manufacturing-rag-evaluation-v2",
+ "questions_sha256": "c5bb9d076a9e489a91a42d10e31a68b1aea77a42fecd151575d3b974016f6b87",
+ "method": "BM25 and TF-IDF with reciprocal rank fusion",
+ "index_path": "C:\\PFA\\predictive-maintenance-uncertain-manufacturing\\data\\processed\\rag\\manufacturing\\index",
+ "index_chunks_sha256": "9d7a344ca89f223747b3969d444530e47308b358193c54d12eaeb95878c835a6",
+ "metric_definition": "First five passages; recall denominator is ALL judged relevant pages, not min(5, relevant pages). Duplicate pages count once for recall and nDCG; reciprocal rank uses passage rank.",
+ "language_model": null,
+ "relevance": "Binary, by page. A page is relevant when it was listed before the measure.",
+ "limits": "Small set written by the developer. Expected pages were chosen by reading, not by an expert panel.",
+ "sets": {
+  "exploratory_fr": {
+   "use": "Mesure exploratoire unique, sans réglage du retrieval après lecture des résultats. Pages pertinentes connues, annotation non exhaustive.",
+   "retrieval": {
+    "answerable_questions": 6,
+    "hit_at_1": 0.16666666666666666,
+    "hit_at_3": 0.16666666666666666,
+    "hit_at_5": 0.16666666666666666,
+    "mean_reciprocal_rank_at_5": 0.1667,
+    "page_recall_at_5": 0.1667,
+    "ndcg_at_5": 0.1667,
+    "no_passage_returned": [
+     "RF01",
+     "RF02",
+     "RF03",
+     "RF04",
+     "RF05"
+    ],
+    "unsupported_questions": 4,
+    "unsupported_correctly_refused": 4,
+    "unsupported_with_passages": []
+   },
+   "citations": {
+    "excerpts_checked": 1,
+    "excerpts_found_on_cited_page": 1,
+    "guidance_quotations": 25,
+    "guidance_quotations_found_on_cited_page": 25,
+    "guidance_check": "Loading fails if one quotation is missing from its page"
+   },
+   "questions": [
+    {
+     "id": "RF01",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "RF02",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "RF03",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "RF04",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "RF05",
+     "returned": [],
+     "first_expected_rank": null,
+     "recall_at_5": 0.0,
+     "ndcg_at_5": 0.0
+    },
+    {
+     "id": "RF06",
+     "returned": [
+      "OM_9.pdf p.100"
+     ],
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
+    },
+    {
+     "id": "RU01",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "RU02",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "RU03",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "RU04",
+     "returned": [],
+     "first_expected_rank": null
+    }
+   ]
+  },
+  "exploratory_en": {
+   "use": "Traductions appariées du jeu français, dépendantes entre langues ; ne pas additionner comme observations indépendantes.",
+   "retrieval": {
+    "answerable_questions": 6,
+    "hit_at_1": 0.8333333333333334,
+    "hit_at_3": 1.0,
+    "hit_at_5": 1.0,
+    "mean_reciprocal_rank_at_5": 0.9167,
+    "page_recall_at_5": 1.0,
+    "ndcg_at_5": 0.9385,
+    "no_passage_returned": [],
+    "unsupported_questions": 4,
+    "unsupported_correctly_refused": 4,
+    "unsupported_with_passages": []
+   },
+   "citations": {
+    "excerpts_checked": 11,
+    "excerpts_found_on_cited_page": 11,
+    "guidance_quotations": 25,
+    "guidance_quotations_found_on_cited_page": 25,
+    "guidance_check": "Loading fails if one quotation is missing from its page"
+   },
+   "questions": [
+    {
+     "id": "RE01",
+     "returned": [
+      "OM_5.pdf p.4",
+      "OM_5.pdf p.3",
+      "OM_6.pdf p.16"
+     ],
+     "first_expected_rank": 2,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 0.6309
+    },
+    {
+     "id": "RE02",
+     "returned": [
+      "OM_5.pdf p.6"
+     ],
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
+    },
+    {
+     "id": "RE03",
+     "returned": [
+      "OM_6.pdf p.8"
+     ],
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
+    },
+    {
+     "id": "RE04",
+     "returned": [
+      "OM_6.pdf p.15"
+     ],
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
+    },
+    {
+     "id": "RE05",
+     "returned": [
+      "OM_9.pdf p.62",
+      "OM_9.pdf p.61",
+      "OM_9.pdf p.62",
+      "OM_9.pdf p.131"
+     ],
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
+    },
+    {
+     "id": "RE06",
+     "returned": [
+      "OM_9.pdf p.100"
+     ],
+     "first_expected_rank": 1,
+     "recall_at_5": 1.0,
+     "ndcg_at_5": 1.0
+    },
+    {
+     "id": "EU01",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "EU02",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "EU03",
+     "returned": [],
+     "first_expected_rank": null
+    },
+    {
+     "id": "EU04",
+     "returned": [],
+     "first_expected_rank": null
+    }
+   ]
+  }
+ }
+}

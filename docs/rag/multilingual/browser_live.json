@@ -1,0 +1,11 @@
+{
+  "url": "http://127.0.0.1:8766",
+  "observed_utc": "2026-12-29T23:15:22.232Z",
+  "public_development_query": true,
+  "passage_count": 3,
+  "refusal_without_passages": true,
+  "agent_sources": 3,
+  "agent_experimental_warning_visible": true,
+  "runtime_errors": [],
+  "note": "Real browser and API; screenshots contain public text only. Not independent scientific validation."
+}

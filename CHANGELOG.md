@@ -1,5 +1,44 @@
 # Journal des changements
 
+## `v1.0.0` · notes de version préparées
+
+### Audit final du 30 décembre 2026
+
+- **Dossier ouvert** : une barre suit le diagnostic ou le véhicule sur toutes les pages, avec ses cinq étapes et la prochaine action.
+- **Première page** : ce qui attend quelqu'un, dans un ordre écrit, avec un lien vers chaque enregistrement.
+- **Agent** : 26 outils au lieu de 22. Il lit le dossier, les priorités et le risque d'un véhicule, et explique les termes. Il donne le résultat avant la méthode.
+- **Recherche** : 13 bonnes pages sur 18 questions de contrôle, contre 3.
+- **Vitesse** : un diagnostic en 51 ms au lieu de 908 ms. Scores identiques au bit près.
+- **Corrections** : deux erreurs 500, une intervention cachée par 100 dossiers plus récents, un chemin personnel dans un message, un rapport de flotte sans planning.
+- **Contrôles** : `check_scenarios.py`, `check_api_security.py`, `evaluate_rag_final_audit.py`. Preuves dans `docs/finalisation/preuves/audit_final`.
+- **Modèles** : aucun modèle, seuil ou calibration n'a changé.
+
+### Consolidation du 30 décembre 2026
+
+- **Travaux réunis** : branche de Hind, demandes de fusion 103 et 104 d'Asmaa.
+- **Fin d'intervention** : compte rendu obligatoire, pièces utilisées sorties du stock, motif obligatoire pour annuler.
+- **Agent** : commence par le résultat enregistré, classe la flotte par risque, lit le planning sans question inutile. Avec Groq, seuls les résultats des modèles peuvent partir, après accord.
+- **Serveur** : plus d'erreur interne sur 776 requêtes mal formées, messages clairs quand la base est occupée ou abîmée.
+- **Interface** : codes internes remplacés par des noms français, ordres actifs avant les ordres terminés.
+- **Preuves** : rappel documentaire plus strict (0,882 au lieu de 0,907, même recherche), empreintes identiques sous Windows et Linux.
+- **Groq** : clé chiffrée par Windows, trois services facultatifs, état affiché d'après de vraies réponses. Les questions en français sont traduites avant la recherche. Une phrase sans citation exacte n'est jamais affichée.
+- **Refonte visuelle** : nouvelle navigation, vue d'ensemble Atelier et Flotte, totaux du planning, écrans pour téléphone et tablette. Le moteur et le camion affichés sont des illustrations, pas des données du projet.
+- **Lisibilité** : plus de mot coupé dans les tableaux. `scripts/check_interface.mjs` le vérifie sur trois tailles d'écran.
+- **Contrôle** : `scripts/check_robustness.py` rejoue 14 situations dégradées et mesure les temps de réponse.
+- **Agent** : le diagnostic choisi l'emporte sur les champs restés remplis, la conversation garde les mesures déjà données, avec ou sans compte. Avec accord, Groq rédige des phrases vérifiées une par une avec les résultats cités. L'accord vaut pour la conversation ouverte.
+- **Quota Groq** : l'épuisement du quota texte ne bloque plus la description d'image, qui a son propre quota.
+- **Inspection visuelle** : image analysée, score sur ses trois zones, carte d'influence superposée, lecture commune avec les capteurs, limites repliées, description Groq facultative.
+- **Catégories de défaillance** : cinq catégories homogènes. La fiabilité de chaque modèle est dans Administration, onglet Évaluation des modèles.
+- **Photos inédites** : 8 photos de manuels publics, sans doublon. Le modèle signale une anomalie sur les 6 qu'il accepte, dont 4 sans dommage indiqué : il alerte facilement.
+- **Modèles** : aucun modèle, seuil ou calibration n'a changé.
+
+### Travaux précédents
+
+- Lanceur Windows commun à Maintenance Lab, LangGraph et MLflow. Vérification des artefacts et preuves de recette enregistrées dans un dossier par exécution.
+- Recherche documentaire avec citations vérifiées, audit multilingue indépendant et consentement par requête pour la rédaction distante facultative.
+- Aide à la décision avec explications, abstention, contrôle des ressources et approbation humaine. Interface claire et vérifiée sur trois tailles d’écran.
+- Dossier de soutenance, verrou scientifique sur le Test et limites de validation documentées. Publication en attente du choix de licence et de la revue.
+
 ## Branche `asmaa/agentic-maintenance-mlops`, 2026-12-22
 
 ### Ajouté, d'après les exigences de l'encadrante

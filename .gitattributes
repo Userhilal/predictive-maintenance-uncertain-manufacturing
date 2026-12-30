@@ -1,5 +1,17 @@
 # AI4I v1 only. Keep LF blobs and reproduce pinned working-tree bytes.
 # Existing file attributes are preserved; new SCANIA robustness sources use LF.
+# Multilingual index/config fingerprints must survive Windows/Linux checkouts.
+/src/rag/embedding_worker.py text eol=lf
+/src/rag/multilingual.py text eol=lf
+/scripts/build_multilingual_index.py text eol=lf
+/scripts/compare_multilingual_rag.py text eol=lf
+/configs/manufacturing_rag_multilingual*.json text eol=lf
+/docs/rag/multilingual_holdout_seal.json text eol=lf
+/src/rag/embedding_worker_v2.py text eol=lf
+/src/rag/round2.py text eol=lf
+/scripts/compare_rag_round2.py text eol=lf
+/configs/manufacturing_rag_round2*.json text eol=lf
+/docs/rag/round2/final_seal.json text eol=lf
 /.python-version text eol=crlf
 /configs/ai4i_baseline_models.json text eol=crlf
 /configs/ai4i_evaluation_protocol.json text eol=crlf
@@ -77,9 +89,19 @@ configs/scania_rag_sources.json text eol=lf
 configs/manufacturing_rag_sources.json text eol=lf
 # Hashed by its evaluation report.
 configs/manufacturing_rag_questions.json text eol=lf
+configs/manufacturing_rag_multilingual_questions.json text eol=lf
+configs/manufacturing_rag_multilingual_holdout.json text eol=lf
 /tests/prediction/test_scania_calibration_fold_robustness.py text eol=lf
 /docs/modeling/scania_calibration_fold_robustness.md text eol=lf
 /src/prediction/scania/prevalence_sensitivity.py text eol=lf
 /tests/prediction/test_scania_prevalence_sensitivity.py text eol=lf
 /docs/modeling/scania_prevalence_sensitivity.md text eol=lf
 tests/agent/questions.json text eol=lf
+# Hashed by reports, manifests or environments. The same bytes on Windows and Linux.
+/configs/decision_routing.json text eol=lf
+/configs/manufacturing_*.json text eol=lf
+/configs/model_registry.json text eol=lf
+/configs/scania_scientific_acceptance_v1.json text eol=lf
+/docs/modeling/manufacturing_rag_evaluation*.json text eol=lf
+/agent_env/uv.lock text eol=lf
+/mlops_env/uv.lock text eol=lf

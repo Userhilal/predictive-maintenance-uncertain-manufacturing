@@ -1,0 +1,568 @@
+{
+  "schema": "manufacturing-rag-round2-internal-v1",
+  "annotation_status": "AI_INTERNAL_EXPLORATORY_NOT_EXPERT_NOT_HUMAN_INDEPENDENT",
+  "second_reader_validation": false,
+  "grading": {
+    "1": "Contexte utile seulement",
+    "2": "Appui partiel ou illustration",
+    "3": "Appui direct à une composante de la réponse"
+  },
+  "inclusion_criteria": "Questions documentaires répondables uniquement dans les passages autorisés ; paraphrases et besoins de plusieurs passages ; négatifs proches du domaine et spécifiques à des équipements absents. FR et EN sont des traductions appariées, pas des observations indépendantes.",
+  "annotation_limitations": "Jugements internes IA, non exhaustifs. Tous les passages évidents rencontrés et leurs pages physiques sont inclus ; aucun rappel exhaustif au niveau du corpus n’est garanti. Les passages non jugés ne sont pas automatiquement non pertinents. Les citations sont de courts extraits exacts de l’index, dont l’OCR peut être imparfait. Aucun moteur consulté ni exécuté.",
+  "partition_policy": "Séparation documentaire des questions répondables entre développement et final ; une seule version par partition ; aucun ancien jeu consulté.",
+  "acceptance_criteria": "Aucun critère statistique de supériorité préétabli par cet auteur ; aucune revendication de performance sans protocole expérimental distinct préenregistré.",
+  "sets": {
+    "development_fr": {
+      "use": "development_only",
+      "answerable": [
+        {
+          "id": "d01_fr",
+          "question": "Quelles grandeurs mécaniques ont été retenues au départ pour suivre le foret, et quelle mesure était accessoire ?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              5,
+              6,
+              7,
+              28
+            ]
+          },
+          "chunk_relevance": {
+            "975a3aa93cf7936b83670cddad1e2ab551089a29f173ac8e69f35a4108d0dbe1": 3,
+            "de96d47dba22b30b2e30992b8a145a3a7659c166afb67ad9dcba72bbe15c24ce": 3,
+            "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6": 3,
+            "2231c779ca36284d7242dcb58e16a350663a60f064afa0c0eae71b71d19cf5b3": 3
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "975a3aa93cf7936b83670cddad1e2ab551089a29f173ac8e69f35a4108d0dbe1",
+              "quote": "mall\ndrill\npress\nis\ndescribed.\nThe\nparameters measured\nare spindle\nspeed,\nvertical\nspindle\ndisplacement,\nvertical\nspindle\nload,\ndrilling\ntorque,\nand drilling\ntime.\nSeveral\ntest\nfixtures were\ninstru-\nmented\nand\nused\nin drilling\nexperiments.\n",
+              "grade": 3
+            },
+            {
+              "chunk_id": "de96d47dba22b30b2e30992b8a145a3a7659c166afb67ad9dcba72bbe15c24ce",
+              "quote": "wear are\navailable\nto\nbe measured.\nParameters\nthat\nhave\nbeen measured\ninclude:\n(\n1\n)\nforce of\ndr\ni\n1\n1\nbit against workpiece,\n(2)\ntorque\nof\ndrill\nbit with\nrespect\nto workpiece,\n(3)\ndownward displacement of\ndrill\nbit during cutting\nprocess,\n",
+              "grade": 3
+            },
+            {
+              "chunk_id": "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6",
+              "quote": "cided\nto concentrate on\nthe\nset of mechanical\nparameters:\nforce,\ntorque,\ndisplacement,\nand\ndrilling\ntime,\nwith\nspindle\nspeed\nas\nan\nincidental\nmeasurement.\nVibration\nfrequency and amplitude were\nnot mea-\nsured per se because\nthe variations\ni",
+              "grade": 3
+            },
+            {
+              "chunk_id": "2231c779ca36284d7242dcb58e16a350663a60f064afa0c0eae71b71d19cf5b3",
+              "quote": "mall\ndrill\npress\nis\ndescribed.\nThe parameters measured are\nspindle speed,\nvertical\nspindle displacement,\nvertical\nspindle\nload,\ndrilling\ntorque,\nand drilling\ntime.\nSeveral\ntest\nfixtures were\ninstrumented\nand\nused\nin drilling experiments.\nTh",
+              "grade": 3
+            }
+          ]
+        },
+        {
+          "id": "d02_fr",
+          "question": "Pourquoi les chercheurs n’ont-ils pas mesuré séparément l’amplitude et la fréquence des vibrations ?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              7
+            ]
+          },
+          "chunk_relevance": {
+            "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6": 3
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6",
+              "quote": "nt,\n(7)\namplitude and\nfrequency of vibration of\nthe workpiece or\ndrill\nbit,\nand\n(8)\ntemperature of\nthe\ndrill\nbit\nat\nthe cutting\nedges.\nAn a priori objective was\nto\nidentify\nthat\nparameter or combination\nof\nparameters most\nsensitive\nto or\nin",
+              "grade": 3
+            }
+          ]
+        },
+        {
+          "id": "d03_fr",
+          "question": "La température des arêtes était jugée importante : pourquoi sa mesure a-t-elle été reportée ?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              7
+            ]
+          },
+          "chunk_relevance": {
+            "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6": 3,
+            "2ed063da77b5949f1efc8c6fd857b89c75d08b7e9903d1c8d5574adb28def73b": 3
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6",
+              "quote": "kpiece yield\nthe\nsame\ninformation.\nNon-mechanical\nmeasurements\nwere postponed\nas\nbeing more difficult of\ninterpretation\nas well\nas\nac-\ncomplishment;\ntemperature\nin particular\nis\nregarded\nas\nan\nimportant\npa-\nrameter\nin considerations\nof wear",
+              "grade": 3
+            },
+            {
+              "chunk_id": "2ed063da77b5949f1efc8c6fd857b89c75d08b7e9903d1c8d5574adb28def73b",
+              "quote": "in particular\nis\nregarded\nas\nan\nimportant\npa-\nrameter\nin considerations\nof wear mechanisms.\nIt\nis\nimportant\nto\nnote\nthat\nboth\nstatic\nand\ndynamic measurements\nprovide\nuseful\ninformation.\n2.1.2\nDescription\nof\nDrill\nPress\n-\nThe\ndrill\npress\nuse",
+              "grade": 3
+            }
+          ]
+        },
+        {
+          "id": "d04_fr",
+          "question": "Comment la perceuse était-elle réglée pour exercer un effort d’avance presque constant, et comment changeait-on cet effort ?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              7,
+              8,
+              17
+            ]
+          },
+          "chunk_relevance": {
+            "2ed063da77b5949f1efc8c6fd857b89c75d08b7e9903d1c8d5574adb28def73b": 3,
+            "140fed15545e97b79ef4aec870a575781e60733ee2c4945b84dc8a5469d9d476": 3,
+            "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3": 3,
+            "0e4d1916cb29aab9d2a316cf084cbcb0144ff3ad574cb6acf61dcbbd5f8299a4": 2
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "2ed063da77b5949f1efc8c6fd857b89c75d08b7e9903d1c8d5574adb28def73b",
+              "quote": "e,\nthe\ndrill\npress was modified\nby\nremoving\nthe\nhand\nlever which\nraises and\nlowers\nthe\nspindle and\nreplacing\nit with\na\nlarge aluminum disk,\nor\npulley,\n46\ncm\nin diameter\nand\n1.3\ncm\nthick.\nThis\npulley\nis mounted\nrigidly\nto\nthe\npinion\nshaft\nin",
+              "grade": 3
+            },
+            {
+              "chunk_id": "140fed15545e97b79ef4aec870a575781e60733ee2c4945b84dc8a5469d9d476",
+              "quote": "drill\nbit\nand\nthe workpiece.\nFor different experiments,\nthe force\nis adjusted\nby\nre-\nmoving\nor adding weights\nto\nthe\npan attached\nto one end of\nthe\nrope,\nas\nshown\nin\nthe\nfigure\nat\nD.\nThe\nrope\nis\nfastened\nto\nthe pulley groove\nat\na\npoint\nthat",
+              "grade": 3
+            },
+            {
+              "chunk_id": "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3",
+              "quote": " modifications described\nprovide\na\nconstant-\n1 oad mode of opera-\ntion.\nThis mode was\nchosen\nfor\ninitial\ninvestigation\nas\nbeing\nsimple\nto\neffect\nand\neasy\nto analyze.\nAnother mode\nfrequently\nused\nin machining\nis\nthat of constant\nfeed\nrate;\ni",
+              "grade": 3
+            },
+            {
+              "chunk_id": "0e4d1916cb29aab9d2a316cf084cbcb0144ff3ad574cb6acf61dcbbd5f8299a4",
+              "quote": "\na\nload\nis\napplied\nto\nthe\nspindle.\nMasses\non\npan\n(D)\nexert\na\nforce\non\nthe drive\nrope\n(E),\nwhich\nis\nfastened\nin\nthe groove\nof\nlarge\npulley\n(F).\nPulley\nF\nthus\nexperi-\nences\na\ntorque which\nis\nin\nturn\ntransmitted\nto\nthe\nspindle\npinion\nto\nwhich\n",
+              "grade": 2
+            }
+          ]
+        },
+        {
+          "id": "d05_fr",
+          "question": "Pourquoi un petit moteur commandait-il la descente avant le contact avec la pièce, et à quelle vitesse relative devait-il descendre ?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              7,
+              12,
+              17
+            ]
+          },
+          "chunk_relevance": {
+            "140fed15545e97b79ef4aec870a575781e60733ee2c4945b84dc8a5469d9d476": 3,
+            "5fc78221b7081d0a473ec384a07229772dd65a2613af1683b1e63f62ba4fc32f": 3,
+            "0e4d1916cb29aab9d2a316cf084cbcb0144ff3ad574cb6acf61dcbbd5f8299a4": 2
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "140fed15545e97b79ef4aec870a575781e60733ee2c4945b84dc8a5469d9d476",
+              "quote": "rmits\nlowering\nof\nthe\nspindle\nat\na\ncontrolled\nrate\nuntil\nthe workpiece\nis engaged\nin order\nto prevent excessive force and\ntorque\ntransients,\nwhich may\nbe unrelated\nto\nthe actual\nprocess\nof drilling.\nThe\nrate of\nlowering\nis adjusted\nto\nbe gr",
+              "grade": 3
+            },
+            {
+              "chunk_id": "5fc78221b7081d0a473ec384a07229772dd65a2613af1683b1e63f62ba4fc32f",
+              "quote": "r.\nAs\nnoted,\nthe drill\nbit must\nbe\nlowered\nfaster\nthan\nthe drill\ncutting\nrate\nbut\nnot\nso fast\nas\nto\nshock\nexcite\nthe\nload\ncell.\nToward\nthe\nend\nof\nthe drilling\nprocess,\nas antici-\npated,\nthe displacement\nrate\nincreases\nrapidly as\nthe drill\na",
+              "grade": 3
+            },
+            {
+              "chunk_id": "0e4d1916cb29aab9d2a316cf084cbcb0144ff3ad574cb6acf61dcbbd5f8299a4",
+              "quote": "pe\n(G)\nleads\nto\na\nlow-speed\ngeared\nmotor,\nas\ndescribed\nin\nthe\ntext.",
+              "grade": 2
+            }
+          ]
+        },
+        {
+          "id": "d06_fr",
+          "question": "Comment les impulsions du capteur de broche donnaient-elles directement une lecture en tours par minute ?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              8,
+              18
+            ]
+          },
+          "chunk_relevance": {
+            "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3": 3,
+            "bfcea5709cb50490a6ea23e21ff790cbbde441eb018c7c7804fe06065237054a": 2
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3",
+              "quote": "ameters\n2.1.\nA.1\nSpindle Speed\n-\nA 60-tooth\nsteel\ngear\nis mounted\non\ntop of\nthe\ndrill -spindle\npul ley;\na magnetic\nsensing\ncoil\nmounted\nas\nshown\nin\nfig-\nure\n2 generates\na\npulse each\ntime\na\ngear\ntooth\nis\ndetected.\nSpindle\nspeed\nis\nread\ndirec",
+              "grade": 3
+            },
+            {
+              "chunk_id": "bfcea5709cb50490a6ea23e21ff790cbbde441eb018c7c7804fe06065237054a",
+              "quote": " magnetic\nsensing\ncoil\n(A)\nand\nthe 60-tooth\nsteel\ngear\n(E?)\nmounted\non\nthe\nspindle\nshaft\n(C)\n.\nOne of\nthe\ntwo stepped pulleys of\nthe\nbelt\ndrive\ni s\ns hown\nat\n(D)\n.",
+              "grade": 2
+            }
+          ]
+        },
+        {
+          "id": "d07_fr",
+          "question": "Comment le capteur de déplacement vertical était-il monté pour suivre la broche sans modifier définitivement les éléments de la perceuse ?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              8,
+              19
+            ]
+          },
+          "chunk_relevance": {
+            "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3": 3,
+            "15517eb338447fb1edbeea0ca42d72b9e9d5ac9d8b48271dd74645d7f06ee451": 3,
+            "930eb4d873104a1fe81bf4211d6a22f5804f634719b6efb9a22e8d3604775b58": 2
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3",
+              "quote": "ounting\ninterval\nof\n1\ns.\n2.1.\nA. 2\nSpindle Displacement\nin Vertical\nPlane\n-\nThe sensing\ncoil\nof\na\n1 in ear- variable-differential\ntransformer\n( LVDT)\ndisplacement\ntransducer\nwith\na\nrange of\n+\n2.5 cm and\nan output\nof\n+\n1 0\nV\ndc\nfrom\nits asso",
+              "grade": 3
+            },
+            {
+              "chunk_id": "15517eb338447fb1edbeea0ca42d72b9e9d5ac9d8b48271dd74645d7f06ee451",
+              "quote": "ansducer armature\nis attached\nto\na\nbracket mounted\nrigidly\nto\nthe\nbottom of\nthe vertical\nstop adjustment\nscrew,\nas\nshown\nin\nfigure\n3«\nThus,\nas\nthe drill\nspindle moves\nup\nand\ndown,\nthe armature moves with\nit.\n2.1.\nA. 3\nForce and\nTorque\n-\nIn\n",
+              "grade": 3
+            },
+            {
+              "chunk_id": "930eb4d873104a1fe81bf4211d6a22f5804f634719b6efb9a22e8d3604775b58",
+              "quote": "\nhead\ncasting\n(C)\n.\nThe transducer armature\n(D)\nis\nmounted\nby\na\nbracket\n(E)\nattached\nto\nthe\nvertical\nstop\nscrew\n(F)\n.",
+              "grade": 2
+            }
+          ]
+        },
+        {
+          "id": "d08_fr",
+          "question": "Sans chronomètre dédié, comment déterminait-on le temps de traversée d’une pièce et les deux événements qui le délimitaient ?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              9
+            ]
+          },
+          "chunk_relevance": {
+            "fafcb849a47b2c95a33e9ec96006fcb57bdf9021eb8450d29465fc7b9f83b54f": 3,
+            "fca54a8e399890379c50561db952436de34ab32ef2851f35af9103ba74346c0b": 3
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "fafcb849a47b2c95a33e9ec96006fcb57bdf9021eb8450d29465fc7b9f83b54f",
+              "quote": "om\nthe\nload-\ncell\ndata\n.\n2. 1.4. 4\nDrill\nPenetration Time\n-\nNo\nspecific\ninstrumentation\nis\nrequired\nfor measuring\nthe\ntime",
+              "grade": 3
+            },
+            {
+              "chunk_id": "fca54a8e399890379c50561db952436de34ab32ef2851f35af9103ba74346c0b",
+              "quote": "o drill\nthrough\na given workpiece.\nThis\ntime\nis determined\nby scale measurement of\na\nsignal\ntrace\nfrom\nthe\nload\ncell\nmeasuring downward\nforce,\nas\ndisplayed\non\nthe\nscreen of\na\nstorage\noscilloscope.\nThe\ntimes\nat which\ntouch-down on\nthe workpi",
+              "grade": 3
+            }
+          ]
+        }
+      ],
+      "unsupported": [
+        {
+          "id": "development_u01_fr",
+          "question": "Quelle est la référence de remplacement du capteur de force de notre perceuse Bosch PBD 40 ?",
+          "reason": "Modèle et référence absents ; le banc expérimental ne fournit pas cette nomenclature."
+        },
+        {
+          "id": "development_u02_fr",
+          "question": "La broche vibre davantage : dois-je changer immédiatement le foret ?",
+          "reason": "Symptôme ambigu sans mesures, conditions ni diagnostic individuel ; aucune décision certaine justifiée."
+        },
+        {
+          "id": "development_u03_fr",
+          "question": "Quel seuil de courant moteur annonce une casse du foret dans exactement dix minutes ?",
+          "reason": "Aucun seuil ni horizon individuel démontré ; les mesures électriques ont été différées dans cette étude."
+        },
+        {
+          "id": "development_u04_fr",
+          "question": "Quel couple de serrage faut-il appliquer au mandrin de la fraiseuse Haas VF-2 ?",
+          "reason": "Équipement et spécification constructeur absents."
+        },
+        {
+          "id": "development_u05_fr",
+          "question": "Combien de trous reste-t-il à notre foret utilisé hier dans un alliage inconnu ?",
+          "reason": "Historique, matière et état individuels absents ; aucune durée restante ne peut être déduite."
+        },
+        {
+          "id": "development_u06_fr",
+          "question": "Quel a été le coût réel des arrêts de notre atelier le mois dernier ?",
+          "reason": "Données locales financières et historique atelier absents."
+        }
+      ]
+    },
+    "development_en": {
+      "use": "development_only",
+      "answerable": [
+        {
+          "id": "d01_en",
+          "question": "Which mechanical quantities were selected initially to monitor the drill, and which measurement was incidental?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              5,
+              6,
+              7,
+              28
+            ]
+          },
+          "chunk_relevance": {
+            "975a3aa93cf7936b83670cddad1e2ab551089a29f173ac8e69f35a4108d0dbe1": 3,
+            "de96d47dba22b30b2e30992b8a145a3a7659c166afb67ad9dcba72bbe15c24ce": 3,
+            "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6": 3,
+            "2231c779ca36284d7242dcb58e16a350663a60f064afa0c0eae71b71d19cf5b3": 3
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "975a3aa93cf7936b83670cddad1e2ab551089a29f173ac8e69f35a4108d0dbe1",
+              "quote": "mall\ndrill\npress\nis\ndescribed.\nThe\nparameters measured\nare spindle\nspeed,\nvertical\nspindle\ndisplacement,\nvertical\nspindle\nload,\ndrilling\ntorque,\nand drilling\ntime.\nSeveral\ntest\nfixtures were\ninstru-\nmented\nand\nused\nin drilling\nexperiments.\n",
+              "grade": 3
+            },
+            {
+              "chunk_id": "de96d47dba22b30b2e30992b8a145a3a7659c166afb67ad9dcba72bbe15c24ce",
+              "quote": "wear are\navailable\nto\nbe measured.\nParameters\nthat\nhave\nbeen measured\ninclude:\n(\n1\n)\nforce of\ndr\ni\n1\n1\nbit against workpiece,\n(2)\ntorque\nof\ndrill\nbit with\nrespect\nto workpiece,\n(3)\ndownward displacement of\ndrill\nbit during cutting\nprocess,\n",
+              "grade": 3
+            },
+            {
+              "chunk_id": "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6",
+              "quote": "cided\nto concentrate on\nthe\nset of mechanical\nparameters:\nforce,\ntorque,\ndisplacement,\nand\ndrilling\ntime,\nwith\nspindle\nspeed\nas\nan\nincidental\nmeasurement.\nVibration\nfrequency and amplitude were\nnot mea-\nsured per se because\nthe variations\ni",
+              "grade": 3
+            },
+            {
+              "chunk_id": "2231c779ca36284d7242dcb58e16a350663a60f064afa0c0eae71b71d19cf5b3",
+              "quote": "mall\ndrill\npress\nis\ndescribed.\nThe parameters measured are\nspindle speed,\nvertical\nspindle displacement,\nvertical\nspindle\nload,\ndrilling\ntorque,\nand drilling\ntime.\nSeveral\ntest\nfixtures were\ninstrumented\nand\nused\nin drilling experiments.\nTh",
+              "grade": 3
+            }
+          ]
+        },
+        {
+          "id": "d02_en",
+          "question": "Why did the researchers avoid separately measuring vibration amplitude and frequency?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              7
+            ]
+          },
+          "chunk_relevance": {
+            "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6": 3
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6",
+              "quote": "nt,\n(7)\namplitude and\nfrequency of vibration of\nthe workpiece or\ndrill\nbit,\nand\n(8)\ntemperature of\nthe\ndrill\nbit\nat\nthe cutting\nedges.\nAn a priori objective was\nto\nidentify\nthat\nparameter or combination\nof\nparameters most\nsensitive\nto or\nin",
+              "grade": 3
+            }
+          ]
+        },
+        {
+          "id": "d03_en",
+          "question": "The cutting-edge temperature was considered important; why was its measurement postponed?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              7
+            ]
+          },
+          "chunk_relevance": {
+            "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6": 3,
+            "2ed063da77b5949f1efc8c6fd857b89c75d08b7e9903d1c8d5574adb28def73b": 3
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "654119f3a8993d09e7470d8ab62fc3d42f230f49a0aa2b29d36f9bc592bcffc6",
+              "quote": "kpiece yield\nthe\nsame\ninformation.\nNon-mechanical\nmeasurements\nwere postponed\nas\nbeing more difficult of\ninterpretation\nas well\nas\nac-\ncomplishment;\ntemperature\nin particular\nis\nregarded\nas\nan\nimportant\npa-\nrameter\nin considerations\nof wear",
+              "grade": 3
+            },
+            {
+              "chunk_id": "2ed063da77b5949f1efc8c6fd857b89c75d08b7e9903d1c8d5574adb28def73b",
+              "quote": "in particular\nis\nregarded\nas\nan\nimportant\npa-\nrameter\nin considerations\nof wear mechanisms.\nIt\nis\nimportant\nto\nnote\nthat\nboth\nstatic\nand\ndynamic measurements\nprovide\nuseful\ninformation.\n2.1.2\nDescription\nof\nDrill\nPress\n-\nThe\ndrill\npress\nuse",
+              "grade": 3
+            }
+          ]
+        },
+        {
+          "id": "d04_en",
+          "question": "How was the drill press arranged to apply a nearly constant feed force, and how was that force changed?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              7,
+              8,
+              17
+            ]
+          },
+          "chunk_relevance": {
+            "2ed063da77b5949f1efc8c6fd857b89c75d08b7e9903d1c8d5574adb28def73b": 3,
+            "140fed15545e97b79ef4aec870a575781e60733ee2c4945b84dc8a5469d9d476": 3,
+            "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3": 3,
+            "0e4d1916cb29aab9d2a316cf084cbcb0144ff3ad574cb6acf61dcbbd5f8299a4": 2
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "2ed063da77b5949f1efc8c6fd857b89c75d08b7e9903d1c8d5574adb28def73b",
+              "quote": "e,\nthe\ndrill\npress was modified\nby\nremoving\nthe\nhand\nlever which\nraises and\nlowers\nthe\nspindle and\nreplacing\nit with\na\nlarge aluminum disk,\nor\npulley,\n46\ncm\nin diameter\nand\n1.3\ncm\nthick.\nThis\npulley\nis mounted\nrigidly\nto\nthe\npinion\nshaft\nin",
+              "grade": 3
+            },
+            {
+              "chunk_id": "140fed15545e97b79ef4aec870a575781e60733ee2c4945b84dc8a5469d9d476",
+              "quote": "drill\nbit\nand\nthe workpiece.\nFor different experiments,\nthe force\nis adjusted\nby\nre-\nmoving\nor adding weights\nto\nthe\npan attached\nto one end of\nthe\nrope,\nas\nshown\nin\nthe\nfigure\nat\nD.\nThe\nrope\nis\nfastened\nto\nthe pulley groove\nat\na\npoint\nthat",
+              "grade": 3
+            },
+            {
+              "chunk_id": "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3",
+              "quote": " modifications described\nprovide\na\nconstant-\n1 oad mode of opera-\ntion.\nThis mode was\nchosen\nfor\ninitial\ninvestigation\nas\nbeing\nsimple\nto\neffect\nand\neasy\nto analyze.\nAnother mode\nfrequently\nused\nin machining\nis\nthat of constant\nfeed\nrate;\ni",
+              "grade": 3
+            },
+            {
+              "chunk_id": "0e4d1916cb29aab9d2a316cf084cbcb0144ff3ad574cb6acf61dcbbd5f8299a4",
+              "quote": "\na\nload\nis\napplied\nto\nthe\nspindle.\nMasses\non\npan\n(D)\nexert\na\nforce\non\nthe drive\nrope\n(E),\nwhich\nis\nfastened\nin\nthe groove\nof\nlarge\npulley\n(F).\nPulley\nF\nthus\nexperi-\nences\na\ntorque which\nis\nin\nturn\ntransmitted\nto\nthe\nspindle\npinion\nto\nwhich\n",
+              "grade": 2
+            }
+          ]
+        },
+        {
+          "id": "d05_en",
+          "question": "Why did a small motor control the descent before workpiece contact, and how fast should that descent be relative to penetration?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              7,
+              12,
+              17
+            ]
+          },
+          "chunk_relevance": {
+            "140fed15545e97b79ef4aec870a575781e60733ee2c4945b84dc8a5469d9d476": 3,
+            "5fc78221b7081d0a473ec384a07229772dd65a2613af1683b1e63f62ba4fc32f": 3,
+            "0e4d1916cb29aab9d2a316cf084cbcb0144ff3ad574cb6acf61dcbbd5f8299a4": 2
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "140fed15545e97b79ef4aec870a575781e60733ee2c4945b84dc8a5469d9d476",
+              "quote": "rmits\nlowering\nof\nthe\nspindle\nat\na\ncontrolled\nrate\nuntil\nthe workpiece\nis engaged\nin order\nto prevent excessive force and\ntorque\ntransients,\nwhich may\nbe unrelated\nto\nthe actual\nprocess\nof drilling.\nThe\nrate of\nlowering\nis adjusted\nto\nbe gr",
+              "grade": 3
+            },
+            {
+              "chunk_id": "5fc78221b7081d0a473ec384a07229772dd65a2613af1683b1e63f62ba4fc32f",
+              "quote": "r.\nAs\nnoted,\nthe drill\nbit must\nbe\nlowered\nfaster\nthan\nthe drill\ncutting\nrate\nbut\nnot\nso fast\nas\nto\nshock\nexcite\nthe\nload\ncell.\nToward\nthe\nend\nof\nthe drilling\nprocess,\nas antici-\npated,\nthe displacement\nrate\nincreases\nrapidly as\nthe drill\na",
+              "grade": 3
+            },
+            {
+              "chunk_id": "0e4d1916cb29aab9d2a316cf084cbcb0144ff3ad574cb6acf61dcbbd5f8299a4",
+              "quote": "pe\n(G)\nleads\nto\na\nlow-speed\ngeared\nmotor,\nas\ndescribed\nin\nthe\ntext.",
+              "grade": 2
+            }
+          ]
+        },
+        {
+          "id": "d06_en",
+          "question": "How did the spindle sensor pulses give a direct reading in revolutions per minute?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              8,
+              18
+            ]
+          },
+          "chunk_relevance": {
+            "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3": 3,
+            "bfcea5709cb50490a6ea23e21ff790cbbde441eb018c7c7804fe06065237054a": 2
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3",
+              "quote": "ameters\n2.1.\nA.1\nSpindle Speed\n-\nA 60-tooth\nsteel\ngear\nis mounted\non\ntop of\nthe\ndrill -spindle\npul ley;\na magnetic\nsensing\ncoil\nmounted\nas\nshown\nin\nfig-\nure\n2 generates\na\npulse each\ntime\na\ngear\ntooth\nis\ndetected.\nSpindle\nspeed\nis\nread\ndirec",
+              "grade": 3
+            },
+            {
+              "chunk_id": "bfcea5709cb50490a6ea23e21ff790cbbde441eb018c7c7804fe06065237054a",
+              "quote": " magnetic\nsensing\ncoil\n(A)\nand\nthe 60-tooth\nsteel\ngear\n(E?)\nmounted\non\nthe\nspindle\nshaft\n(C)\n.\nOne of\nthe\ntwo stepped pulleys of\nthe\nbelt\ndrive\ni s\ns hown\nat\n(D)\n.",
+              "grade": 2
+            }
+          ]
+        },
+        {
+          "id": "d07_en",
+          "question": "How was the vertical displacement sensor mounted to follow the spindle without permanently modifying the drill press components?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              8,
+              19
+            ]
+          },
+          "chunk_relevance": {
+            "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3": 3,
+            "15517eb338447fb1edbeea0ca42d72b9e9d5ac9d8b48271dd74645d7f06ee451": 3,
+            "930eb4d873104a1fe81bf4211d6a22f5804f634719b6efb9a22e8d3604775b58": 2
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "ad1e648ca0f16f468bff33d252e9d7023629e5b09fab8509d21b437c47cac9a3",
+              "quote": "ounting\ninterval\nof\n1\ns.\n2.1.\nA. 2\nSpindle Displacement\nin Vertical\nPlane\n-\nThe sensing\ncoil\nof\na\n1 in ear- variable-differential\ntransformer\n( LVDT)\ndisplacement\ntransducer\nwith\na\nrange of\n+\n2.5 cm and\nan output\nof\n+\n1 0\nV\ndc\nfrom\nits asso",
+              "grade": 3
+            },
+            {
+              "chunk_id": "15517eb338447fb1edbeea0ca42d72b9e9d5ac9d8b48271dd74645d7f06ee451",
+              "quote": "ansducer armature\nis attached\nto\na\nbracket mounted\nrigidly\nto\nthe\nbottom of\nthe vertical\nstop adjustment\nscrew,\nas\nshown\nin\nfigure\n3«\nThus,\nas\nthe drill\nspindle moves\nup\nand\ndown,\nthe armature moves with\nit.\n2.1.\nA. 3\nForce and\nTorque\n-\nIn\n",
+              "grade": 3
+            },
+            {
+              "chunk_id": "930eb4d873104a1fe81bf4211d6a22f5804f634719b6efb9a22e8d3604775b58",
+              "quote": "\nhead\ncasting\n(C)\n.\nThe transducer armature\n(D)\nis\nmounted\nby\na\nbracket\n(E)\nattached\nto\nthe\nvertical\nstop\nscrew\n(F)\n.",
+              "grade": 2
+            }
+          ]
+        },
+        {
+          "id": "d08_en",
+          "question": "Without dedicated timing instrumentation, how was workpiece penetration time determined and which two events defined it?",
+          "pages": {
+            "nbsir77-1423.pdf": [
+              9
+            ]
+          },
+          "chunk_relevance": {
+            "fafcb849a47b2c95a33e9ec96006fcb57bdf9021eb8450d29465fc7b9f83b54f": 3,
+            "fca54a8e399890379c50561db952436de34ab32ef2851f35af9103ba74346c0b": 3
+          },
+          "support_quotes": [
+            {
+              "chunk_id": "fafcb849a47b2c95a33e9ec96006fcb57bdf9021eb8450d29465fc7b9f83b54f",
+              "quote": "om\nthe\nload-\ncell\ndata\n.\n2. 1.4. 4\nDrill\nPenetration Time\n-\nNo\nspecific\ninstrumentation\nis\nrequired\nfor measuring\nthe\ntime",
+              "grade": 3
+            },
+            {
+              "chunk_id": "fca54a8e399890379c50561db952436de34ab32ef2851f35af9103ba74346c0b",
+              "quote": "o drill\nthrough\na given workpiece.\nThis\ntime\nis determined\nby scale measurement of\na\nsignal\ntrace\nfrom\nthe\nload\ncell\nmeasuring downward\nforce,\nas\ndisplayed\non\nthe\nscreen of\na\nstorage\noscilloscope.\nThe\ntimes\nat which\ntouch-down on\nthe workpi",
+              "grade": 3
+            }
+          ]
+        }
+      ],
+      "unsupported": [
+        {
+          "id": "development_u01_en",
+          "question": "What is the replacement force-sensor part number for our Bosch PBD 40 drill press?",
+          "reason": "Modèle et référence absents ; le banc expérimental ne fournit pas cette nomenclature."
+        },
+        {
+          "id": "development_u02_en",
+          "question": "The spindle vibrates more: should I replace the drill immediately?",
+          "reason": "Symptôme ambigu sans mesures, conditions ni diagnostic individuel ; aucune décision certaine justifiée."
+        },
+        {
+          "id": "development_u03_en",
+          "question": "What motor-current threshold predicts drill breakage in exactly ten minutes?",
+          "reason": "Aucun seuil ni horizon individuel démontré ; les mesures électriques ont été différées dans cette étude."
+        },
+        {
+          "id": "development_u04_en",
+          "question": "What tightening torque should be applied to the chuck on a Haas VF-2 mill?",
+          "reason": "Équipement et spécification constructeur absents."
+        },
+        {
+          "id": "development_u05_en",
+          "question": "How many holes remain for our drill used yesterday in an unknown alloy?",
+          "reason": "Historique, matière et état individuels absents ; aucune durée restante ne peut être déduite."
+        },
+        {
+          "id": "development_u06_en",
+          "question": "What was the actual downtime cost in our workshop last month?",
+          "reason": "Données locales financières et historique atelier absents."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "/api/health": {
+    "http_status": 200,
+    "body": {
+      "status": "READY",
+      "groq": {
+        "text": {
+          "provider": "Groq",
+          "model": null,
+          "state": "CREDENTIALS_MISSING"
+        },
+        "vision": {
+          "provider": "Groq",
+          "model": null,
+          "state": "CREDENTIALS_MISSING"
+        }
+      }
+    }
+  },
+  "/api/agent/status": {
+    "http_status": 200,
+    "mode": "DETERMINISTIC",
+    "framework": "LangGraph"
+  },
+  "/api/status": {
+    "http_status": 200
+  },
+  "/api/monitoring": {
+    "http_status": 200
+  },
+  "/api/platform": {
+    "http_status": 200
+  },
+  "/api/evaluations": {
+    "http_status": 200
+  },
+  "MLflow /health": {
+    "http_status": 200
+  }
+}

@@ -16,7 +16,7 @@ from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 from src.store import DEFAULT, Store
 
@@ -26,7 +26,8 @@ FOLDER = Path(__file__).resolve().parents[1] / "data/backups"
 
 
 def _counts(path):
-    with closing(sqlite3.connect(f"file:{Path(path).as_posix()}?mode=ro", uri=True)) as db:
+    uri = Path(path).resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as db:
         if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or db.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("La base de données est abîmée.")
         names = [row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
@@ -119,5 +120,7 @@ if __name__ == "__main__":
             print("Sauvegarde vérifiée :", create(args.database, args.folder))
         else:
             print(json.dumps(verify(args.source) if args.action == "verify" else restore(args.source, args.folder), ensure_ascii=False, indent=1))
+    except (BadZipFile, sqlite3.DatabaseError):
+        sys.exit("Échec : ce fichier est abîmé ou n'est pas une sauvegarde. Rien n'a été remplacé.")
     except (ValueError, OSError, KeyError) as exc:
         sys.exit(f"Échec : {exc}")

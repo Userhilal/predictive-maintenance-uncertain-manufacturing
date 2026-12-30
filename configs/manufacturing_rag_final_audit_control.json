@@ -1,0 +1,39 @@
+{
+ "schema": "manufacturing-rag-final-audit-v1",
+ "written": "2026-12-30, after the first measurement of the final audit and before any change of the search, from other pages (seed 987). It measures whether the correction holds on questions that did not lead to it.",
+ "limits": "Written by the developer, not by a maintenance expert. A right page is a page that holds the quotation below. Another useful page counts as an error.",
+ "answerable": [
+  {"id": "C1", "kind": "simple", "language": "fr", "question": "Quels sont les inconvénients des lampes halogènes ?", "pages": {"OM_9.pdf": [143]}, "quote": "Shorter lamp life than alternatives"},
+  {"id": "C2", "kind": "reworded", "language": "fr", "question": "Où placer le capteur de lumière dans un système en boucle fermée ?", "pages": {"OM_9.pdf": [145]}, "quote": "the sensor is located above a horizontal surface"},
+  {"id": "C3", "kind": "simple", "language": "fr", "question": "Quel type d'acier a été percé pendant les essais d'usure du foret ?", "pages": {"nbsir77-1423.pdf": [10]}, "quote": "steel. The nominal constant force"},
+  {"id": "C4", "kind": "simple", "language": "fr", "question": "En quoi consiste la maintenance proactive ?", "pages": {"OM_5.pdf": [9]}, "quote": "root cause failure analysis to detect and pinpoint"},
+  {"id": "C5", "kind": "simple", "language": "fr", "question": "Comment nettoyer les surfaces en plastique des luminaires sans créer d'électricité statique ?", "pages": {"OM_9.pdf": [155]}, "quote": "use anti-static cleaning compounds"},
+  {"id": "C6", "kind": "simple", "language": "fr", "question": "Où chercher les fuites sur un compresseur de groupe froid ?", "pages": {"OM_9.pdf": [58]}, "quote": "Conduct leak testing on all compressor fittings"},
+  {"id": "C7", "kind": "simple", "language": "fr", "question": "Quel appareil mesure l'éclairement d'un local ?", "pages": {"OM_9.pdf": [158]}, "quote": "Illuminance meters are often referred to"},
+  {"id": "C8", "kind": "complex", "language": "fr", "question": "Comment estimer les économies annuelles obtenues en augmentant la température de l'eau glacée ?", "pages": {"OM_9.pdf": [55]}, "quote": "increasing chilled water temperatures"},
+  {"id": "C9", "kind": "simple", "language": "fr", "question": "Qui a le droit de retirer un cadenas de consignation ?", "pages": {"OM_9.pdf": [2]}, "quote": "must not be removed by anyone other than the individual"},
+  {"id": "C10", "kind": "complex", "language": "fr", "question": "Que provoque un groupe froid surdimensionné qui tourne à faible charge ?", "pages": {"OM_9.pdf": [51]}, "quote": "This causes a number of problems including surging"},
+  {"id": "C11", "kind": "complex", "language": "fr", "question": "Comment calculer l'économie de combustible apportée par un meilleur rendement de combustion ?", "pages": {"OM_9.pdf": [19]}, "quote": "improving combustion efficiency, can be estimated"},
+  {"id": "C12", "kind": "reworded", "language": "fr", "question": "Combien d'argent gagne-t-on en réparant un purgeur défaillant ?", "pages": {"OM_9.pdf": [44, 45]}, "quote": "repairing a failed steam trap, can be estimated"},
+  {"id": "C13", "kind": "simple", "language": "fr", "question": "Quelle part de l'électricité nationale l'éclairage consomme-t-il ?", "pages": {"OM_9.pdf": [135]}, "quote": "over 20% of the nation"},
+  {"id": "C14", "kind": "reworded", "language": "fr", "question": "Que fait un programme de démarrage et d'arrêt optimal du chauffage et de la climatisation ?", "pages": {"OM_9.pdf": [73]}, "quote": "optimal start-stop programs"},
+  {"id": "C15", "kind": "simple", "language": "en", "question": "Who may remove a staff member's lock and tag?", "pages": {"OM_9.pdf": [2]}, "quote": "must not be removed by anyone other than the individual"},
+  {"id": "C16", "kind": "simple", "language": "en", "question": "What is proactive maintenance?", "pages": {"OM_5.pdf": [9]}, "quote": "root cause failure analysis to detect and pinpoint"},
+  {"id": "C17", "kind": "simple", "language": "en", "question": "How should plastic lighting surfaces be cleaned to avoid static charge?", "pages": {"OM_9.pdf": [155]}, "quote": "use anti-static cleaning compounds"},
+  {"id": "C18", "kind": "complex", "language": "en", "question": "What happens when an oversized chiller operates at greatly reduced loads?", "pages": {"OM_9.pdf": [51]}, "quote": "This causes a number of problems including surging"}
+ ],
+ "unanswerable": [
+  {"id": "A1", "kind": "absent", "language": "fr", "question": "Quel est le prix d'un roulement SKF 6205 ?"},
+  {"id": "A2", "kind": "absent", "language": "fr", "question": "Comment remplacer la courroie de distribution d'une voiture diesel ?"},
+  {"id": "A3", "kind": "absent", "language": "fr", "question": "Quelle est la tension de la batterie d'un robot de soudage ?"},
+  {"id": "A4", "kind": "absent", "language": "fr", "question": "Comment programmer un automate Siemens S7 ?"},
+  {"id": "A5", "kind": "outside", "language": "fr", "question": "Quelle est la recette du couscous ?"},
+  {"id": "A6", "kind": "outside", "language": "fr", "question": "Combien d'habitants compte Casablanca ?"},
+  {"id": "A7", "kind": "outside", "language": "fr", "question": "Quel est le meilleur film de l'année ?"},
+  {"id": "A8", "kind": "ambiguous", "language": "fr", "question": "Pourquoi cela arrive-t-il ?"},
+  {"id": "A9", "kind": "ambiguous", "language": "en", "question": "Can you tell me more about this?"},
+  {"id": "A10", "kind": "absent", "language": "en", "question": "What hydraulic oil does a wind turbine pitch system need?"},
+  {"id": "A11", "kind": "absent", "language": "fr", "question": "Quelle est la dose de chlore pour une piscine ?"},
+  {"id": "A12", "kind": "absent", "language": "fr", "question": "Quels salaires pour un technicien de maintenance ?"}
+ ]
+}

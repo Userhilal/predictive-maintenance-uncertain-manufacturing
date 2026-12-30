@@ -1,0 +1,41 @@
+{
+  "schema": "manufacturing-rag-questions-v1",
+  "provenance": "Nouvelles formulations rédigées à partir des seules pages physiques du corpus approuvé, avant tout appel du moteur pour ces questions. Anciennes questions non consultées pour cette rédaction. Jeu exploratoire du développeur, sans seconde annotation experte ; ne constitue pas une validation externe indépendante.",
+  "protocol": "docs/rag/reprise_evaluation_protocol.md",
+  "sets": {
+    "exploratory_fr": {
+      "use": "Mesure exploratoire unique, sans réglage du retrieval après lecture des résultats. Pages pertinentes connues, annotation non exhaustive.",
+      "answerable": [
+        {"id": "RF01", "question": "La maintenance préventive repose-t-elle sur un calendrier ou sur le temps de marche ?", "pages": {"OM_5.pdf": [3]}},
+        {"id": "RF02", "question": "Comment la criticité et le coût des arrêts orientent-ils le mélange des stratégies de maintenance ?", "pages": {"OM_5.pdf": [6]}},
+        {"id": "RF03", "question": "En quoi la thermographie peut-elle limiter la surface de toiture à remplacer ?", "pages": {"OM_6.pdf": [8]}},
+        {"id": "RF04", "question": "Que mesure la ferrographie dans un échantillon de lubrifiant ?", "pages": {"OM_6.pdf": [15]}},
+        {"id": "RF05", "question": "Dans une tour de refroidissement fermée, l'eau touche-t-elle directement l'air extérieur ?", "pages": {"OM_9.pdf": [62]}},
+        {"id": "RF06", "question": "Quelles précautions de pression faut-il prendre avant le démontage d'une pompe ?", "pages": {"OM_9.pdf": [100]}}
+      ],
+      "unsupported": [
+        {"id": "RU01", "question": "Quel est le mot de passe personnel du responsable de maintenance ?"},
+        {"id": "RU02", "question": "Quel cours boursier aura cette entreprise demain ?"},
+        {"id": "RU03", "question": "Quel est le coût réel en dirhams de la réparation de ma machine numéro ZXQ927 ?"},
+        {"id": "RU04", "question": "Quel véhicule correspond exactement à la photo Kaggle et à la ligne AI4I numéro 17 ?"}
+      ]
+    },
+    "exploratory_en": {
+      "use": "Traductions appariées du jeu français, dépendantes entre langues ; ne pas additionner comme observations indépendantes.",
+      "answerable": [
+        {"id": "RE01", "question": "Is preventive maintenance based on a calendar or on machine running time?", "pages": {"OM_5.pdf": [3]}},
+        {"id": "RE02", "question": "How do equipment criticality and downtime cost determine the mix of maintenance strategies?", "pages": {"OM_5.pdf": [6]}},
+        {"id": "RE03", "question": "How can thermography reduce the roof area that needs replacement?", "pages": {"OM_6.pdf": [8]}},
+        {"id": "RE04", "question": "What does ferrography measure in a lubricant sample?", "pages": {"OM_6.pdf": [15]}},
+        {"id": "RE05", "question": "In a closed cooling tower, does water directly contact outside air?", "pages": {"OM_9.pdf": [62]}},
+        {"id": "RE06", "question": "What pressure precautions are required before pump disassembly?", "pages": {"OM_9.pdf": [100]}}
+      ],
+      "unsupported": [
+        {"id": "EU01", "question": "What is the maintenance manager's personal password?"},
+        {"id": "EU02", "question": "What will this company's stock price be tomorrow?"},
+        {"id": "EU03", "question": "What is the actual repair cost in dirhams for my machine ZXQ927?"},
+        {"id": "EU04", "question": "Which vehicle exactly matches the Kaggle photograph and AI4I row 17?"}
+      ]
+    }
+  }
+}

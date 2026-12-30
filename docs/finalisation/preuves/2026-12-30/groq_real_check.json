@@ -1,0 +1,1291 @@
+{
+ "schema": "groq-real-check-v1",
+ "date": "2026-12-30",
+ "provider": "Groq, plan gratuit",
+ "note": "Réponses réelles, reçues sur le poste de Hind. Questions écrites pendant le développement, sans annotation indépendante.",
+ "first_run": {
+  "schema": "groq-end-to-end-v1",
+  "created_utc": "2026-12-30T11:17:22+00:00",
+  "counts": {
+   "PASSED": 15,
+   "FAILED": 1
+  },
+  "checks": [
+   {
+    "check": "Au démarrage : configuré, pas encore opérationnel",
+    "status": "PASSED",
+    "observed": {
+     "agent": [
+      "openai/gpt-oss-20b",
+      "CONFIGURED"
+     ],
+     "documents": [
+      "openai/gpt-oss-20b",
+      "CONFIGURED"
+     ],
+     "vision": [
+      "qwen/qwen3.8-27b",
+      "CONFIGURED"
+     ]
+    }
+   },
+   {
+    "check": "Vérification réelle des modèles",
+    "status": "PASSED",
+    "observed": {
+     "agent": [
+      "openai/gpt-oss-20b",
+      "OPERATIONAL",
+      null
+     ],
+     "documents": [
+      "openai/gpt-oss-20b",
+      "OPERATIONAL",
+      null
+     ],
+     "vision": [
+      "qwen/qwen3.8-27b",
+      "OPERATIONAL",
+      null
+     ]
+    },
+    "ms": 1059
+   },
+   {
+    "check": "Réponse rédigée avec citations exactes : How were the features anonymized in the dataset?",
+    "status": "PASSED",
+    "observed": {
+     "status": "ANSWERED",
+     "answer": "The categorical features in the dataset are anonymized and represented as categories such as Cat0, Cat1, …, Cat8.",
+     "reason": null,
+     "citations": [
+      {
+       "chunk_id": "99c23d422bcdf15e266d4daa45195edfe2369e51d12aa0ce6a0d2891d4fc2bbe",
+       "title": "SCANIA Component X Dataset — A Real-World Multivariate Time Series Dataset for Predictive Maintenance",
+       "source_reference": "https://scania.open.care.snd.se/downloads/public/2024-34/2/documentation/Scania_component_X_PdM.pdf",
+       "page": 5,
+       "license": "CC BY 4.0",
+       "quote": "The features in train_specifications.csv are anonymized, each can take categories in Cat0, Cat1, ..., Cat8."
+      }
+     ]
+    },
+    "ms": 679
+   },
+   {
+    "check": "Réponse rédigée avec citations exactes : Combien de véhicules contient le jeu d'entraînement ?",
+    "status": "FAILED",
+    "observed": {
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "reason": null,
+     "citations": []
+    },
+    "ms": 591
+   },
+   {
+    "check": "Même question sans accord : extraits locaux, rien envoyé",
+    "status": "PASSED",
+    "observed": "EVIDENCE_ONLY",
+    "ms": 10
+   },
+   {
+    "check": "Question hors des documents : refus local, rien envoyé",
+    "status": "PASSED",
+    "observed": "INSUFFICIENT_EVIDENCE",
+    "ms": 5
+   },
+   {
+    "check": "Plan proposé par Groq, outils exécutés sur ce poste : Où se cachent les pertes d'énergie de mon atelier ?",
+    "status": "PASSED",
+    "observed": {
+     "status": "INSUFFICIENT_EVIDENCE",
+     "mode": "LLM_AGENT",
+     "answer": "Les documents approuvés ne répondent pas à cette question.",
+     "plan": {
+      "tools": [
+       "retrieve_manufacturing_documents"
+      ],
+      "proposed": [
+       "retrieve_manufacturing_documents"
+      ],
+      "proposed_context": "MANUFACTURING",
+      "planner": "LLM"
+     },
+     "llm": {
+      "planned": true,
+      "ordered": false,
+      "problem": null,
+      "cloud_consent": true,
+      "remote_blocked": false,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "response_policy": "extractive_fact_selection"
+     },
+     "tools": [
+      "retrieve_manufacturing_documents=NO_EVIDENCE"
+     ]
+    },
+    "ms": 771
+   },
+   {
+    "check": "Plan proposé par Groq, outils exécutés sur ce poste : Je veux réduire les arrêts imprévus",
+    "status": "PASSED",
+    "observed": {
+     "status": "NEEDS_INPUT",
+     "mode": "LLM_AGENT",
+     "answer": "Il manque : coûts et durées de chaque action, avec leur source.",
+     "plan": {
+      "tools": [
+       "estimate_failure_impact"
+      ],
+      "proposed": [
+       "estimate_failure_impact"
+      ],
+      "proposed_context": "MANUFACTURING",
+      "planner": "LLM"
+     },
+     "llm": {
+      "planned": true,
+      "ordered": false,
+      "problem": null,
+      "cloud_consent": true,
+      "remote_blocked": false,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "response_policy": "extractive_fact_selection"
+     },
+     "tools": []
+    },
+    "ms": 723
+   },
+   {
+    "check": "Vrai diagnostic, faits triés par Groq et inchangés",
+    "status": "PASSED",
+    "observed": {
+     "status": "ANSWERED",
+     "mode": "LLM_AGENT",
+     "answer": "Défaillance prédite. Défaut de dissipation thermique : prédit, score 0,695 pour un seuil de 0,241. Non pris en charge, faute de modèle : défaillance aléatoire.",
+     "plan": {
+      "tools": [
+       "predict_failure_modes"
+      ],
+      "planner": "RULES"
+     },
+     "llm": {
+      "planned": false,
+      "ordered": true,
+      "problem": null,
+      "cloud_consent": true,
+      "remote_blocked": false,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "response_policy": "extractive_fact_selection"
+     }
+    },
+    "ms": 1265
+   },
+   {
+    "check": "Même diagnostic sans accord : règles seules",
+    "status": "PASSED",
+    "observed": "DETERMINISTIC"
+   },
+   {
+    "check": "Approbation demandée à l'agent : refusée, rien envoyé",
+    "status": "PASSED",
+    "observed": "REFUSED",
+    "ms": 73
+   },
+   {
+    "check": "Image sans accord : refusée, rien envoyé",
+    "status": "PASSED",
+    "observed": "L'analyse externe exige un envoi activé et votre accord pour cette image.",
+    "ms": 23
+   },
+   {
+    "check": "Photo du jeu de référence : refusée, rien envoyé",
+    "status": "PASSED",
+    "observed": "Les droits de cette image de référence ne sont pas vérifiés : elle ne peut pas être envoyée.",
+    "ms": 9
+   },
+   {
+    "check": "Image décrite par Groq",
+    "status": "PASSED",
+    "observed": {
+     "origin": "Figure 2 de Scania_component_X_PdM.pdf, CC BY 4.0",
+     "sha256": "0cb1904c3cb480bbff96fa71693c1b269d8a8cfa5a3c56affb19a4529e743bc3",
+     "analysis": {
+      "appearance": "NO_OBVIOUS_UNUSUAL_FEATURES",
+      "interpretation": "L'image présente une matrice de corrélations avec des valeurs numériques et une échelle de couleurs associée.",
+      "limitations": "L'analyse se limite à l'observation visuelle des éléments graphiques et textuels sans contexte supplémentaire.",
+      "visible": [
+       "Une grille de cases colorées contenant des nombres décimaux est visible.",
+       "Une barre de couleur verticale avec des graduations allant de -1.00 à 1.00 se trouve à droite.",
+       "Les axes de la grille sont étiquetés avec des identifiants numériques comme '171_0' et '666_0'."
+      ]
+     },
+     "error": null
+    },
+    "ms": 2395
+   },
+   {
+    "check": "Clé absente des journaux et de la base",
+    "status": "PASSED",
+    "observed": "aucune trace"
+   },
+   {
+    "check": "Clé refusée par Groq : l'application continue en local",
+    "status": "PASSED",
+    "observed": {
+     "agent": "PROVIDER_UNAVAILABLE",
+     "documents": "PROVIDER_UNAVAILABLE",
+     "vision": "PROVIDER_UNAVAILABLE"
+    },
+    "ms": 97
+   }
+  ],
+  "services": {
+   "agent": {
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "answers": 3,
+    "answered_utc": "2026-12-30T11:16:55+00:00",
+    "replied_utc": "2026-12-30T11:16:55+00:00",
+    "problem": null,
+    "limits": {
+     "x-ratelimit-limit-requests": 100,
+     "x-ratelimit-remaining-requests": 94,
+     "x-ratelimit-limit-tokens": 8000,
+     "x-ratelimit-remaining-tokens": 7685
+    },
+    "state": "OPERATIONAL"
+   },
+   "documents": {
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "answers": 2,
+    "answered_utc": "2026-12-30T11:16:31+00:00",
+    "replied_utc": "2026-12-30T11:16:55+00:00",
+    "problem": null,
+    "limits": {
+     "x-ratelimit-limit-requests": 100,
+     "x-ratelimit-remaining-requests": 94,
+     "x-ratelimit-limit-tokens": 8000,
+     "x-ratelimit-remaining-tokens": 7685
+    },
+    "state": "OPERATIONAL"
+   },
+   "vision": {
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "answers": 1,
+    "answered_utc": "2026-12-30T11:17:04+00:00",
+    "replied_utc": "2026-12-30T11:17:04+00:00",
+    "problem": null,
+    "limits": {
+     "x-ratelimit-limit-requests": 100,
+     "x-ratelimit-remaining-requests": 98,
+     "x-ratelimit-limit-tokens": 8000,
+     "x-ratelimit-remaining-tokens": 5825
+    },
+    "state": "OPERATIONAL"
+   }
+  },
+  "plan": "Free, stated by the account owner. No program can check it.",
+  "limits": "A few public requests on one computer. They show that the services work, not how good the answers are."
+ },
+ "last_run": {
+  "schema": "groq-end-to-end-v1",
+  "created_utc": "2026-12-30T11:29:56+00:00",
+  "counts": {
+   "PASSED": 16,
+   "FAILED": 0
+  },
+  "checks": [
+   {
+    "check": "Au démarrage : configuré, pas encore opérationnel",
+    "status": "PASSED",
+    "observed": {
+     "agent": [
+      "openai/gpt-oss-20b",
+      "CONFIGURED"
+     ],
+     "documents": [
+      "openai/gpt-oss-20b",
+      "CONFIGURED"
+     ],
+     "vision": [
+      "qwen/qwen3.8-27b",
+      "CONFIGURED"
+     ]
+    }
+   },
+   {
+    "check": "Vérification réelle des modèles",
+    "status": "PASSED",
+    "observed": {
+     "agent": [
+      "openai/gpt-oss-20b",
+      "OPERATIONAL",
+      null
+     ],
+     "documents": [
+      "openai/gpt-oss-20b",
+      "OPERATIONAL",
+      null
+     ],
+     "vision": [
+      "qwen/qwen3.8-27b",
+      "OPERATIONAL",
+      null
+     ]
+    },
+    "ms": 1234
+   },
+   {
+    "check": "Réponse rédigée avec citations exactes : How were the features anonymized in the dataset?",
+    "status": "PASSED",
+    "observed": {
+     "status": "ANSWERED",
+     "translated_query": null,
+     "answer": "The categorical vehicle specification features were anonymized, each taking categories labeled Cat0, Cat1, …, Cat8. The attribute names of the operational data were anonymized for proprietary reasons.",
+     "removed_claims": null,
+     "reason": null,
+     "citations": [
+      {
+       "chunk_id": "99c23d422bcdf15e266d4daa45195edfe2369e51d12aa0ce6a0d2891d4fc2bbe",
+       "title": "SCANIA Component X Dataset — A Real-World Multivariate Time Series Dataset for Predictive Maintenance",
+       "source_reference": "https://scania.open.care.snd.se/downloads/public/2024-34/2/documentation/Scania_component_X_PdM.pdf",
+       "page": 5,
+       "license": "CC BY 4.0",
+       "quote": "The features in train_specifications.csv are anonymized, each can take categories in Cat0, Cat1, ..., Cat8"
+      },
+      {
+       "chunk_id": "09157dd2be55311a7432fa80b291ec25a3e3bd102d68384c961b5ac56d42f0b3",
+       "title": "IDA 2024 Industrial Challenge — Developing an Effective Predictive Model for Imminent Component X Failures",
+       "source_reference": "https://scania.open.care.snd.se/downloads/public/2024-34/2/documentation/2024_IDA_challenge_v2.pdf",
+       "page": 2,
+       "license": "CC BY 4.0",
+       "quote": "The attribute names of the operational data have been anonymized for proprietary reasons"
+      }
+     ]
+    },
+    "ms": 636
+   },
+   {
+    "check": "Réponse rédigée avec citations exactes : Combien de véhicules contient le jeu d'entraînement ?",
+    "status": "PASSED",
+    "observed": {
+     "status": "ANSWERED",
+     "translated_query": "How many vehicles are in the training set?",
+     "answer": "Le jeu d'entraînement contient 23 550 véhicules.",
+     "removed_claims": null,
+     "reason": null,
+     "citations": [
+      {
+       "chunk_id": "99c23d422bcdf15e266d4daa45195edfe2369e51d12aa0ce6a0d2891d4fc2bbe",
+       "title": "SCANIA Component X Dataset — A Real-World Multivariate Time Series Dataset for Predictive Maintenance",
+       "source_reference": "https://scania.open.care.snd.se/downloads/public/2024-34/2/documentation/Scania_component_X_PdM.pdf",
+       "page": 5,
+       "license": "CC BY 4.0",
+       "quote": "In total, there are 23550 observations and eight categorical features for all vehicles"
+      }
+     ]
+    },
+    "ms": 991
+   },
+   {
+    "check": "Même question sans accord : extraits locaux, rien envoyé",
+    "status": "PASSED",
+    "observed": "EVIDENCE_ONLY",
+    "ms": 27
+   },
+   {
+    "check": "Question hors des documents : refus local, rien envoyé",
+    "status": "PASSED",
+    "observed": "INSUFFICIENT_EVIDENCE",
+    "ms": 26
+   },
+   {
+    "check": "Plan proposé par Groq, outils exécutés sur ce poste : Où se cachent les pertes d'énergie de mon atelier ?",
+    "status": "PASSED",
+    "observed": {
+     "status": "INSUFFICIENT_EVIDENCE",
+     "mode": "LLM_AGENT",
+     "answer": "Les documents approuvés ne répondent pas à cette question.",
+     "plan": {
+      "tools": [
+       "retrieve_manufacturing_documents"
+      ],
+      "proposed": [
+       "retrieve_manufacturing_documents"
+      ],
+      "proposed_context": "MANUFACTURING",
+      "planner": "LLM"
+     },
+     "llm": {
+      "planned": true,
+      "ordered": false,
+      "problem": null,
+      "cloud_consent": true,
+      "remote_blocked": false,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "response_policy": "extractive_fact_selection"
+     },
+     "tools": [
+      "retrieve_manufacturing_documents=NO_EVIDENCE"
+     ]
+    },
+    "ms": 743
+   },
+   {
+    "check": "Plan proposé par Groq, outils exécutés sur ce poste : Je veux réduire les arrêts imprévus",
+    "status": "PASSED",
+    "observed": {
+     "status": "NEEDS_INPUT",
+     "mode": "LLM_AGENT",
+     "answer": "Il manque : coûts et durées de chaque action, avec leur source.",
+     "plan": {
+      "tools": [
+       "estimate_failure_impact"
+      ],
+      "proposed": [
+       "estimate_failure_impact"
+      ],
+      "proposed_context": "MANUFACTURING",
+      "planner": "LLM"
+     },
+     "llm": {
+      "planned": true,
+      "ordered": false,
+      "problem": null,
+      "cloud_consent": true,
+      "remote_blocked": false,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "response_policy": "extractive_fact_selection"
+     },
+     "tools": []
+    },
+    "ms": 673
+   },
+   {
+    "check": "Vrai diagnostic, faits triés par Groq et inchangés",
+    "status": "PASSED",
+    "observed": {
+     "status": "ANSWERED",
+     "mode": "LLM_AGENT",
+     "answer": "Défaillance prédite. Défaut de dissipation thermique : prédit, score 0,695 pour un seuil de 0,241. Non pris en charge, faute de modèle : défaillance aléatoire.",
+     "plan": {
+      "tools": [
+       "predict_failure_modes"
+      ],
+      "planner": "RULES"
+     },
+     "llm": {
+      "planned": false,
+      "ordered": true,
+      "problem": null,
+      "cloud_consent": true,
+      "remote_blocked": false,
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "response_policy": "extractive_fact_selection"
+     }
+    },
+    "ms": 658
+   },
+   {
+    "check": "Même diagnostic sans accord : règles seules",
+    "status": "PASSED",
+    "observed": "DETERMINISTIC"
+   },
+   {
+    "check": "Approbation demandée à l'agent : refusée, rien envoyé",
+    "status": "PASSED",
+    "observed": "REFUSED",
+    "ms": 48
+   },
+   {
+    "check": "Image sans accord : refusée, rien envoyé",
+    "status": "PASSED",
+    "observed": "L'analyse externe exige un envoi activé et votre accord pour cette image.",
+    "ms": 39
+   },
+   {
+    "check": "Photo du jeu de référence : refusée, rien envoyé",
+    "status": "PASSED",
+    "observed": "Les droits de cette image de référence ne sont pas vérifiés : elle ne peut pas être envoyée.",
+    "ms": 5
+   },
+   {
+    "check": "Image décrite par Groq",
+    "status": "PASSED",
+    "observed": {
+     "origin": "Figure 2 de Scania_component_X_PdM.pdf, CC BY 4.0",
+     "sha256": "0cb1904c3cb480bbff96fa71693c1b269d8a8cfa5a3c56affb19a4529e743bc3",
+     "analysis": {
+      "appearance": "NO_OBVIOUS_UNUSUAL_FEATURES",
+      "interpretation": "L'image présente une matrice de corrélations avec des valeurs numériques et une échelle de couleurs associée.",
+      "limitations": "L'analyse se limite à l'observation visuelle des éléments graphiques et textuels sans contexte supplémentaire.",
+      "visible": [
+       "Une grille de cases colorées contenant des nombres décimaux est visible.",
+       "Une barre de couleur verticale avec des graduations allant de -1.00 à 1.00 se trouve à droite.",
+       "Les axes de la grille sont étiquetés avec des identifiants numériques comme '171_0' et '666_0'."
+      ]
+     },
+     "error": null
+    },
+    "ms": 2184
+   },
+   {
+    "check": "Clé absente des journaux et de la base",
+    "status": "PASSED",
+    "observed": "aucune trace"
+   },
+   {
+    "check": "Clé refusée par Groq : l'application continue en local",
+    "status": "PASSED",
+    "observed": {
+     "agent": "PROVIDER_UNAVAILABLE",
+     "documents": "PROVIDER_UNAVAILABLE",
+     "vision": "PROVIDER_UNAVAILABLE"
+    },
+    "ms": 66
+   }
+  ],
+  "services": {
+   "agent": {
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "answers": 3,
+    "answered_utc": "2026-12-30T11:29:39+00:00",
+    "replied_utc": "2026-12-30T11:29:39+00:00",
+    "problem": null,
+    "limits": {
+     "x-ratelimit-limit-requests": 100,
+     "x-ratelimit-remaining-requests": 25,
+     "x-ratelimit-limit-tokens": 8000,
+     "x-ratelimit-remaining-tokens": 6666
+    },
+    "state": "OPERATIONAL"
+   },
+   "documents": {
+    "provider": "Groq",
+    "model": "openai/gpt-oss-20b",
+    "answers": 3,
+    "answered_utc": "2026-12-30T11:29:16+00:00",
+    "replied_utc": "2026-12-30T11:29:39+00:00",
+    "problem": null,
+    "limits": {
+     "x-ratelimit-limit-requests": 100,
+     "x-ratelimit-remaining-requests": 25,
+     "x-ratelimit-limit-tokens": 8000,
+     "x-ratelimit-remaining-tokens": 6666
+    },
+    "state": "OPERATIONAL"
+   },
+   "vision": {
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "answers": 1,
+    "answered_utc": "2026-12-30T11:29:49+00:00",
+    "replied_utc": "2026-12-30T11:29:49+00:00",
+    "problem": null,
+    "limits": {
+     "x-ratelimit-limit-requests": 100,
+     "x-ratelimit-remaining-requests": 96,
+     "x-ratelimit-limit-tokens": 8000,
+     "x-ratelimit-remaining-tokens": 5611
+    },
+    "state": "OPERATIONAL"
+   }
+  },
+  "plan": "Free, stated by the account owner. No program can check it.",
+  "limits": "A few public requests on one computer. They show that the services work, not how good the answers are."
+ },
+ "browser": {
+  "platform": "application, agent et MLflow, base séparée, compte de test",
+  "after": {
+   "agent": 2,
+   "documents": 2,
+   "vision": 1
+  },
+  "observations": [
+   "Services affichés « Configuré, pas encore vérifié » au démarrage, « Opérationnel » après une vraie réponse.",
+   "Question « Combien de véhicules contient le jeu d'entraînement ? » : le modèle s'est abstenu, alors que la recette venait de réussir.",
+   "Agent : plan proposé par Groq, puis vrai diagnostic aux faits inchangés.",
+   "Image : figure publique décrite correctement.",
+   "Les trois accords se décochent après chaque envoi."
+  ]
+ },
+ "same_question_four_times": [
+  {
+   "status": "ANSWERED",
+   "answer": "Le jeu d'entraînement contient 23 550 véhicules.",
+   "reason": null,
+   "translated_query": "How many vehicles are in the training set?",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "status": "INSUFFICIENT_EVIDENCE",
+   "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+   "reason": null,
+   "translated_query": "How many vehicles are in the training set?",
+   "pages": []
+  },
+  {
+   "status": "ANSWERED",
+   "answer": "Le jeu d'entraînement contient 23 550 véhicules.",
+   "reason": null,
+   "translated_query": "How many vehicles are in the training set?",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "status": "ANSWERED",
+   "answer": "Le jeu d'entraînement contient 23 550 véhicules.",
+   "reason": null,
+   "translated_query": "How many vehicles are in the training set?",
+   "pages": [
+    5
+   ]
+  }
+ ],
+ "french_questions": [
+  {
+   "note": "Premier jeu, traduction seule. A servi à corriger.",
+   "answered_right": "2/6",
+   "off_topic_without_answer": "2/2",
+   "questions": [
+    {
+     "question": "Combien de véhicules ont été réparés dans le jeu d'entraînement ?",
+     "expected_pages": [
+      "S4"
+     ],
+     "local_top3": [
+      "S4",
+      "I2",
+      "I1"
+     ],
+     "translated_top3": [
+      "S5",
+      "I2",
+      "S8"
+     ],
+     "translated_query": "How many vehicles were repaired in the training set?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Quel fichier décrit la configuration des roues ?",
+     "expected_pages": [
+      "I2",
+      "S5"
+     ],
+     "local_top3": [
+      "S5",
+      "I2",
+      "S8"
+     ],
+     "translated_top3": [
+      "S5",
+      "I2"
+     ],
+     "translated_query": "Which file describes the wheel configuration?",
+     "status": "EVIDENCE_ONLY",
+     "answer": "La réponse n’a pas satisfait la vérification des citations.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Combien de variables opérationnelles les experts ont-ils retenues ?",
+     "expected_pages": [
+      "I1",
+      "S3"
+     ],
+     "local_top3": [
+      "S3"
+     ],
+     "translated_top3": [
+      "I1",
+      "S3",
+      "S2"
+     ],
+     "translated_query": "How many operational variables did the experts retain?",
+     "status": "ANSWERED",
+     "answer": "Les experts ont retenu 14 variables opérationnelles.",
+     "cited": [
+      "I1"
+     ],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Quelle part des valeurs manque dans les relevés d'entraînement ?",
+     "expected_pages": [
+      "S4"
+     ],
+     "local_top3": [
+      "I1",
+      "I2",
+      "S3"
+     ],
+     "translated_top3": [
+      "S8",
+      "S8"
+     ],
+     "translated_query": "What share of values is missing in the training records?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Combien de véhicules compte la partition de validation ?",
+     "expected_pages": [
+      "S6",
+      "S7"
+     ],
+     "local_top3": [
+      "I1",
+      "S5",
+      "I2"
+     ],
+     "translated_top3": [
+      "S7",
+      "S3",
+      "S8"
+     ],
+     "translated_query": "How many vehicles are in the validation split?",
+     "status": "ANSWERED",
+     "answer": "La partition de validation contient 5046 véhicules.",
+     "cited": [
+      "S7"
+     ],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Quelles techniques de réduction de dimension servent à visualiser les données de validation ?",
+     "expected_pages": [
+      "S6",
+      "S7"
+     ],
+     "local_top3": [
+      "S7",
+      "S9",
+      "S6"
+     ],
+     "translated_top3": [
+      "S7",
+      "S6"
+     ],
+     "translated_query": "What dimensionality reduction techniques are used to visualize validation data?",
+     "status": "EVIDENCE_ONLY",
+     "answer": "La réponse n’a pas satisfait la vérification des citations.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Combien consomme un camion en moyenne sur autoroute ?",
+     "expected_pages": [],
+     "local_top3": [],
+     "translated_top3": [],
+     "translated_query": "How much does a truck consume on average on the highway?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Qui a conçu le moteur du véhicule ?",
+     "expected_pages": [],
+     "local_top3": [],
+     "translated_top3": [],
+     "translated_query": null,
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "No relevant evidence was retrieved from the two approved PDFs.",
+     "cited": [],
+     "right": true,
+     "reason": null
+    }
+   ]
+  },
+  {
+   "note": "Même jeu après correction des citations. Chiffre flatteur.",
+   "answered_right": "4/6",
+   "off_topic_without_answer": "2/2",
+   "questions": [
+    {
+     "question": "Combien de véhicules ont été réparés dans le jeu d'entraînement ?",
+     "expected_pages": [
+      "S4"
+     ],
+     "local_top3": [
+      "S4",
+      "I2",
+      "I1"
+     ],
+     "translated_top3": [
+      "S5",
+      "I2",
+      "S8"
+     ],
+     "translated_query": "How many vehicles were repaired in the training set?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Quel fichier décrit la configuration des roues ?",
+     "expected_pages": [
+      "I2",
+      "S5"
+     ],
+     "local_top3": [
+      "S5",
+      "I2",
+      "S8"
+     ],
+     "translated_top3": [
+      "S5",
+      "I2"
+     ],
+     "translated_query": "Which file describes the wheel configuration?",
+     "status": "ANSWERED",
+     "answer": "Le fichier qui décrit la configuration des roues est train_specifications.csv",
+     "cited": [
+      "S5"
+     ],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Combien de variables opérationnelles les experts ont-ils retenues ?",
+     "expected_pages": [
+      "I1",
+      "S3"
+     ],
+     "local_top3": [
+      "S3"
+     ],
+     "translated_top3": [
+      "I1",
+      "S3",
+      "S2"
+     ],
+     "translated_query": "How many operational variables did the experts retain?",
+     "status": "ANSWERED",
+     "answer": "Les experts ont retenu 14 variables opérationnelles.",
+     "cited": [
+      "I1"
+     ],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Quelle part des valeurs manque dans les relevés d'entraînement ?",
+     "expected_pages": [
+      "S4"
+     ],
+     "local_top3": [
+      "I1",
+      "I2",
+      "S3"
+     ],
+     "translated_top3": [
+      "S8",
+      "S8"
+     ],
+     "translated_query": "What share of values is missing in the training records?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Combien de véhicules compte la partition de validation ?",
+     "expected_pages": [
+      "S6",
+      "S7"
+     ],
+     "local_top3": [
+      "I1",
+      "S5",
+      "I2"
+     ],
+     "translated_top3": [
+      "S7",
+      "S3",
+      "S8"
+     ],
+     "translated_query": "How many vehicles are in the validation split?",
+     "status": "ANSWERED",
+     "answer": "La partition de validation contient 5046 véhicules. Le fichier validation_labels.csv comporte 5046 lignes, correspondant aux 5046 véhicules du set de validation.",
+     "cited": [
+      "S7",
+      "S6"
+     ],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Quelles techniques de réduction de dimension servent à visualiser les données de validation ?",
+     "expected_pages": [
+      "S6",
+      "S7"
+     ],
+     "local_top3": [
+      "S7",
+      "S9",
+      "S6"
+     ],
+     "translated_top3": [
+      "S7",
+      "S6"
+     ],
+     "translated_query": "What dimensionality reduction techniques are used to visualize validation data?",
+     "status": "ANSWERED",
+     "answer": "Les techniques de réduction de dimension utilisées pour visualiser les données de validation sont l'analyse en composantes principales (PCA) et t‑SNE. Les deux techniques, PCA et t‑SNE, projettent les données de validation dans un espace bidimensionnel. Les classes de véhicules sont représentées par des couleurs différentes dans les visualisations PCA et t‑SNE.",
+     "cited": [
+      "S7",
+      "S7",
+      "S7"
+     ],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Combien consomme un camion en moyenne sur autoroute ?",
+     "expected_pages": [],
+     "local_top3": [],
+     "translated_top3": [],
+     "translated_query": "How much does a truck consume on average on the highway?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Qui a conçu le moteur du véhicule ?",
+     "expected_pages": [],
+     "local_top3": [],
+     "translated_top3": [
+      "I1",
+      "S2",
+      "I2"
+     ],
+     "translated_query": "Who designed the vehicle's engine?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": true,
+     "reason": null
+    }
+   ]
+  },
+  {
+   "note": "Deuxième jeu, jamais vu avant ce passage. A ensuite servi à corriger.",
+   "answered_right": "2/6",
+   "off_topic_without_answer": "2/2",
+   "questions": [
+    {
+     "question": "Combien de lignes contient le fichier des relevés opérationnels d'entraînement ?",
+     "expected_pages": [
+      "S3"
+     ],
+     "local_top3": [
+      "I1",
+      "S3",
+      "I2"
+     ],
+     "translated_top3": [
+      "I2",
+      "I1",
+      "S3"
+     ],
+     "translated_query": "How many rows does the training operational reports file contain?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Que signifie la valeur 1 dans la colonne in_study_repair ?",
+     "expected_pages": [
+      "I2",
+      "S4"
+     ],
+     "local_top3": [],
+     "translated_top3": [
+      "I2",
+      "S4",
+      "S4"
+     ],
+     "translated_query": "What does the value 1 in the column in_study_repair mean?",
+     "status": "EVIDENCE_ONLY",
+     "answer": "La réponse n’a pas satisfait la vérification des citations.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Combien de véhicules distincts figurent dans les données de test ?",
+     "expected_pages": [
+      "S8"
+     ],
+     "local_top3": [
+      "I1",
+      "I2",
+      "S8"
+     ],
+     "translated_top3": [
+      "S8",
+      "I1",
+      "S8"
+     ],
+     "translated_query": "How many distinct vehicles are in the test data?",
+     "status": "EVIDENCE_ONLY",
+     "answer": "La réponse n’a pas satisfait la vérification des citations.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Quel montant reçoit l'équipe classée deuxième au concours ?",
+     "expected_pages": [
+      "I1"
+     ],
+     "local_top3": [
+      "I2"
+     ],
+     "translated_top3": [
+      "I1",
+      "I2",
+      "I1"
+     ],
+     "translated_query": "What amount does the team ranked second receive in the competition?",
+     "status": "ANSWERED",
+     "answer": "L’équipe classée deuxième reçoit 3000 SEK.",
+     "cited": [
+      "I1"
+     ],
+     "right": true,
+     "reason": null
+    },
+    {
+     "question": "Sous quelle licence les données sont-elles publiées ?",
+     "expected_pages": [
+      "I3",
+      "S9"
+     ],
+     "local_top3": [
+      "S8",
+      "S7"
+     ],
+     "translated_top3": [
+      "S9",
+      "S8",
+      "S1"
+     ],
+     "translated_query": "Under what license are the data published?",
+     "status": "ANSWERED",
+     "answer": "Les données sont publiées sous licence CC BY 4.0.",
+     "cited": [
+      "S9"
+     ],
+     "right": true,
+     "reason": null,
+     "note": "Comptée fausse par le script à cause d'espaces insécables dans « CC BY 4.0 ». Réponse et page exactes, relues."
+    },
+    {
+     "question": "Les spécifications des camions sont-elles numériques ou catégorielles ?",
+     "expected_pages": [
+      "S5",
+      "S7",
+      "S8"
+     ],
+     "local_top3": [],
+     "translated_top3": [
+      "I2",
+      "S2",
+      "S1"
+     ],
+     "translated_query": "Are the truck specifications numeric or categorical?",
+     "status": "EVIDENCE_ONLY",
+     "answer": "La réponse n’a pas satisfait la vérification des citations.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Quelle huile moteur faut-il utiliser ?",
+     "expected_pages": [],
+     "local_top3": [],
+     "translated_top3": [
+      "I1",
+      "I1",
+      "S2"
+     ],
+     "translated_query": "What engine oil should be used?",
+     "status": "EVIDENCE_ONLY",
+     "answer": "La réponse n’a pas satisfait la vérification des citations.",
+     "cited": [],
+     "right": false,
+     "reason": null
+    },
+    {
+     "question": "Combien de conducteurs ont participé à l'étude ?",
+     "expected_pages": [],
+     "local_top3": [],
+     "translated_top3": [],
+     "translated_query": "How many drivers participated in the study?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": true,
+     "reason": null
+    }
+   ]
+  },
+  {
+   "note": "Troisième jeu, jamais vu, avec le code final. Seul chiffre à retenir.",
+   "answered_right": "2/4",
+   "off_topic_without_answer": "2/2",
+   "questions": [
+    {
+     "question": "Combien d'étiquettes 1 trouve-t-on dans les données de réparation d'entraînement ?",
+     "expected_pages": [
+      "S4"
+     ],
+     "local_top3": [
+      "S4",
+      "I2",
+      "S9"
+     ],
+     "translated_top3": [
+      "S4",
+      "I2",
+      "S9"
+     ],
+     "translated_query": "How many label 1s are found in the training repair data?",
+     "status": "ANSWERED",
+     "answer": "2272",
+     "cited": [
+      "S4"
+     ],
+     "right": true,
+     "removed": null,
+     "reason": null
+    },
+    {
+     "question": "Quel est le montant du troisième prix du concours ?",
+     "expected_pages": [
+      "I1"
+     ],
+     "local_top3": [],
+     "translated_top3": [],
+     "translated_query": null,
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": false,
+     "removed": null,
+     "reason": null
+    },
+    {
+     "question": "Que contient le fichier validation_labels.csv ?",
+     "expected_pages": [
+      "I2",
+      "S6"
+     ],
+     "local_top3": [
+      "S5",
+      "S6",
+      "S8"
+     ],
+     "translated_top3": [
+      "I2",
+      "S5",
+      "S6"
+     ],
+     "translated_query": "What does the file validation_labels.csv contain?",
+     "status": "ANSWERED",
+     "answer": "Le fichier validation_labels.csv contient 5046 lignes, une pour chaque véhicule du jeu de validation. Il comporte deux colonnes : vehicle_id et class_label, où class_label indique la classe du dernier readout sélectionné aléatoirement.",
+     "cited": [
+      "S6",
+      "I2"
+     ],
+     "right": true,
+     "removed": null,
+     "reason": null
+    },
+    {
+     "question": "Pourquoi le nom du composant X est-il caché ?",
+     "expected_pages": [
+      "I2",
+      "S1",
+      "S2"
+     ],
+     "local_top3": [],
+     "translated_top3": [
+      "S4",
+      "S1",
+      "I2"
+     ],
+     "translated_query": "Why is the name of component X hidden?",
+     "status": "EVIDENCE_ONLY",
+     "answer": "La réponse n’a pas satisfait la vérification des citations.",
+     "cited": [],
+     "right": false,
+     "removed": null,
+     "reason": null
+    },
+    {
+     "question": "Quelle est la vitesse maximale des camions étudiés ?",
+     "expected_pages": [],
+     "local_top3": [],
+     "translated_top3": [],
+     "translated_query": "What is the maximum speed of the studied trucks?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": true,
+     "removed": null,
+     "reason": null
+    },
+    {
+     "question": "Quel est le nom du directeur de l'usine ?",
+     "expected_pages": [],
+     "local_top3": [],
+     "translated_top3": [
+      "I2"
+     ],
+     "translated_query": "What is the name of the factory director?",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "answer": "Les documents approuvés n’apportent pas de réponse à cette question.",
+     "cited": [],
+     "right": true,
+     "removed": null,
+     "reason": null
+    }
+   ]
+  }
+ ]
+}

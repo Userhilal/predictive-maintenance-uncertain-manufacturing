@@ -1,7 +1,8 @@
 /* Fleet replay: vehicle list, recorded risk and sensor history, analysis of one readout. */
-import {bindForm, bullets, button, byId, createReport, el, empty, factList, facts, guarded, link, moment, number, onShow, post,
-  rate, request, say, table, tag, whole} from "./core.js";
+import {bindForm, bullets, button, byId, createReport, current, el, empty, factList, facts, guarded, link, moment, number, onShow, post,
+  rate, recorded, request, say, table, tag, whole} from "./core.js";
 import {attach} from "./agent.js";
+import {openCase} from "./journey.js";
 import {lineChart, SERIES} from "./chart.js";
 
 let listed = [], total = 0, threshold = 0, vehicle = null, riskPlot = null, evaluation = null, available = false;
@@ -11,7 +12,7 @@ function drawList() {
   byId("vehicle-list").replaceChildren(...listed.map((row) => {
     const over = row.last_score >= threshold, item = el("li", button([
       el("span", "Véhicule " + row.vehicle), el("span", number(row.last_score, 3), over ? "over" : ""),
-      el("small", row.readouts + " relevés, dernier pas " + number(row.last_step, 1) + (over ? ", au-dessus du seuil" : "")),
+      el("small", row.readouts + " relevés, dernier pas " + number(row.last_step, 1) + (over ? ", seuil atteint" : "")),
     ], () => { location.hash = "#fleet/" + row.vehicle; }));
     if (row.vehicle === vehicle?.vehicle) item.firstChild.setAttribute("aria-current", "true");
     return item;
@@ -42,19 +43,35 @@ byId("vehicle-next").addEventListener("click", move(1));
 
 /* Selected vehicle */
 function selectStep(index) {
+  if (!vehicle || index < 0 || index >= vehicle.steps.length) return;
   byId("fleet-step").selectedIndex = index;
+  const score = vehicle.risk_scores[index], step = number(vehicle.steps[index], 1);
+  const summary = byId("reading-summary");
+  if (score == null || vehicle.threshold == null) {
+    summary.textContent = "Pas " + step + " · Comparaison au seuil indisponible.";
+  } else {
+    const over = score >= vehicle.threshold;
+    summary.replaceChildren(el("strong", "Pas " + step), el("span", "Score " + number(score, 4)),
+      tag(over ? "Seuil de revue atteint" : "Sous le seuil de revue", over ? "warn" : ""));
+  }
   riskPlot?.place(vehicle.steps[index]);
 }
 function drawSensor() {
   lineChart(byId("sensor-chart"), {x: vehicle.steps, label: "Capteur " + vehicle.sensor + " selon le pas",
     series: [{name: vehicle.sensor, color: SERIES[0], values: vehicle.values}], format: value => number(value, 2)});
 }
+/* Every saved analysis of the vehicle, so that two readouts can be compared and one opened again. */
+function drawSaved(rows) {
+  byId("saved-evaluations").hidden = !rows.length;
+  byId("saved-view").replaceChildren(table("De la plus récente à la plus ancienne", ["Analyse", "Pas", "Score", "Résultat", "Date"], rows.map(row => [
+    link("Nº\u00a0" + row.id, "#fleet/" + vehicle.vehicle + "/" + row.id), number(row.step, 1), number(row.score, 4), say(row.level), moment(row.created)])));
+}
 function drawEvents(rows) {
   byId("history-view").replaceChildren(rows.length ? el("div", table("Du plus ancien au plus récent", ["Date", "Personne", "Événement"],
     rows.map(row => [moment(row.created), row.actor, say(row.action)])), "table-wrap") : empty("Aucune action enregistrée pour ce véhicule."));
 }
 let wanted = null;
-async function openVehicle(id) {
+async function openVehicle(id, chosen = false) {
   wanted = id;
   byId("fleet-message").textContent = "Chargement du véhicule " + id + "…";
   const data = await request("/api/fleet/vehicle?" + new URLSearchParams({id, sensor: byId("fleet-sensor").value}));
@@ -64,8 +81,8 @@ async function openVehicle(id) {
   evaluation = null;
   byId("evaluation").hidden = true;
   byId("fleet-message").textContent = byId("evaluate-message").textContent = "";
-  byId("vehicle-title").replaceChildren("Véhicule " + data.vehicle + " ", tag(over ? "Au-dessus du seuil de revue" : "Sous le seuil de revue", over ? "warn" : ""));
-  facts(byId("vehicle-facts"), [["Relevés", String(data.steps.length)], ["Période", number(data.steps[0], 1) + " à " + number(data.steps.at(-1), 1) + " pas"],
+  byId("vehicle-title").replaceChildren("Véhicule " + data.vehicle + " ", tag(over ? "Seuil de revue atteint" : "Sous le seuil de revue", over ? "warn" : ""));
+  facts(byId("vehicle-facts"), [["Rang par score", whole.format(data.rank) + (data.rank === 1 ? "er" : "e") + " sur " + whole.format(data.ranked)], ["Relevés", String(data.steps.length)], ["Période", number(data.steps[0], 1) + " à " + number(data.steps.at(-1), 1) + " pas"],
     ["Dernier score", number(last, 4)], ["Seuil de revue", number(data.threshold, 4)]]);
   byId("fleet-step").replaceChildren(...data.steps.map(step => new Option(number(step, 1), step)));
   byId("vehicle").hidden = false;
@@ -76,9 +93,28 @@ async function openVehicle(id) {
   drawSensor();
   facts(byId("specs"), Object.entries(data.specifications));
   drawEvents(data.events);
+  drawSaved(data.evaluations);
   drawList();
+  if (chosen) {  // The first vehicle of the list is only a preview: it does not replace the open case.
+    const last = data.evaluations[0];
+    openCase({context: "SCANIA", vehicle: id, id: last?.id ?? null, step: last?.step ?? null});
+  }
 }
-const open = guarded(openVehicle, "fleet-message");
+/* The result exactly as it was saved, with the present state of its proposal. */
+async function openEvaluation(id, part) {
+  if (evaluation?.id !== id) {
+    const saved = await request("/api/fleet/evaluation?id=" + id);
+    if (saved.vehicle !== vehicle?.vehicle) throw new Error("L'analyse nº " + id + " concerne un autre véhicule.");
+    showEvaluation(saved);
+    const index = vehicle.steps.findIndex(step => Math.abs(step - saved.observation_step) < 1e-6);
+    if (index >= 0) selectStep(index);
+  }
+  openCase({context: "SCANIA", vehicle: vehicle.vehicle, id, step: evaluation.observation_step});
+  const target = byId(part === "report" ? "fleet-report" : "evaluation-title");
+  target.focus({preventScroll: true});
+  target.scrollIntoView({block: "center"});
+}
+const open = guarded(openVehicle, "fleet-message"), openSaved = guarded(openEvaluation, "fleet-message");
 byId("fleet-step").addEventListener("change", event => selectStep(event.target.selectedIndex));
 byId("fleet-sensor").addEventListener("change", guarded(async () => {
   const sensor = byId("fleet-sensor").value, data = await request("/api/fleet/vehicle?" + new URLSearchParams({id: vehicle.vehicle, sensor}));
@@ -100,16 +136,21 @@ function showRisk({risk, warnings, ...result}) {
     ...(warnings.length ? [el("h3", "Avertissements"), bullets(warnings)] : []));
 }
 function showSurvival({survival, remaining_time: left}) {
-  const plot = el("div"), beyond = left.beyond_observed_follow_up;
+  const plot = el("div"), beyond = left.beyond_observed_follow_up, cox = survival.cox_explanation;
   byId("survival-view").replaceChildren(
     survival.extrapolated ? el("p", "Entrées inhabituelles : ces estimations sont extrapolées. Ne les utilisez pas.", "alert warning")
       : factList([["Temps médian avant une réparation enregistrée", number(left.median) + " pas"],
-        ["Intervalle du modèle (10 % à 90 %)", number(left.q10) + " à " + number(left.q90) + " pas"]]),
-    el("p", "Ce n'est pas un temps avant panne, et ces valeurs ne sont pas calibrées." +
+        ["Quantiles du modèle (10 % et 90 %)", number(left.q10) + " à " + number(left.q90) + " pas"]]),
+    el("p", "Ce n'est pas un temps avant panne, et ces valeurs ne sont pas calibrées. Ces quantiles ne forment pas un intervalle de confiance : leur couverture sur un véhicule individuel n'est pas validée." +
       (beyond.length ? " Aucun suivi n'a été observé au-delà de " + number(left.observed_follow_up) + " pas." : ""), "message"),
     el("h3", "Part estimée sans réparation enregistrée"), plot,
-    el("div", table("Réparation estimée avant chaque horizon", ["Pas à venir", "Cox PH", "Weibull AFT"],
-      survival.horizons.map(row => [String(row.horizon), rate(row.cox_ph), rate(row.weibull_aft)])), "table-wrap"));
+    el("div", table("Réparation estimée avant chaque horizon", ["Pas à venir", "Cox PH", "Weibull AFT", "Écart"],
+      survival.horizons.map(row => [String(row.horizon), rate(row.cox_ph), rate(row.weibull_aft), rate(row.spread ?? Math.abs(row.cox_ph - row.weibull_aft))])), "table-wrap"),
+    el("p", "L’écart compare les deux estimations non calibrées. Il ne donne pas un intervalle de confiance.", "hint"));
+  if (cox) byId("survival-view").append(el("details", [el("summary", "Pourquoi l’estimation Cox PH varie"), el("p", cox.interpretation, "hint"),
+    el("div", table("Contributions au prédicteur Cox PH", ["Entrée", "Contribution"], [
+      ...cox.drivers.map(row => [row.feature + (row.missing ? " (valeur manquante)" : ""), number(row.contribution, 4)]),
+      ["Autres entrées", number(cox.other_contributions, 4)], ["Somme avant plafonnement", number(cox.log_relative_hazard, 4)]]), "table-wrap")]));
   lineChart(plot, {x: survival.curve.steps, label: "Part estimée sans réparation enregistrée selon le nombre de pas",
     series: [{name: "Cox PH", color: SERIES[0], values: survival.curve.cox_ph}, {name: "Weibull AFT", color: SERIES[1], values: survival.curve.weibull_aft}],
     format: rate, xLabel: "Pas après l'observation"});
@@ -124,22 +165,31 @@ function proposalText({recorded_proposal: proposal, proposal: suggested, waiting
     SUPERSEDED: "La proposition nº " + proposal.id + " a été remplacée par une analyse plus récente."}[proposal.status] ||
     "Proposition nº " + proposal.id + " : " + say(proposal.status).toLowerCase() + ".";
 }
-bindForm("fleet", async (form) => {
-  const id = vehicle.vehicle, result = await post("/api/fleet/evaluate", {vehicle: id, step: Number(form.get("step"))});
-  if (vehicle.vehicle !== id) return "";
+function showEvaluation(result) {
   evaluation = result;
   byId("evaluation-title").textContent = "Risque au pas " + number(result.observation_step, 1);
   showRisk(result);
   showSurvival(result);
   const {recorded_proposal: proposal} = result, view = proposal?.status === "SUPERSEDED" ? "superseded" : proposal?.status.toLowerCase();
   byId("proposal-view").replaceChildren(el("p", proposalText(result)),
-    ...(proposal ? [link("Ouvrir dans le Centre de décisions", "#decisions/" + view)] : []));
+    ...(proposal ? [link("Ouvrir dans le Centre de décisions", "#decisions/" + view + "/" + proposal.id)] : []));
   byId("fleet-report-message").textContent = "";
   byId("evaluation").hidden = false;
+}
+bindForm("fleet", async (form) => {
+  const id = vehicle.vehicle, result = await post("/api/fleet/evaluate", {vehicle: id, step: Number(form.get("step"))});
+  if (vehicle.vehicle !== id) return "";
+  showEvaluation(result);
+  if (current().page === "fleet") history.replaceState(null, "", "#fleet/" + id + "/" + result.id);  // A reload keeps the result.
+  openCase({context: "SCANIA", vehicle: id, id: result.id, step: result.observation_step});
+  recorded();
   byId("evaluation-title").focus({preventScroll: true});
   byId("evaluation").scrollIntoView({block: "nearest"});
-  const {events} = await request("/api/fleet/vehicle?" + new URLSearchParams({id}));
-  if (vehicle.vehicle === id) drawEvents(events);
+  const {events, evaluations} = await request("/api/fleet/vehicle?" + new URLSearchParams({id}));
+  if (vehicle.vehicle === id) {
+    drawEvents(events);
+    drawSaved(evaluations);
+  }
   return "Analyse nº " + result.id + " enregistrée.";
 }, "Analyse en cours…", "evaluate-message");
 byId("fleet-agent").addEventListener("click", () => attach({label: "véhicule " + evaluation.vehicle + " au pas " + number(evaluation.observation_step, 1),
@@ -152,11 +202,13 @@ byId("fleet-report").addEventListener("click", async (event) => {
   drawEvents(events);
 });
 
-onShow.fleet = async (id) => {
+onShow.fleet = async (id, saved, part) => {
   if (!available) return;
   if (!listed.length) await guarded(() => loadList(), "fleet-message")();
   const target = Number(id) || vehicle?.vehicle || listed[0]?.vehicle;
-  if (target && target !== vehicle?.vehicle) await open(target);
+  if (target && target !== vehicle?.vehicle) await open(target, Boolean(id));
+  else if (id && !saved) await open(target, true);
+  if (/^\d+$/.test(saved) && vehicle?.vehicle === target) await openSaved(Number(saved), part);
 };
 export function startFleet(status) {
   const {sensors} = status.platform?.fleet || {};

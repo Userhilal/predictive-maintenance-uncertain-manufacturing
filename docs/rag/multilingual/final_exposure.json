@@ -1,0 +1,11 @@
+{
+  "status": "EXPOSED_RETIRED_FROM_TUNING",
+  "evaluation_commit": "b3d6419c4eebd7ec1341c4c5f9f1d36d3647e59e",
+  "report_created_utc": "2026-12-29T23:10:48.023755+00:00",
+  "seal_sha256": "db7f775bc713f778bdb73aad38b49bf1918968764914031c41e695950e6e7f80",
+  "judgments_sha256": "3f66ad92701fd4653e3cac5af675118fd1beb325bc7c14e68f38a3b4889ad580",
+  "frozen_config_sha256": "b9e5c451961e66c0a7e60d2d79991d86b3d6e4e9442b1c1a1d1f43bcb47bfb11",
+  "report_sha256": "835027f239309fdbf0b90138384d6c649961606dcd82457d7341e05210777e69",
+  "independent_human_annotation": false,
+  "ranking_or_gate_changes_after_opening": false
+}

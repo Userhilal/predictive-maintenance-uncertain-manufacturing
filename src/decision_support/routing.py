@@ -57,21 +57,33 @@ def _evidence(prediction, fusion, rules):
     status, chosen = prediction["status"], rules["evidence"]
     detected, uncertain = prediction.get("detected", []), prediction.get("uncertain", [])
     weak = {row["mode"] for row in prediction.get("modes", []) if row.get("reliability") == "LOW"}
+    available = status not in ("INSUFFICIENT_INFORMATION", "OUT_OF_DISTRIBUTION")
+    visual_state = fusion["state"]
 
     def named(modes):
         return ", ".join(NAMES[mode] for mode in modes)
     rows = [("MISSING_READINGS", "Mesures complètes", status == "INSUFFICIENT_INFORMATION",
              "Des mesures manquent. Le modèle n'a donné aucune réponse.", "Les six mesures sont renseignées."),
             ("OUTSIDE_DOMAIN", "Domaine du modèle", status == "OUT_OF_DISTRIBUTION",
-             "Les mesures sortent du domaine appris par le modèle.", "Les mesures sont dans le domaine appris."),
+             "Les mesures sortent du domaine appris par le modèle.", "Les mesures sont dans le domaine appris." if available else
+             "Le domaine du modèle ne peut pas être vérifié avec les mesures manquantes."),
             ("UNCERTAIN_PREDICTION", "Accord entre les modèles", bool(uncertain) and chosen["uncertain_prediction_needs_review"],
-             f"Les modèles sont en désaccord sur : {named(uncertain)}.", "Les modèles sont d'accord entre eux."),
+             f"Les modèles sont en désaccord sur : {named(uncertain)}.",
+             "L'accord entre les modèles reste indéterminé pour ces mesures." if not available else
+             f"Désaccord sur {named(uncertain)}. La règle de revue est désactivée." if uncertain else
+             "Les modèles concordent par rapport aux seuils des modes pris en charge."),
             ("WEAK_PREDICTION", "Fiabilité mesurée", bool(detected) and set(detected) <= weak and chosen["weak_prediction_needs_review"],
              f"Seules des pannes mal reconnues en validation sont prédites : {named(detected)}.",
-             "Au moins une panne prédite est bien reconnue en validation." if detected else "Aucune panne prédite."),
+             "Fiabilité indéterminée pour ce relevé." if not available else
+             "Seuls des modes faiblement reconnus sont signalés. La règle de revue est désactivée." if detected and set(detected) <= weak else
+             "Au moins une panne prédite est bien reconnue sur le benchmark." if detected else "Aucun mode détecté à évaluer."),
             ("VISUAL_CONTRADICTION", "Accord avec l'image",
-             fusion["state"] == "POTENTIAL_CONTRADICTION" and chosen["visual_contradiction_needs_review"],
-             "L'image et les mesures se contredisent.", "Aucune contradiction entre l'image et les mesures.")]
+             visual_state == "POTENTIAL_CONTRADICTION" and chosen["visual_contradiction_needs_review"],
+             "L'image et les mesures présentent un désaccord possible. Vérifiez le composant et la provenance.",
+             "Aucune photo fournie pour la comparaison." if visual_state == "TABULAR_ONLY" else
+             "Désaccord possible. La règle de revue est désactivée." if visual_state == "POTENTIAL_CONTRADICTION" else
+             "La comparaison des deux observations n'est pas concluante." if visual_state != "TABULAR_WITH_VISUAL" else
+             "Les observations disponibles sont compatibles pour la comparaison effectuée.")]
     return [{"criterion": name, "label": label, "kind": "EVIDENCE", "status": "TRIGGERED" if hit else "NOT_TRIGGERED",
              "level": None, "text": bad if hit else good} for name, label, hit, bad, good in rows]
 
@@ -91,7 +103,8 @@ def _impact(figures, rules):
                          f"{LEVEL_NAMES[key]} dès {_number(scale[key])}" for key in LEVELS[1:]) + "."))
     return [{"criterion": name, "label": label, "kind": "IMPACT", "status": "UNKNOWN" if span is None else "KNOWN",
              "level": None if span is None else {"low": LEVELS[span[0]], "high": LEVELS[span[1]]},
-             "text": "Valeur non fournie." if span is None else text} for name, label, span, text in rows]
+             "text": "Valeur absente ou impossible à calculer avec les données saisies." if span is None else text}
+            for name, label, span, text in rows]
 
 
 def route(prediction, fusion, figures, rules):
@@ -116,7 +129,15 @@ def route(prediction, fusion, figures, rules):
     else:
         direction, reasons = "MAINTENANCE", [f"Impact {LEVEL_NAMES[LEVELS[high]]} sur les {len(known)} critères connus. Une intervention de maintenance suffit."]
     sure = LEVELS[low] if low is not None and low == high else None
+    unsettled = (direction == "HUMAN_REVIEW" or len(known) != len(impact) or sure is None
+                 or prediction.get("uncertain") or fusion["state"] == "POTENTIAL_CONTRADICTION")
+    if not known or prediction["status"] in ("INSUFFICIENT_INFORMATION", "OUT_OF_DISTRIBUTION"):
+        confidence = "INDETERMINATE"
+    else:
+        confidence = "LIMITED" if unsettled else "CONSISTENT"
     return {"route": direction, "label": ROUTES[direction], "reasons": reasons, "criteria": evidence + impact,
+            "evidence_assessment": {"status": confidence, "known_impact_criteria": len(known), "total_impact_criteria": len(impact),
+                                    "review_criteria": [item["criterion"] for item in blocking]},
             "impact_level": sure, "impact_range": None if low is None else {"low": LEVELS[low], "high": LEVELS[high]},
             "actions": list(ACTIONS[direction]),
             # The planner starts from the higher bound: an unclear case is not put at the back of the queue.

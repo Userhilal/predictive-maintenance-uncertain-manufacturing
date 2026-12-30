@@ -18,6 +18,7 @@ from src.integration.evidence import Evidence
 from src.manufacturing.fusion import aggregate
 from src.manufacturing.predict import validate
 from src.rag import manufacturing
+from src.rag.groq import GroqError, GroqModel, Services
 from src.store import Conflict, Store
 
 APPROVER = {"username": "amina", "role": "approver"}
@@ -129,11 +130,11 @@ def test_work_order_lifecycle(store):
     with pytest.raises(PermissionError):
         store.advance(order, "IN_PROGRESS", None)
     with pytest.raises(Conflict):
-        store.advance(order, "DONE", OPERATOR)
+        store.advance(order, "DONE", OPERATOR, note="Fini.")
     store.advance(order, "IN_PROGRESS", OPERATOR)
-    store.advance(order, "DONE", OPERATOR)
+    store.advance(order, "DONE", OPERATOR, note="Composant inspecté, aucun défaut.")
     with pytest.raises(Conflict):
-        store.advance(order, "CANCELLED", OPERATOR)
+        store.advance(order, "CANCELLED", OPERATOR, note="Doublon.")
     assert [row["action"] for row in store.history(7)][-2:] == ["WORK_ORDER_UPDATED"] * 2
 
 
@@ -220,6 +221,18 @@ def test_reports_escape_content_and_keep_the_audit_trail(store):
     assert "pas une probabilité" in page and "Proposition approuvée" in page and "au-delà de tout suivi observé" in page
 
 
+def test_a_fleet_report_shows_the_planned_intervention(store):
+    identifier, proposal, _ = store.record_evaluation(evaluation(), "omar")
+    decide(store, proposal, reason="Contrôle utile")
+    order = store.decision_center()[0]["work_order_id"]
+    store.plan(order, 1, {"priority": "HIGH", "start": "2099-01-05T08:00", "hours": 2, "resources": ["Atelier"], "assignee": None, "note": None}, APPROVER)
+    report = reports.scania(store.prediction(identifier, "SCANIA"), store.decision_center()[0], store.history(7))
+    rows = {row[0]: row[1] for section in report["sections"] for row in section.get("rows", []) if section["title"].startswith("Proposition")}
+    assert rows["Début prévu"] == "2099-01-05 à 08:00" and rows["Ressources"] == "Atelier" and rows["Responsable"] == "Non désigné"
+    seen = {row[0]: row[1] for section in reports.readable({"sections": report["sections"]}, None)["sections"] for row in section.get("rows", [])}
+    assert seen["Ressources"] == reports.HIDDEN
+
+
 def test_records_list_each_analysis_with_its_newest_report(store):
     assert store.records() == {"total": 0, "records": []}
     identifier, _, _ = store.record_evaluation(evaluation(), "omar")
@@ -290,6 +303,27 @@ def test_a_visitor_never_replaces_the_waiting_proposal_of_a_vehicle(store):
     # The same newer readout, evaluated by a signed-in person, does replace it.
     assert store.record_evaluation(evaluation(step=20.), "omar")[1]["status"] == "PENDING"
     assert sorted(row["status"] for row in store.decision_center()) == ["PENDING", "SUPERSEDED"]
+
+
+def test_groq_check_is_reserved_to_accounts_and_reports_what_really_happened(server, monkeypatch):
+    assert call(server, "/api/groq/check", {})[0] == 403
+    omar = sign_in(server, "omar")
+    status, _, reply = call(server, "/api/groq/check", {}, omar)
+    assert status == 503 and "pas configuré" in reply["error"]
+    assert call(server, "/api/groq/check", {"text": "x" * 80}, omar)[0] == 413
+
+    class Refused:
+        """SIMULATED provider failure."""
+        def complete(self, *args, **options):
+            raise GroqError("Groq a refusé la clé ou ses droits d'accès.")
+
+    monkeypatch.setenv("GROQ_ALLOW_AGENT", "1")
+    monkeypatch.setattr(server, "groq", Services({"text": GroqModel(Refused(), "simulated")}, {
+        "text": {"state": "MODEL_AVAILABLE"}, "vision": {"provider": "Groq", "model": None, "state": "MODEL_NOT_CONFIGURED"}}))
+    assert call(server, "/api/health")[2]["groq"]["agent"]["state"] == "CONFIGURED"
+    states = call(server, "/api/groq/check", {}, omar)[2]["groq"]
+    assert states["agent"]["state"] == "FAILING" and "refusé la clé" in states["agent"]["problem"] and states["vision"]["state"] == "MODEL_NOT_CONFIGURED"
+    assert call(server, "/api/groq/check", {}, omar)[0] == 429
 
 
 def test_approval_over_http(server):
@@ -374,6 +408,10 @@ def test_replay_does_not_use_later_readouts():
     start, stop = fleet.rows[vehicle]
     step = float(fleet.times[start + 5])
     before = fleet.evaluate(vehicle, step)
+    cox = before["survival"]["cox_explanation"]
+    assert sum(item["contribution"] for item in cox["drivers"]) + cox["other_contributions"] == pytest.approx(cox["log_relative_hazard"])
+    assert all(row["spread"] == pytest.approx(abs(row["cox_ph"] - row["weibull_aft"])) for row in before["survival"]["horizons"])
+    assert not before["survival"]["calibrated"]
     changed = fleet.x[:stop].copy()
     changed[start + 6:stop] = -1
     fleet.x = changed
@@ -421,3 +459,10 @@ def test_a_visitor_never_reads_the_names_of_the_people_with_an_account(server, s
         shown = call(server, path)[2]
         assert "omar" not in str(shown) and "Nom masqué" in str(shown), path
         assert "amina" not in str(shown), path  # Neither in the reason of the decision.
+
+
+def test_a_report_names_its_records_and_its_model_in_words():
+    assert [reports.record_name(code) for code in ("work_order:3", "resource:Foret 5 mm", "other:1")] == [
+        "Ordre de travail nº 3", "Ressource Foret 5 mm", "other:1"]
+    assert reports.algorithm("forest_physical") == "Forêt aléatoire, avec grandeurs physiques"
+    assert reports.algorithm("boosting_balanced_raw") == "Boosting par histogrammes, classes équilibrées, mesures brutes" and reports.algorithm("test") == "test"

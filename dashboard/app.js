@@ -1,10 +1,11 @@
 /* Start-up: navigation frame, account, service availability and the overview page. */
-import {badge, bindForm, byId, el, empty, FAILURES, guarded, link, moment, navigate, onShow, post, request, say, state, whole} from "./core.js";
+import {badge, bindForm, button, byId, el, empty, FAILURES, guarded, link, moment, navigate, number, onShow, post, request, say, state, tag, whole} from "./core.js";
 import {startDiagnosis} from "./diagnosis.js";
 import {startFleet} from "./fleet.js";
 import {refreshPending} from "./decisions.js";
 import {startAssistant} from "./assistant.js";
-import {startAgent} from "./agent.js";
+import {ask, startAgent} from "./agent.js";
+import "./journey.js";
 import "./reports.js";
 import "./costs.js";
 import "./library.js";
@@ -13,17 +14,22 @@ import {startResearch} from "./research.js";
 
 /* Navigation frame */
 const shell = byId("shell");
-function menu(open) {
+const mobileNavigation = matchMedia("(max-width: 900px)");
+function menu(open, restoreFocus = false) {
   shell.classList.toggle("menu-open", open);
+  shell.querySelector(".surface").inert = open;
   byId("menu").setAttribute("aria-expanded", String(open));
-  if (open) document.querySelector(".rail nav a").focus();
+  if (open) byId("menu-close").focus();
+  if (restoreFocus) byId("menu").focus();
 }
-byId("menu").addEventListener("click", () => {
-  menu(true);
-  document.querySelector("#rail nav a").focus();
-});
+byId("menu").addEventListener("click", () => menu(true));
+byId("menu-close").addEventListener("click", () => menu(false, true));
+mobileNavigation.addEventListener("change", ({matches}) => { if (!matches) menu(false); });
 document.addEventListener("click", (event) => {
-  if (shell.classList.contains("menu-open") && !event.target.closest("#menu") && (!event.target.closest("#rail") || event.target.closest("a"))) menu(false);
+  if (shell.classList.contains("menu-open") && !event.target.closest("#menu")) {
+    const link = event.target.closest("#rail a");
+    if (link || !event.target.closest("#rail")) menu(false, !link || link.hash === location.hash);
+  }
   if (event.target.closest(".skip")) {
     event.preventDefault();
     byId("workspace").focus();
@@ -31,8 +37,7 @@ document.addEventListener("click", (event) => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && shell.classList.contains("menu-open")) {
-    menu(false);
-    byId("menu").focus();
+    menu(false, true);
   }
 });
 function collapse(on) {
@@ -53,10 +58,12 @@ byId("service-retry").addEventListener("click", () => window.location.reload());
 
 /* Account */
 function showAccount(user) {
+  const changed = state.account?.username !== user?.username;
   state.account = user;
   byId("account-name").hidden = !user;
   byId("account-name").textContent = user ? user.username + ", " + (user.role === "approver" ? "approbateur" : "opérateur") : "";
   byId("account-action").textContent = user ? "Se déconnecter" : "Se connecter";
+  if (changed) window.dispatchEvent(new Event("account-changed"));
 }
 window.addEventListener("signed-out", () => showAccount(null));
 byId("account").addEventListener("click", async () => {
@@ -82,30 +89,109 @@ bindForm("login", async (form) => {
 }, "Connexion…");
 
 /* Overview */
+/* Each count comes from the same API as the original overview. The ring
+   counts industrial records only. Fleet risk has a separate meaning. */
+const selectActivity = (selected) => {
+  for (const control of byId("workflows").querySelectorAll(".switcher [aria-controls]")) {
+    const chosen = control === selected;
+    control.setAttribute("aria-pressed", String(chosen));
+    byId(control.getAttribute("aria-controls")).hidden = !chosen;
+  }
+};
+for (const control of byId("workflows").querySelectorAll(".switcher [aria-controls]")) {
+  control.addEventListener("click", () => selectActivity(control));
+}
+
+function showDate() {
+  const now = new Date();
+  byId("today").dateTime = [now.getFullYear(), String(now.getMonth()+1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  byId("today").textContent = now.toLocaleDateString("fr-FR", {dateStyle: "full"});
+}
+window.addEventListener("pageshow", showDate);
+document.addEventListener("visibilitychange", showDate);
+showDate();
+
+function drawBreakdown(outcomes) {
+  const positive = outcomes.FAILURE_DETECTED || 0;
+  const negative = outcomes.NO_FAILURE_DETECTED || 0;
+  const total = Object.values(outcomes).reduce((a, b) => a + b, 0);
+  const items = [
+    ["Défaillance prédite", positive, "flagged"],
+    ["Aucune défaillance prédite", negative, "normal"],
+    ["Sans conclusion", total - positive - negative, "undecided"],
+  ];
+  const ring = el("div", [el("strong", whole.format(total)), el("span", total === 1 ? "diagnostic" : "diagnostics")], "ring");
+  if (total) {
+    ring.style.setProperty("--a", (100 * positive / total) + "%");
+    ring.style.setProperty("--b", (100 * (positive + negative) / total) + "%");
+    ring.classList.add("filled");
+  }
+  byId("diagnostic-stats").replaceChildren(ring, el("ul", items.map(([name, count, kind]) =>
+    el("li", [el("span", name), el("strong", whole.format(count))], kind)), "outcomes"));
+}
+
+function renderRecord(row) {
+  const industrial = row.context === "MANUFACTURING";
+  const subject = industrial ? "Diagnostic nº " + row.id : "Véhicule " + row.vehicle;
+  const result = industrial ? row.detected.map(code => FAILURES[code][0]).join(", ") || say(row.status) : say(row.level);
+  const tone = ["FAILURE_DETECTED", "REVIEW"].includes(industrial ? row.status : row.level) ? "flagged"
+    : ["NO_FAILURE_DETECTED", "ROUTINE"].includes(industrial ? row.status : row.level) ? "normal" : "undecided";
+  return el("li", link([el("span", subject, "record-subject"), el("span", result, "record-result " + tone),
+    el("span", moment(row.created), "record-time")], industrial ? "#diagnosis/" + row.id : "#fleet/" + row.vehicle + "/" + row.id));
+}
+
+/* What waits for somebody, in the order of the written rule of src/dossier.py. */
+const KINDS = {LATE: ["En retard", "bad"], CONFLICT: ["Conflit", "bad"], SHORTAGE: ["Stock insuffisant", "bad"], TO_APPROVE: ["À valider", "warn"], NO_DATE: ["Sans date", "warn"],
+  NO_IMPACT: ["Impact à évaluer", ""]};
+const FIRST = 6;
+let every = false;
+function drawAttention({attention, attention_total: total}) {
+  const count = byId("attention-count"), all = byId("attention-all");
+  count.hidden = !total;
+  count.textContent = whole.format(total);
+  all.hidden = attention.length <= FIRST;
+  all.textContent = every ? "Réduire" : attention.length < total ? "Voir les " + attention.length + " premiers" : "Tout voir";
+  all.onclick = () => { every = !every; drawAttention({attention, attention_total: total}); };
+  byId("overview-attention").replaceChildren(total ? el("ul", attention.slice(0, every ? undefined : FIRST).map(row => el("li", link([el("span", row.title, "record-subject"),
+    el("span", row.detail, "record-detail"), tag(...KINDS[row.kind])], "#" + row.page))), "recent-rows attention-rows")
+    : empty("Rien n’attend : aucune proposition à valider, aucun retard, aucun conflit et aucun impact à évaluer."));
+}
+function drawFleet(fleet) {
+  if (!fleet) return byId("overview-vehicles").replaceChildren(empty("Le modèle de flotte n’est pas installé."));
+  byId("overview-vehicles").replaceChildren(el("p", [el("strong", whole.format(fleet.above), "big"), " véhicules sur " + whole.format(fleet.vehicles) + " atteignent le seuil de revue à leur dernier relevé."]),
+    el("ul", fleet.top.map(row => el("li", [link("Véhicule " + row.vehicle, "#fleet/" + row.vehicle), el("span", "score " + number(row.score, 3))])), "rows"),
+    el("p", "Score de classement, pas une probabilité. Historique anonymisé, sans véhicule connecté.", "hint"));
+}
+byId("ask-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const field = byId("ask-question"), question = field.value.trim();
+  if (!question) return field.focus();
+  field.value = "";
+  ask(question);
+});
+
 onShow.overview = guarded(async () => {
-  const [{monitoring}, {records}, {proposals}] = await Promise.all([
-    request("/api/platform"), request("/api/records"), request("/api/decisions")]);
-  state.accounts = monitoring.users;
-  const fleet = state.status?.platform?.fleet.fleet?.vehicles, orders = monitoring.work_orders;
-  const approved = Object.values(orders).reduce((sum, count) => sum + count, 0);
+  const data = await request("/api/overview"), orders = data.work_orders, fleet = data.fleet?.vehicles;
+  state.accounts = data.users;
+  byId("fleet-caption").textContent = fleet == null
+    ? "Consultez les relevés historiques et les scores de risque."
+    : whole.format(fleet) + " véhicules dans l’historique. Consultez leurs scores de risque.";
+  drawBreakdown(data.outcomes);
+  drawAttention(data);
+  drawFleet(data.fleet);
   byId("figures").replaceChildren(...[
-    ["Diagnostics enregistrés", monitoring.predictions.MANUFACTURING || 0, "#reports"],
-    ["Véhicules disponibles", fleet ?? "—", "#fleet"],
-    ["Propositions en attente", monitoring.proposals.PENDING || 0, "#decisions/pending"],
-    ["Ordres de travail approuvés", approved, "#decisions/approved"],
+    ["Propositions en attente", data.proposals.PENDING || 0, "#decisions/pending"],
+    ["Interventions ouvertes", (orders.OPEN || 0) + (orders.IN_PROGRESS || 0) + (orders.ON_HOLD || 0), "#decisions/approved"],
     ["Interventions terminées", orders.DONE || 0, "#decisions/approved"],
   ].map(([label, value, href]) => link([el("span", label), el("strong", typeof value === "number" ? whole.format(value) : value)], href)));
-  const waiting = proposals.filter(row => row.status === "PENDING"), pending = [...waiting.filter(row => row.context === "MANUFACTURING"),
-    ...waiting.filter(row => row.context !== "MANUFACTURING").sort((a, b) => b.score - a.score)].slice(0, 5);
-  byId("overview-pending").replaceChildren(pending.length ? el("ul", pending.map(row => el("li", [
-    link(row.context === "MANUFACTURING" ? row.equipment : "Véhicule " + row.vehicle, "#decisions/pending"), el("span", "Proposée le " + moment(row.created))])), "rows")
-    : empty("Aucune proposition en attente. Une proposition vient d'un diagnostic évalué ou d'un véhicule qui atteint le seuil de revue."));
-  byId("overview-recent").replaceChildren(records.length ? el("ul", records.slice(0, 5).map(row => el("li", [
-    el("span", row.context === "MANUFACTURING" ? "Diagnostic nº " + row.id + " : " + (row.detected.map(code => FAILURES[code][0]).join(", ") || say(row.status)).toLowerCase()
-      : "Véhicule " + row.vehicle + " : " + say(row.level).toLowerCase()), el("span", moment(row.created))])), "rows")
-    : empty("Aucune analyse enregistrée pour l'instant."));
+  byId("overview-planned").replaceChildren(data.planned.length ? el("ul", data.planned.map(row => el("li", [
+    link(row.equipment, "#decisions/approved/" + row.proposal), el("span", moment(row.start))])), "rows")
+    : empty("Aucune intervention ouverte n’a de date."));
+  byId("overview-recent").replaceChildren(data.recent.length
+    ? el("ul", data.recent.map(renderRecord), "recent-rows")
+    : empty("Aucune analyse enregistrée pour l’instant.", link("Commencer un diagnostic", "#diagnosis")));
   byId("overview-message").textContent = "";
-  refreshPending(monitoring.proposals.PENDING || 0);
+  refreshPending(data.proposals.PENDING || 0);
 }, "overview-message");
 
 /* Availability comes from the server status, one line per service. */

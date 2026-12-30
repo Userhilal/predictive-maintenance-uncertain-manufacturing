@@ -26,7 +26,8 @@ LIMITS = {
 }
 SUPPLIERS = {"CONFIRMED": "Confirmé", "HYPOTHETICAL": "Hypothétique", "UNAVAILABLE": "Indisponible", "NOT_PROVIDED": "Non renseigné"}
 FEASIBILITY = {"CONFIRMED": "Confirmée", "UNCONFIRMED": "À confirmer", "IMPOSSIBLE": "Impossible"}
-CONTEXTS = {"OWNER_OPERATING_INPUT": "Valeurs réelles déclarées par l'utilisateur", "USER_SCENARIO": "Hypothèses de l'utilisateur"}
+OWNER_INPUT = "OWNER_OPERATING_INPUT"
+CONTEXTS = {OWNER_INPUT: "Valeurs réelles déclarées par l'utilisateur", "USER_SCENARIO": "Hypothèses de l'utilisateur"}
 CRITICALITY = {"LOW": "Faible", "MEDIUM": "Moyenne", "HIGH": "Élevée", "CRITICAL": "Critique"}
 PRIORITIES = {"LOW": "Basse", "MEDIUM": "Normale", "HIGH": "Haute", "URGENT": "Urgente"}
 RULE_STATES = {"TRIGGERED": "Déclenche la revue humaine", "NOT_TRIGGERED": "Sans effet", "KNOWN": "Pris en compte", "UNKNOWN": "Inconnu"}

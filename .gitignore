@@ -230,6 +230,8 @@ __marimo__/
 data/raw/
 data/processed/
 data/external/
+# Backups hold accounts and private documents.
+data/backups/
 *.parquet
 *.feather
 *.pkl

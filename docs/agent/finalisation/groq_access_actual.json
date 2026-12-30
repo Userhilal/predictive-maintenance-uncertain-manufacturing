@@ -1,0 +1,11 @@
+{
+  "observed_utc": "2026-12-30T03:32:26.848580+00:00",
+  "model": "openai/gpt-oss-20b",
+  "inventory_access": "VERIFIED_BY_API",
+  "generation_executed": false,
+  "free_plan": "CONFIRMED_BY_OWNER_NOT_API",
+  "project_permissions_and_limits": "CONSOLE_CHECK_ATTESTED_BY_OWNER",
+  "generation_permission": "NOT_YET_TESTED",
+  "observed_numeric_headers": {},
+  "note": "Model listing is not proof of generation permissions or remaining project quota."
+}

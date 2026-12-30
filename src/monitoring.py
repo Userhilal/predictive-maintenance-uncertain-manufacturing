@@ -30,15 +30,21 @@ def _tenths(edges, values):
     return counts
 
 
+def _complete(row):
+    return all(row["record"].get(field) is not None for field in ("product_type", *data.FIELDS))
+
+
 def summary(rows, package_sha256=None, path=REFERENCE):
     """`rows` are saved diagnoses, each with its `record` and its `prediction`."""
     reference = json.loads(Path(path).read_text(encoding="utf-8")) if Path(path).exists() else None
     if reference and package_sha256 and reference["served_package_sha256"] != package_sha256:
         reference = None  # Written for another model: comparing with it would mean nothing.
     distinct = list({json.dumps(row["record"], sort_keys=True): row for row in rows}.values())
-    complete = [row for row in distinct if all(row["record"].get(field) is not None for field in ("product_type", *data.FIELDS))]
+    complete = [row for row in distinct if _complete(row)]
+    current = [row for row in rows if package_sha256 is None or row["prediction"].get("package_sha256") == package_sha256]
+    score_rows = {json.dumps(row["record"], sort_keys=True): row for row in current if _complete(row)}
     scores = {}
-    for row in complete:
+    for row in score_rows.values():
         for mode in row["prediction"]["modes"]:
             if mode["score"] is not None and mode["status"] != "ABSTAINED":
                 bins = scores.setdefault(mode["mode"], {"counts": [0] * 10, "threshold": mode["threshold"]})
@@ -59,4 +65,6 @@ def summary(rows, package_sha256=None, path=REFERENCE):
             index = stability(known["share"], _tenths(known["edges"], [row["record"][field] for row in complete]))
             drift["fields"].append({"name": LABELS[field], "index": round(index, 3),
                                     "level": "STABLE" if index < STABLE else "MODERATE" if index < SHIFTED else "SHIFTED"})
-    return {"quality": quality, "drift": drift, "scores": scores, "performance": {"status": "NO_CONFIRMED_FAILURE"}}
+    return {"quality": quality, "drift": drift, "scores": scores,
+            "score_scope": {"package_sha256": package_sha256, "excluded_diagnoses": len(rows) - len(current)},
+            "performance": {"status": "NO_CONFIRMED_FAILURE"}}

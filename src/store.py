@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from src.decision_support import planning
+from src.decision_support.labels import OWNER_INPUT
 
 DEFAULT = Path(__file__).resolve().parents[1] / "data/processed/app/maintenance.sqlite3"
 ROLES = ("operator", "approver")
@@ -17,6 +18,7 @@ ACTIONS = {"INSPECT": "Inspecter", "MONITOR": "Surveiller", "MAINTAIN": "Entrete
 DONE = {"APPROVED": "approuvée", "REJECTED": "refusée", "SUPERSEDED": "remplacée"}
 TRANSITIONS = {"OPEN": ("IN_PROGRESS", "ON_HOLD", "CANCELLED"), "IN_PROGRESS": ("DONE", "ON_HOLD", "CANCELLED"),
                "ON_HOLD": ("IN_PROGRESS", "CANCELLED"), "DONE": (), "CANCELLED": ()}
+STATUS = {"OPEN": "ouvert", "IN_PROGRESS": "en cours", "ON_HOLD": "en pause", "DONE": "terminé", "CANCELLED": "annulé"}
 SESSION_HOURS = 8
 RESOURCES = ("PERSON", "TOOL", "PART")
 VISITOR = "visiteur local"  # Name written in the journal for somebody who is not signed in. No account may take it.
@@ -28,7 +30,7 @@ PROPOSALS = """(id INTEGER PRIMARY KEY, prediction_id INTEGER NOT NULL REFERENCE
   created TEXT NOT NULL, submitted_by TEXT NOT NULL, plan TEXT)"""
 WORK_ORDERS = """(id INTEGER PRIMARY KEY, proposal_id INTEGER NOT NULL UNIQUE REFERENCES proposals, equipment TEXT NOT NULL,
   vehicle INTEGER, action TEXT NOT NULL, status TEXT NOT NULL, version INTEGER NOT NULL, created TEXT NOT NULL,
-  created_by TEXT NOT NULL REFERENCES users, plan TEXT)"""
+  created_by TEXT NOT NULL REFERENCES users, plan TEXT, closing TEXT)"""
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY, salt BLOB NOT NULL, hash BLOB NOT NULL,
   role TEXT NOT NULL CHECK(role IN ('operator','approver')), created TEXT NOT NULL);
@@ -89,9 +91,17 @@ class Store:
             db.executescript(SCHEMA)
             if "context" not in {row["name"] for row in db.execute("PRAGMA table_info(proposals)")}:
                 self._upgrade(db)
+            if not self._has_closing(db):
+                with self._write() as alone:  # Another program may have added the column in the meantime.
+                    if not self._has_closing(alone):
+                        alone.execute("ALTER TABLE work_orders ADD COLUMN closing TEXT")  # Older orders keep an empty closing note.
             # One proposal at a time for an analysis. A refused or replaced one allows a new submission.
             db.executescript("CREATE UNIQUE INDEX IF NOT EXISTS one_active_proposal ON proposals(prediction_id) "
                              f"WHERE status IN ('PENDING','APPROVED'); PRAGMA user_version={VERSION};")
+
+    @staticmethod
+    def _has_closing(db):
+        return "closing" in {row["name"] for row in db.execute("PRAGMA table_info(work_orders)")}
 
     def _upgrade(self, db):
         """Rebuild two tables of an older database, after a full copy beside it. Every row is kept."""
@@ -108,7 +118,7 @@ class Store:
                      "p.reason, p.package_sha256, p.status, p.version, p.created, r.actor, NULL FROM proposals p "
                      "JOIN predictions r ON r.id=p.prediction_id"),
                     ("work_orders", WORK_ORDERS, "SELECT id, proposal_id, 'Véhicule '||vehicle, vehicle, action, status, 1, created, "
-                     "created_by, NULL FROM work_orders")):
+                     "created_by, NULL, NULL FROM work_orders")):
                     before = db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
                     db.execute(f"CREATE TABLE upgraded_{table}{columns}")
                     if db.execute(f"INSERT INTO upgraded_{table} {query}").rowcount != before:
@@ -241,7 +251,10 @@ class Store:
                 raise Conflict("Une intervention est déjà approuvée pour cette analyse. Lancez une nouvelle analyse.")
             if active and role != "approver" and active["submitted_by"] != actor:
                 raise PermissionError("Une proposition attend une décision. Seuls son auteur ou un approbateur peuvent modifier cette analyse.")
-            if before is not None and json.loads(row["payload"]) != {key: before[key] for key in before if key not in ("id", "created", "actor")}:
+            saved = json.loads(row["payload"])
+            if role is None and any((item.get("assessment") or {}).get("context") == OWNER_INPUT for item in (saved, payload)):
+                raise PermissionError("Connectez-vous avec un compte habilité pour modifier des valeurs d'exploitation.")
+            if before is not None and saved != {key: before[key] for key in before if key not in ("id", "created", "actor")}:
                 raise Conflict("Cette analyse a changé entre-temps. Rechargez-la et recommencez.")
             db.execute("UPDATE predictions SET payload=? WHERE id=?", (json.dumps(payload), identifier))
             visual, case = payload["visual"], payload.get("assessment")
@@ -320,7 +333,7 @@ class Store:
             case = diagnosis.get("assessment")
             if not case:
                 raise ValueError("Évaluez d'abord l'impact. L'orientation dépend de cette évaluation.")
-            if action not in ACTIONS:
+            if not isinstance(action, str) or action not in ACTIONS:
                 raise ValueError("Choisissez une intervention de la liste.")
             if db.execute("SELECT 1 FROM proposals WHERE prediction_id=? AND status IN ('PENDING','APPROVED')", (prediction_id,)).fetchone():
                 raise Conflict("Une proposition existe déjà pour cette analyse.")
@@ -372,18 +385,44 @@ class Store:
                 self._audit(db, user["username"], "WORK_ORDER_CREATED", f"work_order:{order}", {"proposal": proposal_id})
         return {"proposal_id": proposal_id, "decision": decision, "work_order_id": order}
 
-    def advance(self, order_id, status, user):
+    def advance(self, order_id, status, user, *, note=None, used=None, version=None):
+        """Move a work order. Its end needs a written note, and a finished intervention takes its parts from the declared stock.
+
+        `used` names the planned parts that were really used, all of them by default.
+        """
         if not user:
             raise PermissionError("Connectez-vous pour modifier un ordre de travail.")
         with self._write() as db:
-            row = db.execute("SELECT status FROM work_orders WHERE id=?", (order_id,)).fetchone()
+            row = db.execute("SELECT status, version, plan FROM work_orders WHERE id=?", (order_id,)).fetchone()
             if row is None:
                 raise ValueError("Cet ordre de travail n'existe pas.")
+            if not isinstance(status, str) or status not in STATUS:
+                raise ValueError("Choisissez un état de la liste.")
             if status not in TRANSITIONS[row["status"]]:
-                raise Conflict(f"Un ordre de travail ne peut pas passer de {row['status']} à {status}.")
-            db.execute("UPDATE work_orders SET status=?, version=version+1 WHERE id=?", (status, order_id))
-            self._audit(db, user["username"], "WORK_ORDER_UPDATED", f"work_order:{order_id}",
-                        {"from": row["status"], "to": status})
+                raise Conflict(f"Un ordre de travail ne peut pas passer de « {STATUS[row['status']]} » à « {STATUS[status]} ».")
+            if version is not None and row["version"] != version:
+                raise Conflict("Cet ordre de travail a changé depuis son ouverture. Rechargez-le et relisez-le.")
+            detail, closing = {"from": row["status"], "to": status}, None
+            if status in ("DONE", "CANCELLED"):
+                note = _text(note, "un compte rendu" if status == "DONE" else "le motif de l'annulation")
+                parts = self._parts(db, json.loads(row["plan"] or "null")) if status == "DONE" else {}
+                chosen = list(parts) if used is None else used
+                if not isinstance(chosen, list) or not all(isinstance(name, str) and name.casefold() in parts for name in chosen):
+                    raise ValueError("Indiquez seulement des pièces prévues pour cette intervention.")
+                chosen = [parts[key] for key in dict.fromkeys(name.casefold() for name in chosen)]
+                empty = [part["name"] for part in chosen if not part["quantity"]]
+                if empty:
+                    raise Conflict(f"Stock déclaré à zéro : {', '.join(empty)}. Mettez le stock à jour, ou retirez la pièce des pièces utilisées.")
+                for part in chosen:
+                    db.execute("UPDATE resources SET quantity=quantity-1, version=version+1, updated=?, updated_by=? WHERE key=?",
+                               (now(), user["username"], part["key"]))
+                    self._audit(db, user["username"], "PART_USED", f"resource:{part['name']}",
+                                {"work_order": order_id, "quantity": part["quantity"] - 1})
+                closing = {"note": note, "by": user["username"], "at": now(), "used": [part["name"] for part in chosen]}
+                detail |= {"note": note}
+            db.execute("UPDATE work_orders SET status=?, version=version+1, closing=? WHERE id=?",
+                       (status, json.dumps(closing) if closing else None, order_id))
+            self._audit(db, user["username"], "WORK_ORDER_UPDATED", f"work_order:{order_id}", detail)
         return {"work_order_id": order_id, "status": status}
 
     def plan(self, order_id, version, plan, user, *, accept_conflicts=False):
@@ -438,6 +477,13 @@ class Store:
     def _stock(db):
         return {row["key"]: (row["kind"], row["quantity"]) for row in db.execute("SELECT key, kind, quantity FROM resources")}
 
+    @staticmethod
+    def _parts(db, plan):
+        """The declared parts of a plan, by key."""
+        names = planning._names(plan) if plan else {}
+        return {row["key"]: dict(row) for row in db.execute("SELECT key, name, quantity FROM resources WHERE kind='PART' ORDER BY key")
+                if row["key"] in names}
+
     def save_resource(self, name, kind, quantity, note, version, user):
         """Declare a resource, or change it when `version` is the one that was read. A quantity of zero keeps its history."""
         if not user:
@@ -470,6 +516,40 @@ class Store:
         return rows
 
     # Views
+    def latest_report(self, prediction_id):
+        with self._open() as db:
+            row = db.execute("SELECT id, created FROM reports WHERE prediction_id=? ORDER BY id DESC LIMIT 1", (prediction_id,)).fetchone()
+        return dict(row) if row else None
+
+    def latest_evaluation(self, vehicle, step=None):
+        """The number of the saved analysis of a vehicle: of this readout, or the newest one."""
+        with self._open() as db:
+            row = db.execute("SELECT id FROM predictions WHERE vehicle=?1 AND (?2 IS NULL OR step=?2) ORDER BY step DESC, id DESC LIMIT 1", (vehicle, step)).fetchone()
+        return row["id"] if row else None
+
+    def evaluations(self, vehicle, limit=20):
+        """The saved analyses of a vehicle, the newest first."""
+        with self._open() as db:
+            return [dict(row) for row in db.execute(
+                "SELECT id, step, created, json_extract(payload,'$.risk.score') AS score, json_extract(payload,'$.risk.level') AS level "
+                "FROM predictions WHERE vehicle=? ORDER BY step DESC, id DESC LIMIT ?", (vehicle, limit))]
+
+    def active_on(self, equipment, context):
+        """The proposals and interventions still open on one equipment, so that nobody asks for the same work twice."""
+        with self._open() as db:
+            return [dict(row) for row in db.execute(
+                "SELECT p.id, p.prediction_id, p.status, p.action, w.id AS work_order_id, w.status AS work_order_status FROM proposals p "
+                "LEFT JOIN work_orders w ON w.proposal_id=p.id WHERE p.equipment=? COLLATE NOCASE AND p.context=? "
+                "AND (p.status='PENDING' OR w.status IN ('OPEN','IN_PROGRESS','ON_HOLD')) ORDER BY p.id", (equipment, context))]
+
+    def unassessed(self, limit=200):
+        """The latest diagnoses that announce a failure and whose impact nobody assessed."""
+        with self._open() as db:
+            rows = db.execute("SELECT id, json_extract(payload,'$.prediction.detected') AS detected FROM predictions WHERE context='MANUFACTURING' "
+                              "AND json_extract(payload,'$.prediction.status') IN ('FAILURE_DETECTED','UNCERTAIN') "
+                              "AND json_extract(payload,'$.assessment.equipment_id') IS NULL ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        return [{"id": row["id"], "detected": json.loads(row["detected"] or "[]")} for row in rows]
+
     def diagnoses(self, limit=2000):
         """The latest saved diagnoses, for the follow-up of the readings and of the scores."""
         with self._open() as db:
@@ -477,26 +557,40 @@ class Store:
                 "SELECT payload FROM predictions WHERE context='MANUFACTURING' ORDER BY id DESC LIMIT ?", (limit,))]
 
     def decision_center(self, prediction=None):
-        """The latest proposals with their decision and work order, or those of one analysis."""
+        """The latest proposals with their decision and work order, or those of one analysis.
+
+        Everything that still waits for somebody comes first and is never cut by the limit.
+        """
+        live = "(p.status='PENDING' OR COALESCE(w.status,'') IN ('OPEN','IN_PROGRESS','ON_HOLD'))"
         with self._open() as db:
             proposals = db.execute(
                 "SELECT p.*, json_extract(r.payload,'$.risk.score') AS score, json_extract(r.payload,'$.risk.threshold') AS threshold, "
                 "json_extract(r.payload,'$.prediction.detected') AS detected, json_extract(r.payload,'$.assessment.routing.label') AS route, "
                 "json_extract(r.payload,'$.assessment.routing.impact_range') AS impact, "
+                "(SELECT json_group_array(json_object('mode', json_extract(m.value,'$.mode'), 'status', json_extract(m.value,'$.status'), 'score', json_extract(m.value,'$.score'), "
+                "'threshold', json_extract(m.value,'$.threshold'), 'reliability', json_extract(m.value,'$.reliability'))) FROM json_each(r.payload,'$.prediction.modes') m "
+                "WHERE json_extract(m.value,'$.status') IN ('DETECTED','UNCERTAIN')) AS signals, "
+                "json_extract(r.payload,'$.fusion.state') AS evidence_state, json_extract(r.payload,'$.survival.extrapolated') AS extrapolated, "
+                "CASE WHEN json_extract(r.payload,'$.assessment.currency') IS NOT NULL THEN json_object('context', json_extract(r.payload,'$.assessment.context'), "
+                "'currency', json_extract(r.payload,'$.assessment.currency'), 'cost', json(json_extract(r.payload,'$.assessment.impact.additional_failure_consequence')), "
+                "'missing', json_array_length(r.payload,'$.assessment.missing')) END AS estimate, "
                 "d.decision, d.username AS decided_by, d.reason AS decision_reason, d.created AS decided, "
                 "w.id AS work_order_id, w.status AS work_order_status, w.created AS work_order_created, "
-                "w.version AS work_order_version, w.plan AS work_order_plan FROM proposals p "
+                "w.version AS work_order_version, w.plan AS work_order_plan, w.closing FROM proposals p "
                 "JOIN predictions r ON r.id=p.prediction_id LEFT JOIN decisions d ON d.proposal_id=p.id "
                 "LEFT JOIN work_orders w ON w.proposal_id=p.id WHERE ?1 IS NULL OR p.prediction_id=?1 "
-                "ORDER BY p.status<>'PENDING', p.id DESC LIMIT 100", (prediction,)).fetchall()
+                f"ORDER BY p.status<>'PENDING', NOT {live}, p.id DESC LIMIT 100 + (SELECT COUNT(*) FROM proposals WHERE status='PENDING') "
+                "+ (SELECT COUNT(*) FROM work_orders WHERE status IN ('OPEN','IN_PROGRESS','ON_HOLD'))", (prediction,)).fetchall()
             busy, stock = self._busy(db), self._stock(db)
+            parts = {row["id"]: [part["name"] for part in self._parts(db, json.loads(row["work_order_plan"])).values()]
+                     for row in proposals if row["work_order_plan"]}
         overlaps, short = planning.conflicts(busy, stock), planning.shortages(busy, stock)
         rows = []
         for row in map(dict, proposals):
-            for key in ("plan", "work_order_plan", "detected", "impact"):
+            for key in ("plan", "work_order_plan", "closing", "detected", "impact", "signals", "estimate"):
                 row[key] = json.loads(row[key]) if row[key] else None
             subject = f"work_order:{row['work_order_id']}" if row["work_order_id"] else f"proposal:{row['id']}"
-            rows.append(row | {"next_statuses": list(TRANSITIONS.get(row["work_order_status"], ())),
+            rows.append(row | {"planned_parts": parts.get(row["id"], []), "next_statuses": list(TRANSITIONS.get(row["work_order_status"], ())),
                                "conflicts": overlaps.get(subject, []), "shortages": short.get(subject, [])})
         return rows
 
@@ -522,6 +616,7 @@ class Store:
             proposals = f"SELECT q.id FROM proposals q JOIN predictions p ON p.id=q.prediction_id WHERE {column}=?"
             objects += [f"proposal:{r[0]}" for r in db.execute(proposals, (value,))]
             objects += [f"work_order:{r[0]}" for r in db.execute(f"SELECT id FROM work_orders WHERE proposal_id IN ({proposals})", (value,))]
+            objects += [f"report:{r[0]}" for r in db.execute(f"SELECT r.id FROM reports r JOIN predictions p ON p.id=r.prediction_id WHERE {column}=?", (value,))]
             marks = ",".join("?" * len(objects))
             rows = db.execute(f"SELECT created,actor,action,object,detail FROM audit WHERE object IN ({marks}) ORDER BY seq",
                               objects).fetchall()
@@ -563,16 +658,28 @@ class Store:
         with self._write() as db:
             identifier = db.execute("INSERT INTO agent_runs(context,status,mode,payload,created,actor) VALUES(?,?,?,?,?,?)",
                                     (run["context"], run["status"], run["mode"], json.dumps(run), now(), actor)).lastrowid
+            context = {"parent_run": run["parent_run"], "reused": run["reused"]} if run.get("parent_run") is not None else {}
             self._audit(db, actor, "AGENT_REFUSED" if run["status"] == "REFUSED" else "AGENT_ANSWERED", f"agent_run:{identifier}",
-                        {"status": run["status"], "mode": run["mode"], "tools": [[row["tool"], row["status"]] for row in run["results"]]})
+                        {"status": run["status"], "mode": run["mode"], "tools": [[row["tool"], row["status"]] for row in run["results"]]} | context)
         return identifier
 
-    def agent_run(self, identifier):
+    def agent_run(self, identifier, reader):
+        """An authenticated author can reopen their own conversation, including existing records."""
         with self._open() as db:
-            row = db.execute("SELECT * FROM agent_runs WHERE id=?", (identifier,)).fetchone()
+            row = (db.execute("SELECT * FROM agent_runs WHERE id=? AND actor=?", (identifier, reader)).fetchone()
+                   if self._role(db, reader) else None)
         if row is None:
-            raise ValueError("Cette demande à l'agent n'existe pas.")
+            raise PermissionError("Cette demande à l'agent n'est pas accessible pour ce compte.")
         return json.loads(row["payload"]) | {"id": row["id"], "created": row["created"], "actor": row["actor"]}
+
+    def recent_agent_runs(self, reader):
+        """Bounded history of an account, including records made before continuations existed."""
+        with self._open() as db:
+            if not self._role(db, reader):
+                raise PermissionError("Connectez-vous pour relire vos demandes.")
+            rows = db.execute("SELECT id, context, status, created, json_extract(payload, '$.question') AS question "
+                              "FROM agent_runs WHERE actor=? ORDER BY id DESC LIMIT 20", (reader,)).fetchall()
+        return [dict(row) for row in rows]
 
     # Software monitoring
     def add_requests(self, rows):

@@ -18,7 +18,7 @@ function histogram(mode, {counts, threshold}) {
 }
 
 export async function showMonitoring() {
-  const {quality, drift, scores} = await request("/api/monitoring"), few = [];
+  const {quality, drift, scores, score_scope: scope} = await request("/api/monitoring"), few = [];
   if (!quality.diagnoses) {
     byId("quality-view").replaceChildren(empty("Aucun diagnostic n'est enregistré : il n'y a rien à suivre."));
   } else {
@@ -36,4 +36,6 @@ export async function showMonitoring() {
   byId("drift-view").replaceChildren(...few);
   const drawn = Object.entries(scores);
   byId("scores-view").replaceChildren(drawn.length ? el("div", drawn.map(([mode, row]) => histogram(mode, row)), "histograms") : empty("Aucun score dans le domaine du modèle pour l'instant."));
+  if (scope?.excluded_diagnoses) byId("scores-view").append(el("p", scope.excluded_diagnoses +
+    " diagnostic(s) d’une autre version ou sans empreinte sont exclus du graphique des scores.", "hint"));
 }

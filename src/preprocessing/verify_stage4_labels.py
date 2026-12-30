@@ -6,7 +6,7 @@ create train/validation/test partitions, engineer features, or train a model.
 
 From the Windows repository root:
     py -3.11 src/preprocessing/verify_stage4_labels.py \
-      --scania-data "C:\Users\hindh\Documents\2024-34-2\data" \
+      --scania-data "C:\donnees\scania" \
       --scania-audit data/processed/scania_audit.json \
       --ai4i data/raw/ai4i2020.csv \
       --stage3-dir data/processed/stage3_cleaning \

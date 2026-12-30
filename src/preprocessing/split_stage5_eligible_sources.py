@@ -13,7 +13,7 @@ features, or train models. Exactly the three owner-approved originals.
 
 Run from Windows repository root after Stage 4 policy sign-off:
     py -3.11 src/preprocessing/split_stage5_eligible_sources.py \
-      --scania-data "C:\Users\hindh\Documents\2024-34-2\data" \
+      --scania-data "C:\donnees\scania" \
       --scania-audit data/processed/scania_audit.json \
       --ai4i data/raw/ai4i2020.csv \
       --stage4-dir data/processed/stage4_label_verification \

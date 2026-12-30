@@ -41,7 +41,7 @@ From the project root:
 ```powershell
 git pull origin main
 
-py -3.11 src/preprocessing/split_stage5_eligible_sources.py --scania-data "C:\Users\hindh\Documents\2024-34-2\data" --scania-audit "data/processed/scania_audit.json" --ai4i "data/raw/ai4i2020.csv" --stage4-dir "data/processed/stage4_label_verification" --policy "docs/datasets/stage4-label-eligibility-policy.json" --output-dir "data/processed/stage5_eligible_splits"
+py -3.11 src/preprocessing/split_stage5_eligible_sources.py --scania-data "C:\donnees\scania" --scania-audit "data/processed/scania_audit.json" --ai4i "data/raw/ai4i2020.csv" --stage4-dir "data/processed/stage4_label_verification" --policy "docs/datasets/stage4-label-eligibility-policy.json" --output-dir "data/processed/stage5_eligible_splits"
 ```
 
 No extra Python dependencies or data-source downloads. The script refuses to overwrite an existing Stage 5 output folder and writes using an atomic staging directory. The following **Git-ignored** derived files should appear only after a successful owner-local run:

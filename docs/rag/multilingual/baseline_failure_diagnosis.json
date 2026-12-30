@@ -1,0 +1,180 @@
+[
+  {
+    "id": "RF01",
+    "ideas": [
+      [
+        "maintenance"
+      ],
+      [
+        "preventive"
+      ],
+      [
+        "repose"
+      ],
+      [
+        "calendrier"
+      ],
+      [
+        "marche"
+      ]
+    ],
+    "untranslated": [
+      "repose",
+      "calendrier",
+      "marche"
+    ],
+    "required_concepts": 5,
+    "concept_count": 5,
+    "status": "INSUFFICIENT_EVIDENCE",
+    "unknown_names": []
+  },
+  {
+    "id": "RF02",
+    "ideas": [
+      [
+        "criticite"
+      ],
+      [
+        "cost"
+      ],
+      [
+        "arrets"
+      ],
+      [
+        "orientent"
+      ],
+      [
+        "melange"
+      ],
+      [
+        "strategies"
+      ],
+      [
+        "maintenance"
+      ]
+    ],
+    "untranslated": [
+      "criticite",
+      "arrets",
+      "orientent",
+      "melange"
+    ],
+    "required_concepts": 7,
+    "concept_count": 7,
+    "status": "INSUFFICIENT_EVIDENCE",
+    "unknown_names": []
+  },
+  {
+    "id": "RF03",
+    "ideas": [
+      [
+        "thermography"
+      ],
+      [
+        "limiter"
+      ],
+      [
+        "surface"
+      ],
+      [
+        "toiture"
+      ],
+      [
+        "replace",
+        "replacement"
+      ]
+    ],
+    "untranslated": [
+      "limiter",
+      "toiture"
+    ],
+    "required_concepts": 5,
+    "concept_count": 5,
+    "status": "INSUFFICIENT_EVIDENCE",
+    "unknown_names": []
+  },
+  {
+    "id": "RF04",
+    "ideas": [
+      [
+        "measurement",
+        "measure"
+      ],
+      [
+        "ferrographie"
+      ],
+      [
+        "echantillon"
+      ],
+      [
+        "lubricant"
+      ]
+    ],
+    "untranslated": [
+      "ferrographie",
+      "echantillon"
+    ],
+    "required_concepts": 4,
+    "concept_count": 4,
+    "status": "INSUFFICIENT_EVIDENCE",
+    "unknown_names": []
+  },
+  {
+    "id": "RF05",
+    "ideas": [
+      [
+        "cooling tower"
+      ],
+      [
+        "fermee"
+      ],
+      [
+        "water"
+      ],
+      [
+        "touche"
+      ],
+      [
+        "directement"
+      ],
+      [
+        "air"
+      ],
+      [
+        "exterieur"
+      ]
+    ],
+    "untranslated": [
+      "fermee",
+      "directement",
+      "exterieur"
+    ],
+    "required_concepts": 6,
+    "concept_count": 7,
+    "status": "INSUFFICIENT_EVIDENCE",
+    "unknown_names": []
+  },
+  {
+    "id": "RF06",
+    "ideas": [
+      [
+        "precautions"
+      ],
+      [
+        "pressure"
+      ],
+      [
+        "disassembly",
+        "remove"
+      ],
+      [
+        "pump"
+      ]
+    ],
+    "untranslated": [],
+    "required_concepts": 3,
+    "concept_count": 4,
+    "status": "EVIDENCE_ONLY",
+    "unknown_names": []
+  }
+]

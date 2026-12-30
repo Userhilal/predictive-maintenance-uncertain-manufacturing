@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1d2424">
+  <meta name="theme-color" content="#f4f7f8">
   <title>Maintenance Lab</title>
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/app.css">
@@ -25,21 +25,40 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9L12 4.5 16.5 9M4 16v4h16v-4"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 6M20 4v5h-5"/></symbol>
+    <symbol id="i-planning" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v14H3V6a1 1 0 0 1 1-1ZM7 3v4m10-4v4M3 10h18M7 14h2m4 0h3m-9 3h2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-twf" viewBox="0 0 24 24"><path d="M9 3h6v7l-3 4-3-4zM12 14v3M7 21h10M9 6h6"/></symbol>
+    <symbol id="i-hdf" viewBox="0 0 24 24"><path d="M10 13V5a2 2 0 1 1 4 0v8a4.5 4.5 0 1 1-4 0ZM12 9v8M18 6h3M18 10h2"/></symbol>
+    <symbol id="i-pwf" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 9-12h-6z"/></symbol>
+    <symbol id="i-osf" viewBox="0 0 24 24"><path d="M5 15h14v5H5zM12 3v8M8.5 8 12 11.5 15.5 8"/></symbol>
+    <symbol id="i-rnf" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8.4 9h1.2M14.4 9h1.2M11.4 12h1.2M8.4 15h1.2M14.4 15h1.2"/></symbol>
+    <symbol id="i-machine" viewBox="0 0 24 24"><path d="M2 7h3v10H2zM5 5h13l3 3v8l-3 3H5zM21 12h2M8 9v6m4-6v6m4-6v6M9 5V3h5v2M7 19l-1 2m10-2 2 2"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4v-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM7 11h2l2-4 2 7 2-4h2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 4 18 8-18 8 3-8Zm3 8h15"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M9 19h6"/></symbol>
   </svg>
   <a class="skip" href="#workspace">Aller au contenu</a>
   <div class="shell" id="shell">
     <aside class="rail" id="rail">
       <a class="brand" href="#overview" title="Maintenance Lab, vue d'ensemble">
         <img src="/logo.svg" alt="" width="36" height="36">
-        <span class="label"><strong>Maintenance Lab</strong><small>Intelligence industrielle et maintenance prédictive</small></span>
+        <span class="label"><strong>Maintenance <b>Lab</b></strong><small class="visually-hidden">Intelligence industrielle et maintenance prédictive</small></span>
       </a>
+      <button type="button" class="icon-button rail-close" id="menu-close" aria-label="Fermer le menu"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       <nav aria-label="Navigation principale">
+        <span class="rail-section label">Espace de travail</span>
         <a href="#overview" title="Vue d'ensemble"><svg><use href="#i-overview"/></svg><span class="label">Vue d'ensemble</span></a>
-        <a href="#diagnosis" title="Diagnostic industriel"><svg><use href="#i-diagnosis"/></svg><span class="label">Diagnostic industriel</span></a>
-        <a href="#fleet" title="Surveillance de flotte"><svg><use href="#i-fleet"/></svg><span class="label">Surveillance de flotte</span></a>
-        <a href="#decisions" title="Centre de décisions"><svg><use href="#i-decisions"/></svg><span class="label">Centre de décisions</span><span class="count" id="nav-pending" hidden></span></a>
-        <a href="#assistant" title="Assistant documentaire"><svg><use href="#i-assistant"/></svg><span class="label">Assistant documentaire</span></a>
+        <a href="#diagnosis" title="Diagnostic industriel"><svg><use href="#i-diagnosis"/></svg><span class="label">Diagnostic</span></a>
+        <a href="#fleet" title="Surveillance de flotte"><svg><use href="#i-fleet"/></svg><span class="label">Flotte</span></a>
+        <span class="rail-section label">Gestion</span>
+        <a href="#decisions" title="Centre de décisions"><svg><use href="#i-decisions"/></svg><span class="label">Décisions</span><span class="count" id="nav-pending" hidden></span></a>
+        <a href="#decisions/planning" class="rail-planning" title="Planning"><svg><use href="#i-planning"/></svg><span class="label">Planning</span></a>
+        <a href="#assistant" title="Assistant documentaire"><svg><use href="#i-assistant"/></svg><span class="label">Documents</span></a>
+        <a href="#assistant/agent" title="Agent de maintenance"><svg><use href="#i-agent"/></svg><span class="label">Agent</span></a>
         <a href="#reports" title="Rapports"><svg><use href="#i-reports"/></svg><span class="label">Rapports</span></a>
+        <span class="rail-section label">Système</span>
         <a href="#admin" title="Administration"><svg><use href="#i-admin"/></svg><span class="label">Administration</span></a>
       </nav>
       <button type="button" class="collapse" id="collapse" aria-pressed="false" title="Réduire le menu"><svg><use href="#i-collapse"/></svg><span class="label">Réduire le menu</span></button>
@@ -48,37 +67,72 @@
       <header class="topbar">
         <button type="button" class="icon-button menu-button" id="menu" aria-expanded="false" aria-controls="rail" aria-label="Ouvrir le menu"><svg><use href="#i-menu"/></svg></button>
         <span class="location" id="location">Vue d'ensemble</span>
+        <span class="today"><svg aria-hidden="true"><use href="#i-planning"/></svg><time id="today"></time></span>
         <a class="connection" id="connection" href="#admin/health">Vérification des services…</a>
         <span class="who" id="account-name" hidden></span>
         <button type="button" class="account" id="account"><svg aria-hidden="true"><use href="#i-user"/></svg><span id="account-action">Se connecter</span></button>
       </header>
       <div id="service-down" class="alert danger" role="alert" hidden><svg aria-hidden="true"><use href="#i-alert"/></svg><div><strong>Le service local ne répond pas</strong><p>Vérifiez que Maintenance Lab est lancé, puis réessayez. N'utilisez aucun résultat affiché d'ici là.</p></div><button type="button" id="service-retry" class="secondary">Réessayer</button></div>
       <main id="workspace" tabindex="-1">
+        <section id="journey" class="journey" aria-label="Dossier ouvert" hidden>
+          <div class="journey-head"><p id="journey-title"></p><span id="journey-close"></span></div>
+          <ol id="journey-steps" class="journey-steps"></ol>
+          <div class="journey-foot"><div id="journey-next" class="journey-next"></div><div id="journey-others"></div></div>
+        </section>
 
         <section id="overview" class="page" aria-labelledby="overview-title">
-          <header class="page-head"><div><h1 id="overview-title" tabindex="-1">Vue d'ensemble</h1><p>Deux activités indépendantes. Leurs données ne sont jamais mélangées.</p></div></header>
-          <div class="workflows">
-            <article class="workflow">
-              <div class="workflow-head"><svg aria-hidden="true"><use href="#i-diagnosis"/></svg><h2>Diagnostic industriel</h2><span class="badge" id="overview-diagnosis">Vérification</span></div>
-              <p>Saisissez six mesures d'une machine pour savoir quelles défaillances elles peuvent annoncer. Une photo de la pièce peut compléter l'analyse.</p>
-              <a class="button" href="#diagnosis">Commencer un diagnostic</a>
-            </article>
-            <article class="workflow">
-              <div class="workflow-head"><svg aria-hidden="true"><use href="#i-fleet"/></svg><h2>Surveillance de flotte</h2><span class="badge" id="overview-fleet">Vérification</span></div>
-              <p>Relisez l'historique d'un véhicule, suivez son score de risque et examinez les inspections proposées. Aucun véhicule n'est suivi en direct.</p>
-              <a class="button" href="#fleet">Choisir un véhicule</a>
-            </article>
+          <header class="page-head">
+            <h1 id="overview-title" class="visually-hidden" tabindex="-1">Vue d'ensemble</h1>
+            <form id="ask-form" class="ask" role="search"><svg aria-hidden="true"><use href="#i-agent"/></svg><label for="ask-question" class="visually-hidden">Demander à l’agent</label><input id="ask-question" name="question" maxlength="600" autocomplete="off" placeholder="Demander à l’agent : que faut-il traiter en premier ?"><button type="submit" class="secondary">Demander</button></form>
+          </header>
+          <div class="desk">
+            <div class="workflows" id="workflows">
+              <div class="switcher" role="group" aria-label="Activité">
+                <button type="button" aria-controls="atelier" aria-pressed="true"><svg aria-hidden="true"><use href="#i-machine"/></svg>Atelier</button>
+                <button type="button" aria-controls="parc" aria-pressed="false"><svg aria-hidden="true"><use href="#i-fleet"/></svg>Flotte</button>
+              </div>
+              <article id="atelier" class="workflow">
+                <div class="equipment-art motor" aria-hidden="true"></div>
+                <h2>Diagnostic<br> industriel</h2>
+                <p>Analysez six mesures de la machine, avec ou sans photo.</p>
+                <a class="button" href="#diagnosis/new"><svg aria-hidden="true"><use href="#i-plus"/></svg>Nouveau diagnostic</a>
+                <span class="badge" id="overview-diagnosis">Vérification</span>
+              </article>
+              <article id="parc" class="workflow" hidden>
+                <div class="equipment-art truck" aria-hidden="true"></div>
+                <h2>Surveillance<br> de flotte</h2>
+                <p id="fleet-caption">Consultez les relevés historiques et les scores de risque.</p>
+                <a class="button" href="#fleet"><svg aria-hidden="true"><use href="#i-fleet"/></svg>Explorer la flotte</a>
+                <span class="badge" id="overview-fleet">Vérification</span>
+              </article>
+            </div>
+            <section class="panel distribution">
+              <h2>Résultats des diagnostics</h2>
+              <div id="diagnostic-stats"></div>
+            </section>
           </div>
-          <div class="figures" id="figures"></div>
           <p class="message" id="overview-message" role="status"></p>
-          <div class="split">
-            <section class="panel"><div class="panel-head"><h2>Propositions à examiner</h2><a href="#decisions">Tout voir</a></div><div id="overview-pending"></div></section>
-            <section class="panel"><div class="panel-head"><h2>Dernières analyses</h2><a href="#reports">Tout voir</a></div><div id="overview-recent"></div></section>
+          <div class="desk activity">
+            <section class="panel ledger"><div class="panel-head"><h2>À traiter <span id="attention-count" class="count" hidden></span></h2><button type="button" id="attention-all" class="link-button" hidden></button></div>
+              <div id="overview-attention"></div>
+            </section>
+            <section class="panel actions-board"><div class="panel-head"><h2>Interventions</h2><a href="#decisions/planning">Planning</a></div>
+              <div class="figures" id="figures"></div>
+              <div id="overview-planned"></div>
+            </section>
+          </div>
+          <div class="desk activity">
+            <section class="panel ledger"><div class="panel-head"><h2>Dernières analyses</h2><a href="#reports">Tout voir</a></div>
+              <div id="overview-recent"></div>
+            </section>
+            <section class="panel actions-board"><div class="panel-head"><h2>Flotte</h2><a href="#fleet">Tous les véhicules</a></div>
+              <div id="overview-vehicles"></div>
+            </section>
           </div>
         </section>
 
         <section id="diagnosis" class="page" aria-labelledby="diagnosis-title" hidden>
-          <header class="page-head"><div><h1 id="diagnosis-title" tabindex="-1">Diagnostic industriel</h1><p>Des mesures de la machine au rapport, avec ou sans photo.</p></div><button type="button" id="diagnosis-restart" class="secondary" hidden>Nouveau diagnostic</button></header>
+          <header class="page-head"><div><h1 id="diagnosis-title" tabindex="-1">Diagnostic industriel</h1><p>Une photo peut compléter les mesures à l’étape Image.</p></div><button type="button" id="diagnosis-restart" class="secondary" hidden>Nouveau diagnostic</button></header>
           <ol class="steps" id="steps" aria-label="Étapes du diagnostic">
             <li><button type="button" data-step="1"><span>1</span>Mesures</button></li>
             <li><button type="button" data-step="2" disabled><span>2</span>Résultats</button></li>
@@ -120,7 +174,7 @@
               <p class="message" id="modes-message" role="status"></p>
               <div class="example"><label for="modes-example">Essayer avec un exemple authentique</label><select id="modes-example" disabled><option value="">Choisir un exemple</option></select><p class="hint">Lignes réelles du banc d'essai simulé, jamais vues à l'entraînement.</p></div>
             </div>
-            <aside class="aside"><h2>Les cinq défaillances vérifiées</h2><p>Vous n'avez pas à en choisir une : le modèle les vérifie séparément.</p><ul id="category-list" class="category-list"></ul></aside>
+            <aside class="aside mode-guide"><div class="machine-plate" aria-hidden="true"><div class="equipment-art motor"></div></div><h2>Catégories de défaillance</h2><ul id="category-list" class="category-list"></ul><p class="hint">Couverture et qualité de chaque prédiction : <a href="#admin/evaluation">Évaluation des modèles</a>.</p></aside>
           </div>
 
           <div data-panel="2" hidden>
@@ -133,8 +187,8 @@
 
           <div data-panel="3" hidden>
             <div class="panel">
-              <h2 id="step-3-title" tabindex="-1">Disposez-vous d'une image du composant ou du problème détecté ?</h2>
-              <p>Elle est facultative. Elle ne change jamais le résultat des mesures.</p>
+              <h2 id="step-3-title" tabindex="-1">Inspection visuelle</h2>
+              <p>Une photo du composant complète les mesures, sans modifier leur résultat.</p>
               <div class="actions" id="image-choice"><button type="button" id="image-yes">Oui, ajouter une image</button><button type="button" id="image-no" class="secondary">Non, continuer sans image</button></div>
               <form id="inspection-form" hidden novalidate>
                 <fieldset id="inspection-controls"><legend class="visually-hidden">Image à analyser</legend>
@@ -148,7 +202,7 @@
                     <div>
                       <div class="field"><label for="inspection-component">Que montre l'image ?</label>
                         <select id="inspection-component" name="component"><option value="">Choisir</option><option value="cutting_tool">L'outil de coupe</option><option value="mechanical_part">Une autre pièce mécanique</option><option value="unknown">Je ne sais pas</option></select>
-                        <p class="hint">Une image n'appuie un résultat que si elle montre le composant concerné.</p></div>
+                        </div>
                       <details id="catalog-choice" hidden><summary>Utiliser une image de référence</summary>
                         <div class="field"><label for="inspection-catalog">Bibliothèque authentifiée</label><select id="inspection-catalog"><option value="">Choisir</option></select>
                         <p class="hint">Classée par nom de dossier d'origine, sans vérification par un expert.</p></div></details>
@@ -179,7 +233,7 @@
                   <div class="field"><label for="i-currency">Monnaie</label><input id="i-currency" name="currency" maxlength="3" placeholder="MAD"></div>
                   <div class="field"><label for="i-criticality">Criticité de l'équipement</label><select id="i-criticality" name="criticality"></select></div>
                 </div>
-                <h3>Si la panne se produit</h3>
+                <h3 class="field-group">Si la panne se produit</h3>
                 <p class="hint">Écrivez une valeur, comme 8, ou un intervalle, comme 6 à 10. Le milieu de l'intervalle sert de valeur centrale.</p>
                 <div class="table-wrap"><table class="inputs"><thead><tr><th scope="col">Panne</th><th scope="col">Durée d'arrêt (h)</th><th scope="col">Coût direct</th></tr></thead><tbody id="assessment-failures"></tbody></table></div>
                 <div class="fields three">
@@ -210,7 +264,7 @@
 
           <div data-panel="5" hidden>
             <article class="panel sheet">
-              <h2 id="step-5-title" tabindex="-1">Synthèse du diagnostic</h2>
+              <h2 class="summary-heading" id="step-5-title" tabindex="-1">Synthèse du diagnostic</h2>
               <div id="summary-view"></div>
               <div class="actions"><button type="button" id="diagnosis-report">Créer le rapport</button><button type="button" id="diagnosis-agent" class="secondary" hidden>Demander à l'agent</button></div>
               <p class="message" id="diagnosis-report-message" role="status"></p>
@@ -220,10 +274,11 @@
         </section>
 
         <section id="fleet" class="page" aria-labelledby="fleet-title" hidden>
-          <header class="page-head"><div><h1 id="fleet-title" tabindex="-1">Surveillance de flotte</h1><p>Relecture de données historiques, jamais du direct. Le temps est en pas anonymisés, pas en heures ni en jours.</p></div></header>
+          <header class="page-head"><div><h1 id="fleet-title" tabindex="-1">Surveillance de flotte</h1><p>Historique des véhicules en pas de temps anonymisés. Un pas ne correspond ni à une heure ni à un jour.</p></div></header>
           <p class="alert warning" id="fleet-unavailable" hidden>Le modèle de flotte n'est pas installé sur cet ordinateur. Aucun véhicule ne peut être analysé.</p>
           <div class="fleet-layout" id="fleet-workspace" hidden>
             <aside class="panel vehicle-panel" aria-label="Véhicules">
+              <div class="machine-plate fleet-plate" aria-hidden="true"><div class="equipment-art truck"></div></div>
               <div class="field"><label for="fleet-query">Rechercher un véhicule</label><input id="fleet-query" type="search" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Numéro"></div>
               <div class="field"><label for="fleet-sort">Trier par</label><select id="fleet-sort"><option value="risk">Dernier score de risque</option><option value="number">Numéro</option></select></div>
               <p class="hint" id="fleet-total" role="status"></p>
@@ -239,6 +294,7 @@
                   <h3>Évolution du score de risque</h3>
                   <p class="hint">Score de classement, pas une probabilité. Cliquez sur la courbe pour choisir un relevé.</p>
                   <div id="risk-chart"></div>
+                  <p class="reading" id="reading-summary" aria-live="polite"></p>
                   <form id="fleet-form" class="inline-form"><div class="field"><label for="fleet-step">Relevé à analyser (pas)</label><select id="fleet-step" name="step"></select></div><button type="submit">Analyser ce relevé</button></form>
                   <p class="message" id="evaluate-message" role="status"></p>
                 </div>
@@ -250,6 +306,7 @@
                   <section class="panel"><h2>Suite à donner</h2><div id="proposal-view"></div>
                     <div class="actions"><button type="button" id="fleet-report">Créer le rapport</button><button type="button" id="fleet-agent" class="secondary" hidden>Demander à l'agent</button></div><p class="message" id="fleet-report-message" role="status"></p></section>
                 </div>
+                <section class="panel table-wrap" id="saved-evaluations" hidden><h2>Analyses enregistrées</h2><div id="saved-view"></div></section>
                 <section class="panel">
                   <div class="panel-head"><h2>Historique d'un capteur</h2><div class="field"><label for="fleet-sensor" class="visually-hidden">Capteur</label><select id="fleet-sensor"></select></div></div>
                   <p class="hint">Valeurs brutes. La signification physique des capteurs est anonymisée à la source.</p>
@@ -263,19 +320,21 @@
         </section>
 
         <section id="decisions" class="page" aria-labelledby="decisions-title" hidden>
-          <header class="page-head"><div><h1 id="decisions-title" tabindex="-1">Centre de décisions</h1><p>Rien n'est approuvé automatiquement. Seul un approbateur connecté peut décider.</p></div><button type="button" id="decisions-refresh" class="secondary"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Actualiser</button></header>
+          <header class="page-head"><div><h1 id="decisions-title" tabindex="-1">Centre de décisions</h1><p>Seul un approbateur connecté peut valider une intervention.</p></div><button type="button" id="decisions-refresh" class="secondary"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Actualiser</button></header>
           <nav class="tabs" aria-label="Propositions">
             <a href="#decisions/pending">En attente <span id="count-pending"></span></a><a href="#decisions/approved">Approuvées <span id="count-approved"></span></a>
             <a href="#decisions/rejected">Refusées <span id="count-rejected"></span></a><a href="#decisions/superseded">Remplacées <span id="count-superseded"></span></a>
             <a href="#decisions/planning">Planning</a><a href="#decisions/resources">Ressources</a><a href="#decisions/costs">Comparer des coûts</a>
           </nav>
+          <p class="message" id="decide-message" role="status"></p>
           <div data-view="pending approved rejected superseded">
             <p class="hint" id="decisions-note"></p>
-            <p class="message" id="decide-message" role="status"></p>
             <div id="proposal-list" class="stack"></div>
           </div>
           <div data-view="planning" hidden>
             <div class="panel"><h2>Interventions planifiées</h2><p>Deux interventions en conflit demandent la même personne ou la même ressource au même moment. Le logiciel le signale sans rien déplacer.</p>
+              <dl class="planning-totals" id="planning-totals"></dl>
+              <label class="check" id="planning-filter" hidden><input type="checkbox" id="planning-alerts"> Afficher uniquement les conflits et les stocks insuffisants</label>
               <div id="planning-view" class="table-wrap"></div></div>
           </div>
           <div data-view="resources" class="stack" hidden>
@@ -297,19 +356,23 @@
               <h2>Impact d'une panne et interventions possibles</h2>
               <p>Saisissez vos propres valeurs et leur source. Aucun coût n'est proposé par défaut, et un champ vide reste manquant.</p>
               <form id="impact-form">
+                <h3 class="field-group">Équipement et source</h3>
                 <div class="fields three">
                   <div class="field"><label for="c-equipment">Équipement</label><input id="c-equipment" name="equipment_id" maxlength="200" required></div>
                   <div class="field"><label for="c-context">Nature des valeurs</label><select id="c-context" name="context" required><option value="">Choisir</option><option value="USER_SCENARIO">Hypothèses de scénario</option><option value="OWNER_OPERATING_INPUT">Valeurs réelles de l'exploitant</option></select></div>
                   <div class="field"><label for="c-source">Source des valeurs</label><input id="c-source" name="provenance" maxlength="200" required></div>
                   <div class="field"><label for="c-currency">Devise (MAD, EUR…)</label><input id="c-currency" name="currency" pattern="[A-Z]{3}" maxlength="3" title="Trois lettres majuscules" required></div>
                   <div class="field"><label for="c-criticality">Criticité</label><select id="c-criticality" name="criticality"><option value="">Inconnue</option><option value="LOW">Faible</option><option value="MEDIUM">Moyenne</option><option value="HIGH">Haute</option><option value="CRITICAL">Critique</option></select></div>
+                </div>
+                <h3 class="field-group">Production et coûts d’arrêt</h3>
+                <div class="fields three">
                   <div class="field"><label for="c-units">Unités produites par heure</label><input id="c-units" name="production_units_per_hour" type="number" min="0" step="any"></div>
                   <div class="field"><label for="c-down">Arrêt en cas de panne (heures)</label><input id="c-down" name="failure_downtime_hours" type="number" min="0" step="any"></div>
                   <div class="field"><label for="c-hour">Coût d'une heure d'arrêt</label><input id="c-hour" name="downtime_cost_per_hour" type="number" min="0" step="any"></div>
                   <div class="field"><label for="c-direct">Coût direct après panne</label><input id="c-direct" name="failure_direct_cost" type="number" min="0" step="any"></div>
                   <div class="field"><label for="c-slots">Créneaux d'inspection</label><input id="c-slots" name="inspection_slots" type="number" min="0" step="1"></div>
                 </div>
-                <div class="table-wrap"><table class="entry"><caption>Interventions possibles</caption><thead><tr><th scope="col">Action</th><th scope="col">Coût direct</th><th scope="col">Durée (heures)</th><th scope="col">Probabilité résiduelle (0 à 1)</th></tr></thead><tbody id="impact-action-inputs"></tbody></table></div>
+                <div class="table-wrap cost-grid"><table class="entry"><caption>Interventions possibles</caption><thead><tr><th scope="col">Action</th><th scope="col">Coût direct</th><th scope="col">Durée (heures)</th><th scope="col">Probabilité résiduelle (0 à 1)</th></tr></thead><tbody id="impact-action-inputs"></tbody></table></div>
                 <details><summary>Bornes, règle de décision et probabilités</summary>
                   <div class="fields three">
                     <div class="field"><label for="c-low">Arrêt, borne basse (heures)</label><input id="c-low" name="failure_low" type="number" min="0" step="any"></div>
@@ -335,17 +398,23 @@
         </section>
 
         <section id="assistant" class="page" aria-labelledby="assistant-title" hidden>
-          <header class="page-head"><div><h1 id="assistant-title" tabindex="-1">Assistant documentaire</h1><p>Posez une question. Chaque réponse renvoie à la page exacte d'un document approuvé.</p></div></header>
-          <nav class="tabs" aria-label="Fonds documentaire"><a href="#assistant/equipment">Équipements industriels</a><a href="#assistant/method">Données de flotte</a><a href="#assistant/library">Documents importés</a><a href="#assistant/agent">Agent de maintenance</a></nav>
+          <header class="page-head"><div><h1 id="assistant-title" tabindex="-1">Assistant documentaire</h1><p id="assistant-intro">Consultez les sources et vérifiez les passages cités.</p></div></header>
+          <nav class="tabs" aria-label="Fonds documentaire"><a href="#assistant/equipment">Équipements industriels</a><a href="#assistant/method">Données de flotte</a><a href="#assistant/library">Documents importés</a><a href="#assistant/agent"><svg aria-hidden="true"><use href="#i-agent"/></svg>Agent de maintenance</a></nav>
           <div class="split wide-left" data-view="equipment">
-            <div class="panel chat-panel"><div id="equipment-chat" class="chat" role="log" aria-label="Questions sur les équipements industriels"></div>
-              <form id="equipment-form" class="composer"><label for="equipment-question">Votre question, en français ou en anglais</label><textarea id="equipment-question" name="question" rows="2" maxlength="600" required disabled></textarea><button type="submit" disabled>Interroger</button></form>
+            <div class="panel chat-panel">
+              <div class="chat-intro"><svg aria-hidden="true"><use href="#i-machine"/></svg><div><h2>Manuels des équipements</h2><p>Cherchez une opération, une pièce ou un symptôme dans les manuels approuvés.</p></div></div>
+              <div id="equipment-chat" class="chat" role="log" aria-label="Questions sur les équipements industriels"></div>
+              <form id="equipment-form" class="composer"><label for="equipment-question">Votre question, en français ou en anglais</label><textarea id="equipment-question" name="question" rows="2" maxlength="600" required disabled></textarea><button type="submit" disabled><svg aria-hidden="true"><use href="#i-send"/></svg>Interroger</button></form>
               <p class="message" id="equipment-message" role="status"></p></div>
             <aside class="aside"><h2>Documents approuvés</h2><p id="equipment-note"></p><ul id="equipment-list" class="sources"></ul></aside>
           </div>
           <div class="split wide-left" data-view="method" hidden>
-            <div class="panel chat-panel"><div id="method-chat" class="chat" role="log" aria-label="Questions sur les données de flotte"></div>
-              <form id="method-form" class="composer"><label for="method-question">Votre question, en français ou en anglais</label><textarea id="method-question" name="question" rows="2" maxlength="600" required disabled></textarea><button type="submit" disabled>Interroger</button></form>
+            <div class="panel chat-panel">
+              <div class="chat-intro"><svg aria-hidden="true"><use href="#i-fleet"/></svg><div><h2>Documentation de la flotte</h2><p>Recherchez une définition, une méthode de collecte ou une règle de lecture des relevés.</p></div></div>
+              <div id="method-chat" class="chat" role="log" aria-label="Questions sur les données de flotte"></div>
+              <form id="method-form" class="composer"><label for="method-question">Votre question, en français ou en anglais</label><textarea id="method-question" name="question" rows="2" maxlength="600" required disabled></textarea>
+                <label class="check" id="method-cloud-label" hidden><input type="checkbox" id="method-cloud" name="cloud_consent" disabled>Autoriser Groq à traiter cette question sans données privées, avec les extraits du corpus public.</label>
+                <button type="submit" disabled><svg aria-hidden="true"><use href="#i-send"/></svg>Interroger</button></form>
               <p class="message" id="method-message" role="status"></p></div>
             <aside class="aside"><h2>Documents approuvés</h2><p id="method-note"></p><ul id="method-list" class="sources"></ul></aside>
           </div>
@@ -358,7 +427,7 @@
                 <p class="message" id="library-search-message" role="status"></p><div id="library-answer" class="answer"></div></div>
               <div class="panel"><h2>Bibliothèque</h2><p>Seul un document approuvé peut être cité. Un document non public reste invisible sans connexion.</p><ul id="library-list" class="sources"></ul></div>
             </div>
-            <div class="panel"><h2>Importer un document</h2><p>Le fichier est lu sur cet ordinateur et n'est envoyé nulle part. Une autre personne doit l'approuver.</p>
+            <div class="panel"><h2 class="summary-heading"><svg aria-hidden="true"><use href="#i-upload"/></svg>Importer un document</h2><p>Le fichier est lu sur cet ordinateur et n'est envoyé nulle part. Une autre personne doit l'approuver.</p>
               <p class="message" id="library-signin">Connectez-vous pour importer un document.</p>
               <form id="library-import-form" novalidate><fieldset id="library-import-controls" disabled><legend class="visually-hidden">Document à importer</legend><div class="stack tight">
                 <div class="field"><label for="library-file">Fichier</label><input id="library-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" aria-describedby="h-library-file"><p class="hint" id="h-library-file">PDF, image PNG ou JPEG, ou texte. 20 Mio maximum. Les pages numérisées sont lues par reconnaissance de texte.</p></div>
@@ -372,10 +441,21 @@
               <p class="message" id="library-import-message" role="status"></p></div>
           </div>
           <div class="split wide-left" data-view="agent" hidden>
-            <div class="panel chat-panel"><p>L'agent choisit les outils de l'application, réunit leurs résultats et dit ce qui reste incertain. Il n'approuve rien et n'agit sur aucun équipement.</p>
+            <div class="panel chat-panel">
+              <div class="chat-intro"><svg aria-hidden="true"><use href="#i-agent"/></svg><div><h2>Demande de maintenance</h2><p>Posez une question, puis complétez-la au fil de la conversation. L’agent ne valide aucune intervention.</p></div></div>
+              <div id="agent-conversation" hidden>
+                <div class="actions tight"><button type="button" id="agent-new" class="secondary">Nouvelle conversation</button></div>
+                <details id="agent-history"><summary>Reprendre une demande</summary>
+                  <label for="agent-previous">Vos dernières demandes</label><select id="agent-previous"></select>
+                  <p id="agent-history-status" class="hint" role="status"></p>
+                </details>
+                <p id="agent-continuation" class="hint" aria-live="polite" hidden></p>
+              </div>
               <div id="agent-chat" class="chat" role="log" aria-label="Demandes à l'agent"></div>
               <form id="agent-form" class="composer"><p id="agent-attached" class="attached" hidden></p>
                 <label for="agent-question">Votre demande</label><textarea id="agent-question" name="question" rows="2" maxlength="600" required disabled></textarea>
+                <label class="check" id="agent-consent" hidden><input id="agent-cloud-consent" name="cloud_consent" type="checkbox"> Pour cette conversation, j'autorise l'envoi à Groq de mes questions et des résultats des modèles. Les manuels, les photos, les personnes, les stocks et les coûts restent sur ce poste.</label>
+                <p id="agent-remote" class="hint" hidden></p>
                 <details id="agent-data"><summary>Ajouter des données</summary>
                   <div class="fields three">
                     <div class="field"><label for="a-context">Activité</label><select id="a-context" name="context"><option value="">Selon la demande</option><option value="MANUFACTURING">Équipement industriel</option><option value="SCANIA">Flotte</option></select></div>
@@ -395,19 +475,22 @@
                   </div>
                   <label class="check"><input type="checkbox" name="propose"> Soumettre une proposition à un approbateur</label>
                   <label class="check"><input type="checkbox" name="report"> Créer le rapport de l'analyse</label></details>
-                <button type="submit" id="agent-submit" disabled>Envoyer</button></form>
+                <button type="submit" id="agent-submit" disabled><svg aria-hidden="true"><use href="#i-send"/></svg>Envoyer</button></form>
               <p class="message" id="agent-message" role="status"></p></div>
-            <aside class="aside"><h2>Outils de l'agent</h2><p id="agent-note"></p><ul id="agent-tools" class="sources"></ul></aside>
+            <aside class="aside"><h2>Assistance</h2><p id="agent-note"></p><p class="privacy-note"><svg aria-hidden="true"><use href="#i-lock"/></svg>Votre accord vaut pour la conversation ouverte. Décochez la case pour le retirer.</p><details><summary>Outils disponibles</summary><ul id="agent-tools" class="sources"></ul></details></aside>
           </div>
         </section>
 
         <section id="reports" class="page" aria-labelledby="reports-title" hidden>
           <header class="page-head"><div><h1 id="reports-title" tabindex="-1">Rapports</h1><p>Tout ce qui a été enregistré sur cet ordinateur. Un rapport fige les données au moment de sa création.</p></div></header>
-          <form id="reports-filter" class="filters">
-            <div class="field"><label for="r-type">Type</label><select id="r-type" name="type"><option value="">Tous</option><option value="diagnosis">Diagnostics industriels</option><option value="evaluation">Analyses de flotte</option><option value="proposal">Propositions d'inspection</option><option value="decision">Décisions</option><option value="order">Ordres de travail</option></select></div>
+          <form id="reports-filter" class="panel">
+            <div class="panel-head"><h2 class="summary-heading"><svg aria-hidden="true"><use href="#i-filter"/></svg>Filtrer les enregistrements</h2><button type="reset" class="link-button">Réinitialiser</button></div>
+            <div class="filters">
+            <div class="field"><label for="r-type">Type</label><select id="r-type" name="type"><option value="">Tous</option><option value="diagnosis">Diagnostics industriels</option><option value="evaluation">Analyses de flotte</option><option value="proposal">Propositions d’intervention</option><option value="decision">Décisions</option><option value="order">Ordres de travail</option></select></div>
             <div class="field"><label for="r-text">Véhicule, numéro ou personne</label><input id="r-text" name="text" type="search" maxlength="40" autocomplete="off"></div>
             <div class="field"><label for="r-from">Depuis le</label><input id="r-from" name="from" type="date"></div>
             <div class="field"><label for="r-report">Rapport</label><select id="r-report" name="report"><option value="">Avec ou sans</option><option value="yes">Déjà créé</option><option value="no">Pas encore créé</option></select></div>
+            </div>
           </form>
           <p class="message" id="reports-message" role="status"></p>
           <div id="reports-view" class="panel table-wrap flush"></div>
@@ -415,9 +498,13 @@
 
         <section id="admin" class="page" aria-labelledby="admin-title" hidden>
           <header class="page-head"><div><h1 id="admin-title" tabindex="-1">Administration</h1><p>État des services, modèles, mesures scientifiques et origine des données.</p></div></header>
-          <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Modèles</a><a href="#admin/experiments">Expériences</a><a href="#admin/evaluation">Évaluation</a><a href="#admin/monitoring">Suivi et dérive</a><a href="#admin/data">Données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils</a></nav>
+          <nav class="tabs" aria-label="Administration"><a href="#admin/health">État du système</a><a href="#admin/models">Modèles</a><a href="#admin/experiments">Expériences</a><a href="#admin/evaluation">Évaluation des modèles</a><a href="#admin/monitoring">Suivi et dérive</a><a href="#admin/data">Données</a><a href="#admin/audit">Journal d'audit</a><a href="#admin/tools">Outils</a></nav>
           <p class="message" id="admin-message" role="status"></p>
-          <div data-view="health" class="stack"><section class="panel table-wrap"><h2>Services</h2><div id="health-view"></div></section><section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section>
+          <div data-view="health" class="stack"><section class="panel system-panel"><h2>Services</h2><p class="hint">Les services locaux sont vérifiés au démarrage de la page. Les options en ligne restent facultatives.</p>
+              <div class="service-columns"><div id="health-view"></div>
+                <div><div id="groq-view"></div><p class="hint" id="groq-quota"></p><p class="hint" id="groq-note"></p>
+                  <form id="groq-form" hidden><button type="submit" class="secondary"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Vérifier maintenant</button></form><p class="message" id="groq-message" role="status"></p></div></div></section>
+            <section class="panel"><h2>Activité enregistrée sur cet ordinateur</h2><p class="hint">Comptage des enregistrements. Il ne mesure pas la qualité des modèles.</p><dl class="facts" id="activity-view"></dl></section>
             <section class="panel table-wrap"><h2>Suivi technique du serveur</h2><p class="hint">Requêtes, erreurs et temps de réponse du logiciel. Ces chiffres ne décrivent ni un modèle ni une machine.</p><div id="operations-view"></div></section></div>
           <div data-view="models" class="stack" hidden><div id="models-view" class="stack"></div></div>
           <div data-view="experiments" class="stack" hidden><p class="hint">Suivi MLflow, en complément du registre SHA-256. Les résultats historiques sont importés depuis leurs fichiers de preuve : aucun entraînement n'a été relancé.</p><div id="experiments-view" class="stack"></div></div>
@@ -427,7 +514,7 @@
             <section class="panel table-wrap"><h2>Qualité des relevés</h2><div id="quality-view"></div></section>
             <section class="panel table-wrap"><h2>Dérive des mesures</h2><div id="drift-view"></div></section>
             <section class="panel"><h2>Répartition des scores</h2><div id="scores-view"></div></section>
-            <section class="panel"><h2>Qualité des prédictions en service</h2><p>Non mesurée. Il faudrait des pannes confirmées après intervention, et aucune n'est enregistrée ici. Les mesures de l'onglet Évaluation viennent de données réservées.</p></section>
+            <section class="panel"><h2>Qualité des prédictions en service</h2><p>Non mesurée. Il faudrait des pannes confirmées après intervention, et aucune n'est enregistrée ici. Les mesures de l'onglet Évaluation des modèles viennent de données réservées.</p></section>
           </div>
           <div data-view="data" class="stack" hidden>
             <section class="panel table-wrap"><h2>Sources d'origine</h2><div id="sources-view"></div></section>

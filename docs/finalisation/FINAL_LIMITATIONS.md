@@ -1,5 +1,7 @@
 # Limites
 
+Résumé à jour et blocages : [LIMITES_RESIDUELLES.md](LIMITES_RESIDUELLES.md).
+
 À dire devant le jury, sans les minimiser.
 
 ## Limites scientifiques
@@ -16,15 +18,20 @@
 | SCANIA survie | Calibration refusée, 0 candidat sur 4 | Le Test officiel reste fermé |
 | Temps restant | Temps avant une réparation enregistrée, en pas anonymisés | Ce n'est pas une durée de vie physique |
 | Jeux de données | Aucune machine commune entre AI4I, les photos et SCANIA | Résultats jamais combinés en un score |
-| Questions en français | 2 bonnes réponses sur 10 questions nouvelles | Poser la question en anglais |
+| Recherche dans les manuels | 13 bonnes pages sur 18 questions de contrôle, dont 10 sur 14 en français | Vérifier la page citée. Reformuler, ou poser la question en anglais |
 
 ## Limites du logiciel
 
 - Un seul ordinateur, sans capteur en direct ni lien avec une GMAO ou un magasin. Les stocks et les plannings sont déclarés à la main.
 - La dérive demande au moins 100 relevés complets différents. La justesse réelle ne se mesure pas, car aucune panne constatée n'est enregistrée.
 - Les seuils d'orientation et de revue sont des propositions académiques.
+- Un diagnostic prend environ 0,05 seconde et une simulation 0,08 seconde. Avec huit personnes à la fois, le poste traite environ dix diagnostics par seconde.
+- Le stock baisse d'une unité par pièce utilisée. Les quantités supérieures à un ne se déclarent pas dans un planning.
 - Les coûts viennent de l'utilisateur. L'application n'en propose aucun.
-- Sans clé ni modèle de langage, l'agent suit des règles. Il se trompe parfois d'outil : 22 bons choix sur 28 questions nouvelles.
+- Sans clé ni modèle de langage, l'agent suit des règles. Il se trompe parfois d'outil : 23 bons choix sur 28 questions nouvelles. Groq n'a apporté aucun gain mesuré à l'agent.
+- Avec Groq, une question en français sur la flotte est traduite avant la recherche. Sur le dernier petit jeu jamais vu, 2 questions sur 4 ont reçu une bonne réponse et les 2 questions hors sujet sont restées sans réponse. Aucune réponse fausse n'a été affichée dans ces essais, mais l'assistant s'abstient souvent.
+- La même question peut recevoir une réponse ou une abstention : 3 réponses et 1 abstention sur 4 essais. Mesures : [essais réels de Groq](preuves/2026-12-30/groq_real_check.json).
+- Le modèle d'images de Groq est en préversion. Il n'a été essayé que sur une figure publique, pas sur une photo de machine.
 
 ## Ce qui dépend d'une décision ou d'une personne
 
@@ -34,7 +41,7 @@
 | Étiquettes des photos | Expert de maintenance | Relecture des images |
 | Mise en service du modèle AI4I (G2) | Asmaa et Hind | Accord écrit |
 | Nouvelle calibration SCANIA | Asmaa et Hind | Protocole approuvé avant tout calcul |
-| Recherche multilingue | Asmaa et Hind | Accord pour un nouveau modèle, ou une clé Groq gratuite |
+| Recherche multilingue | Asmaa et Hind | Annotation indépendante des questions ([kit](../rag/independent_annotation_kit.md)). Les essais existants restent expérimentaux |
 | Seuils d'orientation | Encadrante ou exploitant | Validation |
 | Licence du dépôt | Asmaa et Hind | Choix |
 | Scénario M5 | Données | Aucune photo de fissure n'est reconnue avec assez de confiance |

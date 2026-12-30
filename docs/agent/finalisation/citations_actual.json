@@ -1,0 +1,120 @@
+{
+  "normalization": "Whitespace collapsed and leading/trailing display ellipses stripped; title/page/URL exact match",
+  "checked": 16,
+  "matched": 16,
+  "semantic_relevance": "NOT_INDEPENDENTLY_ASSESSED",
+  "results": [
+    {
+      "case": "manual_fr",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 68,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "manual_fr",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 68,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "manual_fr",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 117,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "manual_fr",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 117,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "manual_fr",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 118,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "manual_en",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 68,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "manual_en",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 68,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "manual_en",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 118,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "manual_en",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 118,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "no_cloud_consent",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 113,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "no_cloud_consent",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 113,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "no_cloud_consent",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 63,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "no_cloud_consent",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 63,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "no_cloud_consent",
+      "title": "O&M Best Practices Guide 3.0 — Chapter 9, O&M Ideas for Major Equipment Types",
+      "page": 117,
+      "source_reference": "https://www1.eere.energy.gov/femp/pdfs/OM_9.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "browser_public_document",
+      "title": "NBSIR 78-1423 — Experimental Investigation of Drill-Bit Wear",
+      "page": 7,
+      "source_reference": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir77-1423.pdf",
+      "text_matches_index": true
+    },
+    {
+      "case": "browser_public_document",
+      "title": "NBSIR 78-1423 — Experimental Investigation of Drill-Bit Wear",
+      "page": 7,
+      "source_reference": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir77-1423.pdf",
+      "text_matches_index": true
+    }
+  ]
+}

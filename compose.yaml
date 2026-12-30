@@ -6,6 +6,9 @@ services:
     build: .
     image: maintenance-lab:local
     command: --port ${MAINTENANCE_LAB_PORT:-8765} ${MAINTENANCE_LAB_OPTIONS:-}
+    environment:
+      OPENBLAS_NUM_THREADS: ${MAINTENANCE_LAB_THREADS:-2}
+      OMP_NUM_THREADS: ${MAINTENANCE_LAB_THREADS:-2}
     ports:
       - "127.0.0.1:${MAINTENANCE_LAB_PORT:-8765}:${MAINTENANCE_LAB_PORT:-8765}"
     volumes:

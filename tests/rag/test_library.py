@@ -121,6 +121,21 @@ def test_the_same_file_and_unknown_formats_are_refused(shelf):
         shelf.receive(again, b"other text", APPROVER)
 
 
+def test_a_damaged_pdf_is_refused_without_the_path_of_the_file(tmp_path, monkeypatch):
+    """The PDF library is replaced: its real message holds the full path of the file."""
+    import sys
+    from types import SimpleNamespace
+
+    from src.rag import extract as reader
+
+    def broken(path):
+        raise RuntimeError(f"Failed to open file '{path}'.")
+    monkeypatch.setitem(sys.modules, "pymupdf", SimpleNamespace(open=broken))
+    with pytest.raises(ValueError, match="peut-être abîmé") as refused:
+        reader.read(tmp_path / "damaged.pdf")
+    assert str(tmp_path) not in str(refused.value)
+
+
 def test_a_file_changed_on_disk_is_no_longer_evidence(shelf):
     identifier = add(shelf)
     next(shelf.folder.iterdir()).write_text("autre contenu", encoding="utf-8")

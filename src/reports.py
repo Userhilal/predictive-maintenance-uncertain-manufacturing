@@ -6,6 +6,7 @@ from src.decision_support.impact import figure
 from src.decision_support.routing import LEVEL_NAMES
 from src.manufacturing.fusion import COMPONENTS, NAMES
 from src.manufacturing.predict import LABELS, UNITS, shown
+from src.manufacturing.interpretation import XAI_SCOPE
 from src.store import ACTIONS
 
 ROLES = {"possible_cause": "Cause possible, à confirmer", "inspection": "Vérification recommandée",
@@ -30,12 +31,15 @@ WORDS = {
     "IMAGE_EVIDENCE_ADDED": "Image ajoutée", "IMAGE_EVIDENCE_REMOVED": "Image retirée", "WORK_ORDER_PLANNED": "Intervention planifiée",
     "PROPOSAL_CREATED": "Proposition créée", "PROPOSAL_APPROVED": "Proposition approuvée",
     "PROPOSAL_REJECTED": "Proposition refusée", "PROPOSAL_SUPERSEDED": "Proposition remplacée",
-    "WORK_ORDER_CREATED": "Ordre de travail créé", "WORK_ORDER_UPDATED": "Ordre de travail modifié",
+    "WORK_ORDER_CREATED": "Ordre de travail créé", "WORK_ORDER_UPDATED": "Ordre de travail modifié", "PART_USED": "Pièce sortie du stock",
     "REPORT_CREATED": "Rapport créé", "VEHICLE_EVALUATED": "Véhicule analysé",
 }
+RECORDS = {"prediction": "Analyse", "proposal": "Proposition", "work_order": "Ordre de travail", "report": "Rapport",
+           "document": "Document", "agent_run": "Demande à l'agent", "user": "Compte", "resource": "Ressource"}
+ALGORITHMS = {"logistic": "Régression logistique", "forest": "Forêt aléatoire", "extra_trees": "Arbres extrêmement aléatoires", "boosting": "Boosting par histogrammes"}
 POLICY = ("Revue quand le score atteint les 5 % les plus élevés, mesurés sur un relevé par véhicule. "
           "Proposition académique, non approuvée pour l'exploitation.")
-ORIGINS = {"NEW_PICTURE": "Absente de la bibliothèque de référence", "CATALOG_TEST_PICTURE": "Bibliothèque de référence, réservée au test",
+ORIGINS = {"NEW_PICTURE": "Absente de la bibliothèque de référence", "NEAR_TRAINING_PICTURE": "Presque identique à une image d'entraînement", "CATALOG_TEST_PICTURE": "Bibliothèque de référence, réservée au test",
            "CATALOG_TRAINING_PICTURE": "Bibliothèque de référence, peut-être vue à l'entraînement. Ce résultat n'est pas un test équitable."}
 PROVENANCE = {"c1_package_sha256": "SHA-256 du score de risque (C1)", "c1_run_id": "Exécution du score de risque (C1)",
               "survival_run_id": "Exécution des modèles de survie",
@@ -45,9 +49,11 @@ PROVENANCE = {"c1_package_sha256": "SHA-256 du score de risque (C1)", "c1_run_id
 RESERVED = "Texte réservé aux personnes connectées"
 VISITOR, HIDDEN = "visiteur local", "Nom masqué"
 UNSAID = "Connectez-vous pour lire ce texte."  # A text typed by a person may name somebody.
-PEOPLE = ("actor", "assignee", "decided_by", "submitted_by")
+PEOPLE = ("actor", "assignee", "by", "decided_by", "submitted_by")
 TYPED_ROWS = ("Motif", "Remarque")
 NAMED_ROWS = ("Proposée par", "Responsable", "Ressources")  # A resource may be a person: its list needs an account too.
+CLOSING = {"DONE": "Compte rendu", "CANCELLED": "Motif de l'annulation"}
+OPERATING_SECTIONS = ("Impact de la panne", "Effet sur les autres machines", "Analyse économique : réparer ou acheter", "Orientation de la décision")
 
 
 def masked(value):
@@ -55,6 +61,9 @@ def masked(value):
     if isinstance(value, list):
         return [masked(item) for item in value]
     if isinstance(value, dict):
+        case = value.get("assessment")
+        if isinstance(case, dict) and case.get("context") == labels.OWNER_INPUT:
+            value = value | {"assessment": None, "assessment_restricted": True}
         # The software writes the reason of a fleet proposal, a person writes the others. The journal keeps the reason of a decision too.
         typed = {"decision_reason"} | ({"reason"} if value.get("context") == "MANUFACTURING" and "submitted_by" in value else set())
         shown = {}
@@ -65,11 +74,13 @@ def masked(value):
                 shown[key] = [HIDDEN]
             elif key in typed and item:
                 shown[key] = UNSAID
+            elif key == "estimate" and isinstance(item, dict) and item.get("context") == labels.OWNER_INPUT:
+                shown[key] = {"restricted": True}
             else:
                 shown[key] = masked(item)
-                inside = {"detail": "reason", "plan": "note", "work_order_plan": "note"}.get(key)
-                if inside and isinstance(item, dict) and item.get(inside):
-                    shown[key][inside] = UNSAID
+                for inside in {"detail": ("reason", "note"), "plan": ("note",), "work_order_plan": ("note",), "closing": ("note",)}.get(key, ()):
+                    if isinstance(item, dict) and item.get(inside):
+                        shown[key][inside] = UNSAID
         return shown
     return value
 
@@ -80,6 +91,8 @@ def _masked_row(section, row):
     if len(row) == 2 and row[0] in NAMED_ROWS:
         return [row[0], HIDDEN]
     if section["title"] == "Intervention proposée" and row[0] in TYPED_ROWS:
+        return [row[0], UNSAID]
+    if len(row) == 2 and row[0] in CLOSING.values():
         return [row[0], UNSAID]
     if len(row) == 2 and row[0] == "Décision" and " par " in row[1]:
         return [row[0], row[1].split(" par ")[0] + ". Connectez-vous pour lire par qui et pourquoi."]
@@ -94,7 +107,14 @@ def readable(report, user):
     if user:
         return report
     sections = []
+    operating = any(section["title"] == "Impact de la panne" and
+                    ["Origine des valeurs", labels.CONTEXTS[labels.OWNER_INPUT]] in section.get("rows", [])
+                    for section in report["sections"])
     for section in report["sections"]:
+        if operating and section["title"] in OPERATING_SECTIONS:
+            if section["title"] == "Impact de la panne":
+                sections.append({"title": section["title"], "notes": ["Connectez-vous pour lire les valeurs d'exploitation."]})
+            continue
         rows = [row for row in section.get("rows", []) if len(row) < 2 or row[1] != RESERVED]
         if len(rows) < len(section.get("rows", [])):
             section = section | {"rows": rows, "notes": ["Des documents réservés ont été trouvés. Connectez-vous pour voir leurs références."] + section.get("notes", [])}
@@ -104,6 +124,22 @@ def readable(report, user):
 
 def words(code):
     return WORDS.get(code, str(code).replace("_", " ").capitalize())
+
+
+def record_name(code):
+    """The object of an audit event in words: `work_order:3` becomes « Ordre de travail nº 3 »."""
+    kind, _, name = str(code).partition(":")
+    label = RECORDS.get(kind)
+    return code if label is None else f"{label} nº {name}" if name.isdecimal() else f"{label} {name}"
+
+
+def algorithm(code):
+    """The name of a compared model in words: `forest_physical`."""
+    family = next((name for name in ALGORITHMS if code.startswith(name)), None)
+    if family is None:
+        return code
+    return (ALGORITHMS[family] + (", classes équilibrées" if "balanced" in code else "") +
+            (", avec grandeurs physiques" if code.endswith("physical") else ", mesures brutes" if code.endswith("raw") else ""))
 
 
 def _range(levels, unit=""):
@@ -178,7 +214,7 @@ def _case(case):
     return sections
 
 
-def _doubts(prediction, visual, fusion, case):
+def _doubts(prediction, visual, fusion, case, recommendations):
     """What limits this diagnosis, gathered in one place."""
     notes = [prediction["score_semantics"]]
     notes += [f"{row['name']} : {row['members_above_threshold']} versions du modèle sur {row['members']} dépassent le seuil."
@@ -188,8 +224,17 @@ def _doubts(prediction, visual, fusion, case):
     unsupported = [row["name"].lower() for row in prediction["modes"] if row["status"] == "UNSUPPORTED"]
     notes += [f"Non pris en charge, faute de modèle : {', '.join(unsupported)}."] if unsupported else []
     notes += ["Aucune photo n'a été fournie. Elle est facultative."] if visual is None else []
-    notes += ["Les mesures et la photo se contredisent."] if fusion["state"] == "POTENTIAL_CONTRADICTION" else []
+    if visual and visual["status"] in ("POOR_QUALITY", "INCONCLUSIVE", "UNSUPPORTED_IMAGE"):
+        notes.append("L'observation visuelle est écartée pour la décision. " + visual["message"])
+    notes += ["Désaccord possible entre les mesures et la photo. Vérifiez le composant et la provenance."] if fusion["state"] == "POTENTIAL_CONTRADICTION" else []
+    if recommendations and not any(item["evidence"] for item in recommendations):
+        notes.append("Aucune recommandation ne dispose d'une citation vérifiée pour ce diagnostic. Demandez une référence approuvée.")
     notes += ["L'impact et les coûts reposent sur les seules valeurs saisies."] if case else []
+    evidence = case and case["routing"].get("evidence_assessment")
+    if evidence:
+        status = {"INDETERMINATE": "orientation indéterminée", "LIMITED": "éléments limités", "CONSISTENT": "critères concordants"}
+        notes.append(f"{status[evidence['status']].capitalize()}. {evidence['known_impact_criteria']}/"
+                     f"{evidence['total_impact_criteria']} critères d'impact renseignés. La validation reste humaine.")
     return notes
 
 
@@ -201,10 +246,8 @@ def _planned(proposal):
     plan, order = proposal["work_order_plan"] or proposal["plan"] or {}, proposal["work_order_id"]
     return [
         {"title": "Intervention proposée", "rows": [
-            ["Intervention", ACTIONS.get(proposal["action"], proposal["action"])], ["Proposée par", proposal["submitted_by"]], ["Motif", proposal["reason"]],
-            ["Priorité", labels.PRIORITIES[plan["priority"]]], ["Début prévu", plan["start"].replace("T", " à ") if plan["start"] else "À fixer"],
-            ["Durée prévue", f"{figure(plan['hours'])} h" if plan["hours"] else "À fixer"], ["Ressources", ", ".join(plan["resources"]) or "Aucune indiquée"],
-            ["Responsable", plan["assignee"] or "Non désigné"], *([["Remarque", plan["note"]]] if plan["note"] else [])],
+            ["Référence", f"Proposition nº {proposal['id']}"], ["Intervention", ACTIONS.get(proposal["action"], proposal["action"])], ["Proposée par", proposal["submitted_by"]], ["Motif", proposal["reason"]],
+            *_dates(plan), *([["Remarque", plan["note"]]] if plan["note"] else [])],
          "notes": [*(["Cette intervention ne suit pas l'orientation calculée. La personne qui l'a proposée l'a choisie."] if plan.get("outside_route") else []),
                    *([f"Conflit de ressources avec {len(proposal['conflicts'])} autre intervention."] if len(proposal["conflicts"]) == 1 else
                      [f"Conflit de ressources avec {len(proposal['conflicts'])} autres interventions."] if proposal["conflicts"] else [])]},
@@ -212,14 +255,29 @@ def _planned(proposal):
             ["État", words(proposal["status"])],
             ["Décision", f"{words(proposal['decision'])} par {proposal['decided_by']} : {proposal['decision_reason']}" if proposal["decision"] else "En attente d'un approbateur"
              if proposal["status"] == "PENDING" else "Sans objet"],
-            ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"]]}]
+            ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"], *_closing(proposal)]}]
+
+
+def _dates(plan):
+    return [["Priorité", labels.PRIORITIES[plan["priority"]]], ["Début prévu", plan["start"].replace("T", " à ") if plan["start"] else "À fixer"],
+            ["Durée prévue", f"{figure(plan['hours'])} h" if plan["hours"] else "À fixer"], ["Ressources", ", ".join(plan["resources"]) or "Aucune indiquée"],
+            ["Responsable", plan["assignee"] or "Non désigné"]]
+
+
+def _closing(proposal):
+    """How the intervention ended, in the words of the person who closed it."""
+    end = proposal and proposal.get("closing")
+    if not end:
+        return []
+    parts = f" Pièces utilisées : {', '.join(end['used'])}." if end["used"] else ""
+    return [[CLOSING[proposal["work_order_status"]], f"{end['note']} ({end['by']}, le {end['at'][:16].replace('T', ' à ')} UTC).{parts}"]]
 
 
 def manufacturing(diagnosis, proposal=None, history=()):
     prediction, visual, fusion = (diagnosis[key] for key in ("prediction", "visual", "fusion"))
     record = diagnosis["record"]
     modes = [[f"{m['name']} ({m['mode']})", words(m["status"]),
-              "—" if m["score"] is None else f"{shown(m['score'], '.3f')} / {shown(m['threshold'], '.3f')}",
+              "—" if m["score"] is None or m["status"] == "ABSTAINED" else f"{shown(m['score'], '.3f')} / {shown(m['threshold'], '.3f')}",
               m["limitation"]] for m in prediction["modes"]]
     factors = [f"{m['name']} : {f['factor']} à {f['value']} (médiane d'entraînement {f['median']}) change le score de "
                f"{shown(f['score_change'], '+.3f')}." for m in prediction["modes"] for f in m["factors"]]
@@ -242,10 +300,12 @@ def manufacturing(diagnosis, proposal=None, history=()):
             {"title": "Prédiction du modèle", "columns": ["Défaillance", "Résultat", "Score / seuil", "Fiabilité"],
              "rows": modes, "notes": prediction["reasons"] + [prediction["score_semantics"]]},
             {"title": "Mesures qui ont le plus pesé", "columns": ["Défaillance", "Mesure", "Valeur", "Médiane d'entraînement", "Contribution au score"],
-             "rows": shares, "notes": ["Une contribution positive aggrave le score, une négative le protège. Leur somme donne l'écart avec le score "
-                                       "d'une machine aux valeurs médianes.", "Effet sur le score du modèle, pas une cause de panne."]} if shares else
+             "rows": shares, "notes": ["Une contribution positive augmente le score, une négative le diminue. Leur somme donne l'écart avec le score "
+                                       "de référence ; les valeurs affichées sont arrondies.", XAI_SCOPE]} if shares else
             {"title": "Mesures qui ont le plus pesé", "notes": factors + ["Effet sur le score du modèle, pas une cause de panne."]
-             if factors else ["Aucune défaillance prédite, donc aucun facteur à afficher."]},
+             if factors else ["Aucune explication retenue hors du domaine du modèle." if prediction["status"] == "OUT_OF_DISTRIBUTION" else
+                              "Aucune explication disponible avec des mesures manquantes." if prediction["status"] == "INSUFFICIENT_INFORMATION" else
+                              "Aucune défaillance prédite, donc aucun facteur à afficher."]},
             {"title": "Image", "rows": [
                 ["Résultat", words(visual["status"]) if visual else "Aucune image fournie"],
                 *([["Observation", visual["message"]], ["SHA-256 de l'image", visual["image_sha256"]],
@@ -254,7 +314,7 @@ def manufacturing(diagnosis, proposal=None, history=()):
                    ["Limite", visual["limitation"]]] if visual else [])]},
             {"title": "Accord entre les mesures et l'image", "rows": [["Situation", words(fusion["state"])]],
              "notes": fusion["notes"] + [fusion["method"]]},
-            {"title": "Incertitude", "notes": _doubts(prediction, visual, fusion, case)},
+            {"title": "Incertitude", "notes": _doubts(prediction, visual, fusion, case, diagnosis["recommendations"])},
             *_case(case),
             {"title": "Recommandations documentées", "columns": ["Sujet", "Conseil", "Texte source", "Source"],
              "rows": evidence, "notes": missing + sorted({item["message"] for item in diagnosis["recommendations"]
@@ -267,10 +327,10 @@ def manufacturing(diagnosis, proposal=None, history=()):
                 ["Inspection humaine", "Recommandée" if fusion["human_inspection_recommended"] else "Surveillance habituelle"]]},
             *_planned(proposal),
             {"title": "Historique", "columns": ["Heure (UTC)", "Personne", "Événement", "Enregistrement"],
-             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), row["object"]] for row in history]},
+             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), record_name(row["object"])] for row in history]},
             {"title": "Provenance", "rows": [
                 ["Données d'entraînement", prediction["source"] + ". Machines simulées, pas des mesures d'usine."],
-                ["Modèle des mesures", f"{prediction['model']}, exécution {prediction['run_id']}"],
+                ["Modèle des mesures", f"{algorithm(prediction['model'])}, exécution {prediction['run_id']}"],
                 ["SHA-256 du modèle des mesures", prediction["package_sha256"]],
                 *([["Modèle d'images", visual["source"]], ["SHA-256 du modèle d'images", visual["package_sha256"]]] if visual else []),
                 *([["SHA-256 des règles d'orientation", case["routing"]["rules"]["sha256"]]] if case else [])]},
@@ -281,6 +341,7 @@ def scania(evaluation, proposal, history):
     risk, remaining = evaluation["risk"], evaluation["remaining_time"]
     measured = risk["policy_evaluation"]
     order = proposal["work_order_id"] if proposal else None
+    explanation = evaluation["survival"].get("cox_explanation")
     return {
         "title": "Rapport de flotte", "context": "Surveillance de flotte, relecture historique",
         "headline": f"Véhicule {evaluation['vehicle']} au pas {shown(evaluation['observation_step'])}",
@@ -299,23 +360,29 @@ def scania(evaluation, proposal, history):
                 ["Mesuré sur des véhicules réservés", f"{measured['true_positives']} véhicules signalés sur "
                  f"{measured['flagged_known']} ont eu une réparation, et {measured['true_positives']} réparations sur "
                  f"{measured['recorded_repairs']} ont été signalées"]]},
-            {"title": "Modèles de survie", "columns": ["Horizon (pas)", "Cox PH", "Weibull AFT"],
-             "rows": [[str(row["horizon"]), shown(row["cox_ph"], ".2%"), shown(row["weibull_aft"], ".2%")]
+            {"title": "Modèles de survie", "columns": ["Horizon (pas)", "Cox PH", "Weibull AFT", "Écart"],
+             "rows": [[str(row["horizon"]), shown(row["cox_ph"], ".2%"), shown(row["weibull_aft"], ".2%"),
+                       shown(row.get("spread", abs(row["cox_ph"] - row["weibull_aft"])), ".2%")]
                       for row in evaluation["survival"]["horizons"]],
-             "notes": ["Estimations non calibrées d'une première réparation enregistrée avant chaque horizon."]},
+             "notes": ["Estimations non calibrées d'une première réparation enregistrée avant chaque horizon. L'écart est descriptif."]},
+            *([{"title": "Contributions Cox PH", "columns": ["Entrée", "Contribution"],
+                "rows": [[item["feature"] + (" (valeur manquante)" if item["missing"] else ""), shown(item["contribution"], "+.4f")]
+                         for item in explanation["drivers"]] + [["Autres entrées", shown(explanation["other_contributions"], "+.4f")]],
+                "notes": [explanation["interpretation"]]}] if explanation else []),
             {"title": "Temps restant avant une réparation enregistrée", "rows": [
                 [label, f"{remaining[key]:.0f} {remaining['unit']}"
                  + (" (au-delà de tout suivi observé)" if key in remaining["beyond_observed_follow_up"] else "")]
                 for label, key in (("Quantile 10 %", "q10"), ("Médiane", "median"), ("Quantile 90 %", "q90"))],
-             "notes": [remaining["target"] + ". Quantiles non calibrés du modèle."]},
+             "notes": [remaining["target"] + ". Quantiles non calibrés du modèle, pas un intervalle de confiance ; couverture individuelle non validée."]},
             {"title": "Incertitude", "notes": evaluation["warnings"] or ["Aucun avertissement sur les données de ce pas."]},
             {"title": "Proposition et décision humaine", "rows": [
                 ["Proposition", f"nº {proposal['id']}, inspecter le composant X" if proposal else "Aucune à ce pas"],
                 ["Décision", f"{words(proposal['decision'])} par {proposal['decided_by']} : {proposal['decision_reason']}"
                  if proposal and proposal["decision"] else words(proposal["status"]) if proposal else "Sans objet"],
-                ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"]]},
+                ["Ordre de travail", f"nº {order}, {words(proposal['work_order_status'])}" if order else "Aucun"],
+                *(_dates(proposal["work_order_plan"]) if order and proposal["work_order_plan"] else []), *_closing(proposal)]},
             {"title": "Historique d'audit", "columns": ["Heure (UTC)", "Personne", "Événement", "Enregistrement"],
-             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), row["object"]]
+             "rows": [[row["created"][:19].replace("T", " "), row["actor"], words(row["action"]), record_name(row["object"])]
                       for row in history]},
             {"title": "Provenance", "rows": [
                 ["Source", evaluation["source"]],

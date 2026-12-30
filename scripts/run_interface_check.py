@@ -80,9 +80,13 @@ def main():
                                                "picture": str(picture(args.vision_archive, folder)) if args.vision_archive else None,
                                                "document": str(folder / "consigne.txt")}), encoding="utf-8")
                 done = subprocess.run(["node", "--no-warnings", "--experimental-websocket", str(ROOT / "scripts/check_interface.mjs"), str(options)],
-                                      cwd=ROOT, stdout=subprocess.PIPE, env=os.environ, timeout=900)
+                                      cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=os.environ, timeout=900)
+                # Keep startup failures as evidence as well: without stderr a failed
+                # browser run only reported the phase and lost its useful diagnosis.
+                (args.output / f"browser-{phase}.log").write_bytes(done.stderr)
                 if done.returncode or not done.stdout.strip():
-                    raise RuntimeError(f"The browser script stopped in phase {phase}.")
+                    raise RuntimeError(f"The browser script stopped in phase {phase} (exit {done.returncode}). "
+                                       f"Read browser-{phase}.log in the output folder.")
                 rows += json.loads(done.stdout)
             finally:
                 server.terminate()

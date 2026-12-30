@@ -1,5 +1,9 @@
 # Évaluation de la recherche documentaire
 
+> **Dernière mesure, 30 décembre : 13 bonnes pages sur 18 questions de contrôle, contre 3 avant.** Détail et limites : [AUDIT_AGENT_RAG_GROQ.md](AUDIT_AGENT_RAG_GROQ.md). Les tableaux ci-dessous décrivent les mesures précédentes.
+
+Une nouvelle expérience compare la référence lexicale, un encodeur multilingue local et leur fusion sur 25 questions françaises inédites. Elle vérifie aussi les extraits dans les PDF originaux. [Rapport et reproduction](../rag/multilingual_evaluation.md)
+
 Quatre manuels publics en anglais, 592 passages. Recherche locale par mots (BM25 et TF-IDF fusionnés), sans modèle de langage. Chaque réponse est un extrait avec sa page.
 
 ## Anglais
@@ -11,6 +15,18 @@ Quatre manuels publics en anglais, 592 passages. Recherche locale par mots (BM25
 | Nouveau jeu, 12 + 10 questions | 83 % | 0,917 | 0,907 | 0,865 | 10 sur 10 |
 
 Le changement a coûté environ un point de rappel sur le jeu de développement. Tous les extraits contrôlés sont bien sur la page citée.
+
+Ce rappel ne comptait que cinq pages pertinentes au plus. Depuis le 30 décembre 2026, toutes les pages pertinentes comptent. La
+recherche est la même, la mesure est plus sévère :
+
+| Jeu | Rappel à 5, ancienne mesure | Rappel à 5, toutes les pages |
+|---|---:|---:|
+| Développement anglais | 0,808 | 0,808 |
+| Nouveau jeu anglais | 0,907 | **0,882** |
+| Développement français | 0,773 | 0,727 |
+| Dernier jeu français, jamais vu | 0,090 | **0,090** |
+
+Preuves : [anglais](../modeling/manufacturing_rag_evaluation_v2.json), [français](../modeling/manufacturing_rag_evaluation_fr_v2.json).
 
 ## Français
 

@@ -52,7 +52,7 @@ From the existing GitHub project root in PowerShell:
 
 ```powershell
 git pull origin main
-py -3.11 src/preprocessing/audit_scania_horizon48.py --audit "data/processed/scania_audit.json" --data-dir "C:\Users\hindh\Documents\2024-34-2\data" --index-dir "data/processed/scania_observation_index" --output "data/processed/scania_horizon48_audit.json"
+py -3.11 src/preprocessing/audit_scania_horizon48.py --audit "data/processed/scania_audit.json" --data-dir "C:\donnees\scania" --index-dir "data/processed/scania_observation_index" --output "data/processed/scania_horizon48_audit.json"
 Get-Content "data/processed/scania_horizon48_audit.json"
 ```
 

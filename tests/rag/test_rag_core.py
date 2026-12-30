@@ -1,12 +1,12 @@
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
 from src.rag.chunking import chunk_page
 from src.rag.index import HybridLexicalIndex
 from src.rag.ingest import ingest_manifest, load_chunks
-from src.rag.llm import LocalOpenAICompatibleLLM
 from src.rag.pipeline import answer_question
 from src.rag.visual_gate import admit_visual_evidence
 
@@ -119,15 +119,6 @@ def test_current_vision_contract_is_blocked_from_rag():
         admit_visual_evidence(current)
 
 
-def test_remote_llm_requires_explicit_opt_in_and_valid_endpoint():
-    with pytest.raises(PermissionError):
-        LocalOpenAICompatibleLLM("https://example.com/v1", "model")
-    client = LocalOpenAICompatibleLLM(
-        "https://example.com/v1", "model", allow_remote=True
-    )
-    assert client.is_local is False
-
-
 def test_ingest_manifest_plain_text_is_rights_gated_and_hash_checked(tmp_path):
     corpus = tmp_path / "corpus"
     corpus.mkdir()
@@ -194,3 +185,28 @@ def test_a_french_question_becomes_english_ideas_and_names_the_words_it_does_not
     assert ("drill bit", "drill") in ideas and ("worn", "dull") in ideas and any("overheat" in idea for idea in ideas)
     assert french.concepts("La tension de la courroie", vocabulary) == [("tension",), ("belt",)]
     assert french.unlisted(french.concepts("Quel vérin pour ce moteur ?", vocabulary), vocabulary) == ["verin"]
+
+
+def test_a_verb_in_any_form_and_a_word_written_almost_the_same_are_understood():
+    """On 30 new questions, 9 French ones out of 11 found nothing: « laisser », « économisé » and « systèmes » counted against the answer."""
+    from src.rag import french
+
+    vocabulary = {"system", "motor", "energy", "steam", "trap", "plant", "electrical"}
+    assert french.equivalents("economise") == french.equivalents("economisent") == french.equivalents("economiser") == "save|saving"
+    assert french.cognate("systeme", vocabulary) == french.cognate("systemes", vocabulary) == "system"
+    assert french.cognate("actuelle", {"actual"}) is None  # « Actuelle » means "current".
+    assert french.concepts("Pourquoi le purgeur finit-il par laisser passer de la vapeur ?", vocabulary) == [("steam trap", "trap"), ("steam", "vapor")]
+    ideas = french.concepts("Comment préparer un tajine dans cette usine ?", vocabulary)
+    assert french.unlisted(ideas, vocabulary) == ["preparer", "tajine"]  # An unknown subject still counts against a match.
+
+
+@pytest.mark.skipif(not (Path(__file__).resolve().parents[2] / "data/processed/rag/manufacturing/index").exists(), reason="the manuals index is not built locally")
+def test_the_measured_quality_of_the_served_search_does_not_go_down():
+    import json
+
+    from scripts import evaluate_rag_final_audit as audit
+    from src.rag.manufacturing import ManufacturingDocuments
+    manuals = ManufacturingDocuments()
+    for source, found in ((audit.QUESTIONS, 24), (audit.CONTROL, 13)):
+        measured = audit.summary(audit.measure(manuals, json.loads(source.read_text(encoding="utf-8"))))
+        assert measured["page_in_first_five"]["right"] >= found and measured["refused_when_absent"]["right"] == 12

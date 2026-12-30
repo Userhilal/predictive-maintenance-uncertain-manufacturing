@@ -29,7 +29,7 @@ const names = {
   SIGNED_IN: "Connexion", DIAGNOSIS_RECORDED: "Diagnostic enregistré", IMAGE_EVIDENCE_ADDED: "Image ajoutée au diagnostic",
   IMAGE_EVIDENCE_REMOVED: "Image retirée du diagnostic", VEHICLE_EVALUATED: "Véhicule analysé",
   INSPECT_COMPONENT_X: "Inspecter le composant X", ON_HOLD: "En pause", WITHDRAWN: "Retiré",
-  IMPACT_ASSESSED: "Impact évalué", IMPACT_REMOVED: "Évaluation de l'impact retirée", WORK_ORDER_PLANNED: "Intervention planifiée", RESOURCE_SAVED: "Ressource déclarée",
+  IMPACT_ASSESSED: "Impact évalué", IMPACT_REMOVED: "Évaluation de l'impact retirée", WORK_ORDER_PLANNED: "Intervention planifiée", RESOURCE_SAVED: "Ressource déclarée", PART_USED: "Pièce sortie du stock",
   DOCUMENT_DECLARED: "Document déclaré", DOCUMENT_IMPORTED: "Document importé", DOCUMENT_APPROVED: "Document approuvé",
   DOCUMENT_REJECTED: "Document refusé", DOCUMENT_WITHDRAWN: "Document retiré",
   VERIFIED_REFERENCE_ANSWER: "Réponse de référence vérifiée", EVIDENCE_ONLY: "Extraits trouvés", ANSWERED: "Réponse rédigée et citée",
@@ -44,6 +44,14 @@ const names = {
   STEP_route: "Orientation de la décision", STEP_prepare: "Proposition ou rapport", STEP_uncertainty: "Incertitudes", STEP_answer: "Réponse",
 };
 export const say = (code) => names[code] || String(code).charAt(0) + String(code).slice(1).toLowerCase().replaceAll("_", " ");
+
+/* The object of an audit event in words, as in src/reports.py. */
+const RECORDS = {prediction: "Analyse", proposal: "Proposition", work_order: "Ordre de travail", report: "Rapport", document: "Document",
+  agent_run: "Demande à l'agent", user: "Compte", resource: "Ressource"};
+export function recordName(code) {
+  const [kind, ...rest] = String(code).split(":"), name = rest.join(":");
+  return RECORDS[kind] ? RECORDS[kind] + (/^\d+$/.test(name) ? " nº " : " ") + name : String(code);
+}
 
 export const whole = new Intl.NumberFormat("fr");
 const percent = new Intl.NumberFormat("fr", {style: "percent", maximumFractionDigits: 1});
@@ -151,6 +159,8 @@ export async function request(path, options) {
 }
 export const post = (path, payload) => request(path, {
   method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+/* Another part of the page may show what has just been saved. */
+export const recorded = () => window.dispatchEvent(new Event("recorded"));
 
 export const guarded = (action, message) => async (...values) => {
   try {
@@ -185,6 +195,7 @@ export async function createReport(kind, id, target) {
   try {
     const {report} = kind === "diagnosis" ? await post("/api/manufacturing/report", {diagnosis: id})
       : await post("/api/fleet/report", {evaluation: id});
+    recorded();
     const data = link("Télécharger les données", "/api/reports?id=" + report);
     data.download = "rapport-" + report + ".json";
     target.replaceChildren("Rapport nº\u00a0" + report + " enregistré. ", link("Ouvrir et imprimer", "/reports/" + report), " · ", data);
@@ -195,21 +206,22 @@ export async function createReport(kind, id, target) {
   }
 }
 
-/* Pages are sections named by the address, for example #admin/models or #fleet/1234. */
+/* Pages are sections named by the address, for example #admin/models, #fleet/1234 or #decisions/pending/5. */
 const pages = {overview: "Vue d'ensemble", diagnosis: "Diagnostic industriel", fleet: "Surveillance de flotte",
   decisions: "Centre de décisions", assistant: "Assistant documentaire", reports: "Rapports", admin: "Administration"};
 export const onShow = {};
 export function current() {
-  const [page, detail = ""] = location.hash.slice(1).split("/");
-  return Object.hasOwn(pages, page) ? {page, detail} : {page: "overview", detail: ""};
+  const [page, detail = "", part = "", more = ""] = location.hash.slice(1).split("/");
+  return Object.hasOwn(pages, page) ? {page, detail, part, more} : {page: "overview", detail: "", part: "", more: ""};
 }
 let shown = null;
 export function navigate(focus) {
-  const {page, detail} = current(), section = byId(page), tabs = [...section.querySelectorAll(".tabs a")];
-  for (const name of Object.keys(pages)) {
-    byId(name).hidden = name !== page;
-    const item = document.querySelector(".rail nav a[href='#" + name + "']");
-    if (name === page) item.setAttribute("aria-current", "page");
+  const {page, detail, part, more} = current(), section = byId(page), tabs = [...section.querySelectorAll(".tabs a")];
+  for (const name of Object.keys(pages)) byId(name).hidden = name !== page;
+  const entries = [...document.querySelectorAll(".rail nav a")];
+  const selected = entries.find(item => item.hash === location.hash) || entries.find(item => item.hash === "#" + page);
+  for (const item of entries) {
+    if (item === selected) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   }
   let view = detail, title = pages[page];
@@ -220,16 +232,26 @@ export function navigate(focus) {
       if (item === active) item.setAttribute("aria-current", "true");
       else item.removeAttribute("aria-current");
     }
-    for (const part of section.querySelectorAll("[data-view]")) part.hidden = !part.dataset.view.split(" ").includes(view);
+    for (const block of section.querySelectorAll("[data-view]")) block.hidden = !block.dataset.view.split(" ").includes(view);
   }
   const active = tabs.find(item => item.hasAttribute("aria-current"));
   if (active) active.parentElement.scrollLeft = active.offsetLeft - active.parentElement.offsetLeft - 16;
+  if (page === "assistant") {
+    const agent = view === "agent";
+    if (agent) title = "Agent de maintenance";
+    byId("assistant-title").textContent = title;
+    byId("assistant-intro").textContent = agent
+      ? "Joignez un diagnostic, un relevé ou une comparaison de coûts pour préciser votre demande."
+      : "Consultez les sources et vérifiez les passages cités.";
+  }
   byId("location").textContent = title;
   document.title = title + " · Maintenance Lab";
-  if (focus && shown !== page) {
+  const screen = active ? active.hash : page;
+  if (focus && shown !== screen) {
     byId(page + "-title").focus({preventScroll: true});
     window.scrollTo(0, 0);
   }
-  shown = page;
-  onShow[page]?.(view);
+  shown = screen;
+  onShow[page]?.(view, part, more);
+  window.dispatchEvent(new Event("page-shown"));
 }

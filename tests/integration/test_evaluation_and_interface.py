@@ -19,6 +19,7 @@ from src.prediction.scania.holdout_evaluation import dynamic_auc, grouped_nll, r
 from src.prediction.scania.interval_calibration import _predict_base_hazards
 from src.prediction.scania.survival import kaplan_meier
 from src.rag import manufacturing
+from src.rag.chunking import chunk_page
 from src.store import Store
 
 ASSETS = server.HERE
@@ -60,17 +61,19 @@ def test_survival_curves_equal_the_validated_horizon_estimates():
 @pytest.fixture
 def documents(monkeypatch, tmp_path):
     text = "Check motor bearings for wear. Clean ventilation openings to limit motor overheating."
-    source = {"path": "guide.pdf", "content_sha256": "d" * 64, "page_count": 1, "title": "Guide", "source_reference": "https://example.org"}
+    source = {"path": "guide.pdf", "content_sha256": "d" * 64, "page_count": 1, "title": "Guide",
+              "source_reference": "https://example.org", "license": "test"}
     guide = {"scope": "Test", "modes": {"HDF": [{"role": "prevention", "statement": "Nettoyez.", "document": "guide.pdf",
                                                  "page": 1, "quote": "Clean ventilation openings"}], "RNF": []}}
     for name, value in (("SOURCES", {"documents": [source]}), ("GUIDANCE", guide)):
         path = tmp_path / f"{name}.json"
         path.write_text(json.dumps(value), encoding="utf-8")
         monkeypatch.setattr(manufacturing, name, path)
-    chunk = {"chunk_id": "c1", "document_id": "d" * 64, "page": 1, "text": text, "title": "Guide",
-             "source_reference": "https://example.org", "license": "test"}
+    chunks = chunk_page(text, document_id=source["content_sha256"], page=1, title=source["title"],
+                        source_reference=source["source_reference"],
+                        metadata={"content_sha256": source["content_sha256"], "license": source["license"]})
     monkeypatch.setattr(manufacturing, "load_chunks", lambda _: (
-        [chunk], {"source_manifest_sha256": manufacturing.sha256_file(manufacturing.SOURCES)}))
+        chunks, {"source_manifest_sha256": manufacturing.sha256_file(manufacturing.SOURCES)}))
     return manufacturing.ManufacturingDocuments
 
 
@@ -96,11 +99,18 @@ def test_guidance_needs_its_quotation_on_the_cited_page(documents):
         documents()
 
 
+def test_manufacturing_passage_cannot_claim_a_different_source(documents):
+    chunks, _ = manufacturing.load_chunks(None)
+    chunks[0]["source_reference"] = "https://example.invalid"
+    with pytest.raises(ValueError, match="unapproved passage"):
+        documents()
+
+
 # Interface
 def test_every_browser_call_and_element_exists():
     routes = platform_api.GET | platform_api.POST | {
         "/api/health", "/api/status", "/api/vision", "/api/vision/search", "/api/vision/preview", "/api/vision/upload",
-        "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact"}
+        "/api/vision/analyze", "/api/ai4i", "/api/rag", "/api/scania/predict", "/api/decision/impact", "/api/groq/check"}
     called = {path.rstrip("/") for path in re.findall(r'"(/api/[a-z0-9/-]+)', SCRIPTS + PAGE)}
     assert called <= routes, called - routes
     present = set(re.findall(r'\bid="([^"]+)"', PAGE))
@@ -110,7 +120,14 @@ def test_every_browser_call_and_element_exists():
     views = {f"{page}/{view}" for page, body in re.findall(r'<section id="([a-z]+)" class="page"(.*?)(?=<section id=|</main>)', PAGE, re.S)
              for views in re.findall(r'data-view="([^"]+)"', body) for view in views.split()}
     linked = set(re.findall(r'href="#([a-z]+/[a-z]+)"', PAGE)) | set(re.findall(r'"#((?:decisions|assistant|admin)/[a-z]+)"', SCRIPTS))
-    assert linked and linked <= views, linked - views
+    assert 'detail === "new"' in SCRIPTS  # The address of an empty diagnosis is an action, not a view.
+    assert linked and linked - {"diagnosis/new"} <= views, linked - views
+
+
+def test_every_consent_box_has_the_checkbox_layout():
+    """Found on a screen capture: the box of the agent was as large as a text field."""
+    boxes = re.findall(r'<label([^>]*)>\s*<input[^>]*id="[a-z-]*(?:consent|cloud)"', PAGE)
+    assert len(boxes) == 3 and all('class="check"' in label for label in boxes)
 
 
 def test_every_import_between_browser_modules_exists():
@@ -142,7 +159,7 @@ console.log(JSON.stringify([read(""), read("1 500,5"), read("6 à 10"), read("6 
 
 def test_dataset_names_stay_in_the_technical_area():
     operator = PAGE.split('id="admin"')[0] + "".join(
-        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "agent.js", "reports.js",
+        (ASSETS / name).read_text(encoding="utf-8") for name in ("app.js", "diagnosis.js", "fleet.js", "decisions.js", "assistant.js", "agent.js", "journey.js", "reports.js",
                                                                "assessment.js", "planning.js", "library.js"))
     shown = re.sub(r'"(SCANIA|MANUFACTURING)"|/api/[a-z0-9/-]+|status\.\w+(\.\w+)*|/\*.*?\*/', "", operator, flags=re.S)
     assert not re.search(r"AI4I|SCANIA|Kaggle|Mendeley", shown)
@@ -180,7 +197,7 @@ class Fleet:
 def test_evaluations_are_hidden_when_they_describe_another_package(tmp_path):
     recorded = json.loads((registry.ROOT / "docs/modeling/scania_holdout_evaluation.json").read_text(encoding="utf-8"))
     store = Store(tmp_path / "e.sqlite3")
-    assert Platform(store).evaluations() == {"ai4i": None, "vision": None, "vision_validation": None, "scania": None,
+    assert Platform(store).evaluations() == {"ai4i": None, "vision": None, "vision_validation": None, "vision_unseen": None, "scania": None,
                                             "documents": None, "documents_fr": None}
     assert Platform(store, fleet=Fleet("0" * 64)).evaluations()["scania"] is None
     assert Platform(store, fleet=Fleet(recorded["c1_package_sha256"])).evaluations()["scania"] == recorded

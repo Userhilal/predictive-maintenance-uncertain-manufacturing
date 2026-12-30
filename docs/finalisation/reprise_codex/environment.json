@@ -1,0 +1,11 @@
+{
+  "observed_utc": "2026-12-29T22:06:56.187466+00:00",
+  "python": "3.11.9",
+  "cpu": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+  "logical_cpus": 4,
+  "ram_total_bytes": 25644593152,
+  "ram_available_bytes": 14572404736,
+  "disk_free_bytes": 345937321984,
+  "gpu": "Not verified; nvidia-smi not found at its standard path. No GPU required by current inference.",
+  "protected_tests": "Not opened by this inventory; only existing guarded test suites were executed."
+}

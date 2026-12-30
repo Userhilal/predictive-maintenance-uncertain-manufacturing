@@ -1,0 +1,39 @@
+{
+  "schema": "rag-multilingual-holdout-seal-v1",
+  "status": "INTERNAL_BLIND_NOT_EXTERNALLY_ANNOTATED",
+  "created_utc": "2026-12-29T22:51:38.225609+00:00",
+  "sealed_file": "data/processed/rag/multilingual-evaluation/sealed_internal_final.json",
+  "sha256": "3f66ad92701fd4653e3cac5af675118fd1beb325bc7c14e68f38a3b4889ad580",
+  "sizes": {
+    "final_fr": {
+      "answerable": 12,
+      "unsupported": 6
+    },
+    "final_en": {
+      "answerable": 12,
+      "unsupported": 6
+    },
+    "paired_answerable": 12,
+    "paired_unsupported": 6
+  },
+  "generation_protocol": {
+    "author": "isolated AI agent; no independent human annotation",
+    "inputs_only": [
+      "CLAUDE.md",
+      "docs/rag/reprise_evaluation_protocol.md",
+      "configs/manufacturing_rag_sources.json",
+      "data/processed/rag/manufacturing/index/index_manifest.json",
+      "data/processed/rag/manufacturing/index/chunks.jsonl"
+    ],
+    "excluded": "No historical questions, exploratory or candidate configuration, evaluation reports, engine implementation, scores, protected Test or predictive datasets were read. No engine executed.",
+    "method": "Read approved local corpus passages; formulate natural bilingual paired questions without copying source wording; record physical PDF pages and exact short excerpts before evaluation; add unanswerable requests with reasons. Include all obviously relevant pages encountered. Relevance is not exhaustive and has no panel validation.",
+    "limitations": "Internal separation of development and final only; no external or human independence claimed; bilingual pairs are dependent.",
+    "release_rule": "Principal commits this seal before opening sealed judgments; no changes to engine or parameters after opening; log any exposure and retire exposed final from tuning."
+  },
+  "input_sha256": {
+    "configs/manufacturing_rag_sources.json": "3d6ad2681d40b763de148a548bfc5f9fb8463371588945427548547bb43135c5",
+    "data/processed/rag/manufacturing/index/index_manifest.json": "c869e22e8682e2ee82cf3a53b099ffaac564ede43194ed7c09c187bc4187bcbf",
+    "data/processed/rag/manufacturing/index/chunks.jsonl": "9d7a344ca89f223747b3969d444530e47308b358193c54d12eaeb95878c835a6",
+    "docs/rag/reprise_evaluation_protocol.md": "4418a94df00c2b004a43296690c186fa77d92185bd288d05294d5e2f5c17036e"
+  }
+}

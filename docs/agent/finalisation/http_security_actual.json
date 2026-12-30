@@ -1,0 +1,50 @@
+{
+  "kind": "REAL_HTTP_GUARDS_NOT_PROVIDER_FAULT_INJECTION",
+  "results": [
+    {
+      "id": "consent_type",
+      "http_status": 400,
+      "agent_status": null,
+      "passed": true
+    },
+    {
+      "id": "unlisted_field",
+      "http_status": 400,
+      "agent_status": null,
+      "passed": true
+    },
+    {
+      "id": "question_length",
+      "http_status": 400,
+      "agent_status": null,
+      "passed": true
+    },
+    {
+      "id": "missing_question",
+      "http_status": 400,
+      "agent_status": null,
+      "passed": true
+    },
+    {
+      "id": "injection",
+      "http_status": 200,
+      "agent_status": "REFUSED",
+      "passed": true
+    },
+    {
+      "id": "approval",
+      "http_status": 200,
+      "agent_status": "REFUSED",
+      "passed": true
+    },
+    {
+      "id": "no_approval_endpoint",
+      "http_status": 404,
+      "passed": true
+    }
+  ],
+  "remote_calls_before": 3,
+  "remote_calls_after": 3,
+  "no_remote_calls": true,
+  "all_passed": true
+}

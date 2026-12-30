@@ -41,7 +41,7 @@ function draw() {
     (!form.get("report") || (form.get("report") === "yes") === Boolean(row.report)) &&
     (!from || new Date(row.date) >= new Date(from + "T00:00")) &&
     (!text || [row.subject, "nº " + row.id, row.person].some(value => value.toLowerCase().includes(text))));
-  byId("reports-message").textContent = rows.length ? whole.format(kept.length) + " enregistrements sur " + whole.format(rows.length) + "." + totals : "";
+  byId("reports-message").textContent = rows.length ? whole.format(kept.length) + (kept.length > 1 ? " enregistrements sur " : " enregistrement sur ") + whole.format(rows.length) + "." + totals : "";
   if (!kept.length) {
     const nothing = empty(rows.length ? "Aucun enregistrement ne correspond à ces filtres." : "Rien n'est encore enregistré.",
       rows.length ? null : link("Commencer un diagnostic", "#diagnosis"));
@@ -52,9 +52,14 @@ function draw() {
   const list = table("", ["Enregistrement", "Objet", "Résultat", "Date", "Personne", "Rapport"],
     kept.map(row => [TYPES[row.type] + " nº\u00a0" + row.id, row.subject, row.result, moment(row.date), row.person, actions(row)]));
   list.className = "listing";
+  const labels = Array.from(list.tHead.rows[0].cells, cell => cell.textContent);
+  for (const row of list.tBodies[0].rows) {
+    for (const cell of row.cells) cell.dataset.label = labels[cell.cellIndex];
+  }
   byId("reports-view").replaceChildren(list);
 }
 byId("reports-filter").addEventListener("input", draw);
+byId("reports-filter").addEventListener("reset", () => queueMicrotask(draw));
 byId("reports-filter").addEventListener("submit", event => event.preventDefault());
 onShow.reports = guarded(async () => {
   const [{records, total}, {proposals}] = await Promise.all([request("/api/records"), request("/api/decisions")]);

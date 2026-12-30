@@ -4,13 +4,21 @@ Maintenance Lab est un prototype de recherche. Une personne qualifiée doit conf
 
 Pour installer et lancer l'application, suivez le [guide Windows](../dashboard/README.md).
 
+## Suivre un dossier
+
+La **Vue d'ensemble** liste ce qui attend quelqu'un : retards, conflits, stocks insuffisants, propositions à valider, dates à fixer, impacts à
+évaluer. Cliquez sur une ligne pour ouvrir l'enregistrement.
+
+Quand vous ouvrez un diagnostic ou un véhicule, une barre reste en haut des pages. Elle montre le résultat, les cinq étapes et un bouton vers la
+prochaine action. **Demander à l'agent** reprend ce dossier. **Fermer le dossier** retire la barre et ne supprime rien.
+
 ## Diagnostiquer une machine
 
 1. Ouvrez **Diagnostic industriel**. La page présente les cinq défaillances étudiées.
 2. Saisissez les six mesures, ou choisissez un exemple du banc d'essai. Vous n'avez pas à choisir le type de panne.
 3. Cliquez sur **Lancer le diagnostic**.
 4. Lisez le résultat de chaque défaillance. Plusieurs peuvent être prédites ensemble.
-5. Répondez à la question « Disposez-vous d'une image du composant ou du problème détecté ? ».
+5. À l'étape **Image**, ajoutez une photo du composant si vous en avez une.
    - **Oui** : choisissez le composant, puis une image JPEG, PNG ou WebP de 4 Mio maximum. Elle reste sur votre ordinateur, et vous pouvez la remplacer ou la retirer.
    - **Non** : continuez, le rapport reste complet.
 6. Évaluez l'impact, si vous avez des valeurs. Cette étape est facultative et décrite ci-dessous.
@@ -85,6 +93,8 @@ Si le score atteint le seuil de revue, l'application crée une proposition d'ins
 
 Seul un approbateur peut décider, et jamais sur sa propre proposition industrielle. Une proposition ne peut être décidée qu'une fois. L'ordre de travail passe ensuite de « ouvert » à « en cours », puis « terminé » ou « annulé ». Il peut aussi être mis en pause.
 
+**Terminer une intervention.** Cliquez sur **Terminer l'intervention**, écrivez le compte rendu, puis cochez les pièces vraiment utilisées. Chaque pièce cochée sort du stock déclaré. Pour annuler un ordre, le motif est obligatoire. Le compte rendu ou le motif apparaît dans le rapport.
+
 ## Suivre le planning
 
 Dans **Centre de décisions**, l'onglet du planning liste les interventions approuvées. Deux interventions qui demandent la même personne ou la même ressource au même moment sont signalées. L'application ne déplace rien : changez vous-même la date, la durée ou les ressources.
@@ -118,10 +128,10 @@ Le texte reconnu sur une image peut contenir des erreurs : l'application le sign
 
 ## Demander à l'agent de maintenance
 
-L'agent est facultatif. Il apparaît si l'application a été lancée avec `-Agent`.
+L'agent démarre avec la commande principale du projet.
 
 1. Ouvrez **Assistant documentaire**, onglet **Agent de maintenance**.
-2. Écrivez votre demande. Ajoutez des mesures, un véhicule ou une image si vous en avez.
+2. Écrivez votre demande. Vous pouvez donner les mesures en plusieurs messages : l'agent garde celles qu'il connaît et demande les autres.
 3. Lisez l'étiquette de la réponse, puis ce qui reste incertain et les sources.
 
 | Étiquette | Ce qu'elle signifie |
@@ -132,9 +142,9 @@ L'agent est facultatif. Il apparaît si l'application a été lancée avec `-Age
 | Règles seules | Aucun modèle de langage n'a servi |
 | Mode dégradé | Le modèle de langage a échoué. Les règles ont pris le relais |
 
-L'agent peut aussi évaluer l'impact, expliquer l'orientation, lire le planning et chercher dans les documents importés.
+L'agent peut aussi évaluer l'impact, expliquer l'orientation, lire le planning et le stock, classer les véhicules par risque et chercher dans les documents importés. Avec un diagnostic ouvert, il commence par rappeler son résultat.
 
-« Étapes du traitement » montre chaque outil appelé. Une proposition n'est créée que si vous la demandez, et elle attend toujours un approbateur dans **Centre de décisions**.
+« Fiabilité et étapes de l'analyse » montre chaque outil appelé. Pour une rédaction par Groq, cochez l'accord : il vaut pour la conversation ouverte. Une proposition n'est créée que si vous la demandez, et elle attend toujours un approbateur dans **Centre de décisions**.
 
 ## Suivre la qualité et la dérive
 
@@ -155,7 +165,7 @@ Ouvrez **Administration** :
 - **État du système** : les services disponibles et le suivi technique (requêtes, erreurs, temps de réponse).
 - **Modèles** : les versions, les empreintes et les limites mesurées.
 - **Expériences** : les résultats suivis dans MLflow et le statut de chaque modèle.
-- **Évaluation** : les résultats mesurés, avec leurs intervalles et leurs échecs.
+- **Évaluation des modèles** : la fiabilité de chaque catégorie de défaillance, les résultats mesurés, leurs intervalles et leurs échecs.
 - **Données** : les jeux d'origine, dont AI4I et SCANIA, et leurs restrictions.
 - **Journal d'audit** : chaque action, visible après connexion.
 - **Outils** : le catalogue d'images et les premières versions des modèles.
@@ -166,7 +176,8 @@ Ouvrez **Administration** :
 | --- | --- |
 | Le service local ne répond pas | Relancez l'application, puis cliquez sur **Réessayer** |
 | Modèle non installé | Le fichier du modèle manque. Suivez le [guide Windows](../dashboard/README.md#local-models-and-accounts) |
-| L'agent de maintenance n'est pas installé | Relancez l'application avec l'option `-Agent` |
+| L'agent de maintenance n'est pas installé | Relancez l'application avec la [commande principale](../README.md#lancer-lapplication) |
+| La base de données est occupée | Un autre programme l'utilise. Attendez un instant, puis recommencez |
 | Image de qualité insuffisante | Prenez une photo plus nette, plus grande ou mieux éclairée |
 | Aucune recommandation vérifiée | Les documents approuvés ne répondent pas. Consultez le manuel du constructeur |
 | Trop de tentatives de connexion | Attendez 15 minutes |

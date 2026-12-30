@@ -41,7 +41,7 @@ First merge the Stage 3 code PR, then from the cloned project root in PowerShell
 ```powershell
 git pull origin main
 
-py -3.11 src/preprocessing/clean_stage3_originals.py --stage2 "data/processed/stage2_original_data_quality.json" --scania-audit "data/processed/scania_audit.json" --ai4i "data/raw/ai4i2020.csv" --images "C:\Users\hindh\Downloads\archive.zip" --review-file "docs/datasets/fault-image-manual-review.csv" --output-dir "data/processed/stage3_cleaning"
+py -3.11 src/preprocessing/clean_stage3_originals.py --stage2 "data/processed/stage2_original_data_quality.json" --scania-audit "data/processed/scania_audit.json" --ai4i "data/raw/ai4i2020.csv" --images "C:\donnees\archive.zip" --review-file "docs/datasets/fault-image-manual-review.csv" --output-dir "data/processed/stage3_cleaning"
 ```
 
 Pillow is already installed on the owner's Python 3.11, from Stage 2. No additional datasets, synthetic examples, or pump guides required.

@@ -1,0 +1,96 @@
+{
+  "schema": "manufacturing-multilingual-experiment-v1",
+  "index": "data/processed/rag/manufacturing/e5-small-v2",
+  "method": "hybrid_rerank",
+  "preserve_english": false,
+  "candidates": 20,
+  "rrf_constant": 60,
+  "minimum_dense_score": 0.75,
+  "minimum_rerank_score": -1.356876277923584,
+  "reranker_id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "reranker_revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "reranker_sha256": {
+    "config.json": "cc2cfe51aa3fd759d21d21acf5dfd6994aa67a3c9210636d22e143699d336c77",
+    "model.safetensors": "5daeca2481a76b5976a2bdc32f0a78532b6716da4f8cd3ff59460ef8d2f359b4",
+    "tokenizer.json": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+    "tokenizer_config.json": "e7fbfbfa6347b4e414c1cee50d142e2c2f9a895dad68b068ae83a8b564c3837e",
+    "special_tokens_map.json": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d",
+    "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+  },
+  "index_manifest_sha256": "bbd808469ff0bcdcf32a8ebb87d9649bd3b7ac63ed89af8305ff887a7dd813d3",
+  "selection_evidence": "docs/rag/round2/development.json",
+  "independent_validation": "PENDING_HUMAN_ANNOTATION",
+  "deployment": "EXPLICIT_EXPERIMENT_ONLY_LEXICAL_DEFAULT",
+  "index_worker_sha256": "0f8a3aae503ed15a74b8b78c18430caa6a142556acf71be2f1ebfbf42049b1ba",
+  "vision_lock_sha256": "372180cbb55b28107c310ddd9bfdc286436700deb9e6866ec9ad859044ff054f",
+  "page_candidates": 6,
+  "support_margin": 2,
+  "expansion": true,
+  "complement": true,
+  "kind": "round2",
+  "strategy": "context",
+  "engine_version": "round2",
+  "runtime": "float32",
+  "status": "FROZEN_FOR_ROUND2_FINAL",
+  "selected_candidate": "selected_context_prf_fitted_gate",
+  "selection_source": "context_prf_calibrated",
+  "development_report_canonical_sha256": "3c268785f8b698ca1aa29f79f331676b5430f458dd2d357f79a99a04ddcf1657",
+  "independent_human_validation": "PENDING",
+  "shared": {
+    "schema": "manufacturing-multilingual-experiment-v1",
+    "index": "data/processed/rag/manufacturing/e5-small-v2",
+    "method": "hybrid_rerank",
+    "preserve_english": false,
+    "candidates": 20,
+    "rrf_constant": 60,
+    "minimum_dense_score": 0.75,
+    "minimum_rerank_score": 0,
+    "reranker_id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "reranker_revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "reranker_sha256": {
+      "config.json": "cc2cfe51aa3fd759d21d21acf5dfd6994aa67a3c9210636d22e143699d336c77",
+      "model.safetensors": "5daeca2481a76b5976a2bdc32f0a78532b6716da4f8cd3ff59460ef8d2f359b4",
+      "tokenizer.json": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+      "tokenizer_config.json": "e7fbfbfa6347b4e414c1cee50d142e2c2f9a895dad68b068ae83a8b564c3837e",
+      "special_tokens_map.json": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+    },
+    "index_manifest_sha256": "bbd808469ff0bcdcf32a8ebb87d9649bd3b7ac63ed89af8305ff887a7dd813d3",
+    "selection_evidence": "docs/rag/round2/development.json",
+    "independent_validation": "PENDING_HUMAN_ANNOTATION",
+    "deployment": "EXPLICIT_OPT_IN_LEXICAL_DEFAULT_PRESERVED",
+    "index_worker_sha256": "0f8a3aae503ed15a74b8b78c18430caa6a142556acf71be2f1ebfbf42049b1ba",
+    "vision_lock_sha256": "372180cbb55b28107c310ddd9bfdc286436700deb9e6866ec9ad859044ff054f",
+    "page_candidates": 6,
+    "support_margin": 2,
+    "expansion": false,
+    "complement": true
+  },
+  "engines": {
+    "lexical": {
+      "kind": "lexical"
+    },
+    "legacy": {
+      "kind": "legacy",
+      "config": "configs/manufacturing_rag_multilingual_frozen.json"
+    },
+    "bm25": {
+      "kind": "round2",
+      "strategy": "bm25"
+    },
+    "dense": {
+      "kind": "round2",
+      "strategy": "dense"
+    },
+    "hybrid": {
+      "kind": "round2",
+      "strategy": "hybrid"
+    },
+    "selected_context_prf_fitted_gate": {
+      "kind": "round2",
+      "strategy": "context",
+      "expansion": true,
+      "minimum_rerank_score": -1.356876277923584
+    }
+  }
+}
