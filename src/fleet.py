@@ -85,7 +85,7 @@ class Fleet:
 
     def _span(self, vehicle):
         if type(vehicle) is not int or vehicle not in self.rows:
-            raise ValueError("Choisissez un véhicule de la flotte rejouée.")
+            raise ValueError("Ce véhicule n'existe pas dans l'historique de la flotte.")
         return self.rows[vehicle]
 
     def _latest(self):

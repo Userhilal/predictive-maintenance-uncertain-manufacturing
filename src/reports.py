@@ -21,7 +21,7 @@ WORDS = {
     "INCONCLUSIVE": "Image non concluante", "POOR_QUALITY": "Image de qualité insuffisante",
     "UNSUPPORTED_IMAGE": "Image hors sujet", "TABULAR_ONLY": "Mesures seules",
     "TABULAR_WITH_VISUAL": "Mesures et image pertinente",
-    "TABULAR_WITH_INCONCLUSIVE_VISUAL": "Mesures et image non concluante",
+    "TABULAR_WITH_INCONCLUSIVE_VISUAL": "Mesures seules, la photo ne tranche pas",
     "POTENTIAL_CONTRADICTION": "Contradiction possible", "INSUFFICIENT_EVIDENCE": "Preuves insuffisantes",
     "UNSUPPORTED_MODALITY": "L'image ne peut pas appuyer ce résultat",
     "REVIEW": "Revue suggérée", "ROUTINE": "Sous le seuil de revue",

@@ -101,14 +101,14 @@ def case(store, context, identifier, signed_in=True):
     proposal = next((row for row in found if row["status"] != "SUPERSEDED"), None)
     order, report = _order(proposal), store.latest_report(identifier)
     history = store.history(prediction=identifier)
-    changed = max((row["created"] for row in history if row["action"] != "REPORT_CREATED"), default=record["created"])
     home = f"diagnosis/{identifier}" if industrial else f"fleet/{record['vehicle']}/{identifier}"
     silent = subject["result"] in SILENT or not industrial and record["survival"]["extrapolated"] and subject["result"] != "REVIEW"
     signalled = subject["result"] in ("FAILURE_DETECTED", "UNCERTAIN", "REVIEW")
     decided, decision, next_action = _decide(industrial, signalled, subject["result"] in SILENT, subject, proposal, home)
     acting, action, follow = _act(proposal, order, decided)
     next_action = next_action or follow
-    finished = report and report["created"] >= changed
+    # The order of the log decides. Two events of the same millisecond carry the same time.
+    finished = report and history and history[-1]["action"] == "REPORT_CREATED"
     if not next_action:
         next_action = (_action("Relire le rapport", f"/reports/{report['id']}") if finished else
                        _action("Mettre à jour le rapport" if report else "Créer le rapport", f"{home}/report"))
