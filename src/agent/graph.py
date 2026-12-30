@@ -146,16 +146,20 @@ def build(services, model, actor, user=None):
             missing.extend(wanted if set(dropped) & set(state["plan"]["required"]) else [])
 
         if "predict_failure_modes" in todo:
+            twice = [name for name in guard.doubled(state["request"]["question"])]
+            given = {name: value for name, value in state["record"].items() if name not in twice}
             try:
-                absent = missing_readings(state["record"])
+                absent = missing_readings(given)
             except ValueError as exc:
                 absent, message = [], " ".join(filter(None, [message, str(exc)]))
                 drop({"predict_failure_modes"}, ["Mesure à corriger"])
-                pending = {name: value for name, value in state["record"].items() if valid(name, value)}
+                pending = {name: value for name, value in given.items() if valid(name, value)}
             if absent:
-                pending = state["record"]
+                pending = given
                 drop({"predict_failure_modes"}, absent)
-                message = " ".join(filter(None, [message, ask_for(pending, absent, state["request"].get("unknown"), state["request"].get("unclear", ()))]))
+                drop({"explain_diagnosis"}, [])  # It explains the result that these readings would give.
+                message = " ".join(filter(None, [message, ask_for(pending, absent, state["request"].get("unknown"), state["request"].get("unclear", ()),
+                                                                     [] if twice else guard.unplaced(state["request"]["question"], pending), twice)]))
         if state["diagnosis"] is None and "predict_failure_modes" not in todo:
             drop({"inspect_component_image", "compare_evidence"}, ["Diagnostic enregistré avec sa photo"])
             if state["context"] == "MANUFACTURING":

@@ -229,4 +229,7 @@ plus n'est enregistré pour lui, et fermer l'onglet l'efface. Les anciennes dema
   outils exécutés pour la demande en cours.
 - Le modèle distant peut proposer un outil inutile. La page affiche toujours les outils appelés.
 - Il peut choisir et reformuler les faits, jamais en ajouter. Une erreur d'un outil ou de ses données reste possible.
+- Une réponse lit un seul véhicule. Si la question en nomme deux, l'agent dit lequel il a lu et lequel reste à demander.
+- Deux valeurs pour une même mesure, un nombre sans nom de mesure ou une valeur négative arrêtent la prédiction. L'agent pose la question.
+- Il comprend des mots et des tournures, pas toutes les phrases. S'il ne comprend pas, il demande une précision.
 - Le jeu de 28 questions a été écrit par un développeur. Il ne mesure pas l'usage dans un atelier.
